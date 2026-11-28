@@ -1,6 +1,6 @@
 # Page Control
 
-A standalone page-indicator: the horizontal row of dots (one per page, the
+A standalone page-indicator: the horizontal window of dots (one per visible page, the
 current page emphasised) that reports and drives the active page index. It
 renders no paged content of its own — the caller owns the pages. Fidelity is
 authored against the single iOS 26 baseline engine (ADR-0014); iPadOS 26 and
@@ -38,8 +38,8 @@ draws no glass material itself — it is the container + roving-focus host.
 
 The public `ref` is `Ref<HTMLDivElement>` and targets this `role="tablist"`
 root — the single documented semantic node and the only forwarded ref; there are
-no secondary refs. Inherited `LiquidBaseProps` (`className`, `asChild`, `ref`)
-resolve onto this root; none are silently discarded (audit §16).
+no secondary refs. Inherited `LiquidBaseProps` (`className`, `ref`) resolve onto this root.
+PageControl does not opt into `SlottableProps`: `asChild` is not supported.
 
 Inside the root, two layered children:
 
@@ -51,10 +51,10 @@ Inside the root, two layered children:
    It is `aria-hidden` and purely presentational; it is the **only** glass in the
    component. When `backgroundDisplay` resolves to none, this element is not
    rendered.
-2. **Dot row** — a flex row of `count` dots, each a `<button role="tab">` (the
+2. **Dot row** — a flex row of up to seven visible dots, each a `<button role="tab">` (the
    moving/emphasised element). The current dot carries `aria-selected="true"`,
    is enlarged and brightened; the rest carry `aria-selected="false"` and read
-   small + dimmed. Each dot's visible circle is `aria-hidden`; the accessible
+   small + dimmed. Each dot's empty visible-circle span is presentational; the accessible
    name ("Page N of M") lives on the `role="tab"` button.
 
 Each `role="tab"` receives a **stable, deterministic id** derived from the
@@ -110,7 +110,7 @@ init-form sense; there is no `variant` prop and no `tint` axis.
 
 | SwiftUI / `UIPageControl` symbol | React `<PageControl>` | Notes |
 |---|---|---|
-| `UIPageControl.numberOfPages` | `count: number` (required) | Total dots; drives the row length. |
+| `UIPageControl.numberOfPages` | `count: number` (required) | Total pages; the visible window contains at most seven indicators. |
 | `UIPageControl.currentPage` | `value` / `defaultValue` (0-based) | Controlled triad (ADR-0015/ADR-0017 — the library-wide value-bearing naming convention, chosen over a domain-specific `page`/`defaultPage` pair so `controlled_props` recognises the triad); `value` controlled, `defaultValue` uncontrolled seed (default `0`). |
 | page change (tap / scrub / keyboard) | `onChange?: (index: number) => void` | Fires the new 0-based index on activation. |
 | `PageTabViewStyle.IndexDisplayMode` `.always`/`.automatic`/`.never` | `indexDisplay?: "always" \| "automatic" \| "never"` | Whether the dot row renders; default `"automatic"`. |
@@ -289,22 +289,54 @@ never falls below the touch floor while the visible circle keeps its metric.
   question 2). Tab ids are stable/deterministic (`${id}-tab-${i}`) so a caller's
   `aria-controls`/panel `aria-labelledby` references never churn.
 - **Accessible name per dot.** Each tab carries "Page N of M" (1-based N),
-  keeping the announcement meaningful without a visible label.
+  keeping the announcement meaningful without a visible label. An optional
+  `getPageLabel(index, count)` formatter receives the original zero-based page
+  index and total count and returns the complete accessible name; its default
+  remains the English "Page N of M". It must be pure and return a meaningful name.
 - **Keyboard** matches the APG Tabs map above: `Tab` (single stop, roving
   `tabIndex`), `←`/`→` (wrap), `Home`/`End`, automatic activation.
 - **Focus** is a single tab-stop landing on the selected dot; arrows move within.
   The focus ring is on the focused dot, neutral (no tint — no accent to choose),
   meeting WCAG 2.2 SC 2.4.13 on `:focus-visible`.
-- **Colour-only** (ADR-0019): selection is conveyed by dot size + brightness,
-  not colour — satisfied by construction. `-ic` increased-contrast is automatic
-  via the token cascade (`data-glass-contrast`); the component names only base
-  tokens.
+- **Colour-only** (ADR-0019): selection uses size + brightness. OS increased
+  contrast selects existing `-ic` tokens. Forced colors retain a system-colored
+  hollow/filled distinction and visible focus outline.
 - **Disabled.** The root uses `aria-disabled` + `data-disabled` (no native
   `disabled` on a `<div>`); every dot leaves the tab order and every handler
   hard-returns; a focused disabled control is blurred.
 - **RTL.** Dot order and pointer mapping follow the effective document
   direction; the keyboard arrows keep their physical meaning while selection
   order mirrors.
+
+### Responsive indicator window
+
+At most seven page buttons render. A ResizeObserver reduces that number when
+fewer token-sized hit slots fit in the constrained root; it disconnects on
+unmount. The selected page stays near the center except at the list endpoints.
+Smaller edge circles signal additional pages outside the window. Each visible
+dot keeps its original `${id}-tab-${index}` identity and original page/total
+name; total count is never replaced with visible count. Server rendering uses
+the same initial seven-page maximum, then measures after hydration.
+
+Arrow keys traverse every original index and wrap at the actual collection
+boundaries. Home/End reach the real first/last page. Accepted external updates,
+count changes and resizing keep in-control focus on the selected page, even if
+its previous button unmounts. Outside focus is not pulled into the control.
+Rejected controlled requests do not shift the window. Pointer scrubbing measures
+only rendered button centers; subsequent native pointer clicks do not override
+the already-handled press/scrub. Keyboard, AT and programmatic clicks remain
+available. Under RTL, Right Arrow moves physically right and Left Arrow left,
+including nested LTR overrides.
+
+`getPageLabel?: (index: number, count: number) => string` supports localization:
+
+```tsx
+<PageControl
+  count={40}
+  aria-label="Páginas"
+  getPageLabel={(index, count) => `Página ${index + 1} de ${count}`}
+/>
+```
 
 ## Tokens
 
@@ -332,15 +364,18 @@ inline `style` (only the engine's glass custom-prop carve-out via
   `--lq-glass-*` through the engine; the capsule radius is `--lq-radius-pill` and
   its inset from the dot row is `--lq-page-control-plate-pad`. PageControl does
   not reference glass surface tokens directly (the engine owns them).
-- **Hit target:** `--lq-hit-target-touch` (44pt) clamps each dot's touch target
-  on coarse pointers.
+- **Hit target:** `--lq-hit-target-touch` gives each button a distinct layout
+  slot on coarse pointers. Its presentational circle retains the original dot
+  geometry. No invisible overlapping hit overlays are used.
 - **Motion:** active-dot emphasis and plate reveal read component transition
   tokens (`--lq-duration-*` / `--lq-ease-*`); concrete values are calibrated in
   implement against the reference (no invented durations here). Reduced motion
   swaps scale animation for a token cross-fade.
-- **`-ic` increased contrast** (ADR-0019/0024) is colour-only and handled by the
-  token cascade — every colour token has an `-ic` sibling and the component does
-  nothing; it never hand-names an `-ic` colour.
+- **`-ic` increased contrast** is selected locally under OS `prefers-contrast:
+  more`, using the existing primary/tertiary light/dark `-ic` tokens. The
+  material engine is unchanged. Forced colors use token-backed `CanvasText`
+  strokes (hollow inactive circles, filled selected circle) and a `Highlight`
+  focus outline. This does not add app-provider contrast propagation.
 
 Any token gap is closed by adding a semantic token to `@liquidify/tokens` and
 amending this section — never by inlining a raw value.
@@ -358,8 +393,8 @@ Per-page HIG source pages (design intent, ADR-0005): iOS/iPadOS Page Controls
 control; the macOS render is the same neutral dot row at the base engine.
 
 The column headers below are **viewport breakpoints** (the canonical Tailwind
-labels `viewport_matrix.py` requires), NOT a `size` prop (PageControl has none).
-The control renders at its single fixed geometry inside each viewport; the matrix
+labels `viewport_matrix.py` requires), distinct from the `regular` / `large`
+size prop. The selected size resolves through tokens inside each viewport; the matrix
 asserts every (platform, viewport) cell is visited by the e2e screenshot suite.
 
 |         | sm | md | lg | xl | 2xl |
@@ -384,10 +419,10 @@ device-emulated `ios`/`ipados` projects and the full
    across the 5 viewport widths, `maxDiffPixelRatio` ≤ 0.005. Full
    (platform × indexDisplay × backgroundDisplay × count) matrix coverage is the
    v0.1 follow-up (LQ-tbd), not required for this gate.
-4. `PageControlProps extends ControlProps<HTMLDivElement>` — declares no
-   `material`/`perf`/`size`/`tint`; `ref` forwards as `Ref<HTMLDivElement>` to
-   the `role="tablist"` root; no inherited `LiquidBaseProps` is silently
-   discarded (audit §16).
+4. `PageControlProps extends SizedControlProps<HTMLDivElement>` — exposes
+   `regular` / `large` size, no `material` / `perf` / `tint` / `asChild`; `ref`
+   forwards as `Ref<HTMLDivElement>` to the `role="tablist"` root. The optional
+   `getPageLabel(index, count)` formatter names original zero-based positions.
 5. Controlled mode is entered iff `value !== undefined`; `onChange` fires the
    new 0-based index exactly once per distinct commit (cross-mode dedup);
    out-of-range `value`/`defaultValue` clamps into `[0, count−1]` with a dev-mode

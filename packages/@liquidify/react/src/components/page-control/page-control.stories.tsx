@@ -2,7 +2,7 @@
 
 import type { Meta, StoryObj } from "@storybook/react"
 import { useState } from "react"
-import { Caption, Row, Stack, StoryBlock } from "../../story-kit"
+import { Block, Caption, Row, Stack, StoryBlock } from "../../story-kit"
 import { PageControl } from "./page-control"
 
 const meta = {
@@ -17,6 +17,7 @@ const meta = {
     size: { control: "inline-radio", options: ["regular", "large"] },
     indexDisplay: { control: "select", options: ["always", "automatic", "never"] },
     backgroundDisplay: { control: "select", options: ["always", "interacting", "automatic", "never"] },
+    getPageLabel: { control: false },
   },
 } satisfies Meta<typeof PageControl>
 
@@ -36,6 +37,49 @@ const LivePageControl = () => {
     </Stack>
   )
 }
+
+const WindowedPageControl = () => {
+  const [page, setPage] = useState(19)
+  return (
+    <Stack>
+      <StoryBlock
+        title="Controlled"
+        details="A compact window follows the selected page. Arrow keys visit every page; Home and End reach the endpoints."
+      >
+        <Block>
+          <Stack align="center" gap="var(--lq-space-8)">
+            <PageControl
+              aria-label="Forty pages"
+              count={40}
+              value={page}
+              onChange={setPage}
+              backgroundDisplay="always"
+            />
+            <Caption>Page {page + 1} of 40</Caption>
+          </Stack>
+        </Block>
+      </StoryBlock>
+      <StoryBlock
+        title="Styles"
+        details="Page names can use the language and number formatting of the surrounding content."
+      >
+        <Block>
+          <div lang="es">
+            <PageControl
+              aria-label="Páginas"
+              count={40}
+              value={page}
+              onChange={setPage}
+              getPageLabel={(index, count) => `Página ${index + 1} de ${count}`}
+            />
+          </div>
+        </Block>
+      </StoryBlock>
+    </Stack>
+  )
+}
+
+export const Windowed: Story = { render: () => <WindowedPageControl /> }
 
 // Minimal placeholder page — the scaffold stage only needs the two sanctioned
 // StorySections (Styles / States) to exist by name; the full presentation

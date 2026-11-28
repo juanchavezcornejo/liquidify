@@ -7609,8 +7609,27 @@
   --lq-page-control-dot: var(--lq-space-8);
   --lq-page-control-dot-active: var(--lq-space-12);
   --lq-page-control-dot-gap: var(--lq-space-8);
+  --lq-page-control-slot: var(--lq-page-control-dot);
+  --lq-page-control-slot-active: var(--lq-page-control-dot-active);
+  --lq-page-control-slots: 1;
+  --lq-page-control-inactive-color: light-dark(
+    var(--lq-color-label-tertiary-light),
+    var(--lq-color-label-tertiary-dark)
+  );
+  --lq-page-control-active-color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
 
   position: relative;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  inline-size: calc(
+    2 *
+    var(--lq-page-control-pad) +
+    var(--lq-page-control-slot-active) +
+    (var(--lq-page-control-slots) - 1) *
+    (var(--lq-page-control-slot) + var(--lq-page-control-dot-gap))
+  );
+  overflow: clip;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -7620,6 +7639,37 @@
   /* A press-drag across the row scrubs the page (allowsContinuousInteraction);
      the browser must not claim the gesture as a scroll/pan first. */
   touch-action: none;
+}
+
+/* Reserve a stable measurement width while the responsive window changes. */
+.lq-page-control[data-page-slots="2"] {
+  --lq-page-control-slots: 2;
+}
+.lq-page-control[data-page-slots="3"] {
+  --lq-page-control-slots: 3;
+}
+.lq-page-control[data-page-slots="4"] {
+  --lq-page-control-slots: 4;
+}
+.lq-page-control[data-page-slots="5"] {
+  --lq-page-control-slots: 5;
+}
+.lq-page-control[data-page-slots="6"] {
+  --lq-page-control-slots: 6;
+}
+.lq-page-control[data-page-slots="7"] {
+  --lq-page-control-slots: 7;
+}
+.lq-page-control:not([data-row-visible]) {
+  inline-size: auto;
+}
+
+.lq-page-control-metrics {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+  inline-size: var(--lq-page-control-slot);
+  block-size: var(--lq-page-control-slot-active);
 }
 
 /*
@@ -7675,30 +7725,86 @@
  */
 .lq-page-control-dot {
   flex: none;
-  width: var(--lq-page-control-dot);
-  height: var(--lq-page-control-dot);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--lq-page-control-slot);
+  height: var(--lq-page-control-slot);
   padding: 0;
   border: none;
   border-radius: var(--lq-radius-pill);
-  background: light-dark(var(--lq-color-label-tertiary-light), var(--lq-color-label-tertiary-dark));
+  background: transparent;
   cursor: pointer;
   transition:
     width var(--lq-duration-snappy) var(--lq-easing-standard),
-    height var(--lq-duration-snappy) var(--lq-easing-standard),
-    background-color var(--lq-duration-snappy) var(--lq-easing-standard),
-    opacity var(--lq-duration-snappy) var(--lq-easing-standard);
+    height var(--lq-duration-snappy) var(--lq-easing-standard);
 }
 
 .lq-page-control-dot[data-state="active"] {
-  width: var(--lq-page-control-dot-active);
-  height: var(--lq-page-control-dot-active);
-  background: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+  width: var(--lq-page-control-slot-active);
+  height: var(--lq-page-control-slot-active);
 }
 
-/* Neutral focus ring on the focused dot — keyboard only (WCAG 2.2 SC 2.4.13). */
+.lq-page-control-indicator {
+  box-sizing: border-box;
+  flex: none;
+  width: var(--lq-page-control-dot);
+  height: var(--lq-page-control-dot);
+  border-radius: var(--lq-radius-pill);
+  background: var(--lq-page-control-inactive-color);
+  pointer-events: none;
+  transition:
+    width var(--lq-duration-snappy) var(--lq-easing-standard),
+    height var(--lq-duration-snappy) var(--lq-easing-standard),
+    background-color var(--lq-duration-snappy) var(--lq-easing-standard);
+}
+
+.lq-page-control-dot[data-state="active"] .lq-page-control-indicator {
+  width: var(--lq-page-control-dot-active);
+  height: var(--lq-page-control-dot-active);
+  background: var(--lq-page-control-active-color);
+}
+
+/* Edge pages remain actual destinations; size hints at more hidden pages. */
+.lq-page-control-dot[data-edge] .lq-page-control-indicator {
+  transform: scale(0.5);
+}
+
 .lq-page-control-dot:focus-visible {
-  outline: var(--lq-space-2) solid light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+  outline: var(--lq-space-2) solid var(--lq-page-control-active-color);
   outline-offset: var(--lq-space-2);
+}
+
+/* OS high contrast uses the existing increased-contrast token family. */
+@media (prefers-contrast: more) {
+  .lq-page-control {
+    --lq-page-control-inactive-color: light-dark(
+      var(--lq-color-label-tertiary-ic-light),
+      var(--lq-color-label-tertiary-ic-dark)
+    );
+    --lq-page-control-active-color: light-dark(
+      var(--lq-color-label-primary-ic-light),
+      var(--lq-color-label-primary-ic-dark)
+    );
+  }
+}
+
+/* A system-colored stroke survives forced background repainting. A filled
+   selected ring and hollow inactive rings retain the state in either palette. */
+@media (forced-colors: active) {
+  .lq-page-control {
+    --lq-page-control-system-foreground: CanvasText;
+    --lq-page-control-system-focus: Highlight;
+  }
+  .lq-page-control-indicator {
+    border: var(--lq-space-2) solid var(--lq-page-control-system-foreground);
+  }
+  .lq-page-control-dot[data-state="active"] .lq-page-control-indicator {
+    border-width: calc(var(--lq-page-control-dot-active) / 2);
+  }
+  .lq-page-control-dot:focus-visible {
+    outline-color: var(--lq-page-control-system-focus);
+  }
 }
 
 /*
@@ -7707,9 +7813,10 @@
  */
 @media (prefers-reduced-motion: reduce) {
   .lq-page-control-dot {
-    transition:
-      background-color var(--lq-duration-snappy) var(--lq-easing-standard),
-      opacity var(--lq-duration-snappy) var(--lq-easing-standard);
+    transition: none;
+  }
+  .lq-page-control-indicator {
+    transition: background-color var(--lq-duration-snappy) var(--lq-easing-standard);
   }
 
   /* The interacting plate appears outright rather than fading in. */
@@ -7718,23 +7825,14 @@
   }
 }
 
-/*
- * Coarse pointer (touch): expand each dot's HIT target to the 44pt touch floor
- * via an invisible overlay, without growing the visible circle.
- */
+/* Touch targets occupy distinct layout slots; no overlapping hit overlays. */
 @media (pointer: coarse) and (hover: none) {
-  .lq-page-control-dot {
-    position: relative;
+  .lq-page-control {
+    --lq-page-control-slot: var(--lq-hit-target-touch);
+    --lq-page-control-slot-active: var(--lq-hit-target-touch);
   }
-
-  .lq-page-control-dot::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: var(--lq-hit-target-touch);
-    height: var(--lq-hit-target-touch);
-    transform: translate(-50%, -50%);
+  .lq-page-control-dot {
+    transition: none;
   }
 }
 
