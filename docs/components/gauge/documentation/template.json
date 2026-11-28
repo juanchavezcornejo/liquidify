@@ -1,0 +1,392 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 3,
+  "slug": "gauge",
+  "status": "draft",
+  "header": {
+    "description": "Display a measured value within a finite range.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "Use Gauge for levels such as battery charge, available storage, load, or heart rate. Choose a filled capacity or a marker to express how the current reading relates to its bounds."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Supply a meaningful label and a reading from your application. Gauge is read-only: it does not accept input, poll a device, or own an editable value. Use Slider when people need to adjust a value, and ProgressIndicator for task completion."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "basic"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Import @liquidify/react/styles.css once at the application root. The example imports it so the same code also runs independently. Keep server and initial client readings consistent when rendering on the server."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "styles",
+      "title": "Capacity fills and markers",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Choose linearCapacity for a horizontal filled bar and accessoryCircularCapacity for a filled ring. Tint affects these two capacity styles. The primary label is visible above the bar or inside the ring; currentValueLabel supplies accessible value text without adding a normal-mode visible readout."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Choose accessoryLinear for a marker along a line, or accessoryCircular for a marker on an open arc. These two styles use the primary monochrome color and ignore tint. Their main label remains available as an accessible name while currentValueLabel is visible. Only accessoryCircular shows the minimumValueLabel and maximumValueLabel captions."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "styles"
+        }
+      ]
+    },
+    {
+      "id": "values-and-ranges",
+      "title": "Readings and range boundaries",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Keep value in the same units as min and max. The default range is zero to one. Values outside the range clamp to the nearest bound. Reversed bounds normalize to ascending order; non-finite values fall back to the lower bound. Equal bounds display that single value at the minimum position."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Update value when new readings arrive. Gauge animates the graphical change and follows the reduced-motion preference. It does not announce every update as a live region; the application decides when a reading warrants separate status feedback."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "labels-and-formatting",
+      "title": "Labels, units, and expanded text",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Format values in the application. A plain string or number currentValueLabel supplies aria-valuetext automatically. For rich content, provide an explicit aria-valuetext with units and context. The explicit value takes precedence over the plain-label fallback."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "formatted-value"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Allow localized labels to wrap. Circular capacity rings grow to fit their label. At narrow widths or enlarged text sizes, a label that cannot fit moves below the circular graphic. Circular bounds use separate columns below the arc. Keep essential information in text and avoid relying on tint to explain the reading."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "expanded-labels"
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "list",
+          "items": [
+            [
+              {
+                "kind": "text",
+                "text": "Gauge exposes a named meter with the normalized numeric minimum, maximum, and current value. It is not focusable or editable."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Use a meaningful label. A visually empty or decorative label also needs aria-label. On accessory styles, the accessible name combines the primary label and current visible value unless aria-label overrides it."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Use aria-valuetext for a meaningful formatted announcement, especially for rich value labels or units. Numeric ARIA bounds remain present even when a style does not show bound captions; omitted visual caption content is not synthesized into the accessible value."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Forced colors replaces the graphical display with a textual current reading and numeric bounds. Reduced motion stops the value transition. Test the reading in the surrounding application with the screen readers and system preferences you support."
+              }
+            ]
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "IncreaseContrast can strengthen the palette for a subtree without adding a glass surface. The example uses the real provider and leaves the OS preference in control when the application option is off."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "contrast"
+        },
+        {
+          "kind": "disclosure",
+          "title": "SwiftUI comparison",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "SwiftUI Gauge supplies the value-within-range concept and multiple independent labels. On the web, React props carry the reading and HTML meter semantics expose the numeric range. Native label and formatting behavior is not implied: provide explicit accessible value text when visible content needs additional context."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ]
+    },
+    {
+      "id": "customization-and-tokens",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use labelProps for the visible primary label on capacity styles and valueProps for the visible current value on accessory styles. Both are token-backed typography options. A caller-supplied React element passes through without an extra Text wrapper and owns its own typography."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use className and documented token customization for layout. Preserve text wrapping and the range/value relationship when changing ring size or spacing. Gauge has no material, size, orientation, or free-form style prop."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "basic",
+      "title": "Display a battery reading",
+      "description": "Use application state to update a read-only meter.",
+      "source": "template-examples/basic.tsx"
+    },
+    {
+      "id": "styles",
+      "title": "Compare the four presentations",
+      "description": "Choose a capacity fill or a marker and compare visible label slots.",
+      "source": "template-examples/styles.tsx"
+    },
+    {
+      "id": "formatted-value",
+      "title": "Describe a rich formatted value",
+      "description": "Provide meaningful accessible value text independently of rich visible content.",
+      "source": "template-examples/formatted-value.tsx"
+    },
+    {
+      "id": "expanded-labels",
+      "title": "Keep translated labels readable",
+      "description": "Allow long labels and bound captions to wrap; inherit local text direction.",
+      "source": "template-examples/expanded-labels.tsx"
+    },
+    {
+      "id": "contrast",
+      "title": "Apply increased contrast to a subtree",
+      "description": "Change the application preference through IncreaseContrast.",
+      "source": "template-examples/contrast.tsx"
+    }
+  ],
+  "figures": [],
+  "props": [
+    {
+      "name": "value"
+    },
+    {
+      "name": "min"
+    },
+    {
+      "name": "max"
+    },
+    {
+      "name": "variant"
+    },
+    {
+      "name": "label"
+    },
+    {
+      "name": "currentValueLabel"
+    },
+    {
+      "name": "minimumValueLabel"
+    },
+    {
+      "name": "maximumValueLabel"
+    },
+    {
+      "name": "aria-label"
+    },
+    {
+      "name": "aria-valuetext"
+    },
+    {
+      "name": "tint"
+    },
+    {
+      "name": "labelProps"
+    },
+    {
+      "name": "valueProps"
+    },
+    {
+      "name": "className"
+    },
+    {
+      "name": "ref"
+    }
+  ],
+  "tokens": [],
+  "related": [
+    {
+      "title": "Slider",
+      "href": "/components/slider",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for values people can adjust"
+        }
+      ]
+    },
+    {
+      "title": "ProgressIndicator",
+      "href": "/components/progress-indicator",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for task completion and waiting"
+        }
+      ]
+    },
+    {
+      "sourceId": "apple-swiftui-gauge",
+      "relationship": "direct",
+      "rationale": "Overview explains finite levels, independent labels and styles.",
+      "adaptation": "Readonly React props and HTML meter semantics implement the web value/range contract; explicit aria-valuetext supplies meaningful rich formatting.",
+      "headings": [
+        "Overview"
+      ]
+    },
+    {
+      "sourceId": "apple-swiftui-gauge-style",
+      "relationship": "direct",
+      "rationale": "Circular and linear style sections distinguish capacity fills from position markers.",
+      "adaptation": "Gauge supports four explicit variants; native default styles, gradients and extra styles are not inferred.",
+      "headings": [
+        "Getting circular gauge styles",
+        "Getting linear gauge styles"
+      ]
+    },
+    {
+      "sourceId": "apple-hig-accessibility",
+      "relationship": "related",
+      "rationale": "Vision supports larger text, adapted colors and meaningful descriptions.",
+      "adaptation": "Content-sized rings, wrapping captions, real contrast scopes and a forced-colors textual presentation retain the web reading; contextual screen-reader testing is still required.",
+      "headings": [
+        "Vision"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ],
+  "figureBriefs": []
+}

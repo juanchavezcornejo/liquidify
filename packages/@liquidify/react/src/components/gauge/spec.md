@@ -145,7 +145,7 @@ live capture if Apple ships one).
 | `Gauge(value:label:)` | `value: number` (required) + `label: ReactNode` (required) | Display-only — no `onChange` (ADR-0015 does not apply; see Interaction). |
 | `in: lower...upper` | `min?: number` / `max?: number` | Default `min=0, max=1` (SwiftUI implicit `0...1`). |
 | `label: () -> Label` | `label: ReactNode` (required) | Primary descriptor; accessible name (see Accessibility). String/number renders through the `Text` primitive; a `ReactNode` passes through the `TextLabel` guard unwrapped (ADR-0028). |
-| `currentValueLabel: () -> View` | `currentValueLabel?: ReactNode` | Formatted current value. Placement is `variant`-dependent: leading of the line (`accessoryLinear`), centred (`accessoryCircular`/`accessoryCircularCapacity`); absent on `linearCapacity` in the reference. |
+| `currentValueLabel: () -> View` | `currentValueLabel?: ReactNode` | Formatted current value. Placement is `variant`-dependent: leading of the line (`accessoryLinear`), centred on `accessoryCircular`; visually omitted by both capacity styles, while plain content still supplies accessible value text. |
 | `minimumValueLabel: () -> View` | `minimumValueLabel?: ReactNode` | Rendered only by `accessoryCircular` in the reference (flanks below the current-value label). |
 | `maximumValueLabel: () -> View` | `maximumValueLabel?: ReactNode` | Same placement rule as `minimumValueLabel`. |
 | `.gaugeStyle(.linearCapacity)` etc. | `variant?: "linearCapacity" \| "accessoryCircularCapacity" \| "accessoryLinear" \| "accessoryCircular"` | `.<control>Style(_:)` → library-wide `variant` (Toggle/Picker/Progress convention); values are verbatim SwiftUI member spelling; default `"linearCapacity"` (SwiftUI's `.automatic` resolves to this on iOS). |
@@ -214,7 +214,7 @@ apply to it directly.
 ## Interaction
 
 - **Controlled: no** (ADR-0015/0017 marker). Gauge has no `defaultValue`, no
-  `onChange`, and no internal state — a single required `value: number` prop
+  `onChange`, and no internal value state — a single required `value: number` prop
   is fully owned by the consumer with nothing to change back. This is the
   ADR-0017 read: the controlled triad reconciles a widget's *self-driven*
   state with a parent's; Gauge has no self-driven state, so it collapses to a
@@ -271,6 +271,34 @@ apply to it directly.
   axe gate (`runAxeWithHigPolicy`) downgrades `color-contrast` to a warning,
   never a failure.
 
+### SSR, preferences, and expanded labels
+
+- The sanitized finite fraction is serialized as the root's
+  `--lq-gauge-fraction` input (ADR-0003's exact Gauge runtime-data exception).
+  The linear fill, circular sweep and markers therefore paint the supplied
+  reading before hydration; the linear `StatusBar` is used only for its shared
+  track anatomy and consumes Gauge's fraction directly.
+- `aria-valuetext` is an optional public string override, taking precedence
+  over a plain string/number `currentValueLabel`. Rich value content uses this
+  explicit override; Gauge does not extract text from arbitrary React nodes.
+- `IncreaseContrast` passes its resolved `data-glass-contrast` hook to the root
+  without introducing a glass surface. Nested `off` cancels app-level forcing;
+  the OS increased-contrast media query remains independent.
+- Circular capacity uses one registered numeric fraction transition for both
+  the gradient sweep and cap. Reduced motion disables the root transition and
+  the cap; they cannot animate independently.
+- The capacity ring sizes to its primary label, with token-based stroke inset
+  and wrapping at the available width. When enlarged content cannot fit a
+  square ring, its label becomes a separate caption below the graphic. A
+  ResizeObserver updates this layout and disconnects on variant change or
+  unmount; SSR uses the safe external-caption layout before enhancement.
+  Its diameter token is the minimum, not a clipping box. Circular minimum/maximum captions use independent wrapping
+  columns below the arc rather than sharing the narrow open gap.
+- Forced colors uses a visible textual reading plus numeric bounds in place
+  of background graphics, preserving the data when the browser removes fills
+  and gradients. This alternate presentation is decorative to AT because the
+  meter's existing ARIA value/range remain authoritative.
+
 ## Tokens
 
 All styling derives from `@liquidify/tokens` `var(--lq-*)` variables — no raw
@@ -284,7 +312,7 @@ literal).
 - `--lq-gauge-pad` — the single padding token feeding both axes of the root
   container (ADR-0026 `padding_symmetry`), composed from `--lq-space-*`.
 - `--lq-gauge-bar-h` — `linearCapacity` bar height (fixed, single value).
-- `--lq-gauge-ring-d` — `accessoryCircularCapacity` ring diameter.
+- `--lq-gauge-ring-d` — minimum capacity-ring diameter and accessory arc diameter.
 - `--lq-gauge-ring-stroke` — ring/arc stroke width (both circular styles).
 - `--lq-gauge-ring-sweep` — the `accessoryCircularCapacity` sweep angle —
   **360° (full donut, no gap)**, the shipped geometry (`styles.css:5284`); a

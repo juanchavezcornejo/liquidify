@@ -452,6 +452,63 @@
       }
     },
     {
+      "id": "apple-swiftui-gauge",
+      "kind": "apple-swiftui",
+      "title": "Gauge",
+      "url": "https://developer.apple.com/documentation/swiftui/gauge",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/gauge.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-28T04:24:22.278Z",
+      "headings": [
+        "Gauge",
+        "Overview",
+        "Topics",
+        "Creating a gauge",
+        "Relationships",
+        "Conforms To"
+      ],
+      "sha256": "5c1ff4ad5cf923e451967d932ebecb012d116a625653baafc31f48b895c373ae",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-28T04:26:56.152Z",
+        "sha256": "5c1ff4ad5cf923e451967d932ebecb012d116a625653baafc31f48b895c373ae",
+        "headings": [
+          "Overview"
+        ]
+      }
+    },
+    {
+      "id": "apple-swiftui-gauge-style",
+      "kind": "apple-swiftui",
+      "title": "GaugeStyle",
+      "url": "https://developer.apple.com/documentation/swiftui/gaugestyle",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/gaugestyle.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-28T04:24:22.986Z",
+      "headings": [
+        "GaugeStyle",
+        "Overview",
+        "Topics",
+        "Getting the automatic style",
+        "Getting circular gauge styles",
+        "Getting linear gauge styles",
+        "Creating custom gauge styles",
+        "Supporting types",
+        "Relationships",
+        "Conforming Types"
+      ],
+      "sha256": "6c200b44cb23ade1f1cc4e5b9d29b793969ffbad0eedb06fab4210935dd7b59c",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-28T04:26:57.647Z",
+        "sha256": "6c200b44cb23ade1f1cc4e5b9d29b793969ffbad0eedb06fab4210935dd7b59c",
+        "headings": [
+          "Getting circular gauge styles",
+          "Getting linear gauge styles"
+        ]
+      }
+    },
+    {
       "id": "apple-swiftui-glass-effect-container",
       "kind": "apple-swiftui",
       "title": "GlassEffectContainer",
