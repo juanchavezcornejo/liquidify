@@ -508,6 +508,27 @@ are a v0.1 follow-up (LQ-tbd), consistent with Slider/Picker.
    declares no `material`/`perf`/`size`, types `tint` as `LiquidTintValue`, and
    forwards `ref` as `Ref<HTMLDivElement>` to the wrapper root).
 
+
+### Audit regression contracts
+
+- Active panel identity is the selected item's stable `value`: switching values
+  unmounts the old panel, while an ordinary rerender or item reorder preserving
+  that value preserves its local state. No keep-alive API is provided.
+- Controlled drag requests never commit an indicator destination independently
+  of `value`. Release, cancellation and disabled interruption settle against the
+  latest accepted selection, including delayed parent acceptance.
+- The indicator uses measured physical coordinates in both LTR and RTL, and
+  follows container, label-layout and inherited direction changes without
+  requesting a new value. Layout observers and pending settling work clean up.
+- Forced colors retain a persistent selected-tab/current-page border after
+  focus leaves; this state cue is independent of the focus outline and glass.
+- `labelProps?: LabelProps` applies uniformly to string/number item labels in
+  both tab and navigation modes, spread after default caption/`color="inherit"`
+  typography. ReactNode element labels remain caller-owned. For example,
+  `<Tabs aria-label="Library" labelProps={{ weight: "bold", variant: "footnote" }}>`
+  customizes every primitive item label without changing icons or badges.
+
+
 ## Out of scope
 
 - **`size` axis** — Tabs extends `TintableControlProps`, not

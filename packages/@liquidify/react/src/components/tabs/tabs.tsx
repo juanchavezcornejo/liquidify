@@ -40,10 +40,12 @@ import { resolveTabItems, TabsCellContent, TabsItem } from "../../shared/tabs-it
 
 export type { TabsItemNavProps, TabsItemProps, TabsItemTabProps } from "../../shared/tabs-items"
 
+import type { LabelProps } from "../../shared/text-label"
 import { Thumb } from "../../shared/thumb"
 import { Track } from "../../shared/track"
 import { useControllableState } from "../../shared/use-controllable-state"
 import { useGlideBurst } from "../../shared/use-glide-burst"
+import { useStripIndicator } from "../../shared/use-strip-indicator"
 
 export type { LiquidColor, LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
 
@@ -83,6 +85,9 @@ export interface TabsProps extends TintableControlProps<HTMLDivElement> {
    * filtered in production.
    */
   readonly children: ReactNode
+
+  /** Uniform typography overrides for string/number item labels (ADR-0028). */
+  readonly labelProps?: LabelProps
 
   /**
    * Controlled selected-tab key. Passing this switches Tabs to controlled
@@ -182,6 +187,7 @@ const TabsRoot = ({
   contentPlacement: contentPlacementProp,
   orientation = "horizontal",
   tint,
+  labelProps,
   className,
   ref,
   "aria-label": ariaLabel,
@@ -222,11 +228,7 @@ const TabsRoot = ({
   // when nothing is selected, so the tablist is always reachable.
   const rovingIndex = selectedIndex >= 0 ? selectedIndex : edgeIndex(items, 1)
 
-  // The floating bar IS the `regular` glass surface (the frosted chrome pill);
-  // the moving chip keeps its own `clear`/`high` glass via <Thumb>. `material` /
-  // `perf` are fixed engine details here (no public prop, ADR-0016/0023).
-  // Typed to the common ancestor: the bar is a <div role="tablist"> in tab
-  // mode and a <nav> landmark in navigation mode.
+  // Fixed regular-glass bar, shared by the tablist and native nav modes.
   const barRef = useRef<HTMLElement | null>(null)
   const {
     props: { className: glassClassName, ...glassAttrs },
@@ -237,44 +239,48 @@ const TabsRoot = ({
   // family + preset as SegmentedControl/Picker's segmented pill).
   const chipRef = useRef<HTMLDivElement>(null)
   const lens = useLiquidLens(chipRef, { shape: "pill", ...LENS_PRESETS.segmented })
-  const seeded = useRef(false)
 
-  // The bar's live layout, read through the shared strip geometry: every chip
-  // offset follows the *actual* tab boxes — so it honours the bar's
-  // `--lq-tabs-pad` inset and inter-tab `--lq-tabs-gap` — instead of an even
-  // `barWidth / N` split that lands the chip short of every non-first tab. No
-  // length is re-encoded in JS. `null` (an unmeasurable jsdom layout) disarms
-  // dragging without disturbing tap / keyboard selection.
+  // Measure actual cell boxes, including CSS gaps/padding; zero-size layouts
+  // disarm dragging without disturbing tap or keyboard selection.
   const measure = (): StripMetrics | null => measureStrip(barRef.current, TRACK_SELECTOR, TAB_SELECTOR)
 
-  // The chip's resting px target for a tab index. Memoised: the selection
-  // effect below depends on it.
-  const chipOffset = useCallback((index: number): number => {
-    const m = measureStrip(barRef.current, TRACK_SELECTOR, TAB_SELECTOR)
-    return m === null ? 0 : offsetOf(index, m)
-  }, [])
-
-  // A drag spans multiple events, so it lives in a ref (updates must not
-  // re-render mid-gesture). `moved` separates a tap from a drag; `x` carries the
-  // live chip-offset px the lens is tracking. `pointerActive` is true between
-  // pointerdown and just after pointerup so the trailing synthetic click is
-  // ignored — the pointer handlers own selection for pointer gestures, exactly
-  // as SegmentedControl guards its native radio `change`.
-  const drag = useRef({ active: false, moved: false, startX: 0, x: 0 })
+  // Gesture state is separate from the accepted selection. The indicator
+  // hook always settles against the latest committed value after release.
+  const drag = useRef({
+    active: false,
+    moved: false,
+    startX: 0,
+    x: 0,
+    pointerId: null as number | null,
+    target: null as HTMLElement | null,
+    requested: undefined as string | undefined,
+  })
   const pointerActive = useRef(false)
+  const settleTimer = useRef(0)
+  const settle = useStripIndicator(barRef, lens, selectedIndex, drag)
+  const scheduleSettle = useCallback((): void => {
+    window.clearTimeout(settleTimer.current)
+    settleTimer.current = window.setTimeout(() => {
+      pointerActive.current = false
+      settle()
+    }, 0)
+  }, [settle])
 
-  // Seed the chip immediately on mount, then glide it on every later selection
-  // change (a parent-driven controlled value repositions it too). No selection →
-  // leave the chip where it is. `prefers-reduced-motion` is honoured by the
-  // engine idle mode (the chip cuts instead of gliding) — no component work.
-  useEffect(() => {
-    // Mid-drag the chip tracks the finger 1:1 via the follow spring; letting
-    // this effect also fire would snap it to the cell centre on every step and
-    // fight the gesture.
-    if (lens === null || selectedIndex < 0 || drag.current.active) return
-    lens.moveTo(chipOffset(selectedIndex), { immediate: !seeded.current })
-    seeded.current = true
-  }, [lens, selectedIndex, chipOffset])
+  const releaseCapture = useCallback((): void => {
+    const { target, pointerId } = drag.current
+    drag.current.pointerId = null
+    drag.current.target = null
+    if (pointerId !== null && target?.hasPointerCapture?.(pointerId)) target.releasePointerCapture(pointerId)
+  }, [])
+  useEffect(
+    () => () => {
+      window.clearTimeout(settleTimer.current)
+      drag.current.active = false
+      pointerActive.current = false
+      releaseCapture()
+    },
+    [releaseCapture],
+  )
 
   // Bloom bookkeeping — the SegmentedControl gesture model, owned by the shared
   // burst coalescer: `grab()` once at the start of a burst (press, or the first
@@ -284,21 +290,28 @@ const TabsRoot = ({
   // the bar can stamp `data-state="dragging"` mid-glide (spec ## States).
   const { gliding, bloom, scheduleDeflate, endBurst } = useGlideBurst(lens, GLIDE_DEFLATE_MS)
 
+  const cancelPointer = useCallback((): void => {
+    drag.current.active = false
+    releaseCapture()
+    endBurst()
+    scheduleSettle()
+  }, [releaseCapture, endBurst, scheduleSettle])
+  useEffect(() => {
+    if (disabled && drag.current.pointerId !== null) cancelPointer()
+  }, [disabled, cancelPointer])
+
   const focusTab = (index: number): void => {
     barRef.current?.querySelectorAll<HTMLElement>(TAB_SELECTOR)[index]?.focus()
   }
 
-  // Commit a selection request for the tab at `index`. The whole-control
-  // `disabled` guard hard-returns (charter §3 every-handler suppression); the
-  // shared machine drops a same-value request (no `onChange`). Per-item disabled
-  // tabs never reach here — the native `disabled` attribute blocks their click
-  // and the navigation helpers skip them.
-  // Selection only — no bloom, no deflate. The pointer path drives its own
-  // bloom/deflate around a whole gesture, so it commits through this.
+  // Request selection without owning animation. Disabled/same-value requests
+  // are suppressed; repeated pointer requests are coalesced per destination.
   const commit = (index: number): void => {
     if (disabled) return
     const item = items[index]
     if (item === undefined || item.disabled) return
+    if (pointerActive.current && drag.current.requested === item.value) return
+    if (pointerActive.current) drag.current.requested = item.value
     setSelectedValue(item.value)
   }
 
@@ -328,14 +341,10 @@ const TabsRoot = ({
     focusTab(next)
   }
 
-  // The two regions are built as nodes so `contentPlacement` can order them in
-  // the DOM itself rather than only visually: reading and focus order then
-  // always match the arrangement on screen (APG Tabs), whichever side the
-  // content sits on. Navigation mode renders no panel at all — the destination
-  // page is the content.
+  // DOM order follows contentPlacement; each value owns a distinct panel.
   const panel = !navMode && selectedItem !== undefined && (
     <div
-      key="panel"
+      key={`panel-${selectedItem.value}`}
       role="tabpanel"
       id={panelId(selectedItem.value)}
       aria-labelledby={tabId(selectedItem.value)}
@@ -408,7 +417,7 @@ const TabsRoot = ({
               activate(index)
             }}
           >
-            {<TabsCellContent item={item} />}
+            {<TabsCellContent item={item} labelProps={labelProps} />}
           </a>
         )
       })}
@@ -432,12 +441,22 @@ const TabsRoot = ({
       data-has-selection={selectedIndex >= 0 || undefined}
       className={["lq-tabs-bar", glassClassName].filter(Boolean).join(" ")}
       onPointerDown={(event: PointerEvent<HTMLDivElement>) => {
-        if (disabled) return
+        if (disabled || event.button !== 0 || pointerActive.current) return
         const tab = (event.target as Element | null)?.closest?.(TAB_SELECTOR) ?? null
         if (tab === null) return
         const index = Array.from(event.currentTarget.querySelectorAll(TAB_SELECTOR)).indexOf(tab)
         if (index < 0 || items[index]?.disabled) return
+        window.clearTimeout(settleTimer.current)
         pointerActive.current = true
+        drag.current = {
+          active: false,
+          moved: false,
+          startX: event.clientX,
+          x: 0,
+          pointerId: event.pointerId,
+          target: event.currentTarget,
+          requested: undefined,
+        }
         // The magnifier lifts on PRESS, before the click would commit.
         bloom()
         const m = measure()
@@ -446,13 +465,14 @@ const TabsRoot = ({
         // grab. A press anywhere else is a plain tap-select.
         if (m !== null && index === selectedIndex) {
           event.currentTarget.setPointerCapture(event.pointerId)
-          drag.current = { active: true, moved: false, startX: event.clientX, x: offsetOf(index, m) }
+          drag.current.active = true
+          drag.current.x = offsetOf(index, m)
         }
         commit(index)
       }}
       onPointerMove={(event: PointerEvent<HTMLDivElement>) => {
         const gesture = drag.current
-        if (!gesture.active) return
+        if (disabled || !gesture.active || event.pointerId !== gesture.pointerId) return
         if (!gesture.moved && Math.abs(event.clientX - gesture.startX) < DRAG_DEADZONE) return
         const m = measure()
         /* v8 ignore next -- unmeasurable layout disarms the drag at pointerdown, so this is unreachable in jsdom */
@@ -466,37 +486,23 @@ const TabsRoot = ({
       }}
       onPointerUp={(event: PointerEvent<HTMLDivElement>) => {
         const gesture = drag.current
-        if (gesture.active) {
-          gesture.active = false
-          const m = measure()
-          if (gesture.moved && m !== null) {
-            const target = indexAtX(event.clientX, m)
-            // A release over a disabled tab snaps the chip back to the live
-            // selection rather than stranding it there.
-            if (items[target]?.disabled === true) {
-              if (selectedIndex >= 0) lens?.moveTo(offsetOf(selectedIndex, m))
-            } else {
-              commit(target)
-              lens?.moveTo(offsetOf(target, m))
-            }
-            // The finger lifting IS the end of the gesture: deflate now.
-            endBurst()
-          } else {
-            scheduleDeflate()
-          }
-        } else {
-          scheduleDeflate()
+        if (event.pointerId !== gesture.pointerId) return
+        const moved = gesture.active && gesture.moved
+        gesture.active = false
+        if (!disabled && moved) {
+          const metrics = measure()
+          if (metrics !== null) commit(indexAtX(event.clientX, metrics))
         }
-        // Let the trailing click see pointerActive=true so it is ignored, then
-        // clear the flag on the next macrotask.
-        window.setTimeout(() => {
-          pointerActive.current = false
-        }, 0)
+        releaseCapture()
+        if (moved) endBurst()
+        else scheduleDeflate()
+        // The trailing click is suppressed until the next task; that task
+        // then reads the latest parent commit instead of the pointer target.
+        scheduleSettle()
       }}
-      onPointerCancel={() => {
-        drag.current.active = false
-        pointerActive.current = false
-        endBurst()
+      onPointerCancel={cancelPointer}
+      onLostPointerCapture={() => {
+        if (drag.current.pointerId !== null) cancelPointer()
       }}
     >
       <Track className="lq-tabs-indicator-track">
@@ -527,7 +533,7 @@ const TabsRoot = ({
             }}
             onKeyDown={(event) => handleKeyDown(event, index)}
           >
-            {<TabsCellContent item={item} />}
+            {<TabsCellContent item={item} labelProps={labelProps} />}
           </button>
         )
       })}

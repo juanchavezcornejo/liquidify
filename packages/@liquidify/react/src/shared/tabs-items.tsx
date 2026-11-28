@@ -3,7 +3,7 @@
 import type { ReactElement, ReactNode } from "react"
 import { resolveCollection } from "./collection/collection"
 import { readItemChildren } from "./collection/item-children"
-import { TextLabel } from "./text-label"
+import { type LabelProps, TextLabel } from "./text-label"
 
 /**
  * Props shared by both arms of {@link TabsItemProps} — the cell's visible
@@ -199,9 +199,15 @@ export const resolveTabItems = (
 }
 
 /** Shared label, icon, and badge anatomy for tab buttons and navigation links. */
-export const TabsCellContent = ({ item }: { readonly item: Tab }): ReactElement => (
+export const TabsCellContent = ({
+  item,
+  labelProps,
+}: {
+  readonly item: Tab
+  readonly labelProps?: LabelProps
+}): ReactElement => (
   <>
-    <TextLabel variant="caption" color="inherit" className="lq-tabs-label">
+    <TextLabel variant="caption" color="inherit" className="lq-tabs-label" {...labelProps}>
       {item.label}
     </TextLabel>
     <span className="lq-tabs-icon-slot">
