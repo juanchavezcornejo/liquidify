@@ -248,7 +248,11 @@ independently importable for JSX prop typing.
 
 `FormProps`/`SectionProps extends ControlProps<HTMLDivElement>` (ADR-0023,
 charter §4): both are plain presentational bases — no `material`/`perf`, no
-`tint`, no `size`; `ref` targets the `role="group"` root `<div>` on each.
+`tint`, no `size`. `Form.ref` targets its `role="group"` root `<div>`.
+`Section.ref` targets the outer `.lq-section` wrapper `<div>` containing the
+header, card and footer; the inner `.lq-section-card` owns `role="group"`.
+Keyed rows in `Section` and `Form.Body` retain their DOM identity and editable
+state when reordered, prepended or shifted into the first position by removal.
 Neither component carries a value-control marker (ADR-0015/0017): `children`
 (+ `title`/`header`/`footer`) is one-directional display content, not
 controlled state, on either `Form` or `Section` — every row
