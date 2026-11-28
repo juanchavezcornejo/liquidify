@@ -455,6 +455,8 @@ describe("Section — glass seam, className & ref", () => {
     expect(ref.current).toBeInstanceOf(HTMLDivElement)
     expect(ref.current?.tagName).toBe("DIV")
     expect(ref.current).toHaveClass("lq-section")
+    expect(ref.current).not.toHaveAttribute("role")
+    expect(ref.current?.querySelector(".lq-section-card")).toBe(screen.getByRole("group", { name: "Profile" }))
   })
 
   it("supports a callback ref", () => {
@@ -472,7 +474,7 @@ describe("Section — glass seam, className & ref", () => {
     expect(node).toBeInstanceOf(HTMLDivElement)
   })
 
-  it("types the ref against the concrete role=group <div> element (charter §4)", () => {
+  it("types the ref against the outer wrapper <div> element (charter §4)", () => {
     expectTypeOf<SectionProps["ref"]>().toEqualTypeOf<Ref<HTMLDivElement> | undefined>()
   })
 })

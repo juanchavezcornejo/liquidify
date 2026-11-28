@@ -92,7 +92,8 @@ export type { LabelProps } from "../../shared/text-label"
  * Extends `ControlProps<HTMLDivElement>` (ADR-0023, charter §4) — a
  * plain presentational base, so no `material`/`perf`, no `tint`, and no
  * `size`: `Form` has no tint surface and is not sizable. `ref` targets the
- * rendered `role="group"` root `<div>`.
+ * outer `.lq-section` wrapper `<div>`, which contains the header, card and
+ * footer. The inner `.lq-section-card` owns `role="group"`.
  *
  * @remarks
  * No controlled triad (ADR-0015/0017): `Form` holds no value/state of its
