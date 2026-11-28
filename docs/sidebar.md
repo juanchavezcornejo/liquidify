@@ -54,5 +54,16 @@ collapse, or mitosis. Those belong to the adaptive layout. It also does not
 expose a tree/listbox role or multi-selection: links and disclosure buttons
 use normal Tab navigation and their native keyboard interactions.
 
-For component-only consumption, import from `@liquidify/react/sidebar`;
-that entry includes Sidebar's composed CSS dependencies.
+For component-only consumption, import Sidebar and its composed stylesheet
+explicitly. Load the token and glass styles before the component styles:
+
+```tsx
+import { Sidebar } from "@liquidify/react/sidebar"
+import "@liquidify/tokens/variables.css"
+import "@liquidify/glass/glass.css"
+import "@liquidify/react/sidebar/styles.css"
+```
+
+The scoped stylesheet includes Sidebar's Button, Icon and Text dependencies.
+Applications already loading `@liquidify/react/styles.css` can keep that
+aggregate stylesheet instead of adding the scoped stylesheet.

@@ -464,7 +464,7 @@ function SidebarRoot({
  * @example
  * ```tsx
  * <Sidebar aria-label="Library" defaultValue="all">
- *   <Sidebar.Section label="Library"><Sidebar.Item value="all">All items</Sidebar.Item></Sidebar.Section>
+ *   <Sidebar.Section label="Library"><Sidebar.Item aria-label="All items" value="all">All items</Sidebar.Item></Sidebar.Section>
  * </Sidebar>
  * ```
  */

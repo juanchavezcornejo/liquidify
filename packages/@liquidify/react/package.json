@@ -139,6 +139,7 @@
       "types": "./dist/entries/sidebar.d.ts",
       "import": "./dist/entries/sidebar.js"
     },
+    "./sidebar/styles.css": "./dist/entries/sidebar.css",
     "./banner": {
       "types": "./dist/entries/banner.d.ts",
       "import": "./dist/entries/banner.js"
