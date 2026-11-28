@@ -14,6 +14,30 @@ import pytest
 from scripts.checks.no_raw_css_units import _inline_style_is_exempt
 
 
+class TestStatusBarRuntimeGeometry:
+    owner = Path('packages/@liquidify/react/src/shared/status-bar.tsx')
+
+    def test_normalized_percentage_is_serializable_for_ssr(self):
+        assert _inline_style_is_exempt('style={{ "--lq-sb-fill-w": fillWidth } as CSSProperties}', self.owner)
+
+    @pytest.mark.parametrize('expression', [
+        'style={{ "--lq-sb-fill-w": value } as CSSProperties}',
+        'style={{ "--lq-sb-fill-w": getWidth() } as CSSProperties}',
+        'style={{ "--lq-sb-fill-w": fillWidth, width: fillWidth } as CSSProperties}',
+        'style={{ "--lq-sb-fill-w": fillWidth, "--lq-other": fillWidth } as CSSProperties}',
+        'style={{ "--lq-sb-fill-w": fillWidth } as CSSProperties} style={arbitrary}',
+    ])
+    def test_other_expressions_and_properties_are_rejected(self, expression):
+        assert not _inline_style_is_exempt(expression, self.owner)
+
+    @pytest.mark.parametrize('owner', [
+        'packages/@liquidify/react/src/components/button/button.tsx',
+        'xpackages/@liquidify/react/src/shared/status-bar.tsx',
+    ])
+    def test_other_sources_do_not_gain_an_exception(self, owner):
+        assert not _inline_style_is_exempt('style={{ "--lq-sb-fill-w": fillWidth } as CSSProperties}', Path(owner))
+
+
 class TestGaugeRuntimeGeometry:
     owner = Path('packages/@liquidify/react/src/components/gauge/gauge.tsx')
 

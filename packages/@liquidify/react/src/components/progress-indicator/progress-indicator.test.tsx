@@ -472,26 +472,25 @@ describe("ProgressIndicator — linear fill", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 13. Fill width — integration coverage for --lq-sb-fill-w on inner track
-//     (StatusBar sets the custom property on the .lq-track span via
-//     useLayoutEffect; ProgressIndicator owns the integration assertion)
+// 13. Fill width — integration coverage for --lq-sb-fill-w on the fill span
+//     (StatusBar sets the custom property on the fill span during rendering; ProgressIndicator owns the integration assertion)
 // ---------------------------------------------------------------------------
 describe("ProgressIndicator — fill width", () => {
-  it("sets --lq-sb-fill-w on the inner track when value is provided", () => {
+  it("sets --lq-sb-fill-w on the fill span when value is provided", () => {
     const { container } = render(<ProgressIndicator value={0.75} />)
-    const track = container.querySelector(".lq-track") as HTMLElement
+    const track = container.querySelector(".lq-progress-fill") as HTMLElement
     expect(track.style.getPropertyValue("--lq-sb-fill-w")).toBe("75%")
   })
 
-  it("value=0 → --lq-sb-fill-w='0%' on inner track", () => {
+  it("value=0 → --lq-sb-fill-w='0%' on the fill span", () => {
     const { container } = render(<ProgressIndicator value={0} />)
-    const track = container.querySelector(".lq-track") as HTMLElement
+    const track = container.querySelector(".lq-progress-fill") as HTMLElement
     expect(track.style.getPropertyValue("--lq-sb-fill-w")).toBe("0%")
   })
 
-  it("value=1 → --lq-sb-fill-w='100%' on inner track", () => {
+  it("value=1 → --lq-sb-fill-w='100%' on the fill span", () => {
     const { container } = render(<ProgressIndicator value={1} />)
-    const track = container.querySelector(".lq-track") as HTMLElement
+    const track = container.querySelector(".lq-progress-fill") as HTMLElement
     expect(track.style.getPropertyValue("--lq-sb-fill-w")).toBe("100%")
   })
 })
@@ -524,7 +523,7 @@ describe("ProgressIndicator — value transitions (no stale ARIA frame)", () => 
 
 // ---------------------------------------------------------------------------
 // 15. Lifecycle — StrictMode double-invoke and unmount safety (StatusBar's
-//     useLayoutEffect + setProperty must dispose cleanly; the spinner is pure
+//     React-owned fill geometry updates without effects; the spinner is pure
 //     CSS with no effect to leak).
 // ---------------------------------------------------------------------------
 describe("ProgressIndicator — lifecycle", () => {
@@ -551,7 +550,7 @@ describe("ProgressIndicator — lifecycle", () => {
 
 // ---------------------------------------------------------------------------
 // 16. SSR smoke — renderToString must not throw; fill width is simply unset
-//     server-side (StatusBar's useLayoutEffect is client-only).
+//     server-side, including its initial determinate fill geometry.
 // ---------------------------------------------------------------------------
 describe("ProgressIndicator — SSR", () => {
   it("renderToString does not throw and emits role='progressbar'", () => {

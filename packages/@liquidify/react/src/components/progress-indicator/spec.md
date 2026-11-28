@@ -72,11 +72,11 @@ flex layout (ADR-0028).
 Inside the shared `<div role="progressbar">` root: a track (`.lq-progress-track`
 → shared `StatusBar`/`Track` primitive) containing a **rail** (`.lq-progress-rail`,
 the neutral groove) and a **fill** (`.lq-progress-fill`, the tinted bar) whose
-width is driven by the `--lq-sb-fill-w` custom property (written by `StatusBar`
-via `useLayoutEffect` + `setProperty` — ADR-0003 carve-out). Neither is a glass
-surface. When `value` is omitted the linear bar is indeterminate (no fill
-width driven, `aria-valuenow` absent); when `value` is a finite number the bar
-is determinate.
+width is driven by `--lq-sb-fill-w`, serialized by `StatusBar` on the fill span
+during rendering (ADR-0003 runtime-geometry exception). Server output therefore
+shows the supplied fraction before hydration. Undefined/nonfinite values omit
+that property and use a clipped quarter-width segment sweeping from the leading
+to trailing edge; `aria-valuenow` is absent. A finite value is determinate.
 
 The optional `children` slot renders as a sibling to the bar through the `Text`
 primitive; over the linear bar it steps up to `color="primary"` for full-contrast
@@ -116,7 +116,7 @@ ARIA and the eyes disagree). For a determinate readout use `variant="linear"`
 
 Indeterminate vs determinate, scoped to the resolved `variant`:
 - `variant="circular"` → always indeterminate, unconditionally.
-- `variant="linear"` and `value === undefined` → indeterminate (no fill, bar shimmers).
+- `variant="linear"` and undefined/nonfinite `value` → indeterminate (a moving quarter-width segment, no completion fraction).
 - `variant="linear"` and `value ∈ [0, 1]` → determinate (fill encodes the fraction).
 
 Out-of-range `value` is clamped to `[0, 1]` silently (linear only).
@@ -134,7 +134,7 @@ Out-of-range `value` is clamped to `[0, 1]` silently (linear only).
 | `ProgressView("Loading")` / `{ Text("…") }` | `children?: ReactNode` | Title or current-value text slot; circular inline + linear trailing collapse to one `children` slot. A string/number renders through the `Text` primitive (`variant="body"`, `color="secondary"` circular / `"primary"` linear); a label *element* passes through unwrapped (ADR-0028). |
 | `.font(_:)` / `.foregroundStyle(_:)` on the label | `labelProps` (`Pick<TextProps, …>`) | Per-instance typography override forwarded to the internal `Text` (token-backed axes only; ADR-0028). Spread last, so an explicit value wins over the computed default. Applies only to string/number `children`. |
 | `.controlSize(.small/.regular/.large)` | `size?: Extract<Size, "small" \| "regular" \| "large">` | Applies to the circular spinner only; demo uses only these three sizes (ADR-0023, ADR-0018). |
-| `.tint(_:)` | `tint?: LiquidColor` | 13 system colours (ADR-0024); colours the determinate fill and the spinner arc. |
+| `.tint(_:)` | `tint?: LiquidColor` | 13 system colours (ADR-0024); colours the linear fill and its indeterminate segment; circular spinners remain neutral. |
 | (no `.disabled`) | — | Not demonstrated; progress is a status display, not an input. |
 
 ## States
@@ -150,7 +150,7 @@ numeric `value` — see § Variants.
 
 | State / mode       | Condition                                    | Behaviour                                                             |
 |--------------------|-----------------------------------------------|-----------------------------------------------------------------------|
-| `indeterminate`    | `variant="circular"`, OR `variant="linear"` with `value === undefined` | Spinner rotates continuously (circular) / bar shimmers (linear); `aria-valuenow` absent; `data-state="indeterminate"`. |
+| `indeterminate`    | `variant="circular"`, OR `variant="linear"` with `value === undefined` | Spinner rotates continuously (circular) / quarter-width segment sweeps across the bar (linear); `aria-valuenow` absent; `data-state="indeterminate"`. |
 | `determinate`      | `variant="linear"` with `value ∈ [0, 1]`       | Fill encodes fraction; `aria-valuenow` set; `data-state="determinate"`. |
 | `complete`         | `variant="linear"` with `value === 1` (clamped)| Fill is full-width; `aria-valuenow="100"` (scaled). Visually identical to determinate — no distinct treatment in v1. |
 
@@ -225,8 +225,9 @@ hover, drag, or keyboard activation does anything. There is no controlled triad
   collapsed with `animation: none` + `transform: none` so it rests at its authored
   0° pose — **not** `animation-play-state: paused`, which froze it mid-rotation at
   whatever random angle the media query fired (A10); the static spoke-opacity ramp
-  still reads as "working". The fill-width transition duration drops to `0s` for
-  instant updates. Both are pure CSS; no component JS change.
+  still reads as "working". The linear indeterminate segment remains visible and stationary at the track
+  midpoint. The fill-width transition is removed for instant determinate updates.
+  These preference adaptations use CSS.
 - **Out-of-range clamping** — `value < 0` is treated as `0`; `value > 1` is
   treated as `1`. Clamping is silent (no warning in production).
 
@@ -383,6 +384,23 @@ coverage is a v0.1 follow-up (LQ-tbd).
    Playwright `reducedMotion` emulation option.
 8. `aria-valuenow` is absent when `value` is `undefined` and present (scaled
    0–100) when `value` is set — verified by a unit test.
+
+
+### Regression behavior
+
+- Ordinary and rich labels are bounded by the available inline size and wrap by
+  default; explicit `labelProps.wrap` remains authoritative. The track retains
+  its token width when space permits and shrinks in narrower containers.
+- Linear indeterminate motion travels from leading to trailing, reversing in RTL.
+  Reduced motion retains a centered 25% segment without implying a completion
+  fraction. Undefined, NaN and either infinity share the unknown-duration state.
+- The internal `--lq-sb-fill-w` property moves from the Track wrapper to its
+  decorative fill span. Existing clamping, rounding and finite-to-unknown cleanup
+  remain covered, with added server-render and delayed-hydration checks. Tests
+  tied to the old internal property location migrate to the fill span; no public
+  prop/type changes or generic style seam are introduced. Slider still omits
+  `value` and retains its engine-owned `--lq-lens-x` geometry and Track ref.
+- Tint affects the linear fill only; circular tint remains deliberately deferred.
 
 ## Out of scope
 

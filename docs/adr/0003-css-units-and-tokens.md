@@ -56,6 +56,16 @@ value before hydration. The exception permits no other key, expression, file,
 or public `style` prop. Typography, dimensions, colors and motion remain
 token-based; `no_raw_css_units` tests this exact seam.
 
+**StatusBar initial-fill exception.** In
+`packages/@liquidify/react/src/shared/status-bar.tsx` only,
+`style={{ "--lq-sb-fill-w": fillWidth } as CSSProperties}` serializes the
+finite, clamped, rounded percentage on the decorative fill span for SSR.
+`fillWidth` is undefined for absent/nonfinite input, so Slider's engine-driven
+track and unknown progress states receive no value override. The exception
+permits no other key, expression, file, or public `style` prop. The
+`no_raw_css_units` checker tests this exact seam; all design values remain
+token-based.
+
 **Allow-list of paths** where raw values are permitted regardless:
 
 - `packages/@liquidify/tokens/src/raw/**` — the source.

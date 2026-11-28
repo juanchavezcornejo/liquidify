@@ -320,6 +320,15 @@ def _zero_fallback_spans(line: str) -> list[tuple[int, int]]:
 
 def _inline_style_is_exempt(line: str, fpath: Path | None = None) -> bool:
     """F-1 — ADR-0003 carve-out for ``style={{ '--lq-*': 'var(--lq-*)' }}``."""
+    # StatusBar's normalized finite percentage is runtime geometry. Serialize
+    # only this exact expression on its fill span so SSR needs no layout effect.
+    if '--lq-sb-fill-w' in line and INLINE_STYLE_RE.search(line):
+        owner = Path('packages/@liquidify/react/src/shared/status-bar.tsx')
+        return bool(
+            fpath is not None and fpath.parts[-len(owner.parts):] == owner.parts
+            and len(list(INLINE_STYLE_RE.finditer(line))) == 1
+            and re.search(r'''style\s*=\s*\{\{\s*["']--lq-sb-fill-w["']\s*:\s*fillWidth\s*\}\s+as\s+CSSProperties\s*\}''', line)
+        )
     # Gauge's sanitized [0,1] fraction is runtime geometry, not a design value.
     # Keep this SSR seam exact: one property, one expression, one owning file.
     if '--lq-gauge-fraction' in line and INLINE_STYLE_RE.search(line):

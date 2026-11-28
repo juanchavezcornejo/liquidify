@@ -4,14 +4,14 @@
  * StatusBar is the shared pill rail both ProgressIndicator (linear bar) and
  * Slider render — a pill groove + a tinted fill, optionally wrapping a Thumb.
  * When a `value` (0…1) is provided, the component writes `--lq-sb-fill-w` as a
- * CSS custom property on itself via useEffect + setProperty, so the fill span
- * can read the percentage by CSS cascade. When value is omitted, fill is
+ * CSS custom property on the fill span during rendering, so the first paint
+ * already reflects progress. When value is omitted, fill is
  * externally driven (engine's `--lq-lens-x` for Slider).
  *
  * Coverage target (ADR-0002): 100% line.
  *
  * Mutation probe (ADR-0002): remove the `clamp` call (pass `value` raw to
- * setProperty without clamping) — the "value \> 1 is clamped to 100%" test goes red.
+ * the fill style without clamping) — the "value \> 1 is clamped to 100%" test goes red.
  */
 
 /// <reference types="@testing-library/jest-dom" />
@@ -97,57 +97,57 @@ describe("StatusBar — className composition", () => {
 // 3. Fill width CSS custom property (migrated from ProgressIndicator tests)
 // ---------------------------------------------------------------------------
 describe("StatusBar — fill width custom property", () => {
-  it("sets --lq-sb-fill-w on the wrapper when value is provided", () => {
+  it("sets --lq-sb-fill-w on the fill span when value is provided", () => {
     const { container } = render(<StatusBar value={0.75} />)
-    const el = container.querySelector(".lq-track") as HTMLElement
+    const el = container.querySelector(".lq-track-fill") as HTMLElement
     expect(el.style.getPropertyValue("--lq-sb-fill-w")).toBe("75%")
   })
 
   it("value=0 → --lq-sb-fill-w='0%'", () => {
     const { container } = render(<StatusBar value={0} />)
-    const el = container.querySelector(".lq-track") as HTMLElement
+    const el = container.querySelector(".lq-track-fill") as HTMLElement
     expect(el.style.getPropertyValue("--lq-sb-fill-w")).toBe("0%")
   })
 
   it("value=1 → --lq-sb-fill-w='100%'", () => {
     const { container } = render(<StatusBar value={1} />)
-    const el = container.querySelector(".lq-track") as HTMLElement
+    const el = container.querySelector(".lq-track-fill") as HTMLElement
     expect(el.style.getPropertyValue("--lq-sb-fill-w")).toBe("100%")
   })
 
   it("value < 0 is clamped to 0% (mutation probe target)", () => {
     const { container } = render(<StatusBar value={-0.5} />)
-    const el = container.querySelector(".lq-track") as HTMLElement
+    const el = container.querySelector(".lq-track-fill") as HTMLElement
     expect(el.style.getPropertyValue("--lq-sb-fill-w")).toBe("0%")
   })
 
   it("does not write --lq-sb-fill-w when value is NaN (A9)", () => {
     const { container } = render(<StatusBar value={Number.NaN} />)
-    const el = container.querySelector(".lq-track") as HTMLElement
+    const el = container.querySelector(".lq-track-fill") as HTMLElement
     expect(el.style.getPropertyValue("--lq-sb-fill-w")).toBe("")
   })
 
   it("does not write --lq-sb-fill-w for Infinity (A9)", () => {
     const { container } = render(<StatusBar value={Number.POSITIVE_INFINITY} />)
-    const el = container.querySelector(".lq-track") as HTMLElement
+    const el = container.querySelector(".lq-track-fill") as HTMLElement
     expect(el.style.getPropertyValue("--lq-sb-fill-w")).toBe("")
   })
 
   it("value > 1 is clamped to 100%", () => {
     const { container } = render(<StatusBar value={1.5} />)
-    const el = container.querySelector(".lq-track") as HTMLElement
+    const el = container.querySelector(".lq-track-fill") as HTMLElement
     expect(el.style.getPropertyValue("--lq-sb-fill-w")).toBe("100%")
   })
 
   it("--lq-sb-fill-w is absent when value is omitted", () => {
     const { container } = render(<StatusBar />)
-    const el = container.querySelector(".lq-track") as HTMLElement
+    const el = container.querySelector(".lq-track-fill") as HTMLElement
     expect(el.style.getPropertyValue("--lq-sb-fill-w")).toBe("")
   })
 
   it("removes --lq-sb-fill-w when value transitions from number to undefined", () => {
     const { container, rerender } = render(<StatusBar value={0.5} />)
-    const el = container.querySelector(".lq-track") as HTMLElement
+    const el = container.querySelector(".lq-track-fill") as HTMLElement
     expect(el.style.getPropertyValue("--lq-sb-fill-w")).toBe("50%")
     rerender(<StatusBar />)
     expect(el.style.getPropertyValue("--lq-sb-fill-w")).toBe("")
