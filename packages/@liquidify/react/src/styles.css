@@ -10513,6 +10513,12 @@ label.lq-list-control {
   min-block-size: 0;
   block-size: 100%;
 }
+.lq-navigation-stack[hidden]:not([hidden="until-found" i]) {
+  display: none;
+}
+.lq-navigation-stack:dir(rtl) > .lq-navigation-stack-header > .lq-navigation-stack-back .lq-icon {
+  transform: scaleX(-1);
+}
 .lq-navigation-stack-header {
   display: flex;
   align-items: center;
@@ -10536,6 +10542,10 @@ label.lq-list-control {
     opacity var(--lq-duration-standard) ease,
     visibility var(--lq-duration-standard);
 }
+/* Incoming screens must be focusable immediately; outgoing visibility still animates. */
+.lq-navigation-stack-screen[data-position="current"] {
+  transition-property: transform, opacity;
+}
 .lq-navigation-stack-screen[data-position="previous"] {
   transform: translateX(-30%);
   opacity: 0;
@@ -10546,10 +10556,19 @@ label.lq-list-control {
   opacity: 0;
   visibility: hidden;
 }
+.lq-navigation-stack:dir(rtl) > .lq-navigation-stack-screens > .lq-navigation-stack-screen[data-position="previous"] {
+  transform: translateX(30%);
+}
+.lq-navigation-stack:dir(rtl) > .lq-navigation-stack-screens > .lq-navigation-stack-screen[data-position="next"] {
+  transform: translateX(-100%);
+}
 @starting-style {
   .lq-navigation-stack-screen[data-position="current"] {
     transform: translateX(100%);
     opacity: 0;
+  }
+  .lq-navigation-stack:dir(rtl) > .lq-navigation-stack-screens > .lq-navigation-stack-screen[data-position="current"] {
+    transform: translateX(-100%);
   }
 }
 @media (prefers-reduced-motion: reduce) {

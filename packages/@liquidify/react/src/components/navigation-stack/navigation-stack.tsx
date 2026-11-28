@@ -99,10 +99,11 @@ export function NavigationStack<T>({
     setHistory({ path, entries, nextId })
   }
   const depth = path.length
-  const [element, setElementRef] = useForwardedRef<HTMLDivElement>(ref)
+  const [, setElementRef] = useForwardedRef<HTMLDivElement>(ref)
+  const screens = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (history.entries.length <= path.length) return
-    const outgoing = element.current?.querySelector<HTMLElement>('[data-position="next"]')
+    const outgoing = screens.current?.querySelector<HTMLElement>(':scope > [data-position="next"]')
     const durations = outgoing ? getComputedStyle(outgoing).transitionDuration.split(",") : []
     const duration = Math.max(
       0,
@@ -116,7 +117,7 @@ export function NavigationStack<T>({
       duration,
     )
     return () => clearTimeout(timer)
-  }, [path, history.entries.length, element])
+  }, [path, history.entries.length])
   const previous = useRef({ depth, key: depth ? getDestinationKey(path[depth - 1] as T) : null })
   const returnFocus = useRef<(HTMLElement | null)[]>([])
   const invokingControl = useRef<HTMLElement | null>(null)
@@ -127,25 +128,30 @@ export function NavigationStack<T>({
     )
     const screen = control?.closest(".lq-navigation-stack-screen")
     invokingControl.current =
-      control && screen?.getAttribute("data-position") === "current" && element.current?.contains(screen)
+      control && screen?.getAttribute("data-position") === "current" && screen.parentElement === screens.current
         ? control
         : null
   }
   const currentKey = depth ? getDestinationKey(path[depth - 1] as T) : null
   useLayoutEffect(() => {
-    const screen = element.current?.querySelector<HTMLElement>('[data-position="current"]')
+    const screen = screens.current?.querySelector<HTMLElement>(':scope > [data-position="current"]')
     if (depth < previous.current.depth) {
       const target = returnFocus.current[depth]
       if (target?.isConnected && !target.closest("[inert]")) target.focus()
       else screen?.focus()
     } else if (depth > previous.current.depth || currentKey !== previous.current.key) {
-      const heading = screen?.querySelector<HTMLElement>(
-        "h1[tabindex], h2[tabindex], h3[tabindex], h4[tabindex], h5[tabindex], h6[tabindex]",
+      const heading = Array.from(
+        screen?.querySelectorAll<HTMLElement>(
+          "h1[tabindex], h2[tabindex], h3[tabindex], h4[tabindex], h5[tabindex], h6[tabindex]",
+        ) ?? [],
+      ).find(
+        (candidate) =>
+          candidate.closest(".lq-navigation-stack-screen") === screen && !candidate.closest("[inert], [hidden]"),
       )
       ;(heading ?? screen)?.focus()
     }
     previous.current = { depth, key: currentKey }
-  }, [depth, currentKey, element])
+  }, [depth, currentKey])
   const navigation: NavigationStackController<T> = {
     depth,
     path,
@@ -184,6 +190,7 @@ export function NavigationStack<T>({
         {depth > 0 &&
           (backButton === undefined ? (
             <Button
+              className="lq-navigation-stack-back"
               aria-label={backLabel}
               variant="glass"
               leadingIcon={<Icon name="chevron-left" />}
@@ -198,7 +205,7 @@ export function NavigationStack<T>({
           ))}
         {typeof header === "function" ? header(navigation) : header}
       </div>
-      <div className="lq-navigation-stack-screens">
+      <div ref={screens} className="lq-navigation-stack-screens">
         <div
           className="lq-navigation-stack-screen"
           tabIndex={-1}

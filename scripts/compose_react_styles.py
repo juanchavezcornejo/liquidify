@@ -117,10 +117,10 @@ SECTIONS: list[tuple[int, str]] = [
     (10141, "table"),
     (10406, "code-block"),
     (10509, "navigation-stack"),
-    (10561, "navigation-split-view"),
-    (10607, "code-block"),
-    (10611, "table"),
-    (10615, "navigation-split-view"),
+    (10580, "navigation-split-view"),
+    (10626, "code-block"),
+    (10630, "table"),
+    (10634, "navigation-split-view"),
 ]
 
 # Components that reuse another component's selectors as descendants (genuine
