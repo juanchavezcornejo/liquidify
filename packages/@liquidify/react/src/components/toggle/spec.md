@@ -202,6 +202,10 @@ cross-variant consistency.
   emit nothing (the shared no-op policy, `useControllableState`). Switching
   between controlled and uncontrolled mode across renders is unsupported
   and warns in dev (naming `Toggle.checked`).
+- **Resolved visual state:** the resting switch thumb follows the resolved
+  boolean, including when a controlled parent rejects a click/drag request.
+  Pending flip movement reads the latest committed value, so a parent update
+  during the delay cannot be overwritten by an older requested destination.
 - **`checkbox` tri-state (controlled display overlay):** `indeterminate`
   drives `aria-checked="mixed"` + the dash glyph while `checked`/`onChange`
   stay boolean (mirrors AppKit `allowsMixedState` sitting atop the button; §8
@@ -218,12 +222,18 @@ cross-variant consistency.
   washes in/out and the glyph fades/scales — **no lens, no slide** (see
   Motion). No drag gesture (there is no thumb to drag; drag/lens plumbing is
   `switch`-only).
-- **Drag** → `onPointerDown` captures the pointer + `grab()`; past a ~4px
+- **Drag (`switch` only, primary pointer button)** → `onPointerDown` captures the pointer + `grab()`; past a ~4px
   deadzone `onPointerMove` calls `moveTo(center, { follow: true })` so the
   lens tracks the finger; `onPointerUp` settles past `CENTER_MID` (threshold
   crossing) synchronously, or — for a non-move (a plain tap) — commits
   nothing itself and defers to the trailing click event (see the `onClick`
-  escape hatch below).
+  escape hatch below). Secondary/middle mouse buttons acquire no gesture
+  ownership. `checkbox` and `button` use native click activation even when the
+  pointer moves within the control before release; their clicks remain cancellable.
+- **Checkbox reflow:** the indicator remains fixed while its trailing label
+  shrinks and wraps within the available inline size, including narrow flex/grid
+  layouts, RTL and enlarged browser text. Explicit caller typography overrides
+  retain their declared behavior.
 - **Keyboard:** `switch`/`button` — `Space` / `Enter` flip via the same
   sequence; `Tab` focuses; arrows do nothing. `checkbox` — `Space` toggles per
   the APG checkbox pattern; whether `Enter` also toggles (Toggle's

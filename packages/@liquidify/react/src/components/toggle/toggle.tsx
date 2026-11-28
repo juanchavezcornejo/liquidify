@@ -45,7 +45,6 @@ import {
   type ReactElement,
   type ReactNode,
   type Ref,
-  useCallback,
   useEffect,
   useRef,
 } from "react"
@@ -53,8 +52,9 @@ import type { LiquidTintValue, SizedControlProps, TintableControlProps } from ".
 import { useForwardedRef } from "../../shared/merge-refs"
 import type { LabelProps } from "../../shared/text-label"
 import { ToggleContent } from "../../shared/toggle-content"
-import { toggleThumbCenter, toggleThumbFraction } from "../../shared/toggle-geometry"
+import { toggleThumbFraction } from "../../shared/toggle-geometry"
 import { useControllableState } from "../../shared/use-controllable-state"
+import { useToggleThumbGeometry } from "../../shared/use-toggle-thumb-geometry"
 import type { Size } from "../../sizing"
 
 export type {
@@ -228,7 +228,7 @@ export interface ToggleProps
    * A plain pointer tap defers its commit to this click event (rather than
    * committing in the pointer handlers), and `Enter` routes through a single
    * dispatched click, so cancellation is uniform across the pointer and
-   * keyboard (`Space` / `Enter`) paths. A drag settle (past the midpoint) is
+   * keyboard (`Space` / `Enter`) paths. A switch drag settle (past the midpoint) is
    * the one exception: it commits synchronously in `onPointerUp`, so its
    * trailing click is swallowed rather than re-evaluated — documented as NOT
    * click-cancellable. Either way `onClick` still fires exactly once per
@@ -290,6 +290,7 @@ export const Toggle = ({
 
   const [trackRef, setRef] = useForwardedRef<HTMLButtonElement>(forwardedRef)
   const thumbRef = useRef<HTMLDivElement>(null)
+  const { resolvedOn, thumbCenterPx } = useToggleThumbGeometry(on, trackRef, thumbRef)
   const seeded = useRef(false)
   // Guards against a double-flip: a pointer gesture sets this so the trailing
   // synthesised click is swallowed (A8).
@@ -324,11 +325,6 @@ export const Toggle = ({
     props: { className: glassClassName, ...glassAttrs },
   } = useGlass({ className, material: "clear", perf: "high" })
 
-  const thumbCenterPx = useCallback(
-    (fraction: number) => toggleThumbCenter(trackRef.current, thumbRef.current, fraction),
-    [trackRef],
-  )
-
   // Re-key on `on`: seed immediately on first paint, then glide on every later
   // change — controlled OR uncontrolled — so a parent-driven flip repositions the
   // glass thumb instead of freezing at the mount position (A2). `seeded` only
@@ -347,7 +343,8 @@ export const Toggle = ({
     lens?.grab()
     window.clearTimeout(flipTimer.current)
     flipTimer.current = window.setTimeout(() => {
-      lens?.moveTo(thumbCenterPx(next ? CENTER_ON : CENTER_OFF))
+      // Read the committed value: a parent can reject or supersede this request.
+      lens?.moveTo(thumbCenterPx(resolvedOn.current ? CENTER_ON : CENTER_OFF))
       lens?.release()
     }, FLIP_SLIDE_DELAY_MS)
   }
@@ -362,7 +359,8 @@ export const Toggle = ({
   // no-op and emits no onChange (§7).
   const settle = (next: boolean): void => {
     setOn(next)
-    lens?.moveTo(thumbCenterPx(next ? CENTER_ON : CENTER_OFF))
+    const destination = checked === undefined ? next : resolvedOn.current
+    lens?.moveTo(thumbCenterPx(destination ? CENTER_ON : CENTER_OFF))
     lens?.release()
   }
 
@@ -501,7 +499,7 @@ export const Toggle = ({
         // A second pointer landing mid-gesture (multi-touch) must not re-grab
         // the lens or reset the drag (F19) — the first pointer keeps
         // ownership until its gesture resolves.
-        if (disabled || drag.current.active) return
+        if (disabled || variant !== "switch" || e.button !== 0 || drag.current.active) return
         cancelledPointers.current.delete(e.pointerId)
         e.currentTarget.setPointerCapture(e.pointerId)
         const startFraction = thumbFraction(e.clientX)
@@ -516,7 +514,7 @@ export const Toggle = ({
       }}
       onPointerMove={(e: PointerEvent<HTMLButtonElement>) => {
         const d = drag.current
-        if (disabled || !d.active || d.pointerId !== e.pointerId) return
+        if (disabled || variant !== "switch" || !d.active || d.pointerId !== e.pointerId) return
         const fraction = thumbFraction(e.clientX)
         if (!d.moved && Math.abs(fraction - d.startFraction) < DRAG_DEADZONE) return
         d.moved = true
@@ -525,7 +523,7 @@ export const Toggle = ({
       }}
       onPointerUp={(e) => {
         const d = drag.current
-        if (disabled || !d.active || d.pointerId !== e.pointerId) return
+        if (disabled || variant !== "switch" || !d.active || d.pointerId !== e.pointerId) return
         d.active = false
         if (d.moved) {
           // A drag settle commits synchronously here — documented as NOT
