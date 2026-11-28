@@ -5,6 +5,7 @@ import { useState } from "react"
 import { Block, Caption, Grid, Row, Stack, StoryBlock } from "../../story-kit"
 import { Button } from "../button/button"
 import { Text } from "../text/text"
+import { TextField } from "../text-field/text-field"
 import { Popover } from "./popover"
 
 /**
@@ -33,6 +34,53 @@ const LivePopover = (): React.ReactElement => {
       </Popover>
       <Caption>{open ? "open" : "closed"}</Caption>
     </Stack>
+  )
+}
+
+const EditableDraftPopover = (): React.ReactElement => {
+  const [open, setOpen] = useState(false)
+  const [saved, setSaved] = useState("Project notes")
+  const [draft, setDraft] = useState(saved)
+  return (
+    <StoryBlock
+      title="Controlled"
+      details="Keep draft state above Popover: outside clicks, focus loss and Escape close it without discarding work. Save commits; Cancel restores the saved title."
+    >
+      <Stack>
+        <Button aria-label="Continue outside editor">Continue outside editor</Button>
+        <Popover
+          trigger={<Button aria-label="Edit title">Edit title</Button>}
+          open={open}
+          onOpenChange={setOpen}
+          aria-label="Edit document title"
+        >
+          <Stack>
+            <TextField aria-label="Document title" value={draft} onChange={setDraft} />
+            <Row>
+              <Button
+                aria-label="Save title"
+                onClick={() => {
+                  setSaved(draft)
+                  setOpen(false)
+                }}
+              >
+                Save title
+              </Button>
+              <Button
+                aria-label="Cancel editing"
+                onClick={() => {
+                  setDraft(saved)
+                  setOpen(false)
+                }}
+              >
+                Cancel editing
+              </Button>
+            </Row>
+          </Stack>
+        </Popover>
+        <Caption>Saved title: {saved}</Caption>
+      </Stack>
+    </StoryBlock>
   )
 }
 
@@ -170,3 +218,5 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
+
+export const EditableDraft: Story = { render: () => <EditableDraftPopover /> }

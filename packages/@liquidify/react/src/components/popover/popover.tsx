@@ -36,6 +36,13 @@
  * the dev mode-switch warning (naming `Popover.open`) come for free; it is NOT a
  * value-bearing axis.
  *
+ * Closing eventually unmounts the body after any exit animation. Keep editable
+ * draft state above Popover when work must survive dismissal and reopening;
+ * child-local state and uncontrolled input values reset when remounted. Outside
+ * taps, focus loss and ordinary Escape only change presentation. Applications
+ * choose when Save commits a draft and when an explicit Cancel discards it.
+ * Composing Escape remains available to the input method and does not dismiss.
+ *
  * @example
  * ```tsx
  * <Popover trigger={<Button>Details</Button>}>

@@ -728,10 +728,11 @@ const PopupContent = ({
     const panelEl = panelRef.current
     if (panelEl === null) return
     if (panelEl.contains(document.activeElement)) return
-    const first = panelEl.querySelector<HTMLElement>(
-      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-    )
-    ;(first ?? panelEl).focus()
+    for (const candidate of focusableWithin(panelEl)) {
+      candidate.focus()
+      if (panelEl.contains(document.activeElement)) return
+    }
+    panelEl.focus()
   }, [isOpen, isClient, focusOnOpen, panelRef])
 
   // Nothing to render while closed, or during a server render (no portal there).
