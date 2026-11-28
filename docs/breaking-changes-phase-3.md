@@ -434,6 +434,15 @@ Charter: `docs/api-conventions.md`; audit: `docs/audit-2026-07-unified.md` §7 (
 | 1 | Public `ref` narrowed to the concrete root element (charter §4 rules 1/2/4; §4 applicability row: Divider → `Ref<HTMLDivElement>` → `role="separator"` root) | `DividerProps extends ControlProps` ⇒ inherited `ref?: Ref<HTMLElement>` | `DividerProps extends ControlProps<HTMLDivElement>` ⇒ `ref?: Ref<HTMLDivElement>` | Type-level breaking (no runtime change) | Source-compatible for consumers who left the ref inferred or used `useRef<HTMLDivElement>(null)`; breaks consumers who bound `RefObject<HTMLElement>` / `createRef<HTMLElement>()` (invariant `current` ⇒ not assignable to `Ref<HTMLDivElement>`) | Retype the ref holder to `HTMLDivElement` (`useRef<HTMLDivElement>(null)` / `createRef<HTMLDivElement>()`) |
 
 
+## Menu command callbacks and focus (2026-11-28)
+
+`MenuItem.onSelect()` becomes `MenuItem.onClick(event: React.MouseEvent<HTMLDivElement>)` without an alias. Migrate command objects, including nested section/submenu items. Pointer, Enter and Space share the same click event; `event.preventDefault()` keeps the menu open. Thrown callbacks do not dismiss and returned promises are not awaited.
+
+After an accepted action close, unclaimed focus returns to the connected enabled trigger. A callback that moves focus into an editor or opens a dialog retains that focus. Tab and Shift+Tab leave relative to the trigger, respecting any enclosing modal. Controlled callers still own whether a close request is accepted.
+
+New event/cancellation and focus regressions replace the obsolete zero-argument callback contract; existing once-per-activation and disabled assertions remain.
+
+
 ## ExpandableBarRegion audit remediation
 
 `ExpandableBarRegion` now rejects the accidentally inherited `style` prop and filters it for JavaScript callers. Move overrides to a `className` and token-backed stylesheet. Native root attributes, events and refs remain supported.
@@ -443,12 +452,3 @@ Changing `side` preserves keyed child controls and drafts. `onCloseAutoFocus` no
 The motion package adds optional `GlassMorphItem.restoreFocus` (default true). Composing owners can suppress automatic recovery for a controlled handoff; existing motion consumers keep the default behavior.
 
 The component's documentation JSON alias now resolves to its template bundle (schema version 4). JSON consumers should inspect the declared format and schema version. Website route registration and editorial approval remain separate.
-
-
-## Menu command callbacks and focus (2026-11-28)
-
-`MenuItem.onSelect()` becomes `MenuItem.onClick(event: React.MouseEvent<HTMLDivElement>)` without an alias. Migrate command objects, including nested section/submenu items. Pointer, Enter and Space share the same click event; `event.preventDefault()` keeps the menu open. Thrown callbacks do not dismiss and returned promises are not awaited.
-
-After an accepted action close, unclaimed focus returns to the connected enabled trigger. A callback that moves focus into an editor or opens a dialog retains that focus. Tab and Shift+Tab leave relative to the trigger, respecting any enclosing modal. Controlled callers still own whether a close request is accepted.
-
-New event/cancellation and focus regressions replace the obsolete zero-argument callback contract; existing once-per-activation and disabled assertions remain.

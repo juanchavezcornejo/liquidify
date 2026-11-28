@@ -7,6 +7,7 @@ import { Menu } from "../components/menu/menu"
 // Mutation-Probe: drop event.defaultPrevented from Menu's command handler; cancelled commands close.
 describe("Menu command event and focus regressions", () => {
   it.each(["click", "Enter", " "])("delivers one actual row click from %s and restores its trigger", async (key) => {
+    // Snapshot currentTarget during dispatch; React clears it after the callback returns.
     const calls: unknown[] = []
     render(
       <Menu
