@@ -1,0 +1,7 @@
+[data-doc-example] { box-sizing: border-box; inline-size: 100%; max-inline-size: 100%; padding: 1rem; }
+.gauge-example-stack { display: grid; gap: 1rem; min-inline-size: 0; }
+.gauge-example-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; }
+.gauge-example-grid > section { min-inline-size: 0; }
+.gauge-example-grid p { margin-block: .5rem; }
+.gauge-example-stack input[type="range"] { inline-size: 100%; }
+.gauge-example-scope { max-inline-size: 24rem; margin-inline: auto; }

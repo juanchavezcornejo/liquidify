@@ -36,7 +36,7 @@ tokens. Style Dictionary transforms convert from HIG-pt source values to
 | `pt` | ✗ | Source only; never emitted to component code |
 | `em` | ✗ | Banned — inheritance is hard to reason about |
 | Raw colors (`#hex`, `rgb()`, `hsl()`, `oklch()`) | ✗ | Tokens only |
-| Inline `style={{ ... }}` | ✗ | Token-reference custom properties; the narrowly scoped normalized ColorPicker runtime-color exception below |
+| Inline `style={{ ... }}` | ✗ | Token-reference custom properties; the narrowly scoped runtime-data exceptions below |
 
 **ColorPicker selected-color exception.** In
 `packages/@liquidify/react/src/components/color-picker/color-picker.tsx` only,
@@ -46,6 +46,15 @@ hex normalization and opacity policy, so arbitrary CSS never reaches this seam.
 This is runtime input data, not a stylesheet color. No other key, expression,
 source file or public `style` prop is allowed; `no_raw_css_units` tests the narrow
 exception. Token-based geometry, theme colors and all other style rules remain.
+
+**Gauge initial-geometry exception.** In
+`packages/@liquidify/react/src/components/gauge/gauge.tsx` only,
+`style={{ "--lq-gauge-fraction": fraction } as CSSProperties}` serializes the
+finite, normalized `[0,1]` value fraction for SSR. All four graphics consume
+this one inherited input, so the initial server display agrees with its ARIA
+value before hydration. The exception permits no other key, expression, file,
+or public `style` prop. Typography, dimensions, colors and motion remain
+token-based; `no_raw_css_units` tests this exact seam.
 
 **Allow-list of paths** where raw values are permitted regardless:
 

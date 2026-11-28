@@ -6119,11 +6119,11 @@
 /*   accessoryCircular         — hidden label + .lq-gauge-arc(-track/-tick) */
 /*                                + .lq-gauge-arc-current/-min/-max          */
 /*                                                                          */
-/* The ONE value-driven geometry input, --lq-gauge-fraction, is written on  */
-/* the root by gauge.tsx via useLayoutEffect + setProperty (ADR-0003        */
-/* carve-out — never a banned inline style={{}} literal) and consumed by    */
-/* EVERY descendant through plain CSS custom-property inheritance — a       */
-/* single write site regardless of gaugeStyle.                             */
+/* The one geometry input, --lq-gauge-fraction, is serialized on the root  */
+/* by gauge.tsx from the sanitized finite fraction (ADR-0003 SSR seam).    */
+/* Every descendant consumes the same CSS custom property. The circular   */
+/* capacity sweep and cap interpolate that one registered numeric value.  */
+/* No graphic waits for a layout effect to paint its initial reading.     */
 /*                                                                          */
 /* Tint (LQ-733 shared axis): --lq-tint-current is set by the [data-tint]   */
 /* map (below, shared across the catalog) on the ROOT (.lq-gauge) and       */
@@ -6138,6 +6138,12 @@
 /* moving-thumb control (padding_symmetry §6.8/§16.5 registry).            */
 /*   --lq-gauge-pad        ONE inset token, both padding axes               */
 /* ======================================================================== */
+
+@property --lq-gauge-fraction {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
 
 .lq-gauge {
   /* Component-local geometry token — ONE --lq-gauge-pad drives BOTH padding
@@ -6214,7 +6220,7 @@
 /* The linearCapacity bar is the shared <Track> (via <StatusBar>), the same
    primitive ProgressIndicator's linear bar renders — a neutral groove
    (.lq-gauge-rail) + a value-driven fill (.lq-gauge-fill) whose width is the
-   StatusBar-set --lq-sb-fill-w. The wrapper (.lq-track .lq-gauge-track) is the
+   serialized --lq-gauge-fraction. The wrapper (.lq-track .lq-gauge-track) is the
    positioning context; Gauge keeps its own full-bleed width (100%) rather than
    the Slider-matched --lq-track-w the progress bar uses. */
 .lq-gauge-track {
@@ -6233,7 +6239,7 @@
   opacity: var(--lq-opacity-faint);
 }
 
-/* The moving element — width reads the StatusBar-set --lq-sb-fill-w. Fill
+/* The moving element — width reads the serialized --lq-gauge-fraction. Fill
    colour follows the tint axis via the shared --lq-tint-current, falling back
    to --lq-color-accent (system blue, SwiftUI's untinted default) — the ONLY
    capacity fill whose untinted fallback is the accent rather than monochrome
@@ -6242,20 +6248,43 @@
   position: absolute;
   inset-block: 0;
   inset-inline-start: 0;
-  width: var(--lq-sb-fill-w, 0%);
+  width: calc(var(--lq-gauge-fraction, 0) * 100%);
   background-color: var(--lq-tint-current, var(--lq-color-accent));
   transition: width var(--lq-duration-standard) var(--lq-easing-standard);
 }
 
 /* --- accessoryCircularCapacity ------------------------------------------- */
 
+.lq-gauge[data-gauge-style="accessoryCircularCapacity"] {
+  transition: --lq-gauge-fraction var(--lq-duration-standard) var(--lq-easing-standard);
+}
+
 .lq-gauge-ring {
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--lq-gauge-ring-d);
-  height: var(--lq-gauge-ring-d);
+  display: grid;
+  place-items: center;
+  inline-size: max-content;
+  min-inline-size: min(var(--lq-gauge-ring-d), 100%);
+  max-inline-size: 100%;
+  aspect-ratio: 1;
+}
+
+.lq-gauge-ring-graphic {
+  position: absolute;
+  inset: 0;
+  /* Rotated cap planes must not contribute invisible scroll overflow. */
+  overflow: clip;
+}
+
+.lq-gauge-ring[data-label-layout="outside"] {
+  aspect-ratio: auto;
+  gap: var(--lq-gauge-gap);
+}
+
+.lq-gauge-ring[data-label-layout="outside"] .lq-gauge-ring-graphic {
+  position: relative;
+  inline-size: min(var(--lq-gauge-ring-d), 100%);
+  aspect-ratio: 1;
 }
 
 /* Both the track and fill arcs are drawn with the same technique: a
@@ -6299,7 +6328,6 @@
     var(--lq-gauge-ring-fill-color) 0deg calc(var(--lq-gauge-fraction, 0) * var(--lq-gauge-ring-sweep, 360deg)),
     transparent calc(var(--lq-gauge-fraction, 0) * var(--lq-gauge-ring-sweep, 360deg)) 360deg
   );
-  transition: background var(--lq-duration-standard) var(--lq-easing-standard);
 }
 
 /* Rounded end-caps — round the arc's start (top) and its moving end the way the
@@ -6312,25 +6340,25 @@
 .lq-gauge-ring-fill::after {
   content: "";
   position: absolute;
-  top: 0;
-  left: 50%;
-  width: var(--lq-gauge-ring-stroke, var(--lq-space-8));
-  height: var(--lq-gauge-ring-stroke, var(--lq-space-8));
-  margin-left: calc(var(--lq-gauge-ring-stroke, var(--lq-space-8)) / -2);
-  border-radius: 50%;
-  background-color: var(--lq-gauge-ring-fill-color);
+  inset: 0;
+  background:
+    radial-gradient(circle closest-side, var(--lq-gauge-ring-fill-color) 100%, transparent 100%) center top /
+    var(--lq-gauge-ring-stroke) var(--lq-gauge-ring-stroke) no-repeat;
 }
 
-/* Moving end cap — pivots about the ring centre by the swept angle. */
+/* The full-size cap plane rotates around the actual content-sized ring. */
 .lq-gauge-ring-fill::after {
-  transform-origin: calc(var(--lq-gauge-ring-stroke, var(--lq-space-8)) / 2) calc(var(--lq-gauge-ring-d) / 2);
   transform: rotate(calc(var(--lq-gauge-fraction, 0) * var(--lq-gauge-ring-sweep, 360deg)));
-  transition: transform var(--lq-duration-standard) var(--lq-easing-standard);
 }
 
 .lq-gauge-ring-label {
   position: relative;
   z-index: 1;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding: calc(var(--lq-gauge-ring-stroke) + var(--lq-space-4));
+  overflow-wrap: anywhere;
 }
 
 /* --- accessoryLinear ------------------------------------------------------ */
@@ -6530,34 +6558,75 @@
   z-index: 2;
 }
 
-/* The bound captions sit in the arc's open bottom gap, each centred on the x
-   of its own track endpoint so it reads as vertically in line with that point:
-   the horizontal offset is the endpoint's cartesian x, centre + ring-radius·
-   sin(angle) — start angle 245deg for "0" (bottom-left), end angle 115deg for
-   "220" (bottom-right). "0" is LEFT-anchored on its point (glyph grows inward
-   to the right); "220" is RIGHT-anchored (translateX(-100%), glyph grows inward
-   to the left) so each caption hugs the outer side of its endpoint. */
+/* Captions use independent flow columns rather than the arc's narrow gap. */
+.lq-gauge-bounds {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--lq-space-16);
+  inline-size: max-content;
+  min-inline-size: min(var(--lq-gauge-ring-d), 100%);
+  max-inline-size: 100%;
+}
+
 .lq-gauge-arc-min,
 .lq-gauge-arc-max {
-  position: absolute;
-  bottom: var(--lq-space-4);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 
 .lq-gauge-arc-min {
-  left: calc(50% + (var(--lq-gauge-ring-d) / 2) * sin(calc(180deg + (360deg - var(--lq-gauge-arc-sweep, 230deg)) / 2)));
-  transform: translateX(var(--lq-space-8));
+  text-align: start;
+}
+.lq-gauge-arc-max {
+  grid-column: 2;
+  text-align: end;
 }
 
-.lq-gauge-arc-max {
-  left: calc(
-    50% +
-    (var(--lq-gauge-ring-d) / 2) *
-    sin(calc(180deg + (360deg - var(--lq-gauge-arc-sweep, 230deg)) / 2 + var(--lq-gauge-arc-sweep, 230deg)))
-  );
-  transform: translateX(calc(-100% - var(--lq-space-8)));
+.lq-gauge-forced-value {
+  display: none;
+}
+
+/* System-controlled palettes may remove background graphics entirely. The
+   alternative preserves both the current level and numeric range as text. */
+@media (forced-colors: active) {
+  .lq-gauge {
+    flex-direction: column;
+  }
+  .lq-gauge-forced-value {
+    display: block;
+    color: CanvasText;
+    overflow-wrap: anywhere;
+  }
+  .lq-gauge-track,
+  .lq-gauge-line-track,
+  .lq-gauge-ring-graphic,
+  .lq-gauge-ring-track,
+  .lq-gauge-ring-fill,
+  .lq-gauge-arc,
+  .lq-gauge-current {
+    display: none;
+  }
+  .lq-gauge-ring {
+    min-inline-size: 0;
+    aspect-ratio: auto;
+  }
+  .lq-gauge-ring-label {
+    padding: 0;
+  }
+  .lq-gauge-visually-hidden {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .lq-gauge[data-gauge-style="accessoryCircularCapacity"],
+  .lq-gauge-ring-fill::after,
   .lq-gauge-fill,
   .lq-gauge-ring-fill,
   .lq-gauge-tick,
@@ -6565,7 +6634,6 @@
     transition: none;
   }
 }
-
 /* ======================================================================== */
 /* DisclosureGroup (LQ-721) — show/hide header + content pair.              */
 /*                                                                          */

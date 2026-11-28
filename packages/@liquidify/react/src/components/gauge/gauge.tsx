@@ -27,9 +27,8 @@
  * `var(--lq-*)` tokens via `data-gauge-style` attribute selectors in
  * `styles.css`; no raw units live in source (ADR-0003). The `--lq-gauge-fraction`
  * custom property — the one value-driven geometry input the CSS reads — is
- * written imperatively via `setProperty` (the same `useLayoutEffect` +
- * `setProperty` carve-out `StatusBar` uses for `ProgressIndicator` / `Slider`),
- * never through a banned inline JSX `style` object literal.
+ * serialized from the sanitized finite fraction for server rendering (the
+ * narrowly scoped ADR-0003 runtime-geometry exception).
  *
  * An inverted range (`min > max`) is normalized — `lo = min(min, max)`,
  * `hi = max(min, max)` — before ARIA and the fraction are derived, so
@@ -48,11 +47,10 @@
  * ```
  */
 import { useGlass } from "@liquidify/glass"
-import type { AriaAttributes, ReactElement, ReactNode } from "react"
-import { useId, useLayoutEffect } from "react"
+import type { AriaAttributes, CSSProperties, ReactElement, ReactNode } from "react"
+import { useId, useLayoutEffect, useRef, useState } from "react"
 import type { LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
 import { clampFinite, coerceFinite, finiteRangeFraction } from "../../shared/finite"
-import { useForwardedRef } from "../../shared/merge-refs"
 import { StatusBar } from "../../shared/status-bar"
 import { type LabelProps, TextLabel } from "../../shared/text-label"
 
@@ -95,7 +93,16 @@ const CAPACITY_STYLES: ReadonlySet<GaugeStyle> = new Set(["linearCapacity", "acc
  * `maximumValueLabel`; it declares no `children` prop and renders no
  * `children`.
  */
-export interface GaugeProps extends TintableControlProps<HTMLDivElement>, Pick<AriaAttributes, "aria-label"> {
+export interface GaugeProps
+  extends TintableControlProps<HTMLDivElement>,
+    Pick<AriaAttributes, "aria-label" | "aria-valuetext"> {
+  /**
+   * Explicit formatted accessible value, including units or context.
+   * Takes precedence over a plain string/number `currentValueLabel` and lets
+   * rich value content provide an equivalent meaningful announcement.
+   */
+  readonly "aria-valuetext"?: AriaAttributes["aria-valuetext"]
+
   /**
    * The current value, positioned within `[min, max]`. Out-of-range values
    * are clamped (never extrapolated past the track/arc ends) and the clamped
@@ -203,9 +210,8 @@ export interface GaugeProps extends TintableControlProps<HTMLDivElement>, Pick<A
  * accessible name. The moving element — the capacity fill (`linearCapacity`,
  * `accessoryCircularCapacity`) or the tick marker (`accessoryLinear`,
  * `accessoryCircular`) — reads the value-driven `--lq-gauge-fraction` custom
- * property, written on the root via `useLayoutEffect` + `setProperty` (never
- * a banned inline JSX `style` object literal) so every descendant can consume it by
- * CSS custom-property inheritance without a second write site.
+ * property, serialized on the root for server rendering. Every descendant
+ * consumes this sanitized geometry through CSS custom-property inheritance.
  *
  * @param props - See {@link GaugeProps}.
  *
@@ -242,13 +248,34 @@ export const Gauge = ({
   className,
   ref: forwardedRef,
   "aria-label": ariaLabel,
+  "aria-valuetext": ariaValueText,
 }: GaugeProps): ReactElement => {
   // Engine seam (D3 / glass_required): Gauge participates in the glass engine
   // lifecycle but renders no surface of its own — like Text. EmptyState is
   // exempt from this seam. Keep the established shared-host lifecycle.
-  useGlass({ material: "clear", perf: "low" })
-
-  const [rootRef, setRef] = useForwardedRef<HTMLDivElement>(forwardedRef)
+  const { props: glassProps } = useGlass({ material: "clear", perf: "low" })
+  const contrastProps = { "data-glass-contrast": glassProps["data-glass-contrast"] }
+  const ringRef = useRef<HTMLDivElement>(null)
+  const ringLabelRef = useRef<HTMLSpanElement>(null)
+  // A separate caption is the safe server/no-JS layout. Center it only when
+  // measured content fits the circle; resizing or enlarged text can restore it.
+  const [labelOutside, setLabelOutside] = useState(true)
+  useLayoutEffect(() => {
+    if (variant !== "accessoryCircularCapacity") return
+    const ring = ringRef.current
+    const text = ringLabelRef.current
+    if (!ring || !text) return
+    const measure = (): void => {
+      const width = ring.getBoundingClientRect().width
+      if (width > 0) setLabelOutside(text.getBoundingClientRect().height > width)
+    }
+    measure()
+    if (typeof ResizeObserver === "undefined") return
+    const observer = new ResizeObserver(measure)
+    observer.observe(ring)
+    observer.observe(text)
+    return () => observer.disconnect()
+  }, [variant])
 
   // Value model: coerce non-finite input, NORMALIZE an inverted range
   // (min > max) by sorting to lo/hi so aria-valuemin <= aria-valuemax always
@@ -265,14 +292,8 @@ export const Gauge = ({
   const clampedValue = clampFinite(rawValue, lo, hi)
   const fraction = finiteRangeFraction(clampedValue, lo, hi)
 
-  // The single write site for the value-driven geometry input. Every
-  // descendant (fill width, ring/arc sweep, tick position) reads
-  // var(--lq-gauge-fraction, 0) by CSS custom-property inheritance — no
-  // per-style second write. ADR-0003 carve-out (imperative setProperty, never
-  // an inline JSX style object).
-  useLayoutEffect(() => {
-    rootRef.current?.style.setProperty("--lq-gauge-fraction", String(fraction))
-  }, [rootRef, fraction])
+  // Serialize the finite [0,1] input so SSR and client rendering paint the
+  // same level. Every graphic consumes this one inherited geometry value.
 
   const isCapacity = CAPACITY_STYLES.has(variant)
   const hasCurrentValue = currentValueLabel !== undefined
@@ -283,9 +304,10 @@ export const Gauge = ({
   // stringify verbatim — a complex ReactNode's rendered text is not something
   // this component should try to extract (the caller owns that formatting).
   const currentValueText =
-    typeof currentValueLabel === "string" || typeof currentValueLabel === "number"
+    ariaValueText ??
+    (typeof currentValueLabel === "string" || typeof currentValueLabel === "number"
       ? String(currentValueLabel)
-      : undefined
+      : undefined)
 
   const labelId = useId()
   const currentValueId = useId()
@@ -303,7 +325,7 @@ export const Gauge = ({
   return (
     // biome-ignore lint/a11y/useSemanticElements: a native <meter> renders a single horizontal bar and cannot express the ring/arc geometries three of the four variant values require (spec ## Anatomy) — one consistent role-bearing <div> root is used across all four styles instead of switching HTML tags, mirroring Slider's role="slider" <div> rationale.
     <div
-      ref={setRef}
+      ref={forwardedRef}
       role="meter"
       aria-valuenow={clampedValue}
       aria-valuemin={lo}
@@ -313,7 +335,9 @@ export const Gauge = ({
       aria-labelledby={resolvedAriaLabelledby}
       data-gauge-style={variant}
       data-tint={isCapacity ? tint : undefined}
+      {...contrastProps}
       className={["lq-gauge", className].filter(Boolean).join(" ")}
+      style={{ "--lq-gauge-fraction": fraction } as CSSProperties}
     >
       {variant === "linearCapacity" ? (
         <>
@@ -322,20 +346,17 @@ export const Gauge = ({
               {label}
             </TextLabel>
           </span>
-          <StatusBar
-            value={fraction}
-            className="lq-gauge-track"
-            railClassName="lq-gauge-rail"
-            fillClassName="lq-gauge-fill"
-          />
+          <StatusBar className="lq-gauge-track" railClassName="lq-gauge-rail" fillClassName="lq-gauge-fill" />
         </>
       ) : null}
 
       {variant === "accessoryCircularCapacity" ? (
-        <div className="lq-gauge-ring">
-          <span className="lq-gauge-ring-track" />
-          <span className="lq-gauge-ring-fill" />
-          <span id={labelId} className="lq-gauge-ring-label">
+        <div ref={ringRef} className="lq-gauge-ring" data-label-layout={labelOutside ? "outside" : "inside"}>
+          <span className="lq-gauge-ring-graphic">
+            <span className="lq-gauge-ring-track" />
+            <span className="lq-gauge-ring-fill" />
+          </span>
+          <span ref={ringLabelRef} id={labelId} className="lq-gauge-ring-label">
             <TextLabel variant="title2" weight="regular" color="primary" {...labelProps}>
               {label}
             </TextLabel>
@@ -383,23 +404,30 @@ export const Gauge = ({
                 </TextLabel>
               </span>
             ) : null}
-            {hasMin ? (
-              <span className="lq-gauge-arc-min">
-                <TextLabel variant="caption" color="primary">
-                  {minimumValueLabel}
-                </TextLabel>
-              </span>
-            ) : null}
-            {hasMax ? (
-              <span className="lq-gauge-arc-max">
-                <TextLabel variant="caption" color="primary">
-                  {maximumValueLabel}
-                </TextLabel>
-              </span>
-            ) : null}
           </div>
+          {hasMin || hasMax ? (
+            <div className="lq-gauge-bounds">
+              {hasMin ? (
+                <span className="lq-gauge-arc-min">
+                  <TextLabel variant="caption" color="primary">
+                    {minimumValueLabel}
+                  </TextLabel>
+                </span>
+              ) : null}
+              {hasMax ? (
+                <span className="lq-gauge-arc-max">
+                  <TextLabel variant="caption" color="primary">
+                    {maximumValueLabel}
+                  </TextLabel>
+                </span>
+              ) : null}
+            </div>
+          ) : null}
         </>
       ) : null}
+      <span className="lq-gauge-forced-value" aria-hidden="true">
+        {currentValueText || String(clampedValue)} ({lo}–{hi})
+      </span>
     </div>
   )
 }

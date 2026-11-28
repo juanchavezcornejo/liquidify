@@ -320,6 +320,15 @@ def _zero_fallback_spans(line: str) -> list[tuple[int, int]]:
 
 def _inline_style_is_exempt(line: str, fpath: Path | None = None) -> bool:
     """F-1 — ADR-0003 carve-out for ``style={{ '--lq-*': 'var(--lq-*)' }}``."""
+    # Gauge's sanitized [0,1] fraction is runtime geometry, not a design value.
+    # Keep this SSR seam exact: one property, one expression, one owning file.
+    if '--lq-gauge-fraction' in line and INLINE_STYLE_RE.search(line):
+        owner = Path('packages/@liquidify/react/src/components/gauge/gauge.tsx')
+        return bool(
+            fpath is not None and fpath.parts[-len(owner.parts):] == owner.parts
+            and len(list(INLINE_STYLE_RE.finditer(line))) == 1
+            and re.search(r'''style\s*=\s*\{\{\s*["']--lq-gauge-fraction["']\s*:\s*fraction\s*\}\s+as\s+CSSProperties\s*\}''', line)
+        )
     # ColorPicker's normalized selected color is runtime input data, not a
     # palette literal. SSR must paint it before effects. Authorize only this
     # exact property/value expression in its owning source file; never exempt
