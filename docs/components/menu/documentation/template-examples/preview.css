@@ -1,0 +1,8 @@
+body { background: light-dark(var(--lq-color-bg-primary), var(--lq-color-system-gray-6-default-dark)); }
+.menu-example { display: grid; gap: var(--lq-space-16); padding: var(--lq-space-24); }
+.menu-example[data-preview="overlay"] { min-block-size: calc(var(--lq-space-64) * 6); align-content: start; }
+.menu-example-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lq-space-16); }
+.menu-example-stack { display: grid; gap: var(--lq-space-8); justify-items: start; }
+.menu-anatomy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--lq-space-24); padding: var(--lq-space-24); }
+.menu-anatomy-key { display: grid; align-content: start; gap: var(--lq-space-24); }
+.menu-anatomy-demo { display: grid; align-content: start; justify-items: center; gap: var(--lq-space-8); }

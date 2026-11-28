@@ -33,7 +33,7 @@
  * The open state is a *presentation* triad (`open` / `defaultOpen` /
  * `onOpenChange`, ADR-0015), owned by the shared {@link useControllableState}
  * machine and forwarded to Popup as controlled; Menu carries no value-bearing
- * axis (items fire fire-and-forget `onSelect`, then the menu dismisses). Each
+ * axis (items receive `onClick(event)` and dismiss unless default is prevented). Each
  * collection node carries a required stable `id` (the shared collection
  * contract, §16.6): rows key on `id`, duplicate labels are permitted, a
  * duplicate `id` is a dev-mode error (first occurrence wins), and the roving
@@ -52,8 +52,8 @@
  * <Menu
  *   label="Actions"
  *   items={[
- *     { kind: "item", id: "copy", label: "Copy", onSelect: copy },
- *     { kind: "item", id: "delete", label: "Delete", role: "destructive", onSelect: remove },
+ *     { kind: "item", id: "copy", label: "Copy", onClick: copy },
+ *     { kind: "item", id: "delete", label: "Delete", role: "destructive", onClick: remove },
  *   ]}
  * />
  * ```
@@ -295,8 +295,13 @@ export const Menu = ({
   // Move real DOM focus onto the current level's reconciled active row. A
   // level with no enabled rows keeps focus on the existing panel, allowing
   // ArrowLeft/Escape to work even when the prior row was removed.
+  const focusSessionOpen = useRef(false)
   useEffect(() => {
+    const wasOpen = focusSessionOpen.current
+    focusSessionOpen.current = effectiveOpen
     if (!effectiveOpen || !mounted) return
+    const active = document.activeElement
+    if (wasOpen && active !== document.body && !panelRef.current?.contains(active)) return
     const rows = atTop ? topRows : childRows
     const container = atTop ? topItemsRef.current : submenuItemsRef.current
     const idx = rows.findIndex((r) => r.id === activeId)
@@ -323,17 +328,32 @@ export const Menu = ({
       } else if (e.key === "Home" || e.key === "End") {
         e.preventDefault()
         setActive(e.key === "Home" ? firstEnabledId(rows) : lastEnabledId(rows))
-      } else if (e.key === "Tab") {
-        setOpen(false)
       } else if (e.key === "ArrowLeft" && !atTop) {
         e.preventDefault()
         setRawSubmenuPath(submenuPath.slice(0, -1))
         setRawActiveIds(activeIds.slice(0, depth))
       }
     }
+    // Pointer/programmatic focus must reconcile the roving identity too. A
+    // cancelled command can rerender its parent without moving back to row 0.
+    const onFocusIn = (event: FocusEvent): void => {
+      const target = event.target
+      if (!(target instanceof Element)) return
+      const row = target.closest<HTMLElement>("[data-menu-row-index]")
+      const index = Number(row?.dataset.menuRowIndex ?? -1)
+      const rows = atTop ? topRows : childRows
+      const id = rows[index]?.id
+      if (id !== undefined && id !== activeId) {
+        setRawActiveIds((previous) => [...previous.slice(0, depth), id])
+      }
+    }
     panel.addEventListener("keydown", onKeyDown)
-    return () => panel.removeEventListener("keydown", onKeyDown)
-  }, [effectiveOpen, mounted, atTop, topRows, childRows, activeId, depth, submenuPath, activeIds, setOpen])
+    panel.addEventListener("focusin", onFocusIn)
+    return () => {
+      panel.removeEventListener("keydown", onKeyDown)
+      panel.removeEventListener("focusin", onFocusIn)
+    }
+  }, [effectiveOpen, mounted, atTop, topRows, childRows, activeId, depth, submenuPath, activeIds])
 
   // Open from the keyboard, seeding the cursor to the first (or, for ArrowUp,
   // last) enabled row so focus lands there once the panel mounts (§Interaction).
@@ -485,10 +505,10 @@ export const Menu = ({
         index={indexById.get(node.id) ?? -1}
         active={activeId === node.id}
         labelProps={labelProps}
-        onClick={() => {
+        onClick={(event) => {
           if (!effectiveOpen) return
-          node.onSelect?.()
-          setOpen(false)
+          node.onClick?.(event)
+          if (!event.defaultPrevented) setOpen(false)
         }}
       />
     )
@@ -542,6 +562,7 @@ export const Menu = ({
           aria-label={ariaLabel}
           aria-labelledby={ariaLabel === undefined ? triggerId : undefined}
           focusOnOpen
+          manageMenuFocus
           className="lq-menu-panel"
         >
           <div className="lq-menu-items" ref={topItemsRef}>

@@ -1,0 +1,410 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 3,
+  "slug": "menu",
+  "status": "draft",
+  "header": {
+    "description": "Present related commands from a visible button, with sections and drill-in submenus.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "Use Menu for actions that belong to the current content or task. Keep frequent actions visible; let the menu hold the related commands that people need less often."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Give the trigger a clear label and supply stable IDs for command items. A command runs its onClick callback once and normally closes the menu. Menu does not store a selected value; use Picker for a choice that represents a value."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "basic"
+        }
+      ]
+    },
+    {
+      "id": "grouping",
+      "title": "Groups and submenus",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use labelled sections to group related commands and an unlabelled section for a separator. A submenu drills into the same surface; keep the hierarchy shallow so people can find commands quickly. Keep unavailable commands understandable, and put destructive actions in a distinct group. The application owns confirmation before an irreversible action."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "grouped"
+        },
+        {
+          "kind": "figure",
+          "id": "grouped-anatomy"
+        }
+      ]
+    },
+    {
+      "id": "presentation",
+      "title": "Control presentation",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use defaultOpen to seed an uncontrolled menu. Use open with onOpenChange when the parent owns presentation, and accept the close request when dismissal should take effect. Changing defaultOpen later does not reset the menu. There is no value or selection binding."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "controlled"
+        }
+      ]
+    },
+    {
+      "id": "commands",
+      "title": "Handle and cancel commands",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Command items receive a React click event whose currentTarget is the menu row. Pointer activation, Enter and Space use the same click path. Call event.preventDefault() to keep the menu open after the action. A thrown callback skips automatic dismissal; a returned promise is not awaited. The application owns asynchronous work, errors and success feedback."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "cancellation"
+        }
+      ]
+    },
+    {
+      "id": "focus",
+      "title": "Move to the next task",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "After an ordinary command closes the menu, focus returns to its connected, enabled trigger. A command that deliberately focuses an editor or opens another presentation keeps that new focus. Tab and Shift+Tab leave relative to the trigger rather than the portalled panel. An enclosing modal keeps ownership of its focus boundary."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "focus-handoff"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "This example also gives the application an explicit return target when its follow-up Dialog closes. Keep caller-owned drafts outside the menu; command dismissal does not commit or reset them."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "appearance",
+      "title": "Styles and unavailable actions",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The menu style uses a plain accent-text trigger. The button style uses a glass capsule in small or regular size. The command panel owns a fixed frosted material. Disable the whole trigger when no command should open; disable an individual item when its availability needs to remain visible."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "styles-states"
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use a visible trigger label or a meaningful aria-label for an icon-only label. The panel takes its name from the trigger unless aria-label overrides it; decorative icons do not provide the name."
+            }
+          ]
+        },
+        {
+          "kind": "list",
+          "items": [
+            [
+              {
+                "kind": "text",
+                "text": "Enter, Space or ArrowDown on the trigger opens at the first enabled command; ArrowUp opens at the last."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "ArrowUp and ArrowDown move among enabled rows. Home and End reach the current level’s boundaries."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "ArrowRight enters a submenu. ArrowLeft returns one level. Escape closes and returns to the trigger."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Tab and Shift+Tab close and continue from the trigger’s position. A controlled parent still owns whether the menu actually closes."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Use clear destructive labels as well as color. Test the real page with zoom, user preferences and assistive technology; a screenshot or automated scan does not certify accessibility."
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The ref targets the native trigger button, including while the menu is closed. Command node callbacks use onClick(event); replace older onSelect callbacks when migrating."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ]
+    },
+    {
+      "id": "customization-and-tokens",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use labelProps to adjust row typography through the documented Text options. Use className for supported token overrides on the trigger. Menu has a fixed trigger element and does not support asChild, tint, material or perf props. Keep layout styles in the application stylesheet."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "basic",
+      "title": "Run a project command",
+      "description": "Keep the result of each command in application state.",
+      "source": "template-examples/basic.tsx"
+    },
+    {
+      "id": "grouped",
+      "title": "Organize related commands",
+      "description": "Compare a labelled group, drill-in submenu and separate destructive action.",
+      "source": "template-examples/grouped.tsx"
+    },
+    {
+      "id": "controlled",
+      "title": "Own the open state",
+      "description": "Accept presentation changes in the parent.",
+      "source": "template-examples/controlled.tsx"
+    },
+    {
+      "id": "cancellation",
+      "title": "Keep a command menu open",
+      "description": "Cancel automatic dismissal with the actual click event.",
+      "source": "template-examples/cancellation.tsx"
+    },
+    {
+      "id": "focus-handoff",
+      "title": "Continue in a dialog",
+      "description": "Open the next task without restoring focus behind it.",
+      "source": "template-examples/focus-handoff.tsx"
+    },
+    {
+      "id": "styles-states",
+      "title": "Choose a trigger style",
+      "description": "Compare plain and capsule triggers, supported sizes and disabled state.",
+      "source": "template-examples/styles-states.tsx"
+    }
+  ],
+  "figures": [
+    {
+      "id": "grouped-anatomy",
+      "title": "Command menu structure",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "A visible trigger opens a sectioned command surface. Section labels, a submenu cue and a separator make different groups of actions easier to scan."
+        }
+      ],
+      "alt": "An open Project actions menu with an Organize section, disabled Move project command, Export submenu, and separate Archive project command; numbered explanations identify the trigger and grouping.",
+      "kind": "capture",
+      "example": "grouped",
+      "required": true,
+      "assets": {
+        "light": {
+          "source": "template-assets/grouped-anatomy-light.png",
+          "width": 760,
+          "height": 440
+        },
+        "dark": {
+          "source": "template-assets/grouped-anatomy-dark.png",
+          "width": 760,
+          "height": 440
+        }
+      },
+      "brief": "Capture the actual open grouped example in both themes, with the menu and numbered explanatory key fully visible.",
+      "provenance": "template-assets/grouped-anatomy.receipt.json"
+    }
+  ],
+  "props": [
+    {
+      "name": "label"
+    },
+    {
+      "name": "items"
+    },
+    {
+      "name": "icon"
+    },
+    {
+      "name": "style"
+    },
+    {
+      "name": "size"
+    },
+    {
+      "name": "disabled"
+    },
+    {
+      "name": "open"
+    },
+    {
+      "name": "defaultOpen"
+    },
+    {
+      "name": "onOpenChange"
+    },
+    {
+      "name": "placement"
+    },
+    {
+      "name": "aria-label"
+    },
+    {
+      "name": "labelProps"
+    },
+    {
+      "name": "className"
+    },
+    {
+      "name": "ref"
+    }
+  ],
+  "tokens": [],
+  "related": [
+    {
+      "sourceId": "apple-hig-menus",
+      "relationship": "direct",
+      "rationale": "Informs concise command labels, purposeful icons, related groups and discoverable submenu hierarchy.",
+      "adaptation": "Liquidify renders application-authored command items and sections with browser menu semantics. Applications choose labels, ordering and group content; in-place drill-in submenus follow the exported Menu contract.",
+      "headings": [
+        "Discussion",
+        "Labels",
+        "Icons",
+        "Organization",
+        "Submenus"
+      ]
+    },
+    {
+      "sourceId": "apple-hig-pull-down-buttons",
+      "relationship": "direct",
+      "rationale": "Distinguishes related commands from mutually exclusive value selection and informs dismissal, discoverability and destructive-action guidance.",
+      "adaptation": "Menu opens related commands from a visible button and invokes application callbacks on selection. The application owns irreversible-action confirmation and follow-up views; Menu does not provide a selected-value binding.",
+      "headings": [
+        "Discussion",
+        "Best practices"
+      ]
+    },
+    {
+      "sourceId": "apple-swiftui-menu",
+      "relationship": "direct",
+      "rationale": "Provides the conceptual comparison for a labelled command control with nested actions and presentation styles.",
+      "adaptation": "React label and items replace SwiftUI view builders, and open/defaultOpen/onOpenChange manage presentation. Liquidify styles and in-place submenus follow its shipped contract; native primary-action gestures, localization keys and subtitle builders are not implied.",
+      "headings": [
+        "Overview",
+        "Primary action",
+        "Styling menus"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    }
+  ]
+}

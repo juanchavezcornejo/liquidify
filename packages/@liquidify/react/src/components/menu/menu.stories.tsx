@@ -121,9 +121,9 @@ const RecursiveMenu = (): React.ReactElement => {
   const leafItems: MenuNode[] = [
     { kind: "item", id: "disabled", label: "Unavailable", disabled: true },
     ...(firstPresent
-      ? [{ kind: "item" as const, id: "first", label: "First", onSelect: () => setSelected((n) => n + 1) }]
+      ? [{ kind: "item" as const, id: "first", label: "First", onClick: () => setSelected((n) => n + 1) }]
       : []),
-    { kind: "item", id: "last", label: "Last", onSelect: () => setSelected((n) => n + 1) },
+    { kind: "item", id: "last", label: "Last", onClick: () => setSelected((n) => n + 1) },
   ]
   const items: MenuNode[] = [
     {

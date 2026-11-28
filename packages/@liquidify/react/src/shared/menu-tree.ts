@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import type { MouseEvent, ReactNode } from "react"
 
 /** The role of a {@link MenuItem} — drives its label/icon colour (ADR-0019); does NOT change the ARIA role. */
 export type MenuItemRole = "default" | "destructive"
@@ -18,8 +18,8 @@ export interface MenuItem {
   readonly icon?: ReactNode
   /** Semantic role: `default` (plain) or `destructive` (red). Defaults to `default`. */
   readonly role?: MenuItemRole
-  /** Run when the row is activated; the menu then dismisses. */
-  readonly onSelect?: () => void
+  /** Runs once with the row click event. preventDefault() cancels automatic dismissal. */
+  readonly onClick?: (event: MouseEvent<HTMLDivElement>) => void
   /** Disable the row — dimmed, `aria-disabled`, skipped by roving focus, not activatable. */
   readonly disabled?: boolean
 }

@@ -115,8 +115,8 @@ discriminated union of item / section / submenu.
 ActionSheet, and Picker all take the array form). `MenuNode` is a discriminated
 union, each node carrying a required stable `id`:
 
-- `MenuItem` — `{ id; label; icon?; role?: "default" | "destructive"; onSelect?; disabled? }`.
-  A command row; activation runs `onSelect` then dismisses the menu.
+- `MenuItem` — `{ id; label; icon?; role?: "default" | "destructive"; onClick?; disabled? }`.
+  A command row; activation runs `onClick` then dismisses the menu.
 - `MenuSection` — `{ id; label?; items: MenuNode[] }`. A labelled group
   (`role="group"` + caption header) when `label` is present; a divider-only
   group (a leading `role="separator"`) when omitted.
@@ -142,7 +142,7 @@ on the shared `Popup` primitive (ADR-0015/0016).
 |---------------------------|----------------|-------|
 | `Menu(_ title:, content:)` / `Menu(_ titleKey:, content:)` | `label: ReactNode` | Fixed trigger text (e.g. `"Actions"`); NOT a current-value display (contrast Picker). |
 | `Menu(content:, label:)` | `label: ReactNode` + `icon?: ReactNode` | Custom trigger (e.g. `Label("Edit", systemImage:)`); leading icon slot (`…/overview.png`), `aria-hidden`. |
-| `Button("Copy") { }` (item) | `MenuItem` = `{ id; label; onSelect?; disabled?; icon?; role? }` | `id` required + stable (§16.6 — rows key on `id`; duplicate `id` is a dev-mode error; duplicate labels allowed). Action → `onSelect`; activation dismisses. |
+| `Button("Copy") { }` (item) | `MenuItem` = `{ id; label; onClick?; disabled?; icon?; role? }` | `id` required + stable (§16.6 — rows key on `id`; duplicate `id` is a dev-mode error; duplicate labels allowed). Action → `onClick`; activation dismisses. |
 | `Label("Copy", systemImage:)` (item) | `MenuItem.icon?: ReactNode` | Leading SF Symbol → MenuRow `leading` slot. |
 | `Button(role: .destructive) { }` | `MenuItem.role?: "destructive"` | MenuRow `destructive` → `data-role="destructive"`, `--lq-color-action-destructive`, scheme-stable. The label + position also carry the meaning (ADR-0019 — not colour-only). |
 | `Section("Edit") { … }` | `MenuSection` = `{ id; label; items }` | Labelled group: `role="group"` + caption header. |
@@ -166,14 +166,14 @@ on the shared `Popup` primitive (ADR-0015/0016).
 Menu has **no value/selection triad** — it is a command surface, not a
 value-bearing control (contrast Picker's `selection`). The single stateful
 axis is **open / closed**, owned by `Popup`. Items fire fire-and-forget
-`onSelect` callbacks; selecting an item dismisses the menu.
+`onClick` callbacks; selecting an item dismisses the menu.
 
 | State | Behaviour |
 |---|---|
 | `closed` | Only the trigger is rendered; `Popup.Content` returns `null`. `aria-expanded="false"`. `data-state="closed"`. |
 | `open` | The panel blooms below the trigger (Popup keyframes); the page stays visible (no scrim). `aria-expanded="true"`, `aria-controls` links the panel; focus moves to the first enabled item. `data-state="open"`. |
 | `submenu-open` | A `MenuSubmenu` parent is activated → the panel drills into the submenu (iOS render: in-place, same glass surface — header + collapse chevron + divider + children; web a11y contract: a child `role="menu"`, per Platforms). The parent row is `aria-expanded="true"`. |
-| `item-press` | A `MenuItem` is activated → its `onSelect` runs, then the menu closes (`onOpenChange(false)`). |
+| `item-press` | A `MenuItem` is activated → its `onClick` runs, then the menu closes (`onOpenChange(false)`). |
 | `item-disabled` | An item with `disabled: true` is `aria-disabled` + `data-disabled` — dimmed (`--lq-opacity-muted`), skipped by roving focus, click-guarded, but kept in the tree so a screen reader can discover it. |
 | `disabled` | `disabled` on the whole Menu → the trigger desaturates to gray, is `aria-disabled` + `data-disabled`, removed from tab order (`tabIndex={-1}`), and cannot open (`…/disabled--rest.png` ≡ `…/disabled--tapped.png`). |
 | `dismissed` | An outside pointer-down, `Escape`, `Tab`/`Shift+Tab`, or an item press closes (Popup's machinery), firing `onOpenChange(false)`; focus restores to the trigger. |
@@ -193,7 +193,7 @@ controlled iff `open !== undefined`, else the internal seed from `defaultOpen`
 | `submenu-open` | collapse (`ArrowLeft` / activate the collapse header) | `open` |
 | `submenu-open` | activate a child `MenuItem` | `item-press` → `closed` |
 | `submenu-open` | `Escape` / outside pointer-down | `dismissed` → `closed` |
-| `item-press` | `onSelect` fired | `closed` (`onOpenChange(false)`) |
+| `item-press` | `onClick` fired | `closed` (`onOpenChange(false)`) |
 | any-open | `disabled` toggled `true` | `closed` (blurs, `onOpenChange(false)`) |
 
 Every path to `closed` fires `onOpenChange(false)`; every path to `open` fires
@@ -231,7 +231,7 @@ clamp up to `--lq-hit-target-touch` (44pt).
   `open !== undefined`), `defaultOpen` (uncontrolled seed, default `false`),
   `onOpenChange(next: boolean)`, forwarded to Popup as controlled.
   `onOpenChange` always fires with the next boolean.
-- **Per-item action** is fire-and-forget: `MenuItem.onSelect?: () => void`
+- **Per-item action** is fire-and-forget: `MenuItem.onClick?: (event: React.MouseEvent<HTMLDivElement>) => void`
   (the web analogue of the SwiftUI `Button` action closure). Selecting an item
   dismisses the menu (→ `onOpenChange(false)`; SwiftUI default dismiss
   behaviour — `menuActionDismissBehavior` deferred).
@@ -253,7 +253,7 @@ clamp up to `--lq-hit-target-touch` (44pt).
 - **Keyboard** (APG Menu / menu-button, via Popup + the shared roving attrs):
   - On the trigger (closed): `Enter` / `Space` / `ArrowDown` open + focus the
     first enabled item; `ArrowUp` opens + focuses the last.
-  - Once open: `Enter` / `Space` activate an item (`onSelect` + dismiss) or
+  - Once open: `Enter` / `Space` activate an item (`onClick` + dismiss) or
     open a submenu parent; `ArrowDown` / `ArrowUp` move to next / previous
     item; `Home` / `End` jump to first / last; `ArrowRight` on a submenu
     parent opens it + focuses its first item; `ArrowLeft` in a submenu closes
@@ -453,10 +453,14 @@ consistent with Toggle.
     `regular`); the single `--lq-menu-pad` token feeds both padding axes
     (`padding_symmetry`).
 
+### Command cancellation and focus policy
+
+Commands use `onClick(event)` exactly once for pointer, Enter and Space. `preventDefault()` cancels automatic dismissal; thrown callbacks skip dismissal; promises are not awaited. After accepted closure, restore only unclaimed focus to a connected enabled trigger. A callback that moves focus or opens another presentation owns the new focus. Tab/Shift+Tab leave relative to the trigger rather than the body portal and respect an enclosing modal. Controlled close refusal never overwrites caller state.
+
 ## Out of scope
 
 - **`value` / `selection` triad** — Menu is a command surface; items fire
-  fire-and-forget `onSelect` and the menu dismisses. There is no
+  fire-and-forget `onClick` and the menu dismisses. There is no
   value-bearing controlled state (contrast Picker's `selection`).
 - **`material` / `perf` props** — Menu extends `SizedControlProps`, not
   `PresentationalProps`; the panel's `frosted` glass is a fixed engine detail
