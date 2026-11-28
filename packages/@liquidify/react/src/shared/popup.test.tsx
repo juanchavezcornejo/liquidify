@@ -308,6 +308,44 @@ describe("Popup — controlled/uncontrolled", () => {
 // 4. Dismissal
 // ---------------------------------------------------------------------------
 describe("Popup — dismissal", () => {
+  // Mutation-Probe: remove either composition guard; Escape is cancelled and the panel closes.
+  for (const fallback of [false, true]) {
+    it(`leaves composing Escape ${fallback ? "keyCode=229" : "isComposing"} to the input`, () => {
+      const onOpenChange = vi.fn()
+      render(
+        <Popup defaultOpen onOpenChange={onOpenChange}>
+          <Popup.Trigger>Open editor</Popup.Trigger>
+          <Popup.Content role="dialog" aria-label="Editor">
+            <input aria-label="Draft" defaultValue="候補 draft" />
+          </Popup.Content>
+        </Popup>,
+      )
+      const input = screen.getByRole("textbox", { name: "Draft" })
+      act(() => input.focus())
+      fireEvent.compositionStart(input)
+      const composing = new KeyboardEvent("keydown", {
+        key: "Escape",
+        bubbles: true,
+        cancelable: true,
+        isComposing: !fallback,
+        keyCode: fallback ? 229 : 27,
+      })
+      fireEvent(input, composing)
+      expect(composing.defaultPrevented).toBe(false)
+      expect(onOpenChange).not.toHaveBeenCalled()
+      expect(screen.getByRole("dialog", { name: "Editor" })).toBeInTheDocument()
+      expect(screen.getByRole("textbox", { name: "Draft" })).toBe(input)
+      expect(input).toHaveFocus()
+      expect(input).toHaveValue("候補 draft")
+
+      fireEvent.compositionEnd(input)
+      fireEvent.keyDown(input, { key: "Escape" })
+      expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false)
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+      expect(screen.getByRole("button", { name: "Open editor" })).toHaveFocus()
+    })
+  }
+
   it("Escape closes and restores focus to the trigger", () => {
     render(<Basic />)
     openTrigger()

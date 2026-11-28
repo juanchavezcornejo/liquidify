@@ -230,7 +230,9 @@ const PopupRoot = ({
   useEffect(() => {
     if (!isOpen) return
     const onKeyDown = (e: KeyboardEvent): void => {
-      if (e.key !== "Escape" || e.defaultPrevented || !isFrontmostLayer(layer)) return
+      // Escape belongs to the IME while a candidate is being composed.
+      if (e.key !== "Escape" || e.isComposing || e.keyCode === 229 || e.defaultPrevented || !isFrontmostLayer(layer))
+        return
       e.preventDefault()
       close()
       // Restore focus to the trigger ONLY when focus is currently within THIS
