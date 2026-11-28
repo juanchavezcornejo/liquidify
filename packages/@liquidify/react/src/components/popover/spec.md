@@ -172,10 +172,18 @@ all React libraries enable it by default.
   popover (Popup).
 - **Pointer:** a tap outside the bubble dismisses; a tap inside does not.
 - **Keyboard** (via Popup): `Escape` dismisses and returns focus to the
-  trigger. `Tab` moves through focusable children within the panel; focus
+  trigger after composition has ended. During IME composition, Escape (including
+  the `keyCode=229` fallback) is left to the input method without cancellation or
+  dismissal. `Tab` moves through focusable children within the panel; focus
   leaving the panel (Tab-out / programmatic blur to an outside node) closes it
   and preserves the reached outside focus — the non-modal disclosure path (there is
   **no** focus trap; contrast a modal dialog).
+- **Editable drafts:** closing eventually unmounts the body after any exit
+  animation; uncontrolled values and child-local state reset on remount. Keep
+  draft state above Popover to retain work across outside taps, focus-loss and
+  Escape dismissal. Presentation changes do not themselves save or discard a
+  caller-owned draft. The separate `EditableDraft` story demonstrates Save
+  committing the draft and explicit Cancel restoring the saved value.
 - **Motion:** the bubble blooms out of the trigger — a single-axis scale + fade
   along the `placement` direction (Popup's `lq-popup-bloom-in`), and retracts
   the same way on close (`lq-popup-bloom-out`, the panel held mounted through
@@ -194,11 +202,16 @@ all React libraries enable it by default.
   scrim, **no focus trap** (the sim shows no scrim); focus-loss closes it.
 - **Accessible name** of the panel is a supplied `aria-label` (default
   `"Popover"`) or `aria-labelledby`; the demo body has no heading, so a name
-  must be supplied. Any `aria-*` the consumer passes is forwarded to the panel
-  root (audit §8 — no silently-discarded props).
-- **Focus order:** trigger → (open) → first focusable in the panel → … → on
+  must be supplied. The panel naming props `aria-label` and `aria-labelledby`
+  are forwarded to the panel root; Popover does not expose arbitrary panel
+  ARIA attributes. The consumer owns semantic attributes on body content.
+- **Focus order:** trigger → (open) → first eligible focusable in keyboard order
+  → … → on
   Escape focus returns to the trigger. Focus-loss closes the panel while
   preserving the reached outside target; it does not reverse Tab progression.
+  Entry skips hidden, inert and disabled content, preserves focus already
+  chosen inside the panel, and falls back to the panel if no candidate accepts
+  focus.
 - **Children:** free-form; the consumer owns their semantics and stable `id`s.
   Popover renders no role-coded rows of its own (contrast ActionSheet's
   `actions[]`, each keyed by a consumer-supplied stable `id`).
