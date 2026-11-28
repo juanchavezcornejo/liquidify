@@ -10,6 +10,8 @@ This semantic composition owns no glass surface and makes no direct glass-engine
 
 A native h1 through h6 rendered by Text; its heading ref and native attributes are preserved. `variant` selects Text's responsiveStyle recipe. Text owns typography and CSS breakpoints; Heading owns only semantic defaults and containment.
 
+`children` role: `content`. Caller-owned native heading content is rendered as-is through Text.
+
 ## Variants
 
 as chooses semantics. variant chooses title, section, subsection, hero or display appearance. Default variant follows the semantic level.
