@@ -2,7 +2,7 @@
  * LabeledContent e2e + a11y + screenshot matrix.
  *
  * Drives the chrome-free Storybook surface (/iframe.html) in real Chromium:
- * the role="group" + aria-labelledby single-accessible-element contract
+ * the role="group" + aria-labelledby named-group relationship
  * across every rendered row (the four Content rows and the Icons row), an axe
  * accessibility scan with the HIG-warn policy (ADR-0005), and full-viewport
  * screenshot baselines across the platform × viewport matrix declared in

@@ -12,9 +12,11 @@
  * called every render (ADR-0012 D3) but its props are never applied.
  *
  * LabeledContent is **purely presentational and non-interactive**: no
- * gesture, no focus, no controlled/uncontrolled duality. SwiftUI combines
- * the label and content into a single accessible element — realised here as
- * `role="group"` + `aria-labelledby` pointing at the label's `id`.
+ * gesture, no focus, no controlled/uncontrolled duality. The web adaptation
+ * uses `role="group"` + `aria-labelledby` pointing at an automatically
+ * identified label wrapper. This names the group without flattening its
+ * descendants or guaranteeing one combined screen-reader announcement.
+ * Interactive children need their own accessible names.
  *
  * @remarks
  * Spec: LQ-747. Geometry and colour resolve entirely through `var(--lq-*)`
@@ -24,6 +26,9 @@
  * `string | number` is wrapped in the internal `Text` primitive with the
  * component's default colour, while any other `ReactNode` passes through
  * unwrapped so the caller keeps ownership of its own typography/icon.
+ * Slots wrap onto separate lines when necessary, with long text breaking
+ * within the available width. Explicit typography `wrap` overrides remain
+ * caller-owned; rich children retain their own sizing and semantics.
  *
  * Phase 3 migration (charter `docs/api-conventions.md`, audit
  * `docs/audit-2026-07-unified.md` §7): `ref` narrows to

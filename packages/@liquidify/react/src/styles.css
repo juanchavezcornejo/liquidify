@@ -6849,6 +6849,7 @@
 
   box-sizing: border-box;
   display: flex;
+  flex-wrap: wrap;
   /* Default cross-axis: the two slots share one text baseline — the text
      "key: value" posture (spec ## Variants). Overridden to `center` by
      [data-align="center"] below when the trailing slot holds a control. */
@@ -6856,6 +6857,7 @@
   justify-content: space-between;
   width: 100%;
   gap: var(--lq-labeled-content-gap, var(--lq-space-16));
+  row-gap: var(--lq-space-4);
 }
 
 /* Settings-row cross-axis: centre the label against a taller trailing control
@@ -6867,12 +6869,21 @@
 
 .lq-labeled-content-label {
   display: block;
+  /* Wrap whole slots before shrinking the label into the value. Long text
+     can still break inside a slot capped to the available row width. */
+  flex-shrink: 0;
   min-width: 0;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
 }
 
 .lq-labeled-content-value {
   display: block;
+  flex-shrink: 0;
   min-width: 0;
+  max-inline-size: 100%;
+  margin-inline-start: auto;
+  overflow-wrap: anywhere;
   text-align: end;
 }
 

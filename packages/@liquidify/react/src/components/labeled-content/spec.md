@@ -10,7 +10,7 @@ never applied.
 
 ## Purpose
 
-Show a label/value pair on one line — "Version … 2.6.0", "Wi-Fi … Liquid-5G"
+Show a label/value pair — "Version … 2.6.0", "Wi-Fi … Liquid-5G"
 — without inventing a bespoke flex-row per screen. Apple ships no dedicated
 HIG page for `LabeledContent` (unlike Progress Indicators or Sliders); design
 intent here is distilled from the SwiftUI API docs
@@ -19,11 +19,11 @@ plus the demo-app's own one-liner: *"A leading label paired with a trailing
 value — the canonical detail row."*
 
 `LabeledContent` is **purely presentational and non-interactive**: no gesture,
-no focus, no controlled/uncontrolled duality (see Interaction). SwiftUI
-combines the label and content into a **single accessible element** — the
-identity contract this spec's Accessibility section formalises as
-`role="group"` + `aria-labelledby`, since no existing WAI-ARIA widget pattern
-is a perfect fit (`LabeledContent` is a term/value pairing, not a control).
+no focus, no controlled/uncontrolled duality (see Interaction). Its web
+adaptation exposes a named `role="group"` through `aria-labelledby`.
+This associates the descriptor with the group without flattening descendants
+or promising one combined screen-reader announcement (`LabeledContent` is a
+term/value pairing, not a control).
 
 **Phase 3 migration (LQ-747):** this spec was retrofitted per the binding
 cross-component API charter (`docs/api-conventions.md`) and the drift findings
@@ -55,7 +55,7 @@ glass contract (ADR-0012 D3), but **never applies** `lq-glass` — its props are
 discarded, exactly like `Gauge`/`EmptyState`. LabeledContent renders **no
 glass surface**: no root material, no panel, no thumb.
 
-Inside the root, in a fixed leading→trailing row:
+Inside the root, in leading→trailing reading order:
 
 1. **Label** (`.lq-labeled-content-label`, `id={labelId}`) — the caller's
    `label: ReactNode`. A `string | number` routes through the `TextLabel`
@@ -83,8 +83,33 @@ Inside the root, in a fixed leading→trailing row:
 with `value`.
 
 Label and value sit at opposite ends of the row with a flexible gap between
-(space-between layout) and share one text baseline — both single-line in the
-reference. The `DemoSection` outline card visible around each section in the
+(space-between layout) and share one text baseline when they fit on one line.
+Slots move onto separate flex lines when necessary; each slot is bounded by
+the row width and long text can break within it. The label does not shrink
+into the value, and the value remains trailing-aligned on a wrapped line.
+Wrapped lines have a `--lq-space-4` gap; the existing
+`--lq-labeled-content-gap` remains the horizontal gap.
+
+`labelProps.wrap` and `valueProps.wrap` remain explicit typography overrides
+for primitive text. In particular, `nowrap` deliberately prevents wrapping
+inside that text, so callers must provide enough space or an appropriate
+scrolling presentation. Rich children keep their own sizing, wrapping and
+semantics; fixed-width custom content must handle its own narrow layout.
+
+```tsx
+// Long primitive values reflow without requiring a wrapping prop.
+<LabeledContent label="Server" value="https://example.com/a/long/unbroken/identifier" />
+
+// The component identifies its label wrapper, including composite labels.
+<LabeledContent label={<span>Wireless network</span>} value="Office" />
+
+// A group's descriptor does not replace an interactive child's own name.
+<LabeledContent label="Notifications" align="center">
+  <input type="checkbox" aria-label="Enable notifications" />
+</LabeledContent>
+```
+
+The `DemoSection` outline card visible around each section in the
 sim frames is demo-harness chrome, **not** part of LabeledContent, and must
 not be reproduced.
 
@@ -196,10 +221,10 @@ caller nests in `children` clamps its own hit target.
 ## Accessibility
 
 - **Container role:** `role="group"` on the root, `aria-labelledby`
-  referencing the label's `id` — realising SwiftUI's documented intent that
-  the label and value form "a single accessible element" (Apple developer
-  JSON, cited). AT reads the row as one unit ("Version, 2.6.0"), not two
-  disconnected text nodes.
+  referencing the automatically generated label wrapper's `id`. This names
+  the group; it does not merge descendant accessibility nodes. Exact spoken
+  output and navigation stops depend on the browser and assistive technology
+  and require real screen-reader testing, which has not been completed.
 - **Ref target:** `ref?: Ref<HTMLDivElement>` (charter §4 rule 1/2) forwards
   to this same `role="group"` `<div>` — a type narrow from the previously
   inherited bare `Ref<HTMLElement>`, no runtime retarget.
@@ -214,23 +239,27 @@ caller nests in `children` clamps its own hit target.
   `LabeledContent` rows in a `<dl>` at that composition's discretion; this
   component's own root stays `role="group"`.
 - **Label:** the accessible name source. A `string | number` label renders
-  through `TextLabel` into an internal `Text` node carrying the `id` the
-  root's `aria-labelledby` targets. A `ReactNode` label (icon+text composite)
-  passes through unwrapped; the caller is responsible for giving that node
-  the label `id` and readable text (an icon-only label with no text content
+  through `TextLabel` inside the automatically identified label wrapper.
+  A `ReactNode` label (icon+text composite) passes through `TextLabel`
+  unchanged inside that same wrapper. Callers provide readable label content,
+  not the generated `id` (an icon-only label with no text content
   is out of scope — see Out of scope).
 - **Icon (label composite):** decorative — `aria-hidden="true"` on the glyph
   when a caller composes an icon into `label` (inference: the accessible name
   should come from the text, "Bluetooth", not the glyph, matching the render
   where the SF Symbol conveys no information the text does not).
-- **Value:** no independent accessible name of its own — it is read as part
-  of the group's content, not a second `aria-labelledby` stop, matching
-  SwiftUI's single-accessible-element intent. No `id`/`aria-describedby` is
-  required on the value node.
+- **Value:** static text remains part of the group's content; no additional
+  `id`/`aria-describedby` is required for a text value. An interactive child
+  must have its own accessible name: the group's name does not label nested
+  inputs, switches or buttons. Preserve those controls' roles and states.
 - **Keyboard map:** none. Not focusable, not in the tab order — consistent
   with a non-interactive presentational container. If `children` contains a
   focusable control, that control's own APG pattern governs its keyboard
   behaviour; LabeledContent contributes no keys of its own.
+- **Reflow:** default text remains within the available row width, including
+  long unbroken values. Slots wrap without overlap at narrow widths and
+  larger text sizes. Explicit `nowrap` and fixed-width rich children remain
+  caller-owned layout choices.
 - **Focus order:** n/a for the row itself (see Interaction); a nested
   interactive `children` control is reached in natural DOM order.
 - **Color-only (ADR-0019):** not applicable — LabeledContent conveys no state
@@ -265,7 +294,8 @@ attribute selector, never inline `style`.
     anchor; never applied — the row sizes to its content with no inset of its
     own).
 - `--lq-labeled-content-gap` — the flexible label↔value gap (space-between
-  layout; composed from `--lq-space-*`).
+  layout; composed from `--lq-space-*`), applied horizontally. Wrapped lines
+  use `--lq-space-4` vertically.
 
 `labelProps` / `valueProps` add **no token** — both retype the existing
 `Text`/`TextLabel` typography axes already covered above (ADR-0028/0003); no
