@@ -163,10 +163,16 @@
 
   position: relative;
   grid-auto-flow: column;
-  grid-auto-columns: 1fr;
+  grid-auto-columns: minmax(0, 1fr);
+  /* Isolate internal indicator overflow during a resize without clipping the
+     glass bloom, label focus rings, or wrapped content. */
+  contain: layout;
   align-items: stretch;
   box-sizing: border-box;
-  height: var(--lq-segmented-control-track-h, var(--lq-space-32));
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  min-height: var(--lq-segmented-control-track-h, var(--lq-space-32));
+  height: auto;
   padding: 0;
   border: none;
   border-radius: var(--lq-radius-pill);
@@ -242,7 +248,9 @@
     var(--lq-segmented-control-bloom-w)
   );
   height: calc(
-    var(--lq-segmented-control-rest-h, var(--lq-space-24)) +
+    100% -
+    2 *
+    var(--lq-segmented-control-pad, var(--lq-space-2)) +
     (var(--lq-segmented-control-lens-h, var(--lq-space-40)) - var(--lq-segmented-control-rest-h, var(--lq-space-24))) *
     var(--lq-lens-progress, 0)
   );
@@ -312,17 +320,20 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  padding: 0 var(--lq-space-12);
+  padding: var(--lq-space-2) var(--lq-space-12);
   /* Each column is held to at least the resting pill plus a pad gap on each end
      (rest-w + 2·pad), so the track WIDENS with [data-size] (rest-w tracks
      rest-h) and the inset pill seats inside its column with equal horizontal and
      vertical gaps. Single-char labels would otherwise let the column collapse to
      the glyph width, so the pill could not stay a horizontal pill as track-h
      grew. Wider labels still expand the column past this floor. */
-  min-width: calc(
-    var(--lq-segmented-control-rest-w, var(--lq-space-32)) +
-    2 *
-    var(--lq-segmented-control-pad, var(--lq-space-2))
+  min-width: min(
+    100%,
+    calc(
+      var(--lq-segmented-control-rest-w, var(--lq-space-32)) +
+      2 *
+      var(--lq-segmented-control-pad, var(--lq-space-2))
+    )
   );
   /* Label font-size / line-height are owned by the Text primitive (.lq-text,
      data-variant="body") that wraps the segment text; the label keeps only the
@@ -336,9 +347,34 @@
     var(--lq-color-system-gray-1-default-light, var(--lq-color-label-secondary-light)),
     var(--lq-color-system-gray-1-default-dark, var(--lq-color-label-secondary-dark))
   );
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
   cursor: pointer;
   user-select: none;
+}
+
+/* Constrain authored and caller-owned labels to their own grid column. The
+   row grows to the tallest wrapped label; text stays complete at narrow widths. */
+.lq-segmented-control-label > :not(input) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+/* Preserve the resting pill's intrinsic column floor in fit distribution.
+   The zero-height spacer contributes width while content is measured, then
+   shrinks with its column when the container is narrower than that floor. */
+.lq-segmented-control[data-distribution="fit"] .lq-segmented-control-label::after {
+  content: "";
+  block-size: 0;
+  inline-size: calc(
+    var(--lq-segmented-control-rest-w, var(--lq-space-32)) +
+    2 *
+    var(--lq-segmented-control-pad, var(--lq-space-2)) -
+    2 *
+    var(--lq-space-12)
+  );
+  max-inline-size: 100%;
+  flex: none;
 }
 
 /* Icon glyphs inside a segment (svg, img, or span[role="img"] used as an icon)
