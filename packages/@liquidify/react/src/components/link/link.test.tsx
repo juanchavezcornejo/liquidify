@@ -27,6 +27,7 @@ import { createRef, StrictMode } from "react"
 import { afterEach, describe, expect, expectTypeOf, it, vi } from "vitest"
 import { Icon } from "../../icon"
 import { runAxeUnit } from "../../test-utils/axe-unit"
+import { ControlGroup } from "../control-group/control-group"
 import { Link, type LinkActionProps, type LinkNavigationProps } from "./link"
 
 afterEach(() => {
@@ -375,16 +376,16 @@ describe("Link — target & rel", () => {
     expect(link).not.toHaveAttribute("rel")
   })
 
-  it('target="_blank" auto-derives rel="noopener noreferrer" and the a11y suffix', () => {
+  it('target="_blank" auto-derives rel="noopener noreferrer" and uses the supplied a11y suffix', () => {
     render(
-      <Link aria-label="Apple Developer" href="https://liquidify.dev" target="_blank">
+      <Link aria-label="Apple Developer" href="https://liquidify.dev" target="_blank" newTabLabel="(opens in new tab)">
         Apple Developer
       </Link>,
     )
     const link = screen.getByRole("link", { name: "Apple Developer (opens in new tab)" })
     expect(link).toHaveAttribute("target", "_blank")
     expect(link).toHaveAttribute("rel", "noopener noreferrer")
-    expect(document.querySelector(".lq-link-visually-hidden")).toBeInTheDocument()
+    expect(document.querySelector(".lq-link-visually-hidden")).not.toBeInTheDocument()
   })
 
   it('a non-"_blank" target carries no rel', () => {
@@ -818,11 +819,17 @@ describe("Link explicit semantics", () => {
   })
 })
 
-describe("P3 Link new-tab explicit names", () => {
+describe("Link caller-supplied new-tab explicit names", () => {
   for (const variant of ["inline", "bordered", "glass"] as const) {
-    it(`${variant} appends the existing announcement to an explicit name once`, () => {
+    it(`${variant} appends the supplied announcement to an explicit name once`, () => {
       const view = render(
-        <Link href="/docs" target="_blank" variant={variant} aria-label="Documentation">
+        <Link
+          href="/docs"
+          target="_blank"
+          newTabLabel="(opens in new tab)"
+          variant={variant}
+          aria-label="Documentation"
+        >
           Docs
         </Link>,
       )
@@ -830,7 +837,13 @@ describe("P3 Link new-tab explicit names", () => {
       expect(link).toHaveAttribute("aria-label", "Documentation (opens in new tab)")
       expect(link).toHaveAttribute("rel", "noopener noreferrer")
       view.rerender(
-        <Link href="/docs" target="_blank" variant={variant} aria-label="Documentation (opens in new tab)">
+        <Link
+          href="/docs"
+          target="_blank"
+          newTabLabel="(opens in new tab)"
+          variant={variant}
+          aria-label="Documentation (opens in new tab)"
+        >
           Docs
         </Link>,
       )
@@ -847,7 +860,7 @@ describe("P3 Link new-tab explicit names", () => {
     it(`${variant} retains content naming, caller-labelledby precedence, and disabled cancellation`, () => {
       const press = vi.fn()
       const view = render(
-        <Link aria-label="Docs" href="/docs" target="_blank" variant={variant}>
+        <Link aria-label="Docs" href="/docs" target="_blank" newTabLabel="(opens in new tab)" variant={variant}>
           Docs
         </Link>,
       )
@@ -858,6 +871,7 @@ describe("P3 Link new-tab explicit names", () => {
           <Link
             href="/docs"
             target="_blank"
+            newTabLabel="(opens in new tab)"
             variant={variant}
             aria-labelledby="p3-external-name"
             aria-label="Documentation"
@@ -878,7 +892,7 @@ describe("P3 Link new-tab explicit names", () => {
     })
     it(`${variant} keeps an empty explicit label from hiding visible link text`, () => {
       render(
-        <Link href="/docs" target="_blank" variant={variant} aria-label={String()}>
+        <Link href="/docs" target="_blank" newTabLabel="(opens in new tab)" variant={variant} aria-label={String()}>
           Docs
         </Link>,
       )
@@ -893,4 +907,211 @@ it("requires an explicit accessible name for action and navigation roots", () =>
   // @ts-expect-error — actions require the same explicit label as their Button.
   const action = <Link variant="glass">Save document</Link>
   expect([navigation, action]).toHaveLength(2)
+})
+
+const variants = ["inline", "bordered", "glass"] as const
+
+describe("Link native semantics and localized new-tab names", () => {
+  for (const variant of variants) {
+    it(`${variant}: forwards native action role, ref and form attributes`, () => {
+      const ref = createRef<HTMLButtonElement>()
+      const click = vi.fn()
+      render(
+        <Link
+          variant={variant}
+          role="menuitem"
+          aria-label="Save"
+          ref={ref}
+          type="submit"
+          form="draft"
+          name="operation"
+          value="save"
+          onClick={click}
+        >
+          Save
+        </Link>,
+      )
+      const button = screen.getByRole("menuitem", { name: "Save" })
+      expect(button.tagName).toBe("BUTTON")
+      expect(button).not.toHaveAttribute("data-role")
+      expect(button).toHaveAttribute("type", "submit")
+      expect(button).toHaveAttribute("form", "draft")
+      expect(button).toHaveAttribute("name", "operation")
+      expect(button).toHaveAttribute("value", "save")
+      expect(ref.current).toBe(button)
+      fireEvent.click(button)
+      expect(click).toHaveBeenCalledOnce()
+    })
+    it(`${variant}: omitted/blank notice leaves the name unchanged and keeps secure rel`, () => {
+      for (const newTabLabel of [undefined, "", "   "]) {
+        const view = render(
+          <Link variant={variant} href="#guide" target="_blank" aria-label="Guía" newTabLabel={newTabLabel}>
+            Guía
+          </Link>,
+        )
+        const link = screen.getByRole("link", { name: "Guía" })
+        expect(link).toHaveAttribute("rel", "noopener noreferrer")
+        expect(link).not.toHaveAttribute("newTabLabel")
+        expect(view.container.querySelector(".lq-link-visually-hidden")).toBeNull()
+        view.unmount()
+      }
+    })
+    it(`${variant}: trims supplied notices, deduplicates names and follows target updates`, () => {
+      const view = render(
+        <Link
+          variant={variant}
+          href="#guide"
+          target="_blank"
+          aria-label="Guía"
+          newTabLabel="  (se abre en otra pestaña)  "
+        >
+          Guía
+        </Link>,
+      )
+      const link = screen.getByRole("link", { name: "Guía (se abre en otra pestaña)" })
+      expect(view.container.querySelector(".lq-link-visually-hidden")).toBeNull()
+      view.rerender(
+        <Link
+          variant={variant}
+          href="#guide"
+          target="_blank"
+          aria-label="Guía (se abre en otra pestaña)"
+          newTabLabel="(se abre en otra pestaña)"
+        >
+          Guía
+        </Link>,
+      )
+      expect(link).toHaveAccessibleName("Guía (se abre en otra pestaña)")
+      view.rerender(
+        <Link variant={variant} href="#guide" target="_self" aria-label="Guía" newTabLabel="(se abre en otra pestaña)">
+          Guía
+        </Link>,
+      )
+      expect(link).toHaveAccessibleName("Guía")
+      expect(link).not.toHaveAttribute("rel")
+      expect(view.container.querySelector(".lq-link-visually-hidden")).toBeNull()
+    })
+    it(`${variant}: preserves content naming, labelledby precedence and disabled cancellation`, () => {
+      const click = vi.fn()
+      const view = render(
+        // biome-ignore lint/a11y/useValidAriaValues: Verify empty aria-label falls back to content naming.
+        <Link variant={variant} href="#guide" target="_blank" aria-label="" newTabLabel="(nouvel onglet)">
+          Guide
+        </Link>,
+      )
+      expect(screen.getByRole("link")).toHaveAccessibleName("Guide (nouvel onglet)")
+      view.rerender(
+        <>
+          <span id="localized-name">Guide externe</span>
+          <Link
+            variant={variant}
+            href="#guide"
+            target="_blank"
+            aria-label="Guide"
+            aria-labelledby="localized-name"
+            newTabLabel="(nouvel onglet)"
+            disabled
+            onClick={click}
+          >
+            Guide
+          </Link>
+        </>,
+      )
+      const link = screen.getByRole("link", { name: "Guide externe" })
+      const event = createEvent.click(link, { bubbles: true, cancelable: true })
+      fireEvent(link, event)
+      expect(event.defaultPrevented).toBe(true)
+      expect(click).not.toHaveBeenCalled()
+    })
+  }
+  for (const variant of ["bordered", "glass"] as const) {
+    it(`${variant}: all empty child values retain icon-only geometry while zero is visible`, () => {
+      for (const child of [false, null, undefined, ""]) {
+        const view = render(
+          <Link
+            href="#guide"
+            variant={variant}
+            size="large"
+            aria-label="Guide"
+            leadingIcon={<svg aria-hidden="true" />}
+          >
+            {child}
+          </Link>,
+        )
+        expect(screen.getByRole("link")).toHaveAttribute("data-icon-only", "true")
+        view.unmount()
+      }
+      render(
+        <Link href="#guide" variant={variant} aria-label="Zero" leadingIcon={<svg aria-hidden="true" />}>
+          {0}
+        </Link>,
+      )
+      expect(screen.getByRole("link")).not.toHaveAttribute("data-icon-only")
+      expect(screen.getByRole("link")).toHaveTextContent("0")
+    })
+    it(`${variant}: group-disabled native actions stay disabled without aria-disabled`, () => {
+      const click = vi.fn()
+      const view = render(
+        <ControlGroup disabled aria-label="Commands">
+          <Link variant={variant} role="menuitem" aria-label="Save" disabled={false} onClick={click}>
+            Save
+          </Link>
+        </ControlGroup>,
+      )
+      const button = screen.getByRole("menuitem", { name: "Save" })
+      expect(button).toHaveAttribute("disabled")
+      expect(button).toHaveAttribute("data-disabled")
+      expect(button).not.toHaveAttribute("aria-disabled")
+      fireEvent.click(button)
+      expect(click).not.toHaveBeenCalled()
+      view.unmount()
+    })
+    it(`${variant}: React 19 ref cleanup balances through StrictMode and replacement`, () => {
+      let attaches = 0,
+        detaches = 0
+      const ref = (node: HTMLButtonElement | null) => {
+        if (node) {
+          attaches++
+          return () => {
+            detaches++
+          }
+        }
+      }
+      const other = (node: HTMLButtonElement | null) => {
+        if (node) {
+          attaches++
+          return () => {
+            detaches++
+          }
+        }
+      }
+      const view = render(
+        <StrictMode>
+          <Link variant={variant} role="menuitem" ref={ref} aria-label="Save">
+            Save
+          </Link>
+        </StrictMode>,
+      )
+      view.rerender(
+        <StrictMode>
+          <Link variant={variant} role="menuitem" ref={other} aria-label="Save">
+            Save
+          </Link>
+        </StrictMode>,
+      )
+      view.unmount()
+      expect(attaches).toBeGreaterThan(0)
+      expect(detaches).toBe(attaches)
+    })
+  }
+})
+
+it("rejects newTabLabel on action Links and keeps it an optional string on navigation", () => {
+  const navigation = <Link href="#docs" aria-label="Docs" newTabLabel="(new tab)" />
+  const omitted = <Link href="#docs" aria-label="Docs" />
+  // @ts-expect-error new-tab notices belong only to navigation.
+  const action = <Link aria-label="Save" newTabLabel="(new tab)" />
+  // @ts-expect-error the optional label accepts strings, not booleans.
+  const invalid = <Link href="#docs" aria-label="Docs" newTabLabel={true} />
+  expect([navigation, omitted, action, invalid]).toHaveLength(4)
 })

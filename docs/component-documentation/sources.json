@@ -102,7 +102,7 @@
       ],
       "review": {
         "reviewer": "Codex",
-        "reviewedAt": "2026-11-21T05:50:30.668917+00:00",
+        "reviewedAt": "2026-11-28T04:26:51.435Z",
         "sha256": "a7b9261fdb21bc6b18038d95ed8df547a718903fdb9dcf6817e774c14435b654",
         "headings": [
           "Best practices",
@@ -546,6 +546,32 @@
           "Overview",
           "Text field prompts",
           "Styling text fields"
+        ]
+      }
+    },
+    {
+      "id": "apple-swiftui-link",
+      "kind": "apple-swiftui",
+      "title": "Link",
+      "url": "https://developer.apple.com/documentation/swiftui/link",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/link.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-28T04:24:18.160Z",
+      "headings": [
+        "Link",
+        "Overview",
+        "Topics",
+        "Creating a link",
+        "Relationships",
+        "Conforms To"
+      ],
+      "sha256": "314d7c81537a3615abb4c5dcdcec5d6b479aa0e4fb16cb2352cf6875d8a0cf61",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-28T04:26:54.059Z",
+        "sha256": "314d7c81537a3615abb4c5dcdcec5d6b479aa0e4fb16cb2352cf6875d8a0cf61",
+        "headings": [
+          "Overview"
         ]
       }
     }

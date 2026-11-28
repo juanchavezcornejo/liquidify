@@ -73,8 +73,8 @@ export interface PressableSurfaceProps {
   readonly [key: string]: unknown
 }
 
-/** True when there is no usable label — used to gate icon-only geometry. */
-const hasLabel = (children: ReactNode): boolean =>
+/** Whether children contain a usable label; shared by pressable composition wrappers. */
+export const hasPressableLabel = (children: ReactNode): boolean =>
   children !== undefined && children !== null && children !== false && children !== ""
 
 /**
@@ -108,7 +108,7 @@ export const PressableSurface = ({
     )
   }
 
-  const iconOnly = !hasLabel(children) && (leadingIcon !== undefined || trailingIcon !== undefined)
+  const iconOnly = !hasPressableLabel(children) && (leadingIcon !== undefined || trailingIcon !== undefined)
   const Root = (as ?? "button") as ElementType
 
   return (

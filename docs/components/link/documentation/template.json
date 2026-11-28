@@ -1,0 +1,618 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 3,
+  "slug": "link",
+  "status": "draft",
+  "header": {
+    "description": "Navigate to a destination or present an action with native browser behavior.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "Use Link for a clearly named destination. Inline links fit into a text passage; glass variants give a destination or action a control surface. The presence of href determines the native element, independently of appearance."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Place an inline Link inside text when its destination belongs to the surrounding passage. Supply a meaningful accessible name that includes the visible link text."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "basic"
+        }
+      ]
+    },
+    {
+      "id": "navigation-and-actions",
+      "title": "Navigation and actions",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Supply href to render an anchor. Omit href for an action button. Native anchors activate with Enter; action buttons activate with Enter or Space. Both surfaces support the same destination-versus-action distinction."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "semantics"
+        },
+        {
+          "kind": "figure",
+          "id": "semantics-map"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The optional as prop makes the element explicit: as=\"a\" requires href, and as=\"button\" excludes it. The href discriminant also determines the ref element and click-event type."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "appearance",
+      "title": "Choose a surface",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The default inline variant inherits surrounding typography and keeps a persistent underline. Other variants reuse Button’s appearance. Use prominence to communicate emphasis while keeping a clear destination label."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "appearance"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Glass variants support small, regular and large sizes. Inline links inherit text size and ignore the size and icon-slot props. Tint selects a supported system color; review its legibility on the actual background in both themes."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "labels-and-icons",
+      "title": "Labels and icons",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Write labels that describe the destination or action. Every Link requires aria-label, including links with visible text. A bare icon needs a meaningful name; an icon’s appearance alone is not its accessible label."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "icons"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "An absent, null, false or empty-string child produces icon-only geometry when an icon slot is supplied. The number zero remains visible content. Use leadingIcon or trailingIcon on glass variants; inline links render their children as text content."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "availability-and-cancellation",
+      "title": "Availability and cancellation",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "A disabled action uses the native disabled button state. A disabled anchor remains keyboard-focusable, exposes aria-disabled and suppresses click navigation and callbacks. Its href remains present: disabling a link is not access control."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "availability"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "onClick runs once with the native React click event. Calling preventDefault cancels navigation and the composed glass click effect. Link does not await returned promises or provide a loading state; the application owns pending work and feedback."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "new-tabs",
+      "title": "New tabs and translated notices",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Opening a new browsing context should be an intentional application decision. target=\"_blank\" automatically pairs the anchor with rel=\"noopener noreferrer\". Rel is derived rather than independently configurable."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "new-tab"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Supply newTabLabel with a translated notice and any punctuation you want. Link trims it and appends it once to a nonempty aria-label, or renders it as a visually hidden content suffix. aria-labelledby keeps its normal naming precedence."
+            }
+          ]
+        },
+        {
+          "kind": "note",
+          "title": "Migration from the automatic English notice",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "newTabLabel is optional and defaults to undefined. Omitted, empty and whitespace-only values add no automatic announcement. To retain the previous English notice, pass newTabLabel=\"(opens in new tab)\". Same-tab targets ignore the notice. Link does not infer a locale or translate strings."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "forms-and-refs",
+      "title": "Forms and refs",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Action Links default to type=\"button\". Use native type=\"submit\" or type=\"reset\" for form participation, and form to associate a button outside the form’s DOM subtree. The application owns validation outcomes and persistence."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "forms-and-refs"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "A navigation ref targets HTMLAnchorElement; an action ref targets HTMLButtonElement. Native ARIA roles pass to the actual element, including glass actions. If composing a menu or another widget, the application still owns that widget’s complete focus and keyboard interaction."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "list",
+          "items": [
+            [
+              {
+                "kind": "text",
+                "text": "Include the visible destination or action text in aria-label. Prefer a specific destination over a generic “click here”."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Keep focus indicators visible and preserve native activation. Test disabled anchors separately from native disabled buttons."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Provide newTabLabel when your application needs an announced new-tab notice; localize it alongside the visible label."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Review contrast, text enlargement, RTL content and focus on the actual background, in both themes and supported preference modes. A successful automated check does not establish screen-reader or overall accessibility conformance."
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ]
+    },
+    {
+      "id": "customization-and-tokens",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use variant, tint, size and the icon slots for supported presentation changes. Glass surfaces inherit Button’s shared styling. Inline typography follows surrounding text. Public style and dangerouslySetInnerHTML escape hatches are excluded."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "basic",
+      "title": "Link from a text passage",
+      "description": "Navigate to a named section with an inline link.",
+      "source": "template-examples/basic.tsx"
+    },
+    {
+      "id": "semantics",
+      "title": "Navigate or save",
+      "description": "Keep a destination anchor distinct from an action button.",
+      "source": "template-examples/semantics.tsx"
+    },
+    {
+      "id": "appearance",
+      "title": "Compare surfaces",
+      "description": "The same destination across the supported visual variants.",
+      "source": "template-examples/appearance.tsx"
+    },
+    {
+      "id": "icons",
+      "title": "Label an icon-only destination",
+      "description": "Use a visible label or an explicit icon-only destination name.",
+      "source": "template-examples/icons.tsx"
+    },
+    {
+      "id": "availability",
+      "title": "Disable or cancel activation",
+      "description": "Disabled controls emit nothing; a caller can cancel one navigation.",
+      "source": "template-examples/availability.tsx"
+    },
+    {
+      "id": "new-tab",
+      "title": "Supply a translated new-tab notice",
+      "description": "Each caller supplies its own announcement string.",
+      "source": "template-examples/new-tab.tsx"
+    },
+    {
+      "id": "forms-and-refs",
+      "title": "Save a reading list",
+      "description": "Native submit/reset behavior, external form association and concrete refs.",
+      "source": "template-examples/forms-and-refs.tsx"
+    }
+  ],
+  "figures": [
+    {
+      "id": "semantics-map",
+      "title": "Semantics and appearance are separate choices",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "href chooses the native element. The visual variant changes its presentation without changing that purpose."
+        }
+      ],
+      "alt": "A two-by-two decision map: navigation uses an anchor and actions use a button, each with inline or glass presentation.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/semantics-map.mjs",
+      "assets": {
+        "light": {
+          "source": "template-assets/semantics-map-light.svg",
+          "width": 1200,
+          "height": 440
+        },
+        "dark": {
+          "source": "template-assets/semantics-map-dark.svg",
+          "width": 1200,
+          "height": 440
+        }
+      },
+      "provenance": "template-assets/semantics-map.receipt.json"
+    }
+  ],
+  "props": [
+    {
+      "name": "href",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Present for navigation; absent for an action."
+        }
+      ]
+    },
+    {
+      "name": "as",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Explicit native element, consistent with href."
+        }
+      ]
+    },
+    {
+      "name": "children",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Visible label content. Every Link still requires aria-label."
+        }
+      ]
+    },
+    {
+      "name": "aria-label",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Required name, including any visible destination or action text."
+        }
+      ]
+    },
+    {
+      "name": "aria-labelledby",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Retains native naming precedence."
+        }
+      ]
+    },
+    {
+      "name": "variant",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Presentation is independent of the native element."
+        }
+      ]
+    },
+    {
+      "name": "size",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Glass variants only; inline typography inherits."
+        }
+      ]
+    },
+    {
+      "name": "tint",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Review contrast on the actual background."
+        }
+      ]
+    },
+    {
+      "name": "leadingIcon",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Glass variants only."
+        }
+      ]
+    },
+    {
+      "name": "trailingIcon",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Glass variants only."
+        }
+      ]
+    },
+    {
+      "name": "disabled",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Anchors remain focusable; native action buttons use disabled."
+        }
+      ]
+    },
+    {
+      "name": "target",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Navigation only; _blank derives secure rel attributes."
+        }
+      ]
+    },
+    {
+      "name": "newTabLabel",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Navigation only; no automatic notice when omitted or blank."
+        }
+      ]
+    },
+    {
+      "name": "onClick",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Native click event for the concrete element; preventDefault cancels default effects."
+        }
+      ]
+    },
+    {
+      "name": "ref",
+      "note": [
+        {
+          "kind": "text",
+          "text": "HTMLAnchorElement for navigation; HTMLButtonElement for actions."
+        }
+      ]
+    },
+    {
+      "name": "type",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Native action-button type; defaults to button."
+        }
+      ]
+    },
+    {
+      "name": "form",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Native form association for action buttons."
+        }
+      ]
+    },
+    {
+      "name": "name",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Native submitted button name."
+        }
+      ]
+    },
+    {
+      "name": "value",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Native submitted button value."
+        }
+      ]
+    },
+    {
+      "name": "role",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Native ARIA role on the rendered element."
+        }
+      ]
+    }
+  ],
+  "tokens": [],
+  "related": [
+    {
+      "title": "Button",
+      "href": "/docs/building-blocks/components/button",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for standalone actions and emphasis."
+        }
+      ]
+    },
+    {
+      "title": "Text",
+      "href": "/components/text",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for the surrounding text passage."
+        }
+      ]
+    },
+    {
+      "sourceId": "apple-swiftui-link",
+      "relationship": "direct",
+      "rationale": "Explains a destination and descriptive label as the Link concept.",
+      "adaptation": "Native HTML anchors provide navigation; the no-href action button is a deliberate web composition extension, with React refs and events.",
+      "headings": [
+        "Overview"
+      ]
+    },
+    {
+      "sourceId": "apple-hig-buttons",
+      "relationship": "related",
+      "rationale": "Supports clear labels, appropriate emphasis and recognizable interactive controls.",
+      "adaptation": "Use the shipped browser keyboard, disabled and focus behavior; native point sizes and automatic platform behaviors are not web guarantees.",
+      "headings": [
+        "Best practices",
+        "Style",
+        "Content"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ]
+}

@@ -36,21 +36,22 @@
  * @example
  * ```tsx
  * // Inline, inside a Text run (the default).
- * <Text>Read the <Link href="/docs">documentation</Link> first.</Text>
+ * <Text>Read the <Link href="/docs" aria-label="documentation">documentation</Link> first.</Text>
  * ```
  *
  * @example
  * ```tsx
  * // Glass button surface, with a size and an icon.
- * <Link href="https://developer.apple.com" variant="bordered" size="large" leadingIcon={<Icon name="safari" />}>
+ * <Link href="https://developer.apple.com" aria-label="Apple Developer" variant="bordered" size="large">
  *   Apple Developer
  * </Link>
  * ```
  */
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, MouseEvent, ReactElement, ReactNode, Ref } from "react"
 import type { SizedControlProps, TintableControlProps } from "../../liquid-component-props"
+import { useControlGroup } from "../../shared/control-group-context"
 import { nativeAttributes } from "../../shared/native-attributes"
-import { PressableContent } from "../../shared/pressable-surface"
+import { hasPressableLabel, PressableContent } from "../../shared/pressable-surface"
 import { withoutButtonObservations } from "../../shared/use-button-interactions"
 import { Button, type ButtonSize, type ButtonVariant } from "../button/button"
 
@@ -66,8 +67,8 @@ export type LinkVariant = "inline" | ButtonVariant
 
 /**
  * The web-only anchor `target` values Link recognises. `"_blank"` is the one
- * with behavioural consequences (auto `rel`, the visually-hidden "(opens in new
- * tab)" suffix); the rest pass through to the native anchor verbatim.
+ * with behavioural consequences (automatic secure `rel` and an optional caller-owned
+ * `newTabLabel` notice); the rest pass through to the native anchor verbatim.
  */
 export type LinkTarget = "_blank" | "_self" | "_parent" | "_top"
 
@@ -166,14 +167,23 @@ export interface LinkNavigationProps
   /**
    * New-tab vs same-tab navigation (web-only; SwiftUI's `openURL` has no "new
    * window" concept). `"_blank"` opens a new browsing context, auto-adds
-   * `rel="noopener noreferrer"` (never independently settable), and appends a
-   * `" (opens in new tab)"` announcement to an explicit `aria-label` or as a
-   * visually hidden content suffix. An existing identical announcement is not
-   * added again. Caller-supplied `aria-labelledby` retains naming precedence.
+   * `rel="noopener noreferrer"` (never independently settable). Supply
+   * {@link LinkNavigationProps.newTabLabel | newTabLabel} to announce the new
+   * browsing context. Caller-supplied `aria-labelledby` retains naming precedence.
    *
    * @defaultValue same-tab (no `target` attribute)
    */
   readonly target?: LinkTarget
+
+  /**
+   * Caller-localized new-tab notice, used only with `target="_blank"`. Trimmed
+   * text is appended to a nonempty `aria-label` unless already present, or
+   * rendered as a visually hidden suffix for content-based naming. Supply any
+   * punctuation as part of the string. `aria-labelledby` keeps native precedence.
+   * Omitted, empty, and whitespace-only values add no automatic announcement.
+   * @defaultValue undefined
+   */
+  readonly newTabLabel?: string
 
   /** Runs once on activation with the native click event. preventDefault() cancels default effects. */
   readonly onClick?: (event: MouseEvent<HTMLAnchorElement>) => void
@@ -210,6 +220,9 @@ export interface LinkActionProps
   /** Absent in action mode — `target` is an anchor-only axis. */
   readonly target?: undefined
 
+  /** New-tab announcements belong to navigation mode. */
+  readonly newTabLabel?: never
+
   /** Runs once on activation with the native click event. preventDefault() cancels default effects. */
   readonly onClick?: (event: MouseEvent<HTMLButtonElement>) => void
 }
@@ -235,6 +248,74 @@ function makeHandleClick<T extends HTMLElement>(
     }
     onClick?.(event)
   }
+}
+
+type GlassActionLinkProps = Pick<
+  LinkActionProps,
+  | "children"
+  | "size"
+  | "tint"
+  | "disabled"
+  | "leadingIcon"
+  | "trailingIcon"
+  | "className"
+  | "ref"
+  | "onClick"
+  | "aria-label"
+> & {
+  readonly variant: ButtonVariant
+  readonly nativeProps: ButtonHTMLAttributes<HTMLButtonElement>
+}
+
+/** Keep native button semantics separate from Button's visual-purpose role. */
+function GlassActionLink({
+  children,
+  variant,
+  size,
+  tint,
+  disabled = false,
+  leadingIcon,
+  trailingIcon,
+  className,
+  ref,
+  onClick,
+  "aria-label": ariaLabel,
+  nativeProps,
+}: GlassActionLinkProps): ReactElement {
+  const group = useControlGroup()
+  const unavailable = disabled || (group?.disabled ?? false)
+  const { role: nativeRole, ...buttonProps } = nativeProps
+  const iconOnly = !hasPressableLabel(children) && (leadingIcon !== undefined || trailingIcon !== undefined)
+  return (
+    <Button
+      {...(buttonProps as Omit<
+        ButtonHTMLAttributes<HTMLButtonElement>,
+        "style" | "role" | "color" | "dangerouslySetInnerHTML"
+      >)}
+      asChild
+      variant={variant}
+      size={size}
+      tint={tint}
+      disabled={unavailable}
+      className={className}
+      ref={ref as Ref<HTMLElement>}
+      onClick={onClick as ((event: MouseEvent<HTMLElement>) => void) | undefined}
+      aria-label={ariaLabel}
+    >
+      <button
+        role={nativeRole}
+        type={nativeProps.type ?? "button"}
+        disabled={unavailable}
+        // biome-ignore lint/a11y/useValidAriaValues: Native button disabling supersedes the composed ARIA state.
+        aria-disabled={undefined}
+        data-icon-only={iconOnly || undefined}
+      >
+        <PressableContent className="lq-button-content" leadingIcon={leadingIcon} trailingIcon={trailingIcon}>
+          {children}
+        </PressableContent>
+      </button>
+    </Button>
+  )
 }
 
 /**
@@ -263,38 +344,44 @@ export const Link = ({
   href,
   as: _as,
   target,
+  newTabLabel,
   onClick,
   ...rest
 }: LinkProps): ReactElement => {
   // Forward native attributes before component-owned semantics and handlers.
   const passthrough = withoutButtonObservations(nativeAttributes(rest))
   const isNewTab = target === "_blank"
-  const newTabAnnouncement = "(opens in new tab)"
-  // aria-label overrides descendant text, including the existing hidden suffix.
+  const newTabAnnouncement = newTabLabel?.trim()
+  // aria-label owns explicit naming; hidden content is reserved for content-based naming.
   // Keep caller-owned aria-labelledby precedence, and do not duplicate a notice
   // already supplied by the caller. Empty labels retain content-based naming.
   const navigationLabel =
-    isNewTab && ariaLabel !== undefined && ariaLabel.trim() !== "" && !ariaLabel.includes(newTabAnnouncement)
+    isNewTab &&
+    newTabAnnouncement &&
+    ariaLabel !== undefined &&
+    ariaLabel.trim() !== "" &&
+    !ariaLabel.includes(newTabAnnouncement)
       ? `${ariaLabel} ${newTabAnnouncement}`
       : ariaLabel
   // rel is never independently settable (security-critical, ADR-0017) — a pure
   // function of target, always co-occurring with target="_blank".
   const rel = isNewTab ? "noopener noreferrer" : undefined
 
-  const newTabSuffix = isNewTab ? (
-    // External-link semantics (WAI-ARIA APG): a visually-hidden suffix folds
-    // into the computed accessible name without a visible change. The separating
-    // space is a text node BEFORE the span, not the span's leading character:
-    // the accessible-name algorithm trims each element's own leading/trailing
-    // whitespace, so a space inside the span is dropped from the flattened name
-    // ("Apple Developer(opens in new tab)"). As a sibling text node it survives
-    // the concatenation, and because the span is `position:absolute` (out of
-    // flow) the space collapses as trailing whitespace — no visible change.
-    <>
-      {" "}
-      <span className="lq-link-visually-hidden">(opens in new tab)</span>
-    </>
-  ) : null
+  const newTabSuffix =
+    isNewTab && newTabAnnouncement && !ariaLabel?.trim() ? (
+      // External-link semantics (WAI-ARIA APG): a visually-hidden suffix folds
+      // into the computed accessible name without a visible change. The separating
+      // space is a text node BEFORE the span, not the span's leading character:
+      // the accessible-name algorithm trims each element's own leading/trailing
+      // whitespace, so a space inside the span is dropped from the flattened name
+      // ("Apple Developer(opens in new tab)"). As a sibling text node it survives
+      // the concatenation, and because the span is `position:absolute` (out of
+      // flow) the space collapses as trailing whitespace — no visible change.
+      <>
+        {" "}
+        <span className="lq-link-visually-hidden">{newTabAnnouncement}</span>
+      </>
+    ) : null
 
   // Inline surface — the default. A Text-like anchor: no glass, no PressableSurface,
   // no size/icons. Inherits the surrounding typography via `.lq-link`. Checked
@@ -347,37 +434,27 @@ export const Link = ({
   //
   // Action mode (no href) — a share/command with no destination is an ACTION,
   // so the root is a native `<button>` (correct semantics + native keyboard +
-  // native `disabled`, Shape N). A plain (non-asChild) Button already renders
-  // `<button>` with the content row, icon slots, and icon-only stamping.
+  // native `disabled`, Shape N). A Link-owned native button is merged with Button via asChild so native
+  // roles remain distinct from Button's purpose role.
   if (href === undefined) {
     const actionOnClick = onClick as ((event: MouseEvent<HTMLButtonElement>) => void) | undefined
     const handleClick = makeHandleClick<HTMLButtonElement>(disabled, actionOnClick)
     return (
-      <Button
-        {...(passthrough as Omit<
-          ButtonHTMLAttributes<HTMLButtonElement>,
-          keyof LinkCommonProps | "style" | "role" | "color" | "dangerouslySetInnerHTML"
-        >)}
+      <GlassActionLink
+        nativeProps={passthrough as ButtonHTMLAttributes<HTMLButtonElement>}
         variant={variant}
         size={size}
         tint={tint}
         disabled={disabled}
         className={className}
-        // Button's native arm now targets `Ref<HTMLButtonElement>` (its own
-        // Phase 3 pass, docs/api-conventions.md §4). This action-mode call always
-        // renders a native `<button>`, so casting Link's widened `Ref<HTMLElement>`
-        // down to the concrete element is truthful at runtime.
         ref={forwardedRef as Ref<HTMLButtonElement>}
-        // Button's native `onClick` is typed `MouseEvent<HTMLButtonElement>`
-        // post-Phase-3; `handleClick` here is already `makeHandleClick<HTMLButtonElement>`,
-        // so it matches without a cast.
         onClick={handleClick}
         leadingIcon={leadingIcon}
         trailingIcon={trailingIcon}
         aria-label={ariaLabel}
       >
         {children}
-      </Button>
+      </GlassActionLink>
     )
   }
 
@@ -394,8 +471,7 @@ export const Link = ({
   // geometry selectors apply.
   const navOnClick = onClick as ((event: MouseEvent<HTMLAnchorElement>) => void) | undefined
   const handleClick = makeHandleClick<HTMLAnchorElement>(disabled, navOnClick)
-  const hasLabel = children !== undefined && children !== null && children !== ""
-  const iconOnly = !hasLabel && (leadingIcon !== undefined || trailingIcon !== undefined)
+  const iconOnly = !hasPressableLabel(children) && (leadingIcon !== undefined || trailingIcon !== undefined)
 
   return (
     <Button
