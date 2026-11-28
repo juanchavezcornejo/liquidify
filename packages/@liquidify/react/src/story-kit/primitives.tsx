@@ -69,6 +69,28 @@ export const Stack = ({ children, gap = "var(--lq-space-24)", align }: StackProp
   <div style={columnStyle(gap, align)}>{children}</div>
 )
 
+/** Props for a stack that fills and scrolls within its allocated region. */
+export interface ScrollStackProps extends StackProps {
+  /** Uniform inset using a spacing token. */
+  readonly pad?: string
+}
+
+/** Caller-owned column content for constrained regions such as a custom sidebar. */
+export const ScrollStack = ({ children, gap = "var(--lq-space-24)", align, pad }: ScrollStackProps) => (
+  <div
+    style={{
+      ...columnStyle(gap, align),
+      flex: 1,
+      padding: pad,
+      minInlineSize: 0,
+      minBlockSize: 0,
+      overflow: "auto",
+    }}
+  >
+    {children}
+  </div>
+)
+
 /** Horizontal row — wraps, centre-aligned, token-spaced gap (default `--lq-space-12`). */
 export const Row = ({ children, gap = "var(--lq-space-12)", justify }: StackProps) => (
   <div style={rowStyle(gap, justify)}>{children}</div>

@@ -1,8 +1,8 @@
 "use client"
 import type { Meta, StoryObj } from "@storybook/react"
-import { useState } from "react"
+import { type ReactNode, useState } from "react"
 import type { NavigationSplitViewVisibility } from "../../shared/use-navigation-split-view"
-import { StoryBlock } from "../../story-kit"
+import { ScrollStack, StoryBlock } from "../../story-kit"
 import { Button } from "../button/button"
 import { CodeBlock } from "../code-block/code-block"
 import { Figure } from "../figure/figure"
@@ -139,20 +139,30 @@ function InteriorExample() {
   )
 }
 export const Interior: StoryObj<typeof meta> = { render: () => <InteriorExample /> }
+
+/** The application owns the layout and scrolling inside its custom sidebar. */
+function SidebarExampleContent({ children }: { children: ReactNode }) {
+  return (
+    <ScrollStack gap="var(--lq-space-16)" pad="var(--lq-space-16)">
+      {children}
+    </ScrollStack>
+  )
+}
+
 export const TwoColumns: StoryObj<typeof meta> = {
   render: () => (
     <NavigationSplitView
       topBar={null}
       bottomBar={null}
       sidebar={(navigation) => (
-        <>
+        <SidebarExampleContent>
           <Text as="h2" variant="title2" tabIndex={-1}>
             Folders
           </Text>
           <Button aria-label="Open document" onClick={() => navigation.setPreferredCompactColumn("detail")}>
             Open document
           </Button>
-        </>
+        </SidebarExampleContent>
       )}
     >
       <Text as="h1" variant="title" tabIndex={-1}>
@@ -167,14 +177,14 @@ export const ThreeColumns: StoryObj<typeof meta> = {
       topBar={null}
       bottomBar={null}
       sidebar={(navigation) => (
-        <>
+        <SidebarExampleContent>
           <Text as="h2" variant="title2" tabIndex={-1}>
             Folders
           </Text>
           <Button aria-label="Open folder" onClick={() => navigation.setPreferredCompactColumn("content")}>
             Open folder
           </Button>
-        </>
+        </SidebarExampleContent>
       )}
       content={(navigation) => (
         <>
@@ -193,6 +203,43 @@ export const ThreeColumns: StoryObj<typeof meta> = {
     </NavigationSplitView>
   ),
 }
+
+function HiddenAttributeExample() {
+  const [hidden, setHidden] = useState(false)
+  const [actions, setActions] = useState(0)
+  return (
+    <>
+      <Button aria-label="Hide split view" onClick={() => setHidden(true)}>
+        Hide split view
+      </Button>
+      <Button aria-label="Show split view" onClick={() => setHidden(false)}>
+        Show split view
+      </Button>
+      <input aria-label="Outside split draft" defaultValue="outside" />
+      <output aria-label="Split actions">{actions}</output>
+      <a href="#hidden-split-view">Reveal split fragment</a>
+      <a href="#native-split-view">Reveal native fragment</a>
+      <div id="native-split-view" hidden={hidden}>
+        <input aria-label="Native split draft" defaultValue="native seed" />
+      </div>
+      <NavigationSplitView
+        id="hidden-split-view"
+        hidden={hidden}
+        title="Native hidden"
+        defaultPreferredCompactColumn="detail"
+        sidebar={<SidebarExampleContent>Folders</SidebarExampleContent>}
+      >
+        <h1>Retained document</h1>
+        <input aria-label="Split draft" defaultValue="split seed" />
+        <Button aria-label="Split action" onClick={() => setActions((count) => count + 1)}>
+          Split action
+        </Button>
+      </NavigationSplitView>
+    </>
+  )
+}
+
+export const HiddenAttribute: StoryObj<typeof meta> = { render: () => <HiddenAttributeExample /> }
 
 function VisibilityExample({ columns }: { columns: 2 | 3 }) {
   const [value, setValue] = useState<NavigationSplitViewVisibility>("automatic")
