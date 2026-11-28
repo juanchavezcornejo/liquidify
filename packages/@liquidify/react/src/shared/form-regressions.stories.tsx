@@ -86,3 +86,33 @@ export const Section: Story = { args: { variant: "section" } }
 export const Native: Story = { args: { variant: "native" } }
 export const StrictBody: Story = { args: { strict: true } }
 export const StrictSection: Story = { args: { variant: "section", strict: true } }
+
+function ConditionalRowsFixture({ variant }: { readonly variant: "section" | "body" | "native" }): ReactElement {
+  const [showFirst, setShowFirst] = useState(false)
+  const rows = [
+    showFirst && <DraftRow key="a" id="a" />,
+    null,
+    <DraftRow key="b" id="b" />,
+    false,
+    <DraftRow key="c" id="c" />,
+    null,
+  ]
+  return (
+    <main data-testid="conditional-rows">
+      {variant === "native" ? (
+        <div data-testid="native-rows">{rows}</div>
+      ) : variant === "body" ? (
+        <Form.Body>{rows}</Form.Body>
+      ) : (
+        <Form.Section title="Conditional rows">{rows}</Form.Section>
+      )}
+      <button type="button" onClick={() => setShowFirst((current) => !current)}>
+        Toggle first row
+      </button>
+    </main>
+  )
+}
+
+export const ConditionalSection: Story = { render: () => <ConditionalRowsFixture variant="section" /> }
+export const ConditionalBody: Story = { render: () => <ConditionalRowsFixture variant="body" /> }
+export const ConditionalNative: Story = { render: () => <ConditionalRowsFixture variant="native" /> }

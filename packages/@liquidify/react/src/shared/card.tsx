@@ -76,19 +76,28 @@ export const Card = ({
   "aria-describedby": describedBy,
   ref: forwardedRef,
 }: CardProps): ReactElement => {
-  // Auto-inserted hairline separators (spec ## Anatomy): `Children.map`
-  // assigns a stable key derived from each child. Every row keeps the same
+  // Auto-inserted hairline separators (spec ## Anatomy): every nonempty
+  // direct child but the first is preceded by the shared {@link Divider}.
+  // React normalizes boolean children to null. Ignore these empty slots and
+  // empty strings without changing the keys assigned by `Children.map`.
+  // It assigns a stable key derived from each child. Every row keeps the same
   // Fragment/child position when it crosses index zero; only the separator
   // changes, so keyed row state and DOM identity survive insertion/reordering.
   // Suppressed (`separators={false}`) for the GroupBox surface posture, which
   // hosts arbitrary content with no row rules.
+  let hasPreviousRow = false
   const rows = separators
-    ? Children.map(children, (row, index) => (
-        <>
-          {index > 0 ? <Divider /> : null}
-          {row}
-        </>
-      ))
+    ? Children.map(children, (row) => {
+        if (row == null || row === "") return null
+        const showSeparator = hasPreviousRow
+        hasPreviousRow = true
+        return (
+          <>
+            {showSeparator ? <Divider /> : null}
+            {row}
+          </>
+        )
+      })
     : children
 
   return (

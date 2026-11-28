@@ -172,8 +172,9 @@ export interface SectionProps extends ControlProps<HTMLDivElement> {
 
   /**
    * The row controls (SwiftUI `{ … }` content closure). `Section`
-   * auto-inserts a hairline separator between every direct child but the
-   * first — none above the first row, none below the last.
+   * auto-inserts a hairline separator between nonempty direct children — none
+   * above the first row or below the last. Null, undefined, boolean and empty
+   * string children do not create rows; Fragments remain direct child slots.
    *
    * children role: `content` (charter §8) — free-form row content, rendered
    * as-is.

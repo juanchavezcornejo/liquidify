@@ -60,3 +60,55 @@ test("CSS rule scanning preserves nesting, selector commas and quoted delimiters
   assert.equal(rules[0].selector, ".lq-button:is(:hover,:focus)")
   assert.equal(rules[1].parent, "@keyframes lq-pop")
 })
+
+test("root-only declaration exports resolve source maps and shared implementation tokens", async () => {
+  const root = await mkdtemp(resolve(tmpdir(), "liquidify-root-token-usage-"))
+  const declaration = "packages/@liquidify/react/dist/components/form/form.d.ts"
+  const implementation = "packages/@liquidify/react/src/components/form/form.tsx"
+  const mapPath = `${declaration}.map`
+  const put = async (path, text) => {
+    await mkdir(dirname(resolve(root, path)), { recursive: true })
+    await writeFile(resolve(root, path), text)
+  }
+  try {
+    await put(declaration, "export declare const Section: () => unknown;")
+    await put(
+      mapPath,
+      JSON.stringify({ version: 3, sourceRoot: "", sources: ["../../../src/components/form/form.tsx"] }),
+    )
+    await put(
+      implementation,
+      'import {Card} from "../../shared/card"; export const Section=()=> <Card className="lq-section"/>',
+    )
+    await put("packages/@liquidify/react/src/shared/card.tsx", 'export const Card=()=> <div className="lq-card"/>')
+    await put(
+      "packages/@liquidify/react/src/styles/components/form.css",
+      '@import "../shared.css";.lq-section{padding:var(--lq-space-8)}',
+    )
+    await put(
+      "packages/@liquidify/react/src/styles/shared.css",
+      ".lq-card{background:var(--lq-card-fill)}.lq-other{color:var(--lq-unrelated)}",
+    )
+    const tokens = new Map([
+      ["--lq-space-8", { ":root": "0.5rem" }],
+      ["--lq-card-fill", { ":root": "white" }],
+      ["--lq-unrelated", { ":root": "red" }],
+    ])
+    const usage = await componentTokens(root, { sourcePath: declaration }, tokens)
+    assert.deepEqual(usage.names, ["--lq-card-fill", "--lq-space-8"])
+    assert.deepEqual(usage.diagnostics, [])
+    assert.ok(usage.sources[declaration])
+    assert.ok(usage.sources[mapPath])
+    assert.ok(usage.sources[implementation])
+    const css = "packages/@liquidify/react/src/styles/shared.css"
+    await put(css, ".lq-card{background:var(--lq-card-fill);margin:var(--lq-space-8)}")
+    const changed = await componentTokens(root, { sourcePath: declaration }, tokens)
+    assert.notEqual(changed.sources[css], usage.sources[css])
+    await put(mapPath, JSON.stringify({ version: 3, sources: ["../../../../../../../../outside.tsx"] }))
+    const escaped = await componentTokens(root, { sourcePath: declaration }, tokens)
+    assert.ok(escaped.diagnostics.some((d) => d.includes("declaration source")))
+    assert.deepEqual(escaped.names, [])
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
