@@ -16,6 +16,10 @@ Root and section children role: `items`. Arrays and conditional items are suppor
 fragments and wrapper components are unsupported and emit a development diagnostic.
 Items have no children: `label`, `detail`, and `leadingIcon` supply non-interactive content.
 Primitive labels and values pass through TextLabel; rich React nodes retain their own typography.
+Section headers expose `labelProps` and section footers expose `footerProps`, using
+the shared token-backed LabelProps shape. Footer defaults remain footnote/secondary;
+explicit footerProps override those defaults independently of header typography.
+Rich header/footer nodes retain their own typography without an extra Text wrapper.
 The surface reuses SolidPrimitive, shared with GroupBox and Form's internal Card.
 CSS separators are decorative, occur between rendered rows only, and never introduce
 invalid nodes between native list items.

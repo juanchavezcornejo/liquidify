@@ -1,0 +1,1374 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 3,
+  "slug": "list",
+  "status": "draft",
+  "header": {
+    "description": "Group related settings, destinations, actions, and single-choice options in readable rows.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "Use "
+      },
+      {
+        "kind": "code",
+        "text": "List.Section"
+      },
+      {
+        "kind": "text",
+        "text": " to separate related rows, then choose each "
+      },
+      {
+        "kind": "code",
+        "text": "List.Item"
+      },
+      {
+        "kind": "text",
+        "text": " form to match the interaction."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use List for compact settings and navigation where each row has a clear label and an optional trailing value. Group related rows with a section header and supporting footer. Choose a table for data that needs comparison across columns, or a form for editable fields."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "A navigation row follows an "
+            },
+            {
+              "kind": "code",
+              "text": "href"
+            },
+            {
+              "kind": "text",
+              "text": "; an action row runs "
+            },
+            {
+              "kind": "code",
+              "text": "onClick"
+            },
+            {
+              "kind": "text",
+              "text": "; a static row presents information. The example keeps the destination and local action result in the application."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "grouped"
+        }
+      ]
+    },
+    {
+      "id": "structure",
+      "title": "Sections and row structure",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Place direct "
+            },
+            {
+              "kind": "code",
+              "text": "List.Section"
+            },
+            {
+              "kind": "text",
+              "text": " children inside List and direct "
+            },
+            {
+              "kind": "code",
+              "text": "List.Item"
+            },
+            {
+              "kind": "text",
+              "text": " children inside each section. Arrays and conditional items work; fragments and wrapper components at those two boundaries are unsupported and produce a development diagnostic."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Headers and footers sit outside the rounded row surface. Each section contains a native list, and each row retains a native list item. The root groups those lists; single-selection mode names the radio group shared across sections."
+            }
+          ]
+        },
+        {
+          "kind": "figure",
+          "id": "list-anatomy"
+        },
+        {
+          "kind": "subsection",
+          "id": "section-ownership",
+          "title": "Section content and attribute ownership",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Supply "
+                },
+                {
+                  "kind": "code",
+                  "text": "header"
+                },
+                {
+                  "kind": "text",
+                  "text": " and "
+                },
+                {
+                  "kind": "code",
+                  "text": "footer"
+                },
+                {
+                  "kind": "text",
+                  "text": " content to establish context. Section "
+                },
+                {
+                  "kind": "code",
+                  "text": "labelProps"
+                },
+                {
+                  "kind": "text",
+                  "text": " adjusts a primitive header; "
+                },
+                {
+                  "kind": "code",
+                  "text": "footerProps"
+                },
+                {
+                  "kind": "text",
+                  "text": " adjusts a primitive footer. Rich nodes retain their own typography."
+                }
+              ]
+            },
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "A Section ref and "
+                },
+                {
+                  "kind": "code",
+                  "text": "className"
+                },
+                {
+                  "kind": "text",
+                  "text": " target its outer div. Its ARIA attributes target the inner list. Generated header/footer IDs label and describe that list by default; an explicit matching ARIA attribute replaces the generated association. Native "
+                },
+                {
+                  "kind": "code",
+                  "text": "aria-labelledby"
+                },
+                {
+                  "kind": "text",
+                  "text": " takes precedence over "
+                },
+                {
+                  "kind": "code",
+                  "text": "aria-label"
+                },
+                {
+                  "kind": "text",
+                  "text": " when both are present."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "row-forms",
+      "title": "Choose a row form",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "table",
+          "columns": [
+            [
+              {
+                "kind": "text",
+                "text": "Intent"
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Supply"
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Native element and ref"
+              }
+            ]
+          ],
+          "rows": [
+            [
+              [
+                {
+                  "kind": "text",
+                  "text": "Open a destination"
+                }
+              ],
+              [
+                {
+                  "kind": "code",
+                  "text": "href"
+                },
+                {
+                  "kind": "text",
+                  "text": ", optionally "
+                },
+                {
+                  "kind": "code",
+                  "text": "target"
+                },
+                {
+                  "kind": "text",
+                  "text": " and "
+                },
+                {
+                  "kind": "code",
+                  "text": "disclosure"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Anchor inside the row; ref targets the anchor."
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "text",
+                  "text": "Run an action"
+                }
+              ],
+              [
+                {
+                  "kind": "code",
+                  "text": "onClick"
+                },
+                {
+                  "kind": "text",
+                  "text": ", optionally "
+                },
+                {
+                  "kind": "code",
+                  "text": "disclosure"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Button inside the row; ref targets the button."
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "text",
+                  "text": "Choose one option"
+                }
+              ],
+              [
+                {
+                  "kind": "code",
+                  "text": "value"
+                },
+                {
+                  "kind": "text",
+                  "text": " inside "
+                },
+                {
+                  "kind": "code",
+                  "text": "selectionMode=\"single\""
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Labeled radio; ref targets the input."
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "text",
+                  "text": "Present information"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "A label with no "
+                },
+                {
+                  "kind": "code",
+                  "text": "href"
+                },
+                {
+                  "kind": "text",
+                  "text": ", "
+                },
+                {
+                  "kind": "code",
+                  "text": "onClick"
+                },
+                {
+                  "kind": "text",
+                  "text": ", or "
+                },
+                {
+                  "kind": "code",
+                  "text": "value"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Static list item; ref targets the list item."
+                }
+              ]
+            ]
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "These are exclusive forms: a selection row cannot also be a link or action. A navigation row may observe its native click with "
+            },
+            {
+              "kind": "code",
+              "text": "onClick"
+            },
+            {
+              "kind": "text",
+              "text": "; call "
+            },
+            {
+              "kind": "code",
+              "text": "event.preventDefault()"
+            },
+            {
+              "kind": "text",
+              "text": " to cancel navigation during router integration. Enabled anchors preserve ordinary browser link behavior."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Action callbacks receive the React click event for the concrete button and run once per activation. Action rows are native buttons with "
+            },
+            {
+              "kind": "code",
+              "text": "type=\"button\""
+            },
+            {
+              "kind": "text",
+              "text": "; the application owns form submission, routing, validation, asynchronous work, and success or failure feedback."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "disclosure"
+            },
+            {
+              "kind": "text",
+              "text": " to suggest a deeper destination or settings screen. It does not navigate or open another view by itself. Supply "
+            },
+            {
+              "kind": "code",
+              "text": "aria-current=\"page\""
+            },
+            {
+              "kind": "text",
+              "text": " for the current navigation destination."
+            }
+          ]
+        },
+        {
+          "kind": "note",
+          "title": "Disabled rows",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Use "
+                },
+                {
+                  "kind": "code",
+                  "text": "disabled"
+                },
+                {
+                  "kind": "text",
+                  "text": " on action, navigation, or selection rows. Buttons and radios use native disabled behavior. Disabled links stay focusable with "
+                },
+                {
+                  "kind": "code",
+                  "text": "aria-disabled"
+                },
+                {
+                  "kind": "text",
+                  "text": " and suppress click and middle-click activation. Disabling a row emits no change request."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "selection",
+      "title": "Own the selected value",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Enable "
+            },
+            {
+              "kind": "code",
+              "text": "selectionMode=\"single\""
+            },
+            {
+              "kind": "text",
+              "text": " and give each option a stable, distinct string "
+            },
+            {
+              "kind": "code",
+              "text": "value"
+            },
+            {
+              "kind": "text",
+              "text": ". Radios in the same List share a native group name across all sections; separate Lists remain independent. Keep navigation and action rows in a separate ordinary List when presenting a choice task."
+            }
+          ]
+        },
+        {
+          "kind": "subsection",
+          "id": "controlled-selection",
+          "title": "Controlled selection",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Supply "
+                },
+                {
+                  "kind": "code",
+                  "text": "value"
+                },
+                {
+                  "kind": "text",
+                  "text": " and handle "
+                },
+                {
+                  "kind": "code",
+                  "text": "onChange"
+                },
+                {
+                  "kind": "text",
+                  "text": " when the parent owns the selection. A request contains the newly chosen string. The displayed selection follows the supplied value, so a parent may accept it, keep its current value, or update it externally. Use "
+                },
+                {
+                  "kind": "code",
+                  "text": "null"
+                },
+                {
+                  "kind": "text",
+                  "text": " to show no selection."
+                }
+              ]
+            },
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "A supplied value, including "
+                },
+                {
+                  "kind": "code",
+                  "text": "null"
+                },
+                {
+                  "kind": "text",
+                  "text": ", takes precedence over "
+                },
+                {
+                  "kind": "code",
+                  "text": "defaultValue"
+                },
+                {
+                  "kind": "text",
+                  "text": ". Keep controlled or uncontrolled ownership stable after mount. Repeating the selected option and activating a disabled option emit no change callback."
+                }
+              ]
+            },
+            {
+              "kind": "example",
+              "id": "controlled"
+            }
+          ]
+        },
+        {
+          "kind": "subsection",
+          "id": "uncontrolled-selection",
+          "title": "Uncontrolled selection",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Use "
+                },
+                {
+                  "kind": "code",
+                  "text": "defaultValue"
+                },
+                {
+                  "kind": "text",
+                  "text": " to seed internal selection once and optionally observe changes through "
+                },
+                {
+                  "kind": "code",
+                  "text": "onChange"
+                },
+                {
+                  "kind": "text",
+                  "text": ". Updating the default later does not reset a live selection. Choose controlled state when a parent must clear, reset, save, or restore a choice."
+                }
+              ]
+            },
+            {
+              "kind": "example",
+              "id": "uncontrolled"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "content",
+      "title": "Labels, details, and typography",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "label"
+            },
+            {
+              "kind": "text",
+              "text": " for the primary row text, "
+            },
+            {
+              "kind": "code",
+              "text": "detail"
+            },
+            {
+              "kind": "text",
+              "text": " for a secondary trailing value, and "
+            },
+            {
+              "kind": "code",
+              "text": "leadingIcon"
+            },
+            {
+              "kind": "text",
+              "text": " for a decorative leading visual. Items have no children slot. Label, detail, and leading icon content must be noninteractive; place editable controls or secondary actions outside the row."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Primitive strings and numbers pass through the shared text primitive. Item "
+            },
+            {
+              "kind": "code",
+              "text": "labelProps"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "detailProps"
+            },
+            {
+              "kind": "text",
+              "text": ", Section "
+            },
+            {
+              "kind": "code",
+              "text": "labelProps"
+            },
+            {
+              "kind": "text",
+              "text": ", and Section "
+            },
+            {
+              "kind": "code",
+              "text": "footerProps"
+            },
+            {
+              "kind": "text",
+              "text": " accept token-backed typography choices. Footer overrides apply after the footnote/secondary defaults and independently of the header."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "For rich content, supply your own Text or other noninteractive React node. That node keeps its typography; the slot does not wrap it in a second Text or apply typography overrides to it."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "typography"
+        }
+      ]
+    },
+    {
+      "id": "dynamic-items",
+      "title": "Update keyed items",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Build direct rows from an array and use a stable data ID as the React key. For selection rows, also use that ID as the selection value. Preserve IDs when inserting, removing, or reordering items so selection and caller-owned row content stay attached to their identity."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The example reverses the parent-owned array without changing the selected workspace. If the application removes the selected item, it should reconcile its controlled value to another visible item or "
+            },
+            {
+              "kind": "code",
+              "text": "null"
+            },
+            {
+              "kind": "text",
+              "text": "; List does not choose a replacement or persist application data."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "dynamic"
+        }
+      ]
+    },
+    {
+      "id": "direction-and-layout",
+      "title": "Text direction and narrow layouts",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Put List inside a native "
+            },
+            {
+              "kind": "code",
+              "text": "dir"
+            },
+            {
+              "kind": "text",
+              "text": " wrapper for RTL or a local LTR override. Spacing and text alignment follow the actual DOM direction, and the disclosure mirrors. Labels and details wrap as space narrows; use concise text and move long explanations into the section footer or a destination view."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use language attributes and bidi isolation for mixed content when needed. A React portal does not transfer CSS direction from its logical owner: provide the intended native direction wrapper inside the portal. List does not expose a separate direction or portal API."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "direction"
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "list",
+          "items": [
+            [
+              {
+                "kind": "text",
+                "text": "Give every selection List an accessible name with "
+              },
+              {
+                "kind": "code",
+                "text": "aria-label"
+              },
+              {
+                "kind": "text",
+                "text": " or "
+              },
+              {
+                "kind": "code",
+                "text": "aria-labelledby"
+              },
+              {
+                "kind": "text",
+                "text": ". A section heading labels its own list, not the root radio group."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Use meaningful row labels. Radio names include the visible label and detail unless a caller supplies an explicit accessible name. Section footers provide list descriptions by default."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Keep rich row slots noninteractive. Icons, checkmarks, and disclosure accessories are decorative; meaningful information belongs in the text."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Keep the native link/button/radio distinction. Static rows have no tab stop. Disabled links remain discoverable, while disabled buttons and radios leave native keyboard traversal."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Verify text, focus and selected-state visibility against the actual host background and contrast settings. A theme or token choice alone does not certify a conforming presentation."
+              }
+            ]
+          ]
+        },
+        {
+          "kind": "table",
+          "columns": [
+            [
+              {
+                "kind": "text",
+                "text": "Key"
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Expected behavior"
+              }
+            ]
+          ],
+          "rows": [
+            [
+              [
+                {
+                  "kind": "text",
+                  "text": "Tab / Shift+Tab"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Move among enabled links, buttons, and native radio groups; disabled links remain reachable."
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "text",
+                  "text": "Enter"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Activate a focused link or action."
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "text",
+                  "text": "Space"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Activate a focused action or select a focused radio."
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "text",
+                  "text": "Arrow keys"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Move and select within the native radio group, including across sections, skipping disabled options."
+                }
+              ]
+            ]
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Native radio keys follow the browser contract; List does not impose a grid-style keyboard model. Screen-reader announcements, OS preference settings, and zoom should be checked in the consuming application."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The generated table describes the List root. Selection props apply only in single-selection mode; accessibility naming remains a caller responsibility."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "props"
+        },
+        {
+          "kind": "subsection",
+          "id": "compound-part-contracts",
+          "title": "Section and Item contracts",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Section accepts "
+                },
+                {
+                  "kind": "code",
+                  "text": "header"
+                },
+                {
+                  "kind": "text",
+                  "text": ", "
+                },
+                {
+                  "kind": "code",
+                  "text": "footer"
+                },
+                {
+                  "kind": "text",
+                  "text": ", "
+                },
+                {
+                  "kind": "code",
+                  "text": "labelProps"
+                },
+                {
+                  "kind": "text",
+                  "text": ", and "
+                },
+                {
+                  "kind": "code",
+                  "text": "footerProps"
+                },
+                {
+                  "kind": "text",
+                  "text": " alongside its direct Item children, class, ref, and ARIA attributes. The structure and typography examples demonstrate the supported seams against the actual exported declarations."
+                }
+              ]
+            },
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Item requires "
+                },
+                {
+                  "kind": "code",
+                  "text": "label"
+                },
+                {
+                  "kind": "text",
+                  "text": "; "
+                },
+                {
+                  "kind": "code",
+                  "text": "detail"
+                },
+                {
+                  "kind": "text",
+                  "text": ", "
+                },
+                {
+                  "kind": "code",
+                  "text": "leadingIcon"
+                },
+                {
+                  "kind": "text",
+                  "text": ", "
+                },
+                {
+                  "kind": "code",
+                  "text": "labelProps"
+                },
+                {
+                  "kind": "text",
+                  "text": ", and "
+                },
+                {
+                  "kind": "code",
+                  "text": "detailProps"
+                },
+                {
+                  "kind": "text",
+                  "text": " supply noninteractive content. The row form determines its native control, accepted behavior, and ref. Item "
+                },
+                {
+                  "kind": "code",
+                  "text": "className"
+                },
+                {
+                  "kind": "text",
+                  "text": " always targets the outer list item. The "
+                },
+                {
+                  "kind": "code",
+                  "text": "id"
+                },
+                {
+                  "kind": "text",
+                  "text": " and ARIA attributes target the anchor, button, or radio input for interactive forms, and the list item for the static form. The "
+                },
+                {
+                  "kind": "code",
+                  "text": "lang"
+                },
+                {
+                  "kind": "text",
+                  "text": " attribute follows the same ownership except on a selection row, where it targets the surrounding label."
+                }
+              ]
+            },
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "List and Section refs target their outer divs. No arbitrary native-div event API, native field name, inline style, material, tint, or size axis is advertised by List. Use the row-specific declarations and compiled examples when integrating controls or refs."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "customization-and-tokens",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use the named typography props for primitive text, or a rich Text node when content owns its presentation. Footer typography now has the same token-backed seam as other secondary text slots."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The component uses an opaque grouped surface with wrapping rows and inset separators. The following generated token reference includes its applicable shared styling dependencies; it is not a set of new component props."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "disclosure",
+          "title": "SwiftUI comparison",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "SwiftUI List and Section provide useful concepts for grouped content and selection. Liquidify expresses the supported subset through compound React children, string selection values, and native browser controls. The host owns scrolling, navigation, editing workflows, and persistence; native SwiftUI gestures and platform adaptation are not implied."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "grouped",
+      "title": "Group destinations, actions, and information",
+      "description": "Follow a real in-page link, open a local preference, and read a static value.",
+      "source": "template-examples/grouped.tsx"
+    },
+    {
+      "id": "controlled",
+      "title": "Share one choice across sections",
+      "description": "Accept parent-controlled changes, skip a disabled option, and clear the selection.",
+      "source": "template-examples/controlled.tsx"
+    },
+    {
+      "id": "uncontrolled",
+      "title": "Seed an initial choice",
+      "description": "Let List own the selected frequency and observe changes.",
+      "source": "template-examples/uncontrolled.tsx"
+    },
+    {
+      "id": "typography",
+      "title": "Style headers and footers independently",
+      "description": "Override primitive footer typography and preserve an explicitly styled rich footer.",
+      "source": "template-examples/typography.tsx"
+    },
+    {
+      "id": "dynamic",
+      "title": "Reorder items with stable identity",
+      "description": "Reverse keyed rows while retaining the selected workspace.",
+      "source": "template-examples/dynamic.tsx"
+    },
+    {
+      "id": "direction",
+      "title": "Wrap expanded bilingual text",
+      "description": "Compare inherited RTL with a nested LTR region and switch the outer direction.",
+      "source": "template-examples/direction.tsx"
+    }
+  ],
+  "figures": [
+    {
+      "id": "list-anatomy",
+      "title": "Structure and ref ownership",
+      "kind": "diagram",
+      "source": "template-assets/list-anatomy.mjs",
+      "required": true,
+      "alt": "List and Section refs point to outer divs. The header and footer sit outside a ul. Every row is an li; navigation, action and selection refs point to its anchor, button or radio input, while a static ref points to the li.",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Structural diagram, not a rendered control: "
+        },
+        {
+          "kind": "code",
+          "text": "className"
+        },
+        {
+          "kind": "text",
+          "text": " stays on the outer row while an interactive Item ref targets its native control. Section ARIA names and describes the inner list."
+        }
+      ],
+      "assets": {
+        "light": {
+          "source": "template-assets/list-anatomy-light.svg",
+          "width": 960,
+          "height": 650
+        },
+        "dark": {
+          "source": "template-assets/list-anatomy-dark.svg",
+          "width": 960,
+          "height": 650
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/list-anatomy-mobile-light.svg",
+          "width": 320,
+          "height": 1090
+        },
+        "dark": {
+          "source": "template-assets/list-anatomy-mobile-dark.svg",
+          "width": 320,
+          "height": 1090
+        }
+      },
+      "provenance": "template-assets/list-anatomy.receipt.json"
+    }
+  ],
+  "props": [
+    {
+      "name": "children",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Direct List.Section children; sections contain direct List.Item children."
+        }
+      ]
+    },
+    {
+      "name": "selectionMode",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Choose ordinary grouped rows or one native radio selection shared across sections."
+        }
+      ]
+    },
+    {
+      "name": "value",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Controlled selection; null displays no selected option. Applies in single-selection mode."
+        }
+      ]
+    },
+    {
+      "name": "defaultValue",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Initial uncontrolled selection, read once on mount. Applies in single-selection mode."
+        }
+      ]
+    },
+    {
+      "name": "onChange",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Requests the newly selected string once per actual enabled change; the parent owns acceptance in controlled mode."
+        }
+      ]
+    },
+    {
+      "name": "aria-label",
+      "note": [
+        {
+          "kind": "text",
+          "text": "One way to name the root group; selection Lists need an accessible name."
+        }
+      ]
+    },
+    {
+      "name": "aria-labelledby",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Associate the root with an existing label when that fits the page structure."
+        }
+      ]
+    },
+    {
+      "name": "id",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Identifies the outer root div."
+        }
+      ]
+    },
+    {
+      "name": "ref",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Targets the outer root div; Section and Item have their own native ref targets."
+        }
+      ]
+    },
+    {
+      "name": "className",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Adds a caller-owned class to the root div."
+        }
+      ]
+    }
+  ],
+  "tokens": [],
+  "related": [
+    {
+      "title": "GroupBox",
+      "href": "/docs/building-blocks/components/group-box",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for grouped content without the List row contract."
+        }
+      ]
+    },
+    {
+      "title": "Table",
+      "href": "/docs/building-blocks/components/table",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for comparison across multiple columns."
+        }
+      ]
+    },
+    {
+      "title": "Text",
+      "href": "/docs/building-blocks/components/text",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for typography owned by rich label or footer content."
+        }
+      ]
+    },
+    {
+      "sourceId": "apple-hig-lists-and-tables",
+      "relationship": "direct",
+      "rationale": "Informs grouped rows, readable text, selection feedback and disclosure meaning.",
+      "adaptation": "Use native web list and control semantics; routing and task outcomes stay with the host.",
+      "headings": [
+        "Best practices",
+        "Content",
+        "Style",
+        "iOS, iPadOS, visionOS"
+      ]
+    },
+    {
+      "sourceId": "apple-swiftui-list",
+      "relationship": "direct",
+      "rationale": "Explains grouped sections and identity-based single selection.",
+      "adaptation": "React compound children and native radios implement the declared single-choice subset.",
+      "headings": [
+        "Overview",
+        "Supporting selection in lists",
+        "Supporting multidimensional lists"
+      ]
+    },
+    {
+      "sourceId": "apple-swiftui-inset-grouped-list-style",
+      "relationship": "related",
+      "rationale": "Provides the named inset-grouped presentation concept.",
+      "adaptation": "Liquidify uses one opaque grouped web style rather than automatic native platform selection.",
+      "headings": [
+        "InsetGroupedListStyle"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ]
+}

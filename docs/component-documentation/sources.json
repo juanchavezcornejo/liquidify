@@ -732,6 +732,107 @@
           "Styling menus"
         ]
       }
+    },
+    {
+      "id": "apple-hig-lists-and-tables",
+      "kind": "apple-hig",
+      "title": "Lists and tables",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/lists-and-tables",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/lists-and-tables.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-28T00:44:35.193Z",
+      "headings": [
+        "Lists and tables",
+        "Discussion",
+        "Best practices",
+        "Content",
+        "Style",
+        "Platform considerations",
+        "iOS, iPadOS, visionOS",
+        "macOS",
+        "tvOS",
+        "watchOS",
+        "Resources",
+        "Related",
+        "Developer documentation",
+        "Videos",
+        "Change log"
+      ],
+      "sha256": "10b86160a2375526ffb255bbcbf54ec7fedcf080fecf82d4f333ed5a20b76f93",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-28T00:45:54.670Z",
+        "sha256": "10b86160a2375526ffb255bbcbf54ec7fedcf080fecf82d4f333ed5a20b76f93",
+        "headings": [
+          "Best practices",
+          "Content",
+          "Style",
+          "iOS, iPadOS, visionOS"
+        ]
+      }
+    },
+    {
+      "id": "apple-swiftui-inset-grouped-list-style",
+      "kind": "apple-swiftui",
+      "title": "InsetGroupedListStyle",
+      "url": "https://developer.apple.com/documentation/swiftui/insetgroupedliststyle",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/insetgroupedliststyle.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-28T00:44:38.111Z",
+      "headings": [
+        "InsetGroupedListStyle",
+        "Overview",
+        "Topics",
+        "Creating the list style",
+        "Relationships",
+        "Conforms To"
+      ],
+      "sha256": "1d281f1e06dc3b3d4a756abbee74740e424a3ee805f217e30fb8da9d68183716",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-28T00:45:55.394Z",
+        "sha256": "1d281f1e06dc3b3d4a756abbee74740e424a3ee805f217e30fb8da9d68183716",
+        "headings": [
+          "InsetGroupedListStyle"
+        ]
+      }
+    },
+    {
+      "id": "apple-swiftui-list",
+      "kind": "apple-swiftui",
+      "title": "List",
+      "url": "https://developer.apple.com/documentation/swiftui/list",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/list.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-28T00:44:36.948Z",
+      "headings": [
+        "List",
+        "Overview",
+        "Supporting selection in lists",
+        "Refreshing the list content",
+        "Supporting multidimensional lists",
+        "Creating hierarchical lists",
+        "Styling lists",
+        "Topics",
+        "Creating a list from a set of views",
+        "Creating a list from enumerated data",
+        "Creating a list from hierarchical data",
+        "Creating a list from editable data",
+        "Supporting types",
+        "Relationships",
+        "Conforms To"
+      ],
+      "sha256": "2db9bbf2c7e19445cffc37cde6b2022ec1f781b4980fc4e97bcdfb44fe9782cf",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-28T00:45:55.029Z",
+        "sha256": "2db9bbf2c7e19445cffc37cde6b2022ec1f781b4980fc4e97bcdfb44fe9782cf",
+        "headings": [
+          "Overview",
+          "Supporting selection in lists",
+          "Supporting multidimensional lists"
+        ]
+      }
     }
   ]
 }

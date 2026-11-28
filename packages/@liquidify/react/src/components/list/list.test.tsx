@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react"
 import { createRef } from "react"
 import { describe, expect, it, vi } from "vitest"
 import { runAxeUnit } from "../../test-utils/axe-unit"
+import { Text } from "../text/text"
 import { List } from "./list"
 
 describe("List", () => {
@@ -267,6 +268,62 @@ describe("List", () => {
     expect(screen.getByRole("radio", { name: "System" })).toBeChecked()
     expect(await runAxeUnit(container)).toEqual([])
   })
+})
+
+it("keeps footer defaults and allows independent token typography overrides without DOM leakage", () => {
+  const { container, rerender } = render(
+    <List>
+      <List.Section header="Account" footer="Stored on this device">
+        <List.Item label="Version" />
+      </List.Section>
+    </List>,
+  )
+  expect(screen.getByText("Stored on this device")).toHaveAttribute("data-variant", "footnote")
+  expect(screen.getByText("Stored on this device")).toHaveAttribute("data-color", "secondary")
+  rerender(
+    <List>
+      <List.Section
+        header="Account"
+        footer="Stored on this device"
+        labelProps={{ color: "primary", weight: "bold" }}
+        footerProps={{ variant: "body", color: "primary", weight: "medium", italic: true }}
+      >
+        <List.Item label="Version" />
+      </List.Section>
+    </List>,
+  )
+  const footer = screen.getByText("Stored on this device")
+  expect(footer).toHaveAttribute("data-variant", "body")
+  expect(footer).toHaveAttribute("data-color", "primary")
+  expect(footer).toHaveAttribute("data-weight", "medium")
+  expect(footer).toHaveAttribute("data-italic", "true")
+  expect(screen.getByText("Account")).toHaveAttribute("data-weight", "bold")
+  expect(container.querySelector("[footerprops]")).toBeNull()
+  expect(screen.getByRole("list", { name: "Account" })).toHaveAccessibleDescription("Stored on this device")
+})
+
+it("preserves rich footer typography without adding a second Text wrapper", () => {
+  const footerRef = createRef<HTMLSpanElement>()
+  render(
+    <List>
+      <List.Section
+        footer={
+          <Text ref={footerRef} color="primary" weight="bold">
+            Rich footer
+          </Text>
+        }
+        footerProps={{ color: "secondary", weight: "light" }}
+      >
+        <List.Item label="Version" />
+      </List.Section>
+    </List>,
+  )
+  const footer = screen.getByText("Rich footer")
+  expect(footerRef.current).toBe(footer)
+  expect(footer).toHaveAttribute("data-color", "primary")
+  expect(footer).toHaveAttribute("data-weight", "bold")
+  expect(footer.parentElement).toHaveClass("lq-list-footer")
+  expect(footer.parentElement?.querySelectorAll(".lq-text")).toHaveLength(1)
 })
 
 it("keeps Section refs/classes on the wrapper and supplied ARIA on the owned list", () => {
