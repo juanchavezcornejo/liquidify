@@ -6,7 +6,7 @@ import { Stack, StoryBlock } from "../../story-kit"
 import { Button } from "../button/button"
 import { Text } from "../text/text"
 import { TextField } from "../text-field/text-field"
-import { Sheet } from "./sheet"
+import { Sheet, type SheetDetent } from "./sheet"
 
 /**
  * Sheet stories — the iOS-26 modal sheet (LQ-721).
@@ -112,6 +112,57 @@ export const ScrollableContent: Story = {
       {Array.from({ length: 30 }, (_, index) => `Detail ${index + 1}`).map((detail) => (
         <Text key={detail}>{detail}: Scroll the content without moving the sheet.</Text>
       ))}
+    </Sheet>
+  ),
+}
+
+const MutableSheetTask = (): React.ReactElement => {
+  const [detents, setDetents] = useState<readonly SheetDetent[]>(["medium", "large"])
+  const [height, setHeight] = useState<"content" | "detents">("detents")
+  const [open, setOpen] = useState(true)
+  return (
+    <Sheet
+      aria-label="Resizable task"
+      resizeLabel="Change sheet height"
+      open={open}
+      onOpenChange={setOpen}
+      detents={detents}
+      height={height}
+    >
+      <Text as="h2" variant="title3">
+        Resizable task
+      </Text>
+      <TextField aria-label="Draft" defaultValue="Keep this draft" />
+      <Button aria-label="Use thirty percent" onClick={() => setDetents([{ fraction: 0.3 }])}>
+        Use thirty percent
+      </Button>
+      <Button aria-label="Reverse detents" onClick={() => setDetents(["large", "medium"])}>
+        Reverse detents
+      </Button>
+      <Button aria-label="Fit content" onClick={() => setHeight("content")}>
+        Fit content
+      </Button>
+      <Button aria-label="Close task" onClick={() => setOpen(false)}>
+        Close task
+      </Button>
+    </Sheet>
+  )
+}
+
+/** Live stop changes keep the selected allowed height and preserve caller content. */
+export const MutableDetents: Story = { render: () => <MutableSheetTask /> }
+
+/** Long content must scroll within a fixed detent, including to the final action. */
+export const TallDetents: Story = {
+  render: () => (
+    <Sheet aria-label="Tall task" detents={["medium", "large"]} defaultOpen>
+      <Text as="h2" variant="title3">
+        Tall task
+      </Text>
+      {Array.from({ length: 30 }, (_, index) => `Detail ${index + 1}`).map((detail) => (
+        <Text key={detail}>{detail}: Scroll the body without resizing the sheet.</Text>
+      ))}
+      <Button aria-label="Finish task">Finish task</Button>
     </Sheet>
   ),
 }

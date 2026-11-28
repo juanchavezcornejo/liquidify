@@ -38,8 +38,8 @@ native `<div>` card:
   smallest detent, dismiss it (gated by `dismissible`). Positioned content paints
   above the drag area and keeps native input, selection, and scrolling behavior.
   Empty space inside the content layout passes through to the drag area. A
-  boxless `.lq-sheet-body` restores pointer input for the actual children,
-  including bare text. The card itself does not disable native touch gestures.
+  bounded `.lq-sheet-body` restores pointer input and native overflow scrolling
+  for the actual children, including bare text. The card itself does not disable native touch gestures.
 - `.lq-sheet-grabber` — the decorative grabber pill (`aria-hidden`, inside the
   handle strip), shown **only** when `dragIndicator="visible"`; when `hidden` the
   pan strip remains (the top edge is still draggable) but the pill is not rendered.
@@ -231,9 +231,6 @@ case, light + dark) on Chromium across the five viewport widths; device-emulated
 
 ## Out of scope
 
-- **Keyboard detent control** — resizing between detents is a pointer gesture;
-  keyboard users dismiss with Escape but cannot change the detent from the
-  keyboard yet (the handle is decorative for AT). A follow-up.
 - **Velocity / rubber-band physics** — the snap picks the nearest detent by
   position only; momentum flings and over-drag resistance are a follow-up.
 - **Freeform corner radius** — `cornerRadius` is a `--lq-radius-*` token key; an
@@ -256,3 +253,41 @@ Finite fraction values retain the existing0..1 clamp. NaN and either infinity
 resolve to the named large detent, currently100dvh. No new warning or dismissal
 request is emitted. Existing drag settlement and controlled refusal behavior
 remain unchanged.
+
+
+### Accessible detents and live configuration
+
+`resizeLabel` is the optional accessible name of a keyboard-only native button
+(default `"Resize sheet"`). The button has no visible label or surface, ignores
+pointer input, and draws the shared focus ring around the grabber area only on
+keyboard focus. It is offered for multiple distinct normalized detents, including
+`dragIndicator="hidden"`; content-height and single-height sheets omit it.
+Its accessible description and polite status contain the current height as a
+percentage, with stable server/client formatting.
+
+Enter/Space advances to the next greater height, wrapping to the smallest.
+ArrowUp/ArrowDown moves to the next greater/smaller height without wrapping;
+Home/End selects the smallest/largest. Resize activation never dismisses or
+submits a form, including a configured zero-height stop. Escape and modal Tab
+containment remain Overlay's responsibility. The dialog div remains the public
+ref target. The existing pointer handle and surround continue to drag.
+
+Selection is retained by normalized height through detent reordering. Removing
+the selected height chooses the nearest current stop, with lower-height ties.
+Empty detents and nonfinite fractions keep their existing large fallback.
+Reopening uses the first supplied detent. Changing detents or height mode while
+open ends the old pointer gesture and invalidates its pending settlement before
+any later event can restore an obsolete height. Equivalent array values do not
+interrupt a drag.
+
+The content layout keeps short bodies centered. Its inner `.lq-sheet-body` is a
+bounded native vertical scroll region in both height modes, with overflow and
+long text constrained to the available card space. Pointer/touch input within
+that body scrolls or edits content; the handle, padding, and empty short-content
+layout outside the body retain their resize gesture.
+
+Migration: `.lq-sheet-body` now owns overflow scrolling instead of the
+content-height layout wrapper. The former boxless wrapper is an internal flex
+box; tests should assert native scrolling and text selection at this body.
+The previously deferred keyboard-control exclusion is removed. No public
+controlled-open callback, fraction normalization, or close/unmount policy changes.

@@ -3,10 +3,13 @@
 import {
   type AriaAttributes,
   type ReactElement,
+  type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
   type PointerEvent as ReactPointerEvent,
   useCallback,
   useEffect,
+  useId,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react"
@@ -94,6 +97,9 @@ export interface SheetProps
    */
   readonly dragIndicator?: SheetDragIndicator
 
+  /** Accessible name of the keyboard-only detent resize button. Defaults to `"Resize sheet"`. */
+  readonly resizeLabel?: string
+
   /**
    * Top corner radius of the card, as a `--lq-radius-*` token key — SwiftUI `.presentationCornerRadius`.
    * @defaultValue `"22"`
@@ -125,6 +131,7 @@ export const Sheet = ({
   height = "detents",
   detents = ["large"],
   dragIndicator = "visible",
+  resizeLabel = "Resize sheet",
   cornerRadius = "22",
   open,
   defaultOpen = false,
@@ -143,11 +150,23 @@ export const Sheet = ({
     propName: "open",
   })
 
-  // Detents normalised (empty → the large default) and the current resting
-  // detent index. The sheet presents at the FIRST detent, mirroring SwiftUI.
+  // Preserve the caller's first stop on presentation, but navigate and retain
+  // selection by normalized height so reordering/removing stops cannot leave
+  // an index pointing outside the current list.
   const stops = (detents.length > 0 ? detents : (["large"] as const)).map(detentVh)
-  const [activeIndex, setActiveIndex] = useState(0)
-  const restingVh = stops[activeIndex] ?? DETENT_VH.large
+  const orderedStops = [...new Set(stops)].sort((a, b) => a - b)
+  const firstVh = stops[0] ?? DETENT_VH.large
+  const stopsKey = stops.join(",")
+  const [activeVh, setActiveVh] = useState(firstVh)
+  const prevOpen = useRef(resolvedOpen)
+  const reopening = resolvedOpen && !prevOpen.current
+  const nearestVh = orderedStops.reduce(
+    (nearest, stop) => (Math.abs(stop - activeVh) < Math.abs(nearest - activeVh) ? stop : nearest),
+    orderedStops[0] ?? DETENT_VH.large,
+  )
+  const restingVh = !resolvedOpen ? activeVh : reopening ? firstVh : nearestVh
+  if (resolvedOpen && restingVh !== activeVh) setActiveVh(restingVh)
+  const resizeStatusId = useId()
 
   // The live card node, for imperative height writes during a drag. Height lives
   // in `--lq-sheet-height` (a `dvh` percentage) — written imperatively so a
@@ -163,16 +182,8 @@ export const Sheet = ({
   const latestOpen = useRef(resolvedOpen)
   latestOpen.current = resolvedOpen
   const pendingSettlement = useRef(0)
-  const prevOpen = useRef(resolvedOpen)
-  if (resolvedOpen && !prevOpen.current) {
+  if (reopening) {
     dismissVh.current = null
-    // Re-present at the FIRST detent. The reset lives on the OPEN edge — never
-    // on close — so an exit after a drag-snap to a later detent keeps the
-    // pre-close height for the whole exit animation instead of snapping back
-    // to the first detent's height mid-exit (audit §6.4, state leg). The
-    // render-phase adjustment re-renders before commit, so the card never
-    // paints at the stale detent.
-    if (activeIndex !== 0) setActiveIndex(0)
   }
   prevOpen.current = resolvedOpen
 
@@ -200,27 +211,63 @@ export const Sheet = ({
   // can end the gesture on close/unmount (no stale-closure leak, audit §6.4).
   const dragRef = useRef<{ pointerId: number; teardown: () => void } | null>(null)
 
+  const cancelDrag = useCallback((): void => {
+    const drag = dragRef.current
+    dragRef.current = null
+    drag?.teardown()
+    cardRef.current?.removeAttribute("data-dragging")
+  }, [])
+
+  // A newly supplied set/mode owns the next gesture. End the previous closure
+  // before another pointer event can write an obsolete stop or dismiss.
+  useLayoutEffect(() => {
+    // The key represents values, not array identity: ordinary parent renders
+    // with equivalent detents must not interrupt a gesture.
+    void stopsKey
+    pendingSettlement.current++
+    if (!resolvedOpen) return
+    cancelDrag()
+    dismissVh.current = null
+    cardRef.current?.style.setProperty("--lq-sheet-height", height === "content" ? "auto" : `${restingVh}dvh`)
+  }, [stopsKey, height, restingVh, resolvedOpen, cancelDrag])
+
   // Terminate a drag still in flight when the sheet closes (Escape / scrim tap
   // mid-drag) — the listeners must not outlive the open state.
   useEffect(() => {
     if (resolvedOpen) return
-    const drag = dragRef.current
-    if (drag === null) return
-    drag.teardown()
-    dragRef.current = null
-    cardRef.current?.removeAttribute("data-dragging")
-  }, [resolvedOpen])
+    cancelDrag()
+  }, [resolvedOpen, cancelDrag])
 
   // …and on unmount, so an interrupted drag never leaves a window/handle
   // listener referencing a detached node.
   useEffect(
     () => () => {
       pendingSettlement.current++
-      dragRef.current?.teardown()
-      dragRef.current = null
+      cancelDrag()
     },
-    [],
+    [cancelDrag],
   )
+
+  const resizeTo = (next: number): void => {
+    cancelDrag()
+    pendingSettlement.current++
+    dismissVh.current = null
+    if (cardRef.current !== null) settleHeight(cardRef.current, next)
+    setActiveVh(next)
+  }
+
+  const onResizeKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>): void => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return
+    const index = orderedStops.indexOf(restingVh)
+    let next: number | undefined
+    if (event.key === "ArrowUp") next = orderedStops[Math.min(index + 1, orderedStops.length - 1)]
+    else if (event.key === "ArrowDown") next = orderedStops[Math.max(index - 1, 0)]
+    else if (event.key === "Home") next = orderedStops[0]
+    else if (event.key === "End") next = orderedStops[orderedStops.length - 1]
+    if (next === undefined) return
+    event.preventDefault()
+    resizeTo(next)
+  }
 
   // The resize gesture — shared by the handle and the surrounding drag area.
   // The content sits above that area and keeps native input/scroll behavior.
@@ -255,8 +302,8 @@ export const Sheet = ({
     const end = (): void => {
       const drag = dragRef.current
       if (drag === null) return
-      drag.teardown()
       dragRef.current = null
+      drag.teardown()
       card.removeAttribute("data-dragging")
     }
 
@@ -297,8 +344,7 @@ export const Sheet = ({
         return
       }
       settleHeight(card, nearest) // animate the snap
-      const index = stops.indexOf(nearest)
-      if (index !== activeIndex) setActiveIndex(index)
+      setActiveVh(nearest)
     }
 
     // Interrupted gesture (pointercancel / lost capture / window blur): abort with
@@ -350,8 +396,23 @@ export const Sheet = ({
         <div className="lq-sheet-drag-area" aria-hidden="true" onPointerDown={onHandlePointerDown} />
         {/* The handle keeps its layout space even when the pill is hidden. */}
         <div className="lq-sheet-handle" aria-hidden="true" onPointerDown={onHandlePointerDown}>
-          {dragIndicator === "visible" ? <span className="lq-sheet-grabber" /> : null}
+          {dragIndicator === "visible" ? <span className="lq-sheet-grabber" aria-hidden="true" /> : null}
         </div>
+        {height === "detents" && orderedStops.length > 1 ? (
+          <>
+            <button
+              type="button"
+              className="lq-sheet-resize"
+              aria-label={resizeLabel}
+              aria-describedby={resizeStatusId}
+              onKeyDown={onResizeKeyDown}
+              onClick={() => resizeTo(orderedStops.find((stop) => stop > restingVh) ?? orderedStops[0] ?? firstVh)}
+            />
+            <span id={resizeStatusId} className="lq-sheet-resize-status" aria-live="polite">
+              {Math.round(restingVh * 100) / 100}%
+            </span>
+          </>
+        ) : null}
         <div className="lq-sheet-content">
           <div className="lq-sheet-body">{children}</div>
         </div>
