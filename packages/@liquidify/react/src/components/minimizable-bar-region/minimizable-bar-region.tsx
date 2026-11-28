@@ -39,9 +39,9 @@ export interface MinimizableBarRegionProps extends ControlProps<HTMLDivElement> 
 
 /** Focus candidates for a committed expansion, including programmatic focus targets. */
 function expansionCandidates(root: HTMLElement): HTMLElement[] {
-  return [
+  const candidates = [
     ...root.querySelectorAll<HTMLElement>(
-      'button, input:not([type="hidden"]), select, textarea, a[href], [tabindex], [contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"]',
+      'button, input:not([type="hidden"]), select, textarea, a[href], summary, [tabindex], [contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"]',
     ),
   ].filter((node) => {
     if (node.matches(':disabled, [aria-disabled="true"]') || node.closest('[inert], [hidden], [aria-hidden="true"]'))
@@ -55,6 +55,13 @@ function expansionCandidates(root: HTMLElement): HTMLElement[] {
       }
     }
     return true
+  })
+  // Keep an explicitly interactive summary label's existing control handoff;
+  // the native summary itself remains a fallback when a descendant cannot focus.
+  return candidates.sort((first, second) => {
+    if (first.tagName === "SUMMARY" && first.contains(second)) return 1
+    if (second.tagName === "SUMMARY" && second.contains(first)) return -1
+    return 0
   })
 }
 
@@ -100,10 +107,16 @@ export function MinimizableBarRegion({
   const id = useId()
   const [root, rootRef] = useForwardedRef(ref)
   const trigger = useRef<HTMLButtonElement>(null)
-  const restoreFocus = useRef(false)
+  const expansionOrigin = useRef<HTMLButtonElement | null>(null)
   const previousMinimized = useRef(minimized)
   const [spacing, setSpacing] = useState(0)
   const hasItems = items.length > 0
+  useLayoutEffect(
+    () => () => {
+      expansionOrigin.current = null
+    },
+    [],
+  )
   useLayoutEffect(() => {
     if (hasItems && root.current) return register?.(placement, root.current)
   }, [register, hasItems, placement, root])
@@ -130,22 +143,28 @@ export function MinimizableBarRegion({
     previousMinimized.current = minimized
     const expanded = root.current?.querySelector<HTMLElement>("[data-bar-expanded]")
     if (minimized) {
+      if (expansionOrigin.current !== trigger.current) expansionOrigin.current = null
       if (!wasMinimized && expanded?.contains(document.activeElement)) {
         trigger.current?.focus({ preventScroll: true })
       }
       return
     }
-    if (!restoreFocus.current) return
-    restoreFocus.current = false
-    const before = document.activeElement
+    const origin = expansionOrigin.current
+    expansionOrigin.current = null
+    if (!origin || origin !== trigger.current || !origin.isConnected) return
+    const owner = origin.ownerDocument
+    const before = owner.activeElement
+    // Concealing the compact item can blur its button before this effect runs.
+    // A connected outside focus target remains authoritative.
+    if (before !== origin && before !== owner.body && before !== null) return
     const event = new Event("expandAutoFocus", { cancelable: true })
     onExpandAutoFocus?.(event)
-    if (event.defaultPrevented || document.activeElement !== before || !expanded) return
+    if (event.defaultPrevented || owner.activeElement !== before || !expanded) return
     const candidates = expansionCandidates(expanded)
     const preferred = candidates.filter((node) => node.matches('[aria-current="page"], [aria-selected="true"]'))
     for (const candidate of new Set([...preferred, ...candidates])) {
       candidate.focus({ preventScroll: true })
-      if (document.activeElement === candidate) break
+      if (owner.activeElement === candidate) break
     }
   }, [minimized, onExpandAutoFocus, root])
 
@@ -157,7 +176,8 @@ export function MinimizableBarRegion({
     "aria-expanded": false,
     "aria-controls": id,
     onClick: () => {
-      restoreFocus.current = document.activeElement === trigger.current
+      const button = trigger.current
+      expansionOrigin.current = button?.ownerDocument.activeElement === button ? button : null
       expand()
     },
     children: compactLabel ?? (compactIcon ? undefined : expandLabel),
@@ -173,6 +193,14 @@ export function MinimizableBarRegion({
       data-minimized={minimized}
       data-grow={grow}
       data-bar-minimizable={hasItems || undefined}
+      onBlurCapture={(event) => {
+        // Ignore blur caused by this commit making the compact item inert.
+        // Leaving a still-visible trigger cancels that request's focus intent,
+        // even if the user later returns to the same button.
+        if (event.nativeEvent.target === expansionOrigin.current && root.current?.dataset.minimized === "true") {
+          expansionOrigin.current = null
+        }
+      }}
     >
       <div id={id} data-bar-expanded className="lq-adaptive-morph-expanded">
         {items.map((item) => (
@@ -186,6 +214,7 @@ export function MinimizableBarRegion({
         sourceId={items[0] ? `item:${items[0].id}` : undefined}
         present={minimized}
         keepMounted
+        restoreFocus={false}
       >
         <div data-bar-expand>{renderTrigger ? renderTrigger(triggerProps) : <Button {...triggerProps} />}</div>
       </GlassMorphItem>

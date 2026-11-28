@@ -1,0 +1,40 @@
+import { useState } from "react"
+import { Button, MinimizableBarRegion, NavigationSplitView } from "@liquidify/react"
+import "@liquidify/tokens/variables.css"
+import "@liquidify/glass/glass.css"
+import "@liquidify/react/styles.css"
+import "./layout.css"
+
+export default function Ownership() {
+  const [minimized, setMinimized] = useState(true)
+  return (
+    <div data-doc-example className="minimizable-example">
+      <NavigationSplitView
+        className="minimizable-layout"
+        topBar={null}
+        bottomBar={{
+          state: minimized ? "minimized" : "expanded",
+          onStateChange: (state) => setMinimized(state === "minimized"),
+          center: (
+            <MinimizableBarRegion
+              expandLabel="Restore bar controls"
+              items={[{ id: "share", content: <Button aria-label="Share document">Share</Button> }]}
+            />
+          ),
+          end: (
+            <MinimizableBarRegion
+              mode="independent"
+              expandLabel="Restore independent controls"
+              items={[{ id: "help", content: <Button aria-label="Open help">Help</Button> }]}
+            />
+          ),
+        }}
+      >
+        <Button aria-label="Minimize the bar" onClick={() => setMinimized(true)}>
+          Minimize bar
+        </Button>
+        <p>The center region follows the bar. Help keeps its independent expanded state.</p>
+      </NavigationSplitView>
+    </div>
+  )
+}
