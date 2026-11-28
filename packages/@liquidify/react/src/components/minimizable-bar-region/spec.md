@@ -42,6 +42,15 @@ growing layout to fit its host. Expanded height continues to follow measured con
 ## Interaction
 
 Compact trigger requests expansion. Independent mode expands only itself; layout mode requests its containing bar. onExpandAutoFocus can cancel the default selected/first-control focus handoff.
+Expansion focus intent belongs to the exact focused trigger that made the request.
+Leaving that trigger while it remains visible, replacing it, or unmounting cancels
+the intent; returning without a fresh activation does not revive it. A delayed
+commit preserves connected outside focus. Concealing the compact trigger during
+the expansion commit does not cancel its own handoff. The region, rather than the
+compact morph item's fallback, owns expansion focus and consumer cancellation.
+Native details summaries are eligible without an author-supplied tabindex;
+concealed detail content stays excluded. Explicit interactive summary labels keep
+their existing control priority, with the native summary available as a fallback.
 Shared useControllableState governs presentation triads. No value-bearing form API.
 Callbacks are requests, not animation-completion events. Child activation is independent.
 
@@ -51,6 +60,10 @@ Preserve native landmarks, labels, refs, keyboard input, and form semantics.
 Inert morph items remain mounted but cannot receive interaction. Layout-driven concealment
 hands focus to visible content when required; application navigation owns route focus.
 Reduced motion snaps the existing morph engine. Icon-only custom triggers must be named.
+Retained required fields still participate in native form validation. Applications
+can handle invalid events on their native form, reveal the region, and focus the
+first invalid retained field after the expansion commits. Restoration never
+disables validation, resubmits the form, or commits caller data automatically.
 
 ## Tokens
 

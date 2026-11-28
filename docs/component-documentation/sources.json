@@ -833,6 +833,44 @@
           "Supporting multidimensional lists"
         ]
       }
+    },
+    {
+      "id": "apple-hig-toolbars",
+      "kind": "apple-hig",
+      "title": "Toolbars",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/toolbars",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/toolbars.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-28T06:24:49.621Z",
+      "headings": [
+        "Toolbars",
+        "Discussion",
+        "Best practices",
+        "Titles",
+        "Navigation",
+        "Actions",
+        "Item groupings",
+        "Platform considerations",
+        "iOS",
+        "iPadOS",
+        "macOS",
+        "visionOS",
+        "watchOS",
+        "Resources",
+        "Related",
+        "Developer documentation",
+        "Videos",
+        "Change log"
+      ],
+      "sha256": "d580816599cea411ccb2fa9b65723c5d9ae9ef2b020918216665b91c580bf937",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-28T06:25:25.487Z",
+        "sha256": "d580816599cea411ccb2fa9b65723c5d9ae9ef2b020918216665b91c580bf937",
+        "headings": [
+          "Best practices"
+        ]
+      }
     }
   ]
 }
