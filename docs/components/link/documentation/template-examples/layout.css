@@ -1,0 +1,6 @@
+.link-example { display: grid; gap: var(--lq-space-16); padding: var(--lq-space-16); }
+.link-example-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lq-space-16); }
+.link-example-cell { display: flex; flex-direction: column; align-items: center; gap: var(--lq-space-12); }
+.link-example-cell > span { font-size: var(--lq-font-size-footnote); }
+.link-example form { display: grid; gap: var(--lq-space-12); }
+.link-example p { margin: 0; }

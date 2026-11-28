@@ -244,7 +244,7 @@
     "./documentation/icon.json": "./dist/documentation/icon.json",
     "./documentation/label.json": "./dist/documentation/label.json",
     "./documentation/labeled-content.json": "./dist/documentation/labeled-content.json",
-    "./documentation/link.json": "./dist/documentation/link.json",
+    "./documentation/link.json": "./dist/documentation/templates/link.json",
     "./documentation/list.json": "./dist/documentation/list.json",
     "./documentation/menu.json": "./dist/documentation/menu.json",
     "./documentation/minimizable-bar-region.json": "./dist/documentation/minimizable-bar-region.json",

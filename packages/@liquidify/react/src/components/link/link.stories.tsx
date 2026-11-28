@@ -109,7 +109,7 @@ const renderPage: Story["render"] = (rawArgs) => {
               API reference
             </Link>{" "}
             or open it in a{" "}
-            <Link {...args} aria-label="new tab" variant="inline" target="_blank">
+            <Link {...args} aria-label="new tab" variant="inline" target="_blank" newTabLabel="(opens in new tab)">
               new tab
             </Link>
             .

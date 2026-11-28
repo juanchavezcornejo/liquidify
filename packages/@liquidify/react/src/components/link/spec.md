@@ -64,9 +64,10 @@ no `href`). What fills and wraps it depends on `variant`:
   Button's own icon-only stamping) so Button's square icon-only geometry
   selectors apply.
 - **Glass action surface** (any other variant, **no** `href`): a share/command
-  with no destination is an ACTION, so Link renders a plain (non-`asChild`)
-  `<Button>` — a native `<button>` — which supplies the glass surface, content
-  row, icon slots, icon-only stamping, and native `disabled` directly.
+  with no destination is an ACTION. Link owns a native `<button>` and merges
+  Button through `asChild`, keeping native ARIA roles separate from Button's
+  purpose-role axis. Shared PressableContent supplies the icon/label row. The
+  native button retains `disabled`, including inherited ControlGroup disabling.
 
 **Ref target + polymorphism:** the public ref target is the semantic root,
 which is also the interactive element — `HTMLAnchorElement` when Link
@@ -159,9 +160,9 @@ forwarded verbatim to the composed {@link Button} and resolved via Button's
 
 | `size` | Min-height | Padding-x | Label |
 |---|---|---|---|
-| `small` | `--lq-space-32` | `--lq-space-12` | `--lq-font-size-footnote` |
-| `regular` (**default**) | `--lq-space-40` | `--lq-space-16` | `--lq-font-size-body` |
-| `large` | `--lq-space-52` | `--lq-space-20` | `--lq-font-size-headline` |
+| `small` | `--lq-space-32` | `--lq-space-12` | `--lq-font-size-callout` |
+| `regular` (**default**) | `--lq-space-40` | `--lq-space-12` | `--lq-font-size-body` |
+| `large` | `--lq-space-48` | `--lq-space-20` | `--lq-font-size-title3` |
 
 The `"inline"` surface has **no** size axis — it inherits the surrounding text
 size, so `size` is ignored there. The exact glass geometry is Button's own (Link
@@ -185,7 +186,7 @@ to `--lq-hit-target-touch` (44pt) via Button's touch clamp.
   callback fires and no state changes on any disabled surface (inline, glass
   navigation, or glass action).
 - **`target` / `rel`:** `target="_blank"` opens a new browsing context; Link
-  auto-derives `rel="noopener noreferrer"` — `rel` is never a settable prop.
+  auto-derives `rel="noopener noreferrer"` — `rel` is never a settable prop. A new-tab notice is added only when the caller supplies `newTabLabel`.
 - **Click cancellation:** onClick receives the native event once. Calling
   event.preventDefault() cancels default navigation and the composed glass effect.
 - **Motion:** CSS-driven; glass motion is inherited from the composed Button;
@@ -210,10 +211,10 @@ Every public Link requires `aria-label: string` for navigation and action roots,
 - **Disabled:** action mode uses the native `<button disabled>`; navigation mode
   uses `aria-disabled="true"` on the `<a>` (a native anchor has no `disabled`
   attribute), with navigation + handlers prevented in code.
-- **External-link semantics:** when `target="_blank"`, Link (a) emits
-  `rel="noopener noreferrer"` and (b) appends a visually-hidden suffix
-  (`.lq-link-visually-hidden`) reading `" (opens in new tab)"` inside the anchor
-  so it folds into the computed accessible name (the WAI-ARIA APG convention).
+- **External-link semantics:** `target="_blank"` emits
+  `rel="noopener noreferrer"`. A nonempty caller-localized `newTabLabel` adds
+  its text to the explicit accessible name or a visually hidden content suffix.
+  Without that prop no announcement is invented.
 - **Focus:** keyboard-only `:focus-visible` ring on every surface — the inline
   `.lq-link` outline (`--lq-focus-ring-color` + `--lq-space-2` offset) or
   Button's glass ring. Identical geometry on both surfaces (`--lq-space-2` solid,
@@ -286,8 +287,8 @@ documentation carries no platform-conditional behaviour beyond what `Button`'s
    `.lq-link` anchor; a glass `variant` **with** an `href` renders the composed
    Button's surface merged onto an `<a>` (`lq-button` + `data-variant`); a glass
    `variant` **without** an `href` renders a native `<button>` — all unit-tested.
-5. `target="_blank"` always co-occurs with `rel="noopener noreferrer"` and the
-   visually-hidden "(opens in new tab)" suffix — unit-tested.
+5. `target="_blank"` always co-occurs with `rel="noopener noreferrer"`; a supplied
+   `newTabLabel` adds the caller-localized announcement — unit-tested.
 6. `size` and `leadingIcon` / `trailingIcon` apply on the glass variants
    (`data-size`, content row) and are absent from the inline surface —
    unit-tested; an icon-only glass trigger without `aria-label` fails an axe
@@ -337,9 +338,28 @@ lets `ShareLink` compose a glass `Link` verbatim (ADR-0023 amended, LQ-721).
 
 ### Explicit new-tab names (P3 O-09)
 
-For `target="_blank"`, Link uses the existing English `(opens in new tab)`
-announcement for explicit nonempty `aria-label` values as well as content-based
-names. A label already containing that announcement does not receive another
-copy. Caller-supplied `aria-labelledby` retains normal accessible-name
-precedence. The automatic `rel="noopener noreferrer"` pairing and all visible
-content, geometry, and indicators remain unchanged.
+The P3 automatic English announcement is superseded by the caller-owned
+`newTabLabel` contract below. Explicit-name deduplication and native
+`aria-labelledby` precedence remain supported; secure rel pairing is unchanged.
+
+
+### Caller-owned new-tab notices (2026-11-28)
+
+`newTabLabel?: string` is navigation-only and defaults to `undefined`. For
+`target="_blank"`, a nonempty trimmed value is appended once to a nonempty
+`aria-label`, or supplied as a visually hidden content suffix. The caller owns
+translation and punctuation. `aria-labelledby` retains native naming precedence.
+An omitted, empty or whitespace-only value adds no notice. Same-tab targets
+ignore this prop. Secure `rel="noopener noreferrer"` remains automatic.
+
+**Behavior migration:** the previous automatic English `(opens in new tab)`
+notice is removed. Applications retaining it must pass
+`newTabLabel="(opens in new tab)"`; applications may instead provide a translated
+notice or a complete external `aria-labelledby` name. The required `aria-label`
+contract is unchanged.
+
+Glass action Links now preserve native ARIA `role` directly on their button;
+they do not interpret it as Button's visual-purpose role. Native form attributes,
+ControlGroup disabling, cancellation and concrete refs are preserved. Empty
+children (`false`, `null`, `undefined`, or `""`) share one icon-only predicate;
+`0` remains a visible label.

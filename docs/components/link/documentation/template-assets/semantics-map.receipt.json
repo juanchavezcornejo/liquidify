@@ -1,0 +1,22 @@
+{
+  "format": "liquidify-template-figure",
+  "schemaVersion": 1,
+  "package": "0.0.0",
+  "evidence": "57f669451ab2dafe64f58bb4a5b882a055f4fe7c1ee953d5fc747ba2896041db",
+  "source": "7d6411d3c7bfbb6837f9a626fe73c73f4bb38a0385eb8e506c9abd44b3579181",
+  "browser": "code-driven-svg",
+  "assets": {
+    "assets/light": {
+      "path": "template-assets/semantics-map-light.svg",
+      "width": 1200,
+      "height": 440,
+      "sha256": "8092135dd0d76f5f5489ebe409951d6b2fdde240085db8b4bd8dae92431887e4"
+    },
+    "assets/dark": {
+      "path": "template-assets/semantics-map-dark.svg",
+      "width": 1200,
+      "height": 440,
+      "sha256": "e1780b6dbb4d36dd5cdbf6e24177a7039cdf6ae5447b61c7edc9d1793ac942df"
+    }
+  }
+}
