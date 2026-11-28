@@ -6,12 +6,11 @@
  *
  * Replaces the former `Track` primitive and extends it with an optional `value`
  * prop (0…1): when provided the component clamps the fraction and writes
- * `--lq-sb-fill-w` as a CSS custom property on itself via `useLayoutEffect` +
- * `setProperty`, so the host fill span can read the percentage without a banned
- * inline-style value (ADR-0003 carve-out — a percentage is not a token
- * reference). When omitted the fill width is externally driven; for Slider the
- * engine writes `--lq-lens-x` to the same element and the fill CSS reads that
- * variable instead.
+ * `--lq-sb-fill-w` on the decorative fill span during rendering, including SSR
+ * (ADR-0003's narrow runtime-geometry exception). The initial visual fraction
+ * therefore agrees with the host's ARIA value before hydration. When omitted,
+ * no percentage is written; Slider's engine drives `--lq-lens-x` on the track
+ * and the fill CSS reads that variable instead.
  *
  * Shared by {@link ProgressIndicator} (linear bar, value-driven) and
  * {@link Slider} (interactive, lens-driven — no `value` passed here).
@@ -34,8 +33,7 @@
  * </StatusBar>
  * ```
  */
-import { type ReactElement, type ReactNode, type Ref, useLayoutEffect } from "react"
-import { useForwardedRef } from "./merge-refs"
+import type { CSSProperties, ReactElement, ReactNode, Ref } from "react"
 import { Track } from "./track"
 
 /**
@@ -49,7 +47,7 @@ import { Track } from "./track"
 export interface StatusBarProps {
   /**
    * Fractional fill value in `[0, 1]`. When provided, the fill width is driven
-   * by `--lq-sb-fill-w` (written via `setProperty` on this element). When
+   * by `--lq-sb-fill-w` (serialized on the decorative fill span). When
    * omitted, fill is externally driven — the engine's `--lq-lens-x` for Slider.
    * Out-of-range values are clamped silently.
    */
@@ -102,8 +100,9 @@ const clamp = (n: number, lo: number, hi: number): number => (Number.isFinite(n)
  * - Named export only. No default export (ADR, biome).
  * - The whole subtree is `aria-hidden` — the bar is decorative; the host root
  *   owns the `role` and accessible name.
- * - When `value` is provided, `--lq-sb-fill-w` is written on this element via
- *   `setProperty` (ADR-0003 carve-out); the fill span reads it by CSS cascade.
+ * - A finite `value` serializes its clamped percentage on the fill span;
+ *   undefined/nonfinite values omit it, leaving the host's unknown-state or
+ *   engine-driven presentation in control.
  */
 export const StatusBar = ({
   value,
@@ -113,23 +112,17 @@ export const StatusBar = ({
   children,
   ref: forwardedRef,
 }: StatusBarProps): ReactElement => {
-  const [spanRef, setRef] = useForwardedRef<HTMLSpanElement>(forwardedRef)
-
-  useLayoutEffect(() => {
-    const el = spanRef.current
-    if (el === null) return
-    if (value !== undefined && Number.isFinite(value)) {
-      el.style.setProperty("--lq-sb-fill-w", `${Math.round(clamp(value, 0, 1) * 100)}%`)
-    } else {
-      el.style.removeProperty("--lq-sb-fill-w")
-    }
-    // spanRef is the stable ref object from useForwardedRef; listed for the lint.
-  }, [spanRef, value])
+  const fillWidth =
+    value !== undefined && Number.isFinite(value) ? `${Math.round(clamp(value, 0, 1) * 100)}%` : undefined
 
   return (
-    <Track ref={setRef} className={className}>
+    <Track ref={forwardedRef} className={className}>
       <span aria-hidden="true" className={["lq-track-rail", railClassName].filter(Boolean).join(" ")} />
-      <span aria-hidden="true" className={["lq-track-fill", fillClassName].filter(Boolean).join(" ")} />
+      <span
+        aria-hidden="true"
+        className={["lq-track-fill", fillClassName].filter(Boolean).join(" ")}
+        style={{ "--lq-sb-fill-w": fillWidth } as CSSProperties}
+      />
       {children}
     </Track>
   )

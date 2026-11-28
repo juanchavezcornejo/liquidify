@@ -3054,14 +3054,14 @@
 /*                                                                          */
 /*   - circular: an animated spoked ring (indeterminate by default).        */
 /*     Size-bearing: small / regular / large via [data-size].              */
-/*   - linear: a pill track + tinted fill. Fill width = --lq-progress-     */
-/*     fill-w (0%…100%) set on the root by JS (useEffect + setProperty).   */
+/*   - linear: a pill track + tinted fill. Finite --lq-sb-fill-w is       */
+/*     serialized on the fill span for correct server and client paint.  */
 /*     Fixed geometry (no [data-size]).                                     */
 /*                                                                          */
 /* Tint axis via [data-tint] (Toggle/Slider established pattern, ADR-0024).*/
 /* Indeterminate: data-state="indeterminate"; spinner animates continuously.*/
-/* Determinate: data-state="determinate"; fill width from --lq-progress-   */
-/*   fill-w; fill animates via CSS transition on width.                    */
+/* Determinate: fill width from --lq-sb-fill-w, transitioned on updates.  */
+/* Unknown linear duration: a leading-to-trailing moving segment.        */
 /* ======================================================================== */
 
 /* Component-local geometry tokens — defined on .lq-progress so they are
@@ -3071,6 +3071,10 @@
 /* --- specificity (0,1,0): base --- */
 
 .lq-progress {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
   /* Spinner diameter — resolved via [data-size] overrides below.
      Values match the iOS sim three-step scale (≈2.5× Small→Large ratio):
        Small  ≈ 16pt  → --lq-space-16
@@ -3149,6 +3153,8 @@
   position: relative;
   flex: none;
   width: var(--lq-track-w);
+  max-inline-size: 100%;
+  overflow: hidden;
   height: var(--lq-track-rail-h);
 }
 
@@ -3189,7 +3195,46 @@
    data-color hooks; the circular/linear colour is JS-driven on the Text (ADR-0028). */
 .lq-progress-label {
   flex: none;
-  white-space: nowrap;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  white-space: normal;
+}
+
+/* Rich labels pass through TextLabel unchanged; constrain their direct roots
+   without adding a wrapper or changing caller typography. */
+.lq-progress > :not(.lq-progress-spinner):not(.lq-progress-track) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+/* Unknown duration is a moving segment, distinct from a zero-percent fill.
+   Translate percentages are relative to the quarter-width segment itself. */
+@keyframes lq-progress-indeterminate {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(400%);
+  }
+}
+
+@keyframes lq-progress-indeterminate-rtl {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(-400%);
+  }
+}
+
+.lq-progress[data-variant="linear"][data-state="indeterminate"] .lq-progress-fill {
+  width: 25%;
+  transition: none;
+  animation: lq-progress-indeterminate var(--lq-progress-spinner-period) linear infinite;
+}
+
+.lq-progress[data-variant="linear"][data-state="indeterminate"]:dir(rtl) .lq-progress-fill {
+  animation-name: lq-progress-indeterminate-rtl;
 }
 
 /* --- specificity (0,2,0): attribute selectors --- */
@@ -3215,7 +3260,7 @@
   align-items: flex-start;
 }
 
-/* Tint axis — recolour the fill and the spinner spokes.
+/* Tint axis — recolour the linear fill; the circular spinner stays neutral.
    Each tint maps to the system-<tint>-default light/dark pair (ADR-0024).
    `gray` has no plain gray-default token, so it takes system-gray-1 — the same
    neutral Button/Toggle/Icon pin for their own `gray` cell. */
@@ -3324,6 +3369,13 @@
 
   .lq-progress-fill {
     transition: none;
+  }
+
+  .lq-progress[data-variant="linear"][data-state="indeterminate"] .lq-progress-fill,
+  .lq-progress[data-variant="linear"][data-state="indeterminate"]:dir(rtl) .lq-progress-fill {
+    animation: none;
+    inset-inline-start: 37.5%;
+    transform: none;
   }
 }
 

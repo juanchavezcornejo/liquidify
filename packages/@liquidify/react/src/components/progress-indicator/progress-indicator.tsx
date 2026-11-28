@@ -77,7 +77,7 @@ export type ProgressIndicatorSize = Extract<Size, "small" | "regular" | "large">
  * instantiates the concrete element instead of leaving every consumer with a
  * widened `Ref<HTMLElement>`. `ProgressIndicator`'s DOM root is always a
  * `<div role="progressbar">`, so `ref` narrows to `Ref<HTMLDivElement>`. The
- * surface (`className`), the forwarded `ref`, `asChild`, and `size` are
+ * surface (`className`), the forwarded `ref`, and `size` are
  * inherited. The `size` prop is narrowed to `ProgressIndicatorSize`
  * (`"small" | "regular" | "large"`). A tintable display prop `tint` is added
  * (ADR-0024). The `controlled_props` checker is satisfied vacuously — there is
@@ -109,8 +109,9 @@ export interface ProgressIndicatorProps
    * Fractional progress value in `[0, 1]`. Applies **only when the resolved
    * `variant` is `"linear"`** — on `variant="circular"` the value is ignored
    * for ARIA/state purposes and the spinner stays indeterminate. When omitted
-   * (`undefined`) the linear indicator is **indeterminate** — the bar shimmers
-   * with no fill fraction. When set on a linear indicator, it is
+   * (`undefined`) or nonfinite, the linear indicator is **indeterminate** — a
+   * segment sweeps across the bar without a completion fraction. Reduced motion
+   * leaves the segment stationary and centered. A finite linear value is
    * **determinate** — the fill encodes the fraction. Out-of-range values are
    * clamped silently.
    *
@@ -148,10 +149,10 @@ export interface ProgressIndicatorProps
   readonly size?: ProgressIndicatorSize
 
   /**
-   * System-accent of the determinate fill and the spinner arc — drawn from the
-   * restricted {@link LIQUID_COLORS} palette and applied via the `data-tint`
-   * attribute selector in CSS (ADR-0024). Per Apple HIG the linear bar fill is
-   * system blue by default.
+   * Accent of the linear fill, including its indeterminate segment, applied
+   * through token-backed CSS. Named system colors use the restricted
+   * {@link LIQUID_COLORS} palette (ADR-0024). The default is system blue.
+   * Ignored by circular indicators, whose spinner remains neutral.
    *
    * @defaultValue `"blue"`
    */
@@ -260,11 +261,10 @@ export const ProgressIndicator = ({
         {children}
       </TextLabel>
       {resolvedVariant === "linear" ? (
-        /* The bar delegates to StatusBar, which wraps Track (the Slider rail
-           minus the thumb): a pill groove + a tinted fill whose width is
-           driven by --lq-sb-fill-w (written by StatusBar on the .lq-track span
-           via useLayoutEffect + setProperty). No knob — the bar is a status
-           display, not an input. */
+        /* StatusBar serializes the finite fraction on its decorative fill span
+           for the first server paint. Unknown values use the CSS-driven
+           indeterminate segment. Track and Slider's engine-driven path stay
+           unchanged; the bar remains a read-only status display. */
         <StatusBar
           value={value}
           className="lq-progress-track"

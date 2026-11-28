@@ -8,6 +8,11 @@ from scripts.checks.react_styles_composed_fresh import ReactStylesComposedFresh
 
 
 class TestGenerator:
+    def test_progress_indicator_includes_its_text_label_dependency(self) -> None:
+        outputs = gen.build()
+        module = outputs[gen.COMPONENTS_DIR / "progress-indicator.css"]
+        assert '@import "./text.css";' in module
+
     def test_partition_recomposes_aggregate_byte_for_byte(self) -> None:
         # The core invariant: the ordered line partition IS the aggregate.
         assert gen.recompose(gen.partition()) == gen.STYLES.read_text(encoding="utf-8")
