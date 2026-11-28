@@ -52,6 +52,8 @@ export interface ListSectionProps extends ControlProps<HTMLDivElement>, AriaAttr
   readonly header?: ReactNode
   readonly footer?: ReactNode
   readonly labelProps?: LabelProps
+  /** Token typography overrides for a primitive footer; rich nodes keep their own typography. */
+  readonly footerProps?: LabelProps
   /** List.Item elements in display order. children role: `items`. */
   readonly children: ReactNode
 }
@@ -275,7 +277,16 @@ function Item(props: ListItemProps): ReactElement {
 }
 Item.displayName = "List.Item"
 
-const Section = ({ header, footer, labelProps, children, className, ref, ...aria }: ListSectionProps): ReactElement => {
+const Section = ({
+  header,
+  footer,
+  labelProps,
+  footerProps,
+  children,
+  className,
+  ref,
+  ...aria
+}: ListSectionProps): ReactElement => {
   const id = useId()
   const hasHeader = hasContent(header)
   const hasFooter = hasContent(footer)
@@ -301,7 +312,7 @@ const Section = ({ header, footer, labelProps, children, className, ref, ...aria
       </SolidPrimitive>
       {hasFooter && (
         <div id={`${id}-footer`} className="lq-list-footer">
-          <TextLabel variant="footnote" color="secondary">
+          <TextLabel variant="footnote" color="secondary" {...footerProps}>
             {footer}
           </TextLabel>
         </div>
