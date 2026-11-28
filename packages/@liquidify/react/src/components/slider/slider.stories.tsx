@@ -1,10 +1,11 @@
 "use client"
 
 import type { Meta, StoryObj } from "@storybook/react"
-import { useState } from "react"
+import { useId, useState } from "react"
 import { Icon } from "../../icon"
 import { LIQUID_COLORS } from "../../liquid-component-props"
 import { Block, Caption, Grid, Stack, StoryBlock } from "../../story-kit"
+import { Button } from "../button/button"
 import { ColorPicker } from "../color-picker/color-picker"
 import { DatePicker } from "../date-picker/date-picker"
 import { Picker } from "../picker/picker"
@@ -400,3 +401,43 @@ const P3ControlsFixture = () => {
 }
 
 export const P3ControlsContract: Story = { render: () => <P3ControlsFixture /> }
+
+function BrightnessForm() {
+  const labelId = useId()
+  const initialBrightness = 50
+  const [brightness, setBrightness] = useState(initialBrightness)
+  const [saved, setSaved] = useState("")
+
+  return (
+    <form
+      onReset={() => setBrightness(initialBrightness)}
+      onSubmit={(event) => {
+        event.preventDefault()
+        const data = new FormData(event.currentTarget)
+        setSaved(String(data.get("brightness")))
+      }}
+    >
+      <p id={labelId}>Brightness</p>
+      <Slider
+        aria-labelledby={labelId}
+        aria-valuetext={`${brightness} percent`}
+        min={0}
+        max={100}
+        step={5}
+        value={brightness}
+        onChange={setBrightness}
+      />
+      <input type="hidden" name="brightness" value={brightness} />
+      <p>Current brightness: {brightness}%</p>
+      <Button aria-label="Reset" type="reset">
+        Reset
+      </Button>
+      <Button aria-label="Save" type="submit">
+        Save
+      </Button>
+      <output aria-live="polite">{saved ? `Saved brightness: ${saved}%` : ""}</output>
+    </form>
+  )
+}
+
+export const FormExample: Story = { render: () => <BrightnessForm /> }

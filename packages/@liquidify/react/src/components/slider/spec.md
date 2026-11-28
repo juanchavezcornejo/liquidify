@@ -249,7 +249,8 @@ the thin track never falls below the touch floor.
   key-repeat tick.
 - **Keyboard** (ARIA-APG slider, ADR-0017): `→`/`↑` increment, `←`/`↓`
   decrement by `step` (or 1% of range when `plain`/continuous); `Home` →
-  `min`, `End` → `max`; `PageUp`/`PageDown` → ±10% of range. Each keypress
+  `min`, `End` → `max`; `PageUp`/`PageDown` → ±10% continuously or
+  a whole-step page increment of at least two steps when stepped. Each keypress
   `preventDefault`s, commits the clamped/snapped value, and `lens.moveTo(px)`
   (spring, no `follow`) animates the thumb to the new position.
 - **Touch:** 44pt minimum hit target.
@@ -266,6 +267,32 @@ the thin track never falls below the touch floor.
   damping ≈ 0.7). No JS layout animation — geometry is pure CSS off
   `--lq-lens-progress` / `--lq-lens-x`. `prefers-reduced-motion: reduce` is
   honoured by the engine idle mode (snap, no grow); no component work.
+
+### Value geometry and form ownership
+
+The resolved numeric value seeds a normalized CSS fraction during server
+rendering. Before hydration, the thumb and fill already represent that value.
+After hydration, track resize recalculates the pixel position without emitting
+`onChange`. A controlled request can animate during interaction, but pointer
+termination and keyboard-burst completion settle on the current parent value,
+including when the parent rejects the request.
+
+Page Up/Down use 10% of the range for continuous input. With a positive step,
+that distance rounds upward to whole steps, with a minimum of two steps, then
+clamps and quantizes using the ordinary value rules. This clarifies the former
+coarse-step no-op behavior without changing the numeric callback API.
+
+OS/app increased contrast uses the respective light/dark increased-contrast
+palette tokens, including the rail and visible thumb boundary. Forced colors
+uses the system palette and preserves the visible enabled control and position.
+Nested contrast on/off/auto scopes retain their existing ownership rules.
+
+Slider is a div-based numeric control, not a native successful form control.
+It exposes no name, form, required, readOnly or automatic native reset contract.
+An application submitting FormData owns a hidden input synchronized with a
+controlled Slider and an onReset handler restoring its controlled seed. Use
+onChange or an explicit Save action for persistence: onEditingChanged describes
+pointer editing, not keyboard edits. Slider does not support asChild.
 
 ## Accessibility
 

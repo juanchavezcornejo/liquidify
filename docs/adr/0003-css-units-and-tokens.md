@@ -66,6 +66,15 @@ permits no other key, expression, file, or public `style` prop. The
 `no_raw_css_units` checker tests this exact seam; all design values remain
 token-based.
 
+**Slider initial-geometry exception.** In
+`packages/@liquidify/react/src/components/slider/slider.tsx` only,
+`style={{ "--lq-slider-fraction": fraction } as CSSProperties}` serializes the
+finite normalized resolved value on the existing root. CSS uses it for
+responsive thumb/fill geometry before the lens initializes, including SSR.
+The exception permits no other key, expression, file, or public `style` prop;
+the `no_raw_css_units` checker tests this exact seam. Design values remain
+token-based.
+
 **Allow-list of paths** where raw values are permitted regardless:
 
 - `packages/@liquidify/tokens/src/raw/**` — the source.

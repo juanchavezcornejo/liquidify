@@ -15,7 +15,8 @@ const config: StorybookConfig = {
   framework: "@storybook/react-vite",
   stories: [
     "../src/stories/**/*.stories.@(ts|tsx)",
-    "../../../packages/@liquidify/react/src/components/**/*.stories.@(ts|tsx)",
+    // Regression fixtures contain private test/debug controls, not public examples.
+    "../../../packages/@liquidify/react/src/components/**/!(*.regressions).stories.@(ts|tsx)",
     "../../../packages/@liquidify/react/src/icon.stories.@(ts|tsx)",
   ],
   // Public builds receive only consumer-safe assets. In particular, the

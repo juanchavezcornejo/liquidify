@@ -45,6 +45,7 @@
      ring colour follows the tint axis via --lq-slider-ring, defaulting to the
      system accent on the untinted (blue) / gray sliders. */
   --lq-focus-ring-color: var(--lq-slider-ring, var(--lq-color-accent));
+  --lq-slider-boundary-color: transparent;
   /*
    * Single fixed geometry (Slider is not sizable). These are component-local
    * custom properties (always defined on this rule), so the
@@ -182,7 +183,7 @@
   position: absolute;
   top: 50%;
   left: 0;
-  width: var(--lq-lens-x, 0px);
+  width: var(--lq-lens-x, calc(100% * var(--lq-slider-fraction, 0)));
   height: var(--lq-slider-rail-h, var(--lq-space-4));
   /* The accent fill colour is the per-tint --lq-slider-ring token (set on the
      root by [data-tint] below), so the fill AND the :focus-visible ring share
@@ -211,7 +212,7 @@
   left: 0;
   --lq-slider-rest-x: clamp(
     var(--lq-slider-clamp-rest, var(--lq-space-8)),
-    var(--lq-lens-x, 0px),
+    var(--lq-lens-x, calc(100cqw * var(--lq-slider-fraction, 0))),
     calc(100cqw - var(--lq-slider-clamp-rest, var(--lq-space-8)))
   );
   /* Horizontal pill (44×28pt rest, identical to Toggle) expanding per-axis to the
@@ -233,7 +234,11 @@
   box-shadow: var(--lq-shadow-interactive-active);
   transform: translate(
     calc(
-      (var(--lq-slider-rest-x) + (var(--lq-lens-x, 0px) - var(--lq-slider-rest-x)) * var(--lq-lens-progress, 0)) -
+      (
+        var(--lq-slider-rest-x) +
+        (var(--lq-lens-x, calc(100cqw * var(--lq-slider-fraction, 0))) - var(--lq-slider-rest-x)) *
+        var(--lq-lens-progress, 0)
+      ) -
       50%
     ),
     -50%
@@ -267,6 +272,49 @@
   box-shadow: var(--lq-shadow-level1);
   opacity: clamp(0, calc(1 - var(--lq-lens-progress, 0)), 1);
   pointer-events: none;
+}
+
+/* Slider owns its contrast boundary because its non-glass root surrounds the
+   glass thumb. Resolve each palette axis from its corresponding HC token. */
+.lq-slider[data-lq-contrast="on"] {
+  --lq-slider-track-inactive-bg: light-dark(
+    var(--lq-color-system-gray-3-ic-light),
+    var(--lq-color-system-gray-3-ic-dark)
+  );
+  --lq-slider-boundary-color: var(--lq-color-fg-primary-ic);
+}
+@media (prefers-contrast: more) {
+  .lq-slider {
+    --lq-slider-track-inactive-bg: light-dark(
+      var(--lq-color-system-gray-3-ic-light),
+      var(--lq-color-system-gray-3-ic-dark)
+    );
+    --lq-slider-boundary-color: var(--lq-color-fg-primary-ic);
+  }
+}
+.lq-slider-rail,
+.lq-slider-thumb {
+  outline: var(--lq-space-1) solid var(--lq-slider-boundary-color, transparent);
+}
+@media (forced-colors: active) {
+  .lq-slider-rail {
+    background-color: CanvasText;
+  }
+  .lq-slider-fill {
+    background-color: Highlight;
+    forced-color-adjust: none;
+  }
+  .lq-slider-thumb {
+    background-color: Canvas;
+    outline-color: CanvasText;
+  }
+  .lq-slider-coat {
+    background-color: Canvas;
+  }
+  .lq-slider[data-disabled] .lq-slider-rail,
+  .lq-slider[data-disabled] .lq-slider-thumb {
+    outline-color: GrayText;
+  }
 }
 
 /* Bounds glyph flanks (the minIcon / maxIcon slots) — decorative, sized off the

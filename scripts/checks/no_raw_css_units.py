@@ -329,6 +329,14 @@ def _inline_style_is_exempt(line: str, fpath: Path | None = None) -> bool:
             and len(list(INLINE_STYLE_RE.finditer(line))) == 1
             and re.search(r'''style\s*=\s*\{\{\s*["']--lq-sb-fill-w["']\s*:\s*fillWidth\s*\}\s+as\s+CSSProperties\s*\}''', line)
         )
+    # Slider's finite normalized fraction is runtime geometry for initial SSR.
+    if '--lq-slider-fraction' in line and INLINE_STYLE_RE.search(line):
+        owner = Path('packages/@liquidify/react/src/components/slider/slider.tsx')
+        return bool(
+            fpath is not None and fpath.parts[-len(owner.parts):] == owner.parts
+            and len(list(INLINE_STYLE_RE.finditer(line))) == 1
+            and re.search(r'''style\s*=\s*\{\{\s*["']--lq-slider-fraction["']\s*:\s*fraction\s*\}\s+as\s+CSSProperties\s*\}''', line)
+        )
     # Gauge's sanitized [0,1] fraction is runtime geometry, not a design value.
     # Keep this SSR seam exact: one property, one expression, one owning file.
     if '--lq-gauge-fraction' in line and INLINE_STYLE_RE.search(line):

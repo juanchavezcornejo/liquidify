@@ -38,6 +38,26 @@ class TestStatusBarRuntimeGeometry:
         assert not _inline_style_is_exempt('style={{ "--lq-sb-fill-w": fillWidth } as CSSProperties}', Path(owner))
 
 
+class TestSliderRuntimeGeometry:
+    owner = Path('packages/@liquidify/react/src/components/slider/slider.tsx')
+
+    def test_normalized_fraction_is_serializable_for_ssr(self):
+        assert _inline_style_is_exempt('style={{ "--lq-slider-fraction": fraction } as CSSProperties}', self.owner)
+
+    @pytest.mark.parametrize('expression', [
+        'style={{ "--lq-slider-fraction": value } as CSSProperties}',
+        'style={{ "--lq-slider-fraction": getFraction() } as CSSProperties}',
+        'style={{ "--lq-slider-fraction": fraction, width: fraction } as CSSProperties}',
+        'style={{ "--lq-slider-fraction": fraction, "--lq-other": fraction } as CSSProperties}',
+        'style={{ "--lq-slider-fraction": fraction } as CSSProperties} style={arbitrary}',
+    ])
+    def test_other_expressions_and_properties_are_rejected(self, expression):
+        assert not _inline_style_is_exempt(expression, self.owner)
+
+    def test_other_sources_do_not_gain_an_exception(self):
+        assert not _inline_style_is_exempt('style={{ "--lq-slider-fraction": fraction } as CSSProperties}', Path('packages/@liquidify/react/src/components/button/button.tsx'))
+
+
 class TestGaugeRuntimeGeometry:
     owner = Path('packages/@liquidify/react/src/components/gauge/gauge.tsx')
 

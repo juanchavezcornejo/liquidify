@@ -40,9 +40,10 @@
  * <Slider aria-label="Volume" defaultValue={0.5} onChange={(v) => setVolume(v)} />
  * ```
  */
-import { LENS_PRESETS, useLiquidLens } from "@liquidify/glass"
+import { LENS_PRESETS, useIncreaseContrastContext, useLiquidLens } from "@liquidify/glass"
 import {
   type AriaAttributes,
+  type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
   type ReactElement,
@@ -56,7 +57,7 @@ import type { LiquidTintValue, TintableControlProps } from "../../liquid-compone
 import { isRtl } from "../../shared/direction"
 import { clampFinite, coerceFinite } from "../../shared/finite"
 import { useForwardedRef } from "../../shared/merge-refs"
-import { quantiseSliderValue } from "../../shared/slider-number"
+import { quantiseSliderValue, sliderFraction, sliderKeyValue } from "../../shared/slider-number"
 import { StatusBar } from "../../shared/status-bar"
 import { type LabelProps, TextLabel } from "../../shared/text-label"
 import { Thumb } from "../../shared/thumb"
@@ -80,7 +81,7 @@ export type SliderVariant = "plain" | "stepped" | "bounds"
  * Props for the {@link Slider} component.
  *
  * Extends {@link TintableControlProps} — the tintable interactive-control base —
- * so the surface (`className`), the forwarded `ref`, `asChild`, and the
+ * so the surface (`className`), the forwarded `ref`, and the
  * restricted system-colour `tint` are inherited. As a control Slider exposes **no**
  * `material` / `perf` (the thumb material is the fixed engine detail `clear`,
  * not a consumer knob) and **no** `size` (Apple ships a single slider geometry).
@@ -201,10 +202,6 @@ export interface SliderProps
   readonly tint?: LiquidTintValue
 }
 
-/** Continuous (step=0) keyboard increment as a fraction of the range (1%). */
-const CONTINUOUS_STEP_FRACTION = 0.01
-/** PageUp / PageDown jump as a fraction of the range (10%). */
-const PAGE_STEP_FRACTION = 0.1
 /**
  * Idle gap (ms) after the last keyboard step that ends a stepping burst. While a
  * burst is live the thumb is bloomed and follows each step with the smooth drag
@@ -333,28 +330,7 @@ export const Slider = ({
   // bloom + glide — the same magnifier feel as Toggle / Segmented.
   const lens = useLiquidLens(trackRef, { shape: "pill", ...LENS_PRESETS.thumb })
 
-  const endPointer = useCallback(
-    (pointerId?: number): void => {
-      const active = activePointer.current
-      if (active === null || (pointerId !== undefined && pointerId !== active.id)) return
-      activePointer.current = null
-      setDragging(false)
-      if (editingRef.current) {
-        editingRef.current = false
-        onEditingChangedRef.current?.(false)
-      }
-      if (active.target.hasPointerCapture?.(active.id)) active.target.releasePointerCapture(active.id)
-      lens?.release()
-    },
-    [lens],
-  )
-
-  // The 0..1 track fraction for a value (the lens px basis below multiplies this
-  // by the measured track width — fill width and thumb centre share it).
-  const fractionOf = useCallback(
-    (v: number): number => (hiBound > loBound ? (v - loBound) / (hiBound - loBound) : 0),
-    [loBound, hiBound],
-  )
+  const fractionOf = useCallback((v: number) => sliderFraction(v, loBound, hiBound), [loBound, hiBound])
 
   // Map a 0..1 fraction to the --lq-lens-x px channel: the TRUE value position on
   // the measured track (fill width AND un-clamped thumb centre; the rest-vs-
@@ -367,6 +343,46 @@ export const Slider = ({
     return fraction * rect.width
   }, [])
 
+  const fraction = fractionOf(current)
+  const latestFraction = useRef(fraction)
+  latestFraction.current = fraction
+  const contrast = useIncreaseContrastContext()
+
+  // Settling and resize use the resolved value, including a controlled owner
+  // that rejected the last request. A hidden track waits until measurable.
+  const syncLens = useCallback(
+    (immediate = false): void => {
+      const width = trackRef.current?.getBoundingClientRect().width ?? 0
+      if (width > 0) lens?.moveTo(latestFraction.current * width, { immediate })
+    },
+    [lens],
+  )
+
+  const endPointer = useCallback(
+    (pointerId?: number): void => {
+      const active = activePointer.current
+      if (active === null || (pointerId !== undefined && pointerId !== active.id)) return
+      activePointer.current = null
+      setDragging(false)
+      if (editingRef.current) {
+        editingRef.current = false
+        onEditingChangedRef.current?.(false)
+      }
+      if (active.target.hasPointerCapture?.(active.id)) active.target.releasePointerCapture(active.id)
+      lens?.release()
+      syncLens()
+    },
+    [lens, syncLens],
+  )
+
+  useEffect(() => {
+    const track = trackRef.current
+    if (track === null || typeof ResizeObserver === "undefined") return
+    const observer = new ResizeObserver(() => syncLens(true))
+    observer.observe(track)
+    return () => observer.disconnect()
+  }, [syncLens])
+
   // Re-key on `current`: seed immediately, then glide on later changes so a
   // parent-driven value repositions the fill/thumb (A2). `seeded` only chooses
   // immediate-vs-animated; the handlers below own the drag-follow feel.
@@ -376,10 +392,11 @@ export const Slider = ({
     // rejecting controlled parent leaves `current` unchanged, so this does not
     // fire mid-burst — the per-value dedup in `commitFromKey` holds.
     lastEmitted.current = current
+    latestFraction.current = fraction
     if (lens === null) return
-    lens.moveTo(lensX(fractionOf(current)), { immediate: !seeded.current })
+    syncLens(!seeded.current)
     seeded.current = true
-  }, [lens, current, fractionOf, lensX])
+  }, [lens, current, fraction, syncLens])
 
   // Bound-update re-clamp (finding 7): when the bounds/step change, commit the
   // clamp of an out-of-range stored value so a later re-expansion cannot
@@ -396,7 +413,10 @@ export const Slider = ({
   useEffect(() => {
     if (disabled) {
       rootRef.current?.blur()
+      window.clearTimeout(keyGlide.current.timer)
+      keyGlide.current.bursting = false
       endPointer()
+      lens?.release()
       lens?.moveTo(lensX(fractionOf(current)))
     }
   }, [disabled, endPointer, lens, lensX, fractionOf, current, rootRef])
@@ -422,6 +442,8 @@ export const Slider = ({
   // First step blooms in place (`grab`); every step retargets with the follow
   // spring; a debounce deflates (`release`) a beat after the last keypress.
   const commitFromKey = (raw: number): void => {
+    // A new burst is a new request, even if the owner rejected the last one.
+    if (!keyGlide.current.bursting) lastEmitted.current = current
     const next = quantise(raw)
     // Share the pointer commit's cross-mode `lastEmitted` dedup (finding 1): a
     // held key resolving the same value every tick — at a bound, or against a
@@ -442,6 +464,7 @@ export const Slider = ({
     keyGlide.current.timer = window.setTimeout(() => {
       keyGlide.current.bursting = false
       lens?.release() // deflate once the stepping burst goes idle
+      syncLens()
     }, KEY_GLIDE_IDLE_MS)
   }
 
@@ -474,29 +497,7 @@ export const Slider = ({
   }
 
   // Resolve the next value for a keyboard key, or null for an unhandled key.
-  const keyValue = (key: string): number | null => {
-    const span = hiBound - loBound
-    const stepDelta = safeStep > 0 ? safeStep : span * CONTINUOUS_STEP_FRACTION
-    const pageDelta = span * PAGE_STEP_FRACTION
-    switch (key) {
-      case "ArrowRight":
-      case "ArrowUp":
-        return current + stepDelta
-      case "ArrowLeft":
-      case "ArrowDown":
-        return current - stepDelta
-      case "Home":
-        return loBound
-      case "End":
-        return hiBound
-      case "PageUp":
-        return current + pageDelta
-      case "PageDown":
-        return current - pageDelta
-      default:
-        return null
-    }
-  }
+  const keyValue = (key: string): number | null => sliderKeyValue(key, current, loBound, hiBound, safeStep)
 
   return (
     <div
@@ -511,6 +512,8 @@ export const Slider = ({
       aria-valuemax={hiBound}
       aria-valuetext={ariaValueText}
       aria-disabled={disabled || undefined}
+      data-lq-contrast={contrast?.level}
+      style={{ "--lq-slider-fraction": fraction } as CSSProperties}
       data-state={dragging ? "dragging" : "idle"}
       data-disabled={disabled || undefined}
       data-variant={variant}
