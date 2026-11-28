@@ -1,0 +1,4 @@
+.table-example { inline-size: 100%; min-inline-size: 0; }
+.table-example-controls { display: flex; flex-wrap: wrap; gap: var(--lq-space-8); margin-block: var(--lq-space-8); }
+.table-example-detail { display: block; }
+.table-example input { max-inline-size: 100%; box-sizing: border-box; font: inherit; }

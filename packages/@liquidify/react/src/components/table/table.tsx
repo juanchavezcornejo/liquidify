@@ -1,5 +1,13 @@
 "use client"
-import { type ComponentPropsWithRef, type DragEvent, type ReactNode, useEffect, useId, useRef, useState } from "react"
+import {
+  type ComponentPropsWithRef,
+  type DragEvent,
+  type ReactElement,
+  type ReactNode,
+  useId,
+  useRef,
+  useState,
+} from "react"
 import type { ControlProps } from "../../liquid-component-props"
 import type { ExclusiveState } from "../../shared/exclusive-state"
 import { defaultLabels, type TableLabels } from "../../shared/table-labels"
@@ -9,10 +17,17 @@ import { Button } from "../button/button"
 
 export type { TableLabels } from "../../shared/table-labels"
 
+import type {
+  TableCallableDisplayProps,
+  TableCallableMultipleProps,
+  TableCallableSingleProps,
+} from "../../shared/table-callable-props"
 import { TableColumnControls } from "../../shared/table-controls"
+import { useTableDataState } from "../../shared/table-data-state"
 import { tableDropPosition } from "../../shared/table-drop-position"
 import { TableBar, TableHead, tableCaption } from "../../shared/table-head"
 import { tableColumns, tableColumnWidth, tableRows, tableSortOrder } from "../../shared/table-model"
+import { useTableMoveSession } from "../../shared/table-move-session"
 import { TableRows } from "../../shared/table-rows"
 /** Token steps for fixed widths and pointer/keyboard resizing. */
 export const TABLE_COLUMN_WIDTHS = ["narrow", "regular", "medium", "wide", "extraWide"] as const
@@ -216,7 +231,12 @@ const content = (node: ReactNode) => <TextLabel color="inherit">{node}</TextLabe
  * modifiers for primary/bold columns. hoverEffect configures row presentation; onHover
  * observes typed row boundaries without adding selection or activation behavior.
  */
-export function Table<T = unknown>({ ref, className = "", ...props }: TableProps<T>) {
+export function Table<_T = unknown>(props: TableSemanticProps): ReactElement
+export function Table<T = unknown>(props: TableCallableSingleProps<T>): ReactElement
+export function Table<T = unknown>(props: TableCallableMultipleProps<T>): ReactElement
+export function Table<T = unknown>(props: TableCallableDisplayProps<T>): ReactElement
+export function Table<T = unknown>(props: TableProps<T>): ReactElement
+export function Table<T = unknown>({ ref, className = "", ...props }: TableProps<T>): ReactElement {
   const {
     caption,
     title,
@@ -281,50 +301,21 @@ export function Table<T = unknown>({ ref, className = "", ...props }: TableProps
     propName: "value",
     shouldNotify: (a, b) => !equal(a, b),
   })
-  const [sort, setSort] = useControllableState<readonly TableSortDescriptor[]>({
-    value: data?.sortOrder,
-    defaultValue: data?.defaultSortOrder ?? [],
-    onChange: data?.onSortOrderChange,
-    componentName: "Table",
-    propName: "sortOrder",
-    shouldNotify: (a, b) => !equal(a, b),
-  })
-  const [expanded, setExpanded] = useControllableState<readonly string[]>({
-    value: data?.expandedRows,
-    defaultValue: data?.defaultExpandedRows ?? [],
-    onChange: data?.onExpandedRowsChange,
-    componentName: "Table",
-    propName: "expandedRows",
-    shouldNotify: (a, b) => !equal(a, b),
-  })
-  const [custom, setCustom] = useControllableState<TableColumnCustomization>({
-    value: data?.columnCustomization,
-    defaultValue: data?.defaultColumnCustomization ?? {
-      order: data?.columns.map((c) => c.id) ?? [],
-      hidden: data?.columns.filter((c) => c.defaultVisibility === "hidden").map((c) => c.id) ?? [],
-      widths: {},
-    },
-    onChange: data?.onColumnCustomizationChange,
-    componentName: "Table",
-    propName: "columnCustomization",
-    shouldNotify: (a, b) => !equal(a, b),
-  })
+  const { sort, setSort, expanded, setExpanded, custom, setCustom } = useTableDataState(data)
   const [moving, setMoving] = useState<readonly string[]>([]),
     [status, setStatus] = useState(""),
     [pending, setPending] = useState(false)
-  const sourceIds = useRef<readonly string[]>([]),
-    anchor = useRef<string | null>(null),
-    mounted = useRef(true),
-    operation = useRef(0),
-    dropping = useRef(false)
-  useEffect(() => {
-    mounted.current = true
-    return () => {
-      mounted.current = false
-      operation.current++
-    }
-  }, [])
+  const anchor = useRef<string | null>(null)
   const rows = tableRows(data, expanded)
+  const { sourceIds, sourceInvalidated, mounted, operation, dropping } = useTableMoveSession(
+    rows,
+    moving,
+    setMoving,
+    setStatus,
+    labels.dropRejected,
+  )
+  const rowIds = new Set(rows.map((row) => row.id))
+  const sourcesExist = (sources: readonly string[]) => sources.every((key) => rowIds.has(key))
   const visibleRows = rows.filter((row) => row.visible),
     selected = new Set(Array.isArray(selection) ? selection : selection == null ? [] : [selection as string])
   const eligible = visibleRows.filter((row) => data?.isRowSelectable?.(row.item) !== false),
@@ -371,6 +362,8 @@ export function Table<T = unknown>({ ref, className = "", ...props }: TableProps
   function validDrop(target: TableRenderRow<T> | null, position: TableDropPosition, sources: readonly string[]) {
     if (
       !data?.dragDrop?.onDrop ||
+      !sourcesExist(sources) ||
+      (target !== null && !rowIds.has(target.id)) ||
       pending ||
       dropping.current ||
       data.dragDrop.canDrop?.(target?.item ?? null, position) === false
@@ -385,6 +378,7 @@ export function Table<T = unknown>({ ref, className = "", ...props }: TableProps
     return true
   }
   function payload(sources: readonly string[]) {
+    if (!sources.length || !sourcesExist(sources)) return []
     return data?.dragDrop?.getDragItems?.(rows.filter((row) => sources.includes(row.id)).map((row) => row.item)) ?? []
   }
   async function drop(
@@ -432,6 +426,11 @@ export function Table<T = unknown>({ ref, className = "", ...props }: TableProps
     }
   }
   function nativeDrop(event: DragEvent, target: TableRenderRow<T> | null) {
+    // Retain the cancelled session until dragend; an empty source list would become an external copy.
+    if (sourceInvalidated.current) {
+      event.preventDefault()
+      return
+    }
     const position = tableDropPosition(event.currentTarget, event.clientY)
     if (!validDrop(target, position, sourceIds.current)) return
     event.preventDefault()
@@ -517,6 +516,7 @@ export function Table<T = unknown>({ ref, className = "", ...props }: TableProps
                   selected,
                   rows,
                   sourceIds,
+                  sourceInvalidated,
                   payload,
                   validDrop,
                   nativeDrop,

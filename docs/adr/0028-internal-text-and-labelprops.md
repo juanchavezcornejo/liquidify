@@ -37,9 +37,9 @@ Two questions had to be settled before routing component text through `Text`:
 
 **Components render their own label text through the `Text` primitive with
 correct HIG defaults baked in, and expose a typed, token-backed `labelProps`
-override seam — except where nesting `Text` would break a size ramp or is
-structurally impossible, which instead adopt the `Text` token ramp directly
-("token parity").**
+override seam — except the Table composition exception below, or where nesting
+`Text` would break a size ramp or is structurally impossible. The latter cases
+adopt the `Text` token ramp directly ("token parity").**
 
 Three rules:
 
@@ -67,6 +67,15 @@ Three rules:
    `--lq-letter-spacing-*` trio) and documents the parity in its `spec.md`. The
    consumer customisation path there is the token cascade + `className`, not
    `labelProps`.
+
+**Table composition exception.** Table's independent column headers, captions,
+cells, compact rows and actions accept caller-owned React content rather than
+sharing one label. Explicit `Text` elements keep their typography. The optional
+string title intentionally remains bold primary text; utility labels keep their
+shared control defaults. Table therefore exposes no `labelProps`: slot content
+provides the per-instance seam and the token cascade provides subtree defaults.
+This is a documented composition exception, distinct from token parity; nesting
+`Text` is supported and raw styling remains prohibited.
 
 Supporting primitive changes:
 

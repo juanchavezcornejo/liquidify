@@ -13,7 +13,8 @@
   invalidates a test is a **breaking change** and gets a new failing test beside a
   deleted obsolete one, recorded in the migration table of that component's pass.
 
-**Roster** (25 rows in every applicability table): ActionSheet, Alert, Button,
+**Original roster** (25 component families; Table’s later composition exception
+is recorded explicitly in section 2): ActionSheet, Alert, Button,
 ContextMenu, DatePicker, DisclosureGroup, Divider, EmptyState, Form (incl.
 `Form.Section` / `Form.Header` / `Form.Body`), Gauge, GroupBox, Icon, Label,
 LabeledContent, Link, Picker, ProgressIndicator, SegmentedControl (incl. `.Item`),
@@ -46,9 +47,9 @@ ShareLink, Sheet, Slider, Stepper, Text, TextField, Toggle.
    string/number label sources through the shared `TextLabel` guard **and** exposes
    `labelProps?: Pick<TextProps, "variant" | "weight" | "color" | "tint" |
    "tracking" | "transform" | "italic" | "lineHeight" | "wrap">`, spread last into
-   the primary label's `Text` (ADR-0028 rule 2). No exceptions among text-rendering
-   components: the seam is either present or the component is a documented
-   token-parity case.
+   the primary label's `Text` (ADR-0028 rule 2). Outside Table’s composition exception
+   below, the seam is either present or the component is a documented token-parity
+   case.
 2. The seam name is **`labelProps`**, always. `Label` renames `titleProps` →
    `labelProps` (breaking; drop the `LabelTextProps` alias in favor of the shared
    Pick type, exported once from the shared module).
@@ -61,6 +62,13 @@ ShareLink, Sheet, Slider, Stepper, Text, TextField, Toggle.
 5. Token-parity components (ADR-0028 rule 3: nesting `Text` breaks a size ramp or is
    structurally impossible) expose **no** `labelProps` and document ramp parity in
    `spec.md`: Button, TextField, and Link (whose text renders through Button).
+6. **Table composition exception.** Table has no uniform `labelProps` seam: column
+   headers, captions, cells, compact rows and actions accept caller-owned React
+   content. Supply `Text` in those slots for per-instance typography; existing
+   elements retain their own typography. The optional string `title` deliberately
+   uses bold primary text, and utility labels retain shared control defaults.
+   The token cascade supplies subtree typography. This exception does not imply
+   that Table cannot nest `Text`, and does not authorize raw styles or new props.
 
 ### SwiftUI rationale
 
@@ -109,6 +117,7 @@ item 1) — a Swift developer cannot predict where `.bold()` is possible.
 | Sheet | no built-in title (children content) | n/a | — |
 | Slider | `label` | has — keep | — |
 | Stepper | children label | has — keep | — |
+| Table | caller-owned headers/captions/cells; fixed title and utility labels | n/a — composition exception above | caller-owned React content |
 | Text | is the primitive | n/a | — |
 | TextField | native `<input>` value/placeholder (token parity, ADR-0028) | n/a — token parity, documented | — |
 | Toggle | children label | has — keep | — |

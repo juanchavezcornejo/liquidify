@@ -573,6 +573,45 @@
       }
     },
     {
+      "id": "apple-swiftui-table",
+      "kind": "apple-swiftui",
+      "title": "Table",
+      "url": "https://developer.apple.com/documentation/swiftui/table",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/table.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-28T16:19:35.341Z",
+      "headings": [
+        "Table",
+        "Overview",
+        "Supporting selection in tables",
+        "Supporting sorting in tables",
+        "Building tables with static rows",
+        "Styling tables",
+        "Using tables on different platforms",
+        "Topics",
+        "Creating a table from columns",
+        "Creating a sortable table from columns",
+        "Creating a table from columns and rows",
+        "Creating a sortable table from columns and rows",
+        "Creating a table with customizable columns",
+        "Creating a table with dynamically customizable columns",
+        "Creating a hierarchical table",
+        "Relationships",
+        "Conforms To"
+      ],
+      "sha256": "558acebb7eb7c1b14cc1d31b25d23df143c8a41c52a8ec4c6dbeb6e362194649",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-28T16:22:09.728Z",
+        "sha256": "558acebb7eb7c1b14cc1d31b25d23df143c8a41c52a8ec4c6dbeb6e362194649",
+        "headings": [
+          "Overview",
+          "Supporting selection in tables",
+          "Supporting sorting in tables"
+        ]
+      }
+    },
+    {
       "id": "apple-swiftui-textfield",
       "kind": "apple-swiftui",
       "title": "TextField",
@@ -740,7 +779,7 @@
       "url": "https://developer.apple.com/design/human-interface-guidelines/lists-and-tables",
       "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/lists-and-tables.md",
       "status": "retrieved",
-      "retrievedAt": "2026-11-28T00:44:35.193Z",
+      "retrievedAt": "2026-11-28T16:19:34.002Z",
       "headings": [
         "Lists and tables",
         "Discussion",
@@ -761,13 +800,14 @@
       "sha256": "10b86160a2375526ffb255bbcbf54ec7fedcf080fecf82d4f333ed5a20b76f93",
       "review": {
         "reviewer": "Codex",
-        "reviewedAt": "2026-11-28T00:45:54.670Z",
+        "reviewedAt": "2026-11-28T16:22:09.339Z",
         "sha256": "10b86160a2375526ffb255bbcbf54ec7fedcf080fecf82d4f333ed5a20b76f93",
         "headings": [
           "Best practices",
           "Content",
           "Style",
-          "iOS, iPadOS, visionOS"
+          "iOS, iPadOS, visionOS",
+          "macOS"
         ]
       }
     },
