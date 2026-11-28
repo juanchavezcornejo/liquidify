@@ -1,6 +1,14 @@
 "use client"
 import type { ReactNode } from "react"
-import { type DragEvent, type MutableRefObject, type PointerEvent, useRef, useState } from "react"
+import {
+  type DragEvent,
+  type MutableRefObject,
+  type PointerEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react"
 import { Button } from "../components/button/button"
 import type {
   TableColumn,
@@ -23,6 +31,7 @@ interface RowsProps<T> {
   getLabel: (row: TableRenderRow<T>) => string
   selected: Set<string>
   sourceIds: MutableRefObject<readonly string[]>
+  sourceInvalidated: MutableRefObject<boolean>
   payload: (ids: readonly string[]) => readonly TableDragItem[]
   validDrop: (row: TableRenderRow<T> | null, position: TableDropPosition, ids: readonly string[]) => boolean
   nativeDrop: (event: DragEvent, row: TableRenderRow<T> | null) => void
@@ -52,6 +61,7 @@ export function TableRows<T>({
   selected,
   rows,
   sourceIds,
+  sourceInvalidated,
   payload,
   validDrop,
   nativeDrop,
@@ -70,9 +80,26 @@ export function TableRows<T>({
   drop,
 }: RowsProps<T>) {
   const hover = useTableHover(visibleRows, data.onHover)
-  const pointer = useRef<{ id: number; sources: readonly string[]; moved: boolean } | null>(null)
+  const pointer = useRef<{ id: number; sources: readonly string[]; moved: boolean; element: HTMLButtonElement } | null>(
+    null,
+  )
   const suppressPress = useRef(false)
   const [dropTarget, setDropTarget] = useState<{ id: string; position: TableDropPosition } | null>(null)
+  const releasePointer = useCallback(() => {
+    const current = pointer.current
+    pointer.current = null
+    if (current?.element.hasPointerCapture(current.id)) current.element.releasePointerCapture(current.id)
+  }, [])
+  useEffect(() => () => releasePointer(), [releasePointer])
+  useEffect(() => {
+    if (pointer.current?.sources.some((key) => !rows.some((row) => row.id === key))) {
+      releasePointer()
+      suppressPress.current = true
+      setDropTarget(null)
+      setMoving([])
+      setStatus(labels.dropRejected)
+    } else if (sourceInvalidated.current) setDropTarget(null)
+  }, [rows, labels.dropRejected, setMoving, setStatus, sourceInvalidated, releasePointer])
   function pointerTarget(event: PointerEvent, sources: readonly string[]) {
     const element = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>("tr[data-row-id]")
     if (!element || element.closest("table") !== event.currentTarget.closest("table")) return null
@@ -83,8 +110,8 @@ export function TableRows<T>({
   return (
     <tbody
       onKeyDown={(event) => {
-        if (event.key === "Escape" && moving.length) {
-          pointer.current = null
+        if (event.key === "Escape" && (moving.length || pointer.current)) {
+          releasePointer()
           setDropTarget(null)
           setMoving([])
           setStatus("")
@@ -120,18 +147,24 @@ export function TableRows<T>({
               if (event.defaultPrevented) return
               const sources = selected.has(row.id) ? rows.filter((r) => selected.has(r.id)).map((r) => r.id) : [row.id]
               sourceIds.current = sources
+              sourceInvalidated.current = false
               for (const item of payload(sources)) event.dataTransfer.setData(item.type, item.data)
               event.dataTransfer.effectAllowed = "copyMove"
             }}
             onDragEnd={(event) => {
               rowProps?.onDragEnd?.(event)
               sourceIds.current = []
+              sourceInvalidated.current = false
               setDropTarget(null)
             }}
             onDragOver={(event) => {
               rowProps?.onDragOver?.(event)
               const position = tableDropPosition(event.currentTarget, event.clientY)
-              if (!event.defaultPrevented && validDrop(row, position, sourceIds.current)) {
+              if (
+                !event.defaultPrevented &&
+                !sourceInvalidated.current &&
+                validDrop(row, position, sourceIds.current)
+              ) {
                 event.preventDefault()
                 setDropTarget({ id: row.id, position })
               } else setDropTarget(null)
@@ -209,7 +242,7 @@ export function TableRows<T>({
                       const sources = selected.has(row.id)
                         ? rows.filter((r) => selected.has(r.id)).map((r) => r.id)
                         : [row.id]
-                      pointer.current = { id: event.pointerId, sources, moved: false }
+                      pointer.current = { id: event.pointerId, sources, moved: false, element: event.currentTarget }
                       event.currentTarget.setPointerCapture(event.pointerId)
                       setStatus(labels.moving)
                     }}

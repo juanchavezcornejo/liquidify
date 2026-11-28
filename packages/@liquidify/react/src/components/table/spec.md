@@ -63,7 +63,21 @@ Not sizable: no control size axis. Width tokens are narrow, regular, medium, wid
 
 ## Interaction
 
+An uncommitted move is cancelled as a whole if any source ID disappears from
+the complete row model, including one source from a multiple-row move. Destination
+choices close and localized rejection feedback is announced. Reordering or
+collapsing still-existing rows does not cancel it. Source and destination IDs are
+validated before serialization and drop submission. Invalidated native drags stay
+internal until drag end and cannot become external copies. Once onDrop has been
+called, the application owns its asynchronous mutation; normal pending completion
+and unmount guards remain in force.
+
 Native dragover and drop use the same row-relative before/on/after position for acceptance. A rejected position never advertises an accepted drop; caller-prevented native events remain caller-owned.
+
+Selection-specific callable overloads preserve JSX spread discriminants and
+contextually typed callbacks without assertions. The general TableProps overload
+retains union-typed caller compatibility. Secondary state constraints remain
+independent, and the shared ExclusiveState helper is unchanged.
 
 Every public controlled/default pair is mutually exclusive at the TypeScript boundary, including independent secondary state axes. Omitting both retains the documented uncontrolled default; callbacks remain optional in either mode.
 
@@ -77,6 +91,15 @@ Each axis independently supports controlled and uncontrolled state. Callbacks no
 ## Accessibility
 
 Native caption, th scope, table ref and ARIA attributes are preserved. Explicit aria-labelledby/aria-label wins; otherwise the region uses the caption then the visible title, and an otherwise unnamed table uses the title. The title is not an arbitrary heading. Static rows gain no tab stop, pointer cursor, or activation handler; embedded controls retain native operation. The region is named when a caption, title, or caller-provided accessible name exists. Native radio/checkbox selection and disclosure buttons support standard keyboard operation. Sort headers expose aria-sort on the primary sorted column. Width range inputs expose token names as value text. Customization controls have explicit names. Drag/drop status is polite and localized; inaccessible drag-only interactions are never required. No unsupported treegrid claim is made.
+
+### Typography convention
+
+Table is the explicit composition exception in ADR-0028 and the API charter:
+headers, captions, cells, compact rows and actions accept caller-owned React
+content. Use explicit Text nodes for per-instance typography; existing nodes are
+not rewrapped. There is no uniform labelProps seam. The optional string title
+retains bold primary text and utility labels retain shared control defaults.
+Subtree token overrides remain available; no raw style API is introduced.
 
 ## Tokens
 

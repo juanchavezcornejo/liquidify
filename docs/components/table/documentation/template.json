@@ -1,0 +1,612 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 3,
+  "slug": "table",
+  "status": "draft",
+  "header": {
+    "description": "Present structured records with meaningful columns and optional row interactions.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "Use Table when people need to compare values across rows. Keep descriptive headings and a caption close to the data, and add selection, sorting or movement only when they support a clear task."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Define columns and provide stable, globally unique row IDs for typed data. Return content from renderCell; an explicit Text element controls that cell’s typography without a second text wrapper."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "basic"
+        }
+      ]
+    },
+    {
+      "id": "semantic-content",
+      "title": "Author semantic content",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use native children for a small authored table or existing document markup. Supply caption, thead, tbody and scoped headers. Do not combine children with items or columns. The forwarded ref targets the native table in either mode."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "semantic"
+        }
+      ]
+    },
+    {
+      "id": "selection-and-sorting",
+      "title": "Selection and sorting",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Choose single selection for one row, multiple for a set of row IDs, or omit selectionMode for a display-only table. Use value and onChange when the application owns selection; defaultValue seeds an uncontrolled selection. Each state axis accepts a controlled value or an initial seed, never both."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Sorting emits ordered descriptors; the application sorts its items. A header cycles ascending, descending and unsorted. Shift activation retains other descriptors. Readonly callback values are requests, so a controlled parent can accept them or keep its current value."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "selection"
+        },
+        {
+          "kind": "figure",
+          "id": "ownership"
+        }
+      ]
+    },
+    {
+      "id": "hierarchy-and-drafts",
+      "title": "Hierarchy and durable drafts",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provide getChildren and control expansion with expandedRows and onExpandedRowsChange, or seed it with defaultExpandedRows. IDs must be unique across the whole hierarchy. Collapsing a parent retains selected and expanded descendant IDs, but unmounts hidden cell subtrees."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Keep notes and other durable drafts in the application, keyed by row ID. Cell-local state and uncontrolled field drafts reset when a hidden row remounts; unrelated keyed reordering preserves surviving cells."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "hierarchy"
+        }
+      ]
+    },
+    {
+      "id": "columns-and-compact-layout",
+      "title": "Columns and compact layout",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Enable customizable to expose named visibility, order and width controls. Use columnCustomization and onColumnCustomizationChange to persist or reset the settings, or defaultColumnCustomization for an initial seed. The last visible column cannot be hidden through these controls. Fixed-token columns are not user-resizable; bounded width objects expose token steps."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The default compact policy keeps all columns in a local horizontal scroll region. Choose firstColumn explicitly when a compact row summary communicates the other values, and provide renderCompactRow for that summary. The local title and action groups remain outside table scrolling."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "columns"
+        }
+      ]
+    },
+    {
+      "id": "moving-rows",
+      "title": "Move rows and validate changes",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provide dragDrop serialization, target policy and an onDrop handler when the application supports moving rows. Native dragging, touch handles and named move/destination buttons share validation. The application decodes accepted data, validates permissions and performs the mutation; returning true reports acceptance rather than proving persistence."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "If any source row disappears while a destination is being chosen, Table cancels the entire uncommitted move and announces localized rejection. It does not silently move a smaller subset. Reordering or collapsing rows that still exist keeps the operation valid. Once onDrop is called, the application owns its asynchronous work; Table displays pending feedback and handles success or rejection."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "moving"
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "list",
+          "items": [
+            [
+              {
+                "kind": "text",
+                "text": "Use a descriptive caption, title or explicit accessible name. A caption also names the local overflow region; explicit aria-labelledby or aria-label takes precedence. The optional title is visible text, not an HTML tooltip or automatic heading."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Supply meaningful column headings and getRowLabel when IDs are not useful row names. Translate built-in control and status text through labels, and format dates and numbers in renderCell."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Selection uses native radios or checkboxes. Sorting, disclosure, column settings and move alternatives use named controls. This is a native table, not a grid or treegrid; do not impose a spreadsheet arrow-key model."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Keep expanded content and action labels usable at narrow widths and enlarged text. Verify contrast in the actual surrounding theme and background; no automatic accessibility certification is implied."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "hoverEffect changes presentation only. onHover observes non-touch typed-row boundaries; neither makes a static row selectable or activates it."
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ]
+    },
+    {
+      "id": "customization-and-tokens",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use explicit Text nodes in headers, captions and cells for per-instance typography. Table has a documented composition exception to the labelProps charter: its independent content slots have no uniform label seam. The optional string title remains bold primary text, and utility labels keep shared control defaults. Use the token cascade for subtree typography."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Choose automatic, inset or bordered presentation and optional alternating row surfaces. Highlight is the default hover presentation; lift adds visual feedback and false disables only the effect. Reduced motion removes lift scaling while retaining the static surface."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "basic",
+      "title": "Compare project records",
+      "description": "Use typed columns, stable row IDs and caller-owned typography.",
+      "source": "template-examples/basic.tsx"
+    },
+    {
+      "id": "semantic",
+      "title": "Author a publication schedule",
+      "description": "Keep native captions and scoped row and column headers.",
+      "source": "template-examples/semantic.tsx"
+    },
+    {
+      "id": "selection",
+      "title": "Choose and sort projects",
+      "description": "Compare controlled single selection and uncontrolled multiple selection; sort data in the application.",
+      "source": "template-examples/selection.tsx"
+    },
+    {
+      "id": "hierarchy",
+      "title": "Keep notes when rows collapse",
+      "description": "Own drafts outside the cell renderer so they survive unmounting.",
+      "source": "template-examples/hierarchy.tsx"
+    },
+    {
+      "id": "columns",
+      "title": "Customize project columns",
+      "description": "Persist token widths, visibility and order, and provide a compact summary.",
+      "source": "template-examples/columns.tsx"
+    },
+    {
+      "id": "moving",
+      "title": "Cancel or complete a row move",
+      "description": "Validate application-owned changes and cancel a move whose source disappears.",
+      "source": "template-examples/moving.tsx"
+    }
+  ],
+  "figures": [
+    {
+      "id": "ownership",
+      "title": "Who owns a table change?",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-figures/ownership.mjs",
+      "alt": "Table requests a change, the application validates and stores state, and the next render receives updated props. Durable drafts live outside cells.",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The application owns persistent state and row data. Stable IDs preserve surviving cells; collapsed or removed cell subtrees unmount."
+        }
+      ],
+      "assets": {
+        "light": {
+          "source": "template-assets/ownership-light.svg",
+          "width": 960,
+          "height": 310
+        },
+        "dark": {
+          "source": "template-assets/ownership-dark.svg",
+          "width": 960,
+          "height": 310
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/ownership-light-mobile.svg",
+          "width": 360,
+          "height": 600
+        },
+        "dark": {
+          "source": "template-assets/ownership-dark-mobile.svg",
+          "width": 360,
+          "height": 600
+        }
+      },
+      "provenance": "template-assets/ownership.receipt.json"
+    }
+  ],
+  "props": [
+    {
+      "name": "children"
+    },
+    {
+      "name": "items",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Typed-data mode only; use children for authored semantic content."
+        }
+      ]
+    },
+    {
+      "name": "columns",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Define stable column IDs, visible header content, control labels and typed cell renderers."
+        }
+      ]
+    },
+    {
+      "name": "getRowId",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Required in typed-data mode. IDs are stable and globally unique across the whole hierarchy."
+        }
+      ]
+    },
+    {
+      "name": "getRowLabel"
+    },
+    {
+      "name": "selectionMode",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Single selection uses one string ID or null; multiple uses a readonly array of IDs. Display-only mode has no selection state."
+        }
+      ]
+    },
+    {
+      "name": "value",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Controlled selection; omit defaultValue when supplied."
+        }
+      ]
+    },
+    {
+      "name": "defaultValue",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Uncontrolled selection seed; omit value when supplied."
+        }
+      ]
+    },
+    {
+      "name": "onChange",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Receives the mode-specific selection request. A controlled parent remains authoritative."
+        }
+      ]
+    },
+    {
+      "name": "isRowSelectable"
+    },
+    {
+      "name": "sortOrder",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Controlled descriptors. The application sorts items; omit defaultSortOrder."
+        }
+      ]
+    },
+    {
+      "name": "defaultSortOrder"
+    },
+    {
+      "name": "onSortOrderChange"
+    },
+    {
+      "name": "getChildren"
+    },
+    {
+      "name": "expandedRows",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Controlled expanded row IDs. Hidden descendants retain selection but their cell subtrees unmount."
+        }
+      ]
+    },
+    {
+      "name": "defaultExpandedRows"
+    },
+    {
+      "name": "onExpandedRowsChange"
+    },
+    {
+      "name": "customizable"
+    },
+    {
+      "name": "columnCustomization",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Controlled order, hidden IDs and width tokens. The application persists or resets the settings."
+        }
+      ]
+    },
+    {
+      "name": "defaultColumnCustomization"
+    },
+    {
+      "name": "onColumnCustomizationChange"
+    },
+    {
+      "name": "compactPresentation"
+    },
+    {
+      "name": "renderCompactRow"
+    },
+    {
+      "name": "caption"
+    },
+    {
+      "name": "title",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Visible local title with fixed bold primary typography; replaces the native HTML tooltip attribute."
+        }
+      ]
+    },
+    {
+      "name": "actions"
+    },
+    {
+      "name": "variant"
+    },
+    {
+      "name": "alternatingRowBackgrounds"
+    },
+    {
+      "name": "columnHeaders"
+    },
+    {
+      "name": "hoverEffect"
+    },
+    {
+      "name": "onHover"
+    },
+    {
+      "name": "getRowProps"
+    },
+    {
+      "name": "renderRowActions"
+    },
+    {
+      "name": "dragDrop",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Validate data and perform mutations in the application; onDrop returns acceptance, synchronously or asynchronously. An incomplete source set cancels the entire uncommitted move."
+        }
+      ]
+    },
+    {
+      "name": "labels",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Translate control names and polite move feedback; does not translate caller data."
+        }
+      ]
+    },
+    {
+      "name": "ref"
+    },
+    {
+      "name": "className"
+    },
+    {
+      "name": "dir"
+    }
+  ],
+  "tokens": [
+    {
+      "name": "--lq-font-size-body"
+    },
+    {
+      "name": "--lq-color-accent"
+    },
+    {
+      "name": "--lq-color-label-secondary-light"
+    },
+    {
+      "name": "--lq-space-12"
+    },
+    {
+      "name": "--lq-space-20"
+    },
+    {
+      "name": "--lq-motion-hover-scale"
+    },
+    {
+      "name": "--lq-shadow-level1"
+    }
+  ],
+  "related": [
+    {
+      "title": "Text",
+      "href": "/docs/building-blocks/components/text",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for choosing typography inside headers and cells."
+        }
+      ]
+    },
+    {
+      "sourceId": "apple-hig-lists-and-tables",
+      "relationship": "direct",
+      "rationale": "Supports descriptive columns, readable content, selection feedback and useful sorting and resizing.",
+      "adaptation": "Native HTML table semantics, selection inputs and explicit compact policy replace platform gestures and size-class behavior. Hierarchical rows use disclosure buttons without a treegrid claim.",
+      "headings": [
+        "Best practices",
+        "Content",
+        "macOS"
+      ]
+    },
+    {
+      "sourceId": "apple-swiftui-table",
+      "relationship": "direct",
+      "rationale": "Explains stable records, optional selection and caller-owned sorting.",
+      "adaptation": "Readonly React state requests and typed render functions replace SwiftUI bindings and result builders; the application owns sorting and mutations.",
+      "headings": [
+        "Overview",
+        "Supporting selection in tables",
+        "Supporting sorting in tables"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ]
+}
