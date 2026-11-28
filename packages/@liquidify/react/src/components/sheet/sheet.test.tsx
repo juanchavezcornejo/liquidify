@@ -964,3 +964,120 @@ describe("Sheet approved invalid fraction policy", () => {
     },
   )
 })
+
+describe("Sheet — accessible detents and reconciliation", () => {
+  const resize = (): HTMLElement => screen.getByRole("button", { name: "Resize sheet" })
+
+  it("offers a named keyboard-only button with the current percentage, even with a hidden indicator", () => {
+    render(<Sheet defaultOpen aria-label="Details" detents={["medium", "large"]} dragIndicator="hidden" />)
+    expect(resize()).toHaveAttribute("type", "button")
+    expect(resize()).toHaveAccessibleDescription("50%")
+    expect(resize().closest('[aria-hidden="true"]')).toBeNull()
+    expect(document.querySelector(".lq-sheet-grabber")).toBeNull()
+  })
+
+  it("uses the caller's resizeLabel", () => {
+    render(<Sheet defaultOpen aria-label="Details" detents={["medium", "large"]} resizeLabel="Redimensionar hoja" />)
+    expect(screen.getByRole("button", { name: "Redimensionar hoja" })).toBeInTheDocument()
+  })
+
+  it.each([
+    { detents: ["large", "full"] as const },
+    { detents: [] as const },
+    { height: "content" as const, detents: ["medium", "large"] as const },
+  ])("omits the resize button when there are no multiple effective detent heights: %j", (props) => {
+    render(<Sheet defaultOpen aria-label="Details" {...props} />)
+    expect(screen.queryByRole("button", { name: "Resize sheet" })).toBeNull()
+  })
+
+  it("cycles ascending unique heights and wraps without dismissing or submitting", () => {
+    const change = vi.fn()
+    const submit = vi.fn((event: React.FormEvent) => event.preventDefault())
+    render(
+      <form onSubmit={submit}>
+        <Sheet
+          defaultOpen
+          aria-label="Details"
+          onOpenChange={change}
+          detents={["medium", "full", "large", { fraction: 0.2 }]}
+        />
+      </form>,
+    )
+    for (const expected of ["100dvh", "20dvh", "50dvh"]) {
+      fireEvent.click(resize())
+      expect(heightVar()).toBe(expected)
+    }
+    expect(change).not.toHaveBeenCalled()
+    expect(submit).not.toHaveBeenCalled()
+  })
+
+  it("bounds arrow keys and Home/End without wrapping or dismissing at zero", () => {
+    const change = vi.fn()
+    render(
+      <Sheet defaultOpen aria-label="Details" detents={["medium", { fraction: 0 }, "large"]} onOpenChange={change} />,
+    )
+    for (const [key, expected] of [
+      ["ArrowUp", "100dvh"],
+      ["ArrowUp", "100dvh"],
+      ["Home", "0dvh"],
+      ["ArrowDown", "0dvh"],
+      ["End", "100dvh"],
+      ["ArrowDown", "50dvh"],
+    ]) {
+      fireEvent.keyDown(resize(), { key })
+      expect(heightVar()).toBe(expected)
+    }
+    expect(change).not.toHaveBeenCalled()
+  })
+
+  it("retains a selected height through reorder and selects the nearest new stop with lower ties", () => {
+    const view = render(<Sheet defaultOpen aria-label="Details" detents={["medium", "large"]} />)
+    fireEvent.keyDown(resize(), { key: "End" })
+    view.rerender(<Sheet defaultOpen aria-label="Details" detents={["large", "medium"]} />)
+    expect(heightVar()).toBe("100dvh")
+    view.rerender(<Sheet defaultOpen aria-label="Details" detents={[{ fraction: 0.3 }]} />)
+    expect(heightVar()).toBe("30dvh")
+    view.rerender(<Sheet defaultOpen aria-label="Details" detents={[{ fraction: 0.5 }, { fraction: 0.1 }]} />)
+    expect(heightVar()).toBe("10dvh")
+  })
+
+  it("reconciles removal after pointer selection without falling back to large", () => {
+    const view = render(<Sheet defaultOpen aria-label="Details" detents={["medium", "large"]} />)
+    pointer.down(handleEl(), 500)
+    pointer.up(0)
+    expect(heightVar()).toBe("100dvh")
+    view.rerender(<Sheet defaultOpen aria-label="Details" detents={[{ fraction: 0.3 }]} />)
+    expect(heightVar()).toBe("30dvh")
+  })
+
+  it("cancels old pointer listeners when the detents change mid-gesture", () => {
+    const change = vi.fn()
+    const view = render(<Sheet defaultOpen aria-label="Details" detents={["medium", "large"]} onOpenChange={change} />)
+    pointer.down(handleEl(), 500)
+    pointer.move(100)
+    view.rerender(<Sheet defaultOpen aria-label="Details" detents={[{ fraction: 0.3 }]} onOpenChange={change} />)
+    expect(card()).not.toHaveAttribute("data-dragging")
+    pointer.move(900)
+    pointer.up(900)
+    expect(heightVar()).toBe("30dvh")
+    expect(change).not.toHaveBeenCalled()
+  })
+
+  it("cancels an active gesture on height-mode change and preserves auto sizing", () => {
+    const view = render(<Sheet defaultOpen aria-label="Details" detents={["medium", "large"]} />)
+    pointer.down(handleEl(), 500)
+    view.rerender(<Sheet defaultOpen aria-label="Details" height="content" detents={["medium", "large"]} />)
+    pointer.move(900)
+    pointer.up(900)
+    expect(card()).not.toHaveAttribute("data-dragging")
+    expect(heightVar()).toBe("auto")
+  })
+
+  it("reopens at the first supplied stop after keyboard selection", () => {
+    const view = render(<Sheet open aria-label="Details" detents={["medium", "large"]} />)
+    fireEvent.keyDown(resize(), { key: "End" })
+    view.rerender(<Sheet open={false} aria-label="Details" detents={["medium", "large"]} />)
+    view.rerender(<Sheet open aria-label="Details" detents={["medium", "large"]} />)
+    expect(heightVar()).toBe("50dvh")
+  })
+})

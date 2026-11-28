@@ -220,7 +220,8 @@
 .lq-slider:focus-visible .lq-slider-track,
 .lq-stepper:focus-visible .lq-stepper-capsule,
 .lq-stepper:has(.lq-stepper-segment:focus-visible) .lq-stepper-capsule,
-.lq-disclosure-group-header:focus-visible {
+.lq-disclosure-group-header:focus-visible,
+.lq-sheet-resize:focus-visible {
   outline: var(--lq-space-2) solid var(--lq-focus-ring-color, var(--lq-color-accent));
   outline-offset: var(--lq-space-2);
 }
@@ -332,6 +333,7 @@
      to the system Highlight so the OS palette drives the focus indicator. */
   .lq-button[data-variant]:focus-visible,
   .lq-toggle:focus-visible,
+  .lq-sheet-resize:focus-visible,
   .lq-slider:focus-visible .lq-slider-track,
   .lq-stepper:focus-visible .lq-stepper-capsule,
   .lq-stepper:has(.lq-stepper-segment:focus-visible) .lq-stepper-capsule,

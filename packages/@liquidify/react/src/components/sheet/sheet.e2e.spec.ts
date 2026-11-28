@@ -241,7 +241,7 @@ test("Sheet touch dragging uses the surround while content keeps native scrollin
     await name.tap()
     await name.fill("Ada")
     await expect(name).toHaveValue("Ada")
-    const content = details.locator(".lq-sheet-content")
+    const content = details.locator(".lq-sheet-body")
     const before = await details.boundingBox()
     await swipe(180, 600, 200)
     await expect.poll(() => content.evaluate((node) => node.scrollTop)).toBeGreaterThan(0)
@@ -269,7 +269,7 @@ test("Sheet drags from empty space inside the content layout @browser-matrix", a
   await expect(dialog).toHaveCount(0)
 })
 
-test("Sheet keeps bare text selectable through its boxless content wrapper @browser-matrix", async ({ page }) => {
+test("Sheet keeps bare text selectable inside its scrollable body @browser-matrix", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" })
   await page.goto("/iframe.html?id=presentational-sheet--scrollable-content&viewMode=story")
   const dialog = page.getByRole("dialog", { name: "Scrollable details" })
@@ -285,4 +285,93 @@ test("Sheet keeps bare text selectable through its boxless content wrapper @brow
   await page.mouse.dblclick(point.x, point.y)
   await expect(dialog).not.toHaveAttribute("data-dragging")
   await expect.poll(() => page.evaluate(() => window.getSelection()?.toString().trim())).not.toBe("")
+})
+
+for (const theme of ["light", "dark"] as const) {
+  test(`Sheet keyboard resize stays invisible until focused (${theme}) @browser-matrix`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 900 })
+    await page.emulateMedia({ reducedMotion: "reduce", colorScheme: theme })
+    await page.goto(`${STORY}&globals=labTheme:${theme}`)
+    await page.getByRole("button", { name: "Medium / Large detents", exact: true }).focus()
+    await page.keyboard.press("Enter")
+    const dialog = page.getByRole("dialog")
+    const resize = page.getByRole("button", { name: "Resize sheet", exact: true })
+    await expect(resize).toBeFocused()
+    const focused = await resize.evaluate((node) => {
+      const style = getComputedStyle(node),
+        rect = node.getBoundingClientRect()
+      return {
+        outline: style.outlineStyle,
+        width: Number.parseFloat(style.outlineWidth),
+        pointerEvents: style.pointerEvents,
+        background: style.backgroundColor,
+        text: node.textContent,
+        center: rect.x + rect.width / 2,
+      }
+    })
+    expect(focused.outline).toBe("solid")
+    expect(focused.width).toBeGreaterThan(0)
+    expect(focused.pointerEvents).toBe("none")
+    expect(focused.background).toBe("rgba(0, 0, 0, 0)")
+    expect(focused.text).toBe("")
+    expect(focused.center).toBeCloseTo(180, 0)
+    await expect(resize).toHaveAccessibleDescription("50%")
+    await page.keyboard.press("Enter")
+    await expect.poll(async () => (await dialog.boundingBox())?.height).toBe(900)
+    await expect(resize).toHaveAccessibleDescription("100%")
+    await page.keyboard.press("Space")
+    await expect.poll(async () => (await dialog.boundingBox())?.height).toBe(450)
+    await page.keyboard.press("End")
+    await expect.poll(async () => (await dialog.boundingBox())?.height).toBe(900)
+    await page.keyboard.press("ArrowDown")
+    await expect.poll(async () => (await dialog.boundingBox())?.height).toBe(450)
+    await page.keyboard.press("Home")
+    await expect.poll(async () => (await dialog.boundingBox())?.height).toBe(450)
+    await page.keyboard.press("Escape")
+    await expect(dialog).toHaveCount(0)
+  })
+
+  test(`Sheet tall detent body scrolls to its final action (${theme}) @browser-matrix`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 900 })
+    await page.emulateMedia({ reducedMotion: "reduce", colorScheme: theme })
+    await page.goto(`/iframe.html?id=presentational-sheet--tall-detents&globals=labTheme:${theme}`)
+    const dialog = page.getByRole("dialog", { name: "Tall task" })
+    await expect(dialog).toBeVisible()
+    const body = dialog.locator(".lq-sheet-body")
+    const before = await dialog.boundingBox()
+    const box = await body.boundingBox()
+    if (!box) throw new Error("Missing scrollable body")
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.mouse.wheel(0, 3000)
+    await expect.poll(() => body.evaluate((node) => node.scrollTop)).toBeGreaterThan(0)
+    await page.getByRole("button", { name: "Finish task" }).focus()
+    const actionBox = await page.getByRole("button", { name: "Finish task" }).boundingBox()
+    if (!actionBox) throw new Error("Missing final action")
+    expect(actionBox.y).toBeGreaterThanOrEqual(0)
+    expect(actionBox.y + actionBox.height).toBeLessThanOrEqual(900)
+    expect(await dialog.boundingBox()).toEqual(before)
+    await expect(dialog).not.toHaveAttribute("data-dragging")
+  })
+}
+
+test("Sheet reconciles live stop removal and preserves the draft @browser-matrix", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 900 })
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.goto("/iframe.html?id=presentational-sheet--mutable-detents")
+  const dialog = page.getByRole("dialog", { name: "Resizable task" })
+  const resize = page.getByRole("button", { name: "Change sheet height" })
+  await expect(resize).toBeFocused()
+  await page.keyboard.press("End")
+  await expect.poll(async () => (await dialog.boundingBox())?.height).toBe(900)
+  const draft = page.getByRole("textbox", { name: "Draft" })
+  await draft.fill("Edited draft")
+  await page.getByRole("button", { name: "Reverse detents" }).click()
+  await expect.poll(async () => (await dialog.boundingBox())?.height).toBe(900)
+  await page.getByRole("button", { name: "Use thirty percent" }).click()
+  await expect.poll(async () => (await dialog.boundingBox())?.height).toBe(270)
+  await expect(resize).toHaveCount(0)
+  await expect(draft).toHaveValue("Edited draft")
+  await page.getByRole("button", { name: "Fit content" }).click()
+  await expect(dialog).toHaveAttribute("data-height", "content")
+  await expect(draft).toHaveValue("Edited draft")
 })
