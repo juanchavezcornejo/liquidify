@@ -15,7 +15,7 @@
 
 /// <reference types="@testing-library/jest-dom" />
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
-import type { ReactElement } from "react"
+import { type ReactElement, StrictMode, useState } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { describeControlledStateContract } from "../../shared/use-controllable-state.matrix"
 import { runAxeUnit } from "../../test-utils/axe-unit"
@@ -26,6 +26,76 @@ afterEach(() => {
 })
 
 const trigger = <button type="button">Info</button>
+
+// Mutation-Probe: remove Popup's composing-Escape guard; cancellation and close requests fail these assertions.
+describe("Tooltip — composing Escape", () => {
+  for (const ownership of ["uncontrolled", "controlled", "rejected"] as const) {
+    for (const fallback of [false, true]) {
+      it(`${ownership}, ${fallback ? "keyCode=229" : "isComposing"} preserves the input and help`, () => {
+        const onOpenChange = vi.fn()
+        const Fixture = (): ReactElement => {
+          const [open, setOpen] = useState(ownership === "rejected")
+          return (
+            <>
+              <p id="existing-description">Persistent description</p>
+              <Tooltip
+                trigger={<input aria-label="Draft" aria-describedby="existing-description" defaultValue="seed" />}
+                label="Draft help"
+                {...(ownership === "uncontrolled" ? {} : { open })}
+                onOpenChange={(next) => {
+                  onOpenChange(next)
+                  if (ownership === "controlled") setOpen(next)
+                }}
+              />
+            </>
+          )
+        }
+        render(
+          <StrictMode>
+            <Fixture />
+          </StrictMode>,
+        )
+        const input = screen.getByRole("textbox", { name: "Draft" })
+        act(() => input.focus())
+        fireEvent.change(input, { target: { value: "候補 draft" } })
+        const panel = screen.getByRole("tooltip")
+        const description = input.getAttribute("aria-describedby")
+        expect(description?.split(/\s+/)).toContain(panel.id)
+        onOpenChange.mockClear()
+
+        fireEvent.compositionStart(input)
+        const composing = new KeyboardEvent("keydown", {
+          key: "Escape",
+          bubbles: true,
+          cancelable: true,
+          isComposing: !fallback,
+          keyCode: fallback ? 229 : 27,
+        })
+        fireEvent(input, composing)
+        expect(composing.defaultPrevented).toBe(false)
+        expect(onOpenChange).not.toHaveBeenCalled()
+        expect(screen.getByRole("tooltip")).toBe(panel)
+        expect(screen.getByRole("textbox", { name: "Draft" })).toBe(input)
+        expect(input).toHaveFocus()
+        expect(input).toHaveValue("候補 draft")
+        expect(input).toHaveAttribute("aria-describedby", description)
+
+        fireEvent.compositionEnd(input)
+        fireEvent.keyDown(input, { key: "Escape" })
+        expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false)
+        expect(input).toHaveFocus()
+        expect(input).toHaveValue("候補 draft")
+        if (ownership === "rejected") {
+          expect(screen.getByRole("tooltip")).toBe(panel)
+          expect(input).toHaveAttribute("aria-describedby", description)
+        } else {
+          expect(screen.queryByRole("tooltip")).not.toBeInTheDocument()
+          expect(input).toHaveAttribute("aria-describedby", "existing-description")
+        }
+      })
+    }
+  }
+})
 
 const stubMatchMedia = (overrides: { coarse?: boolean; reducedMotion?: boolean } = {}): void => {
   vi.stubGlobal("matchMedia", (query: string) => ({
