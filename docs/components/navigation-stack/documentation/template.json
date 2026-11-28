@@ -1,0 +1,469 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 3,
+  "slug": "navigation-stack",
+  "status": "draft",
+  "header": {
+    "description": "Move through related screens with a typed destination path and a persistent root.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "Use NavigationStack when each choice leads deeper into one hierarchy. It manages screen transitions, retained content and navigation focus. Your application supplies destinations and owns URLs, browser history and persistence."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Start with root content and describe how to render each destination value. Use the controller to push a destination and let the built-in Back control reveal the previous screen. For side-by-side navigation columns, choose NavigationSplitView."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "basic"
+        }
+      ]
+    },
+    {
+      "id": "path-and-ownership",
+      "title": "Choose who owns the path",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The root is separate from the destination path. An empty path displays the root; the final destination is the active screen. Use defaultValue to seed an uncontrolled stack once, or pass value and onChange when a router, restoration flow or another application state owns navigation. Do not supply both value and defaultValue."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "A controlled request does not change the rendered path until the parent accepts it. External value updates can restore a path or return to the root. Changing defaultValue after mount does not reset an uncontrolled stack."
+            }
+          ]
+        },
+        {
+          "kind": "figure",
+          "id": "path-model"
+        },
+        {
+          "kind": "example",
+          "id": "controlled"
+        },
+        {
+          "kind": "disclosure",
+          "title": "Adapt the SwiftUI concept to the browser",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "SwiftUI NavigationStack relates a persistent root to a value-driven path and destination views. Here, renderDestination receives a destination and a React controller. Use a discriminated union for different destination types. A controller push is local navigation; it does not create a URL, browser history entry, swipe gesture or serialized restoration record. Connect those concerns through the application-controlled path and use real links when a destination has a URL."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "identity-and-state",
+      "title": "Keep state with its screen",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Supply a stable getDestinationKey for each destination value. Rebuilding value objects with the same keys preserves screens in the unchanged path prefix. Pushing the same destination twice creates separate occurrences with independent local state."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The root and earlier active-prefix screens stay mounted while covered. Popped screens are inert during their exit and unmount afterward. Pushing a removed destination again creates fresh local state, including when it interrupts an exit transition. Lift drafts outside the removed screen when the application must retain them longer."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "nested"
+        }
+      ]
+    },
+    {
+      "id": "navigation-controls",
+      "title": "Customize navigation controls",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use header for a title or supporting controls. Customize backLabel for the current language. Use backButton for a custom control, or null to remove the built-in control and provide another way back. Render slots receive the current controller, including path, depth, push, back, replace and popToRoot."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "replace changes the final destination, or opens one from the root. popToRoot removes all destinations. Built-in Back and transitions follow the effective text direction, including nested LTR and RTL regions. A custom Back control owns its own icon orientation and accessible name."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "custom-controls"
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "list",
+          "items": [
+            [
+              {
+                "kind": "text",
+                "text": "Provide a clear heading on every screen with an appropriate document level and tabIndex={-1}. Push and replacement focus the first eligible heading owned by that screen; when none is available, the screen receives focus. Headings inside another NavigationStack are excluded."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Back restores the connected invoking control when it remains usable, otherwise it focuses the active screen. Nested stacks manage their own screens and focus targets. Do not add a global Escape handler unless the application explicitly needs one."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Inactive screens are inert and hidden from the accessibility tree while their React state stays mounted. Ordinary hidden suppresses the entire stack without unmounting its content. If an integration sets hidden=\"until-found\" on the native DOM element, the CSS preserves browser reveal-on-find semantics; setting this string through the React hidden prop is not part of the boolean prop contract."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Translate labels and give custom controls meaningful names. Reduced motion removes the stack transitions. Verify the complete flow with the browsers, keyboard preferences and assistive technologies your application supports."
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ]
+    },
+    {
+      "id": "customization-and-tokens",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use className and the public spacing and duration tokens for layout adjustments. The stack has no material, tint or control-size axis; the composed Back Button owns its surface. Give the surrounding layout a useful height when screens need their own vertical scrolling."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "basic",
+      "title": "Open a chapter",
+      "description": "Use a local destination path with the built-in Back control.",
+      "source": "template-examples/basic.tsx"
+    },
+    {
+      "id": "controlled",
+      "title": "Restore an application-owned path",
+      "description": "Accept or reject navigation requests and restore a saved path explicitly.",
+      "source": "template-examples/controlled.tsx"
+    },
+    {
+      "id": "nested",
+      "title": "Edit within independent nested stacks",
+      "description": "Keep root drafts while navigating and give each stack its own heading and Back control.",
+      "source": "template-examples/nested.tsx"
+    },
+    {
+      "id": "custom-controls",
+      "title": "Localize a custom header and Back control",
+      "description": "Render a right-to-left header and a named custom navigation control.",
+      "source": "template-examples/custom-controls.tsx"
+    }
+  ],
+  "figures": [
+    {
+      "id": "path-model",
+      "title": "The root and destination path",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The root remains mounted. The application path contains destinations only; its final value selects the active screen."
+        }
+      ],
+      "alt": "A persistent root beside path destinations Chapter and Notes; Notes is active and Back returns to Chapter.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/path-model.mjs",
+      "assets": {
+        "light": {
+          "source": "template-assets/path-model-light.svg",
+          "width": 960,
+          "height": 360
+        },
+        "dark": {
+          "source": "template-assets/path-model-dark.svg",
+          "width": 960,
+          "height": 360
+        }
+      },
+      "provenance": "template-assets/path-model.receipt.json",
+      "mobile": {
+        "light": {
+          "source": "template-assets/path-model-mobile-light.svg",
+          "width": 360,
+          "height": 660
+        },
+        "dark": {
+          "source": "template-assets/path-model-mobile-dark.svg",
+          "width": 360,
+          "height": 660
+        }
+      }
+    }
+  ],
+  "props": [
+    {
+      "name": "children",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Root content or a function receiving the current navigation controller."
+        }
+      ]
+    },
+    {
+      "name": "getDestinationKey",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Use stable keys; repeated values still produce independent pushed occurrences."
+        }
+      ]
+    },
+    {
+      "name": "renderDestination",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Render the destination with the current controller; application routing remains outside the stack."
+        }
+      ]
+    },
+    {
+      "name": "value",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Application-owned destination path, excluding the root. Mutually exclusive with defaultValue."
+        }
+      ]
+    },
+    {
+      "name": "defaultValue",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Initial uncontrolled destination path, read once. Mutually exclusive with value."
+        }
+      ]
+    },
+    {
+      "name": "onChange",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Receives the requested next readonly destination path. Controlled parents decide when to accept it."
+        }
+      ]
+    },
+    {
+      "name": "backLabel",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Translate the built-in Back button label."
+        }
+      ]
+    },
+    {
+      "name": "header",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Additional header content or a controller render function."
+        }
+      ]
+    },
+    {
+      "name": "backButton",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Undefined keeps the built-in control; null hides it. A custom node or render function owns the replacement interaction."
+        }
+      ]
+    },
+    {
+      "name": "hidden",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Native div hiding; ordinary hidden retains mounted state. The prop remains boolean; native DOM until-found support belongs to the browser."
+        }
+      ]
+    },
+    {
+      "name": "dir",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Native text direction also governs the built-in Back affordance and stack transitions."
+        }
+      ]
+    },
+    {
+      "name": "className",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Root class customization."
+        }
+      ]
+    },
+    {
+      "name": "ref",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Ref to the native root div."
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "--lq-space-16"
+    },
+    {
+      "name": "--lq-duration-standard"
+    }
+  ],
+  "related": [
+    {
+      "title": "NavigationSplitView",
+      "href": "/docs/building-blocks/components/navigation-split-view",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for navigation arranged in columns"
+        }
+      ]
+    },
+    {
+      "title": "Button",
+      "href": "/docs/building-blocks/components/button",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for named local navigation actions"
+        }
+      ]
+    },
+    {
+      "sourceId": "apple-swiftui-navigation-stack",
+      "relationship": "direct",
+      "rationale": "Defines the persistent root, path ownership and destination mapping.",
+      "adaptation": "React uses readonly destination arrays and a renderer/controller; URLs, gestures, type registration and persistence remain application responsibilities.",
+      "headings": [
+        "Overview",
+        "Manage navigation state"
+      ]
+    },
+    {
+      "sourceId": "apple-hig-right-to-left",
+      "relationship": "related",
+      "rationale": "Explains direction-sensitive navigation controls and movement.",
+      "adaptation": "Mirror only the built-in Back control and owned screen transitions using effective DOM direction; custom control content remains caller-owned.",
+      "headings": [
+        "Controls",
+        "Interface icons"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ]
+}

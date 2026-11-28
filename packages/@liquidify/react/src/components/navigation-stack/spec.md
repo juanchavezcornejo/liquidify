@@ -73,9 +73,16 @@ push, back, replace, popToRoot, depth and the current readonly path.
 Native Buttons handle keyboard activation. Push/replacement focuses a supplied
 focusable heading or screen. Back restores a retained invoking control or falls
 back to the active screen. Pointer invokers are recorded before activation for
-Safari. Inactive screens are inert and aria-hidden; root remains mounted. Caller
+Safari. Screen lookup, focusable headings and pointer invokers are scoped to each stack’s
+own screens; nested stacks retain independent focus ownership. Ordinary native
+`hidden` suppresses the stack without unmounting it; `hidden="until-found"` keeps
+the browser’s reveal-on-find behavior. Inactive screens are inert and aria-hidden;
+root remains mounted. Caller
 content supplies meaningful heading levels and names. Reduced motion removes
-transitions. No implicit Escape dismissal or global browser history handling.
+transitions. Built-in Back icons and previous/next/entry transitions follow the
+effective local direction, including nested LTR scopes in RTL. Custom Back
+content owns its direction. No implicit Escape dismissal or global browser
+history handling.
 
 ## Tokens
 

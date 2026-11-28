@@ -871,6 +871,69 @@
           "Best practices"
         ]
       }
+    },
+    {
+      "id": "apple-hig-right-to-left",
+      "kind": "apple-hig",
+      "title": "Right to left",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/right-to-left",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/right-to-left.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-28T07:01:47.410Z",
+      "headings": [
+        "Right to left",
+        "Discussion",
+        "Text alignment",
+        "Numbers and characters",
+        "Controls",
+        "Images",
+        "Interface icons",
+        "Platform considerations",
+        "Resources",
+        "Related",
+        "Developer documentation",
+        "Videos"
+      ],
+      "sha256": "1856836029c70a19de55cf4f8c252949febfc3b67583754eed06a4d3af664f3d",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-28T07:02:09.798Z",
+        "sha256": "1856836029c70a19de55cf4f8c252949febfc3b67583754eed06a4d3af664f3d",
+        "headings": [
+          "Controls",
+          "Interface icons"
+        ]
+      }
+    },
+    {
+      "id": "apple-swiftui-navigation-stack",
+      "kind": "apple-swiftui",
+      "title": "NavigationStack",
+      "url": "https://developer.apple.com/documentation/swiftui/navigationstack",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/navigationstack.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-28T07:01:46.046Z",
+      "headings": [
+        "NavigationStack",
+        "Overview",
+        "Manage navigation state",
+        "Navigate to different view types",
+        "Topics",
+        "Creating a navigation stack",
+        "Creating a navigation stack with a path",
+        "Relationships",
+        "Conforms To"
+      ],
+      "sha256": "8d9512d7b1c93e1153731e194a600d2eb56ad13beaa9e86b185089d56c12edc5",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-28T07:02:09.400Z",
+        "sha256": "8d9512d7b1c93e1153731e194a600d2eb56ad13beaa9e86b185089d56c12edc5",
+        "headings": [
+          "Overview",
+          "Manage navigation state"
+        ]
+      }
     }
   ]
 }

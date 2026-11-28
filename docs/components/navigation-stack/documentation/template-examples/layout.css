@@ -1,0 +1,6 @@
+[data-doc-example="navigation-stack"] { min-inline-size: 0; }
+[data-doc-example="navigation-stack"] .navigation-example-stack { block-size: 25rem; border: 1px solid light-dark(#d2d6dc, #52575e); border-radius: 0.75rem; }
+[data-doc-example="navigation-stack"] .navigation-example-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-block-end: 1rem; }
+[data-doc-example="navigation-stack"] .navigation-example-inner { block-size: 13rem; margin-block-start: 1rem; border: 1px solid light-dark(#d2d6dc, #52575e); border-radius: 0.5rem; }
+[data-doc-example="navigation-stack"] .navigation-example-field { display: grid; gap: 0.5rem; margin-block: 1rem; }
+[data-doc-example="navigation-stack"] input { font: inherit; max-inline-size: 100%; box-sizing: border-box; }

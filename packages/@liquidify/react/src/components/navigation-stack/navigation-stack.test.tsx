@@ -1,6 +1,6 @@
-import { fireEvent, render, screen } from "@testing-library/react"
+import { act, fireEvent, render, screen } from "@testing-library/react"
 import { createRef, useState } from "react"
-import { expect, it, vi } from "vitest"
+import { afterEach, expect, it, vi } from "vitest"
 import { runAxeUnit } from "../../test-utils/axe-unit"
 import { NavigationStack, type NavigationStackController } from "./navigation-stack"
 
@@ -265,3 +265,97 @@ function required<T>(value: T | null | undefined): T {
   if (value == null) throw new Error("Expected fixture value to exist")
   return value
 }
+
+afterEach(() => vi.useRealTimers())
+
+it("focuses an owned heading after a nested current screen and skips nested headings", () => {
+  const inner = (
+    <NavigationStack getDestinationKey={String} renderDestination={String}>
+      <h3 tabIndex={-1}>Inner heading</h3>
+    </NavigationStack>
+  )
+  render(
+    <NavigationStack<string>
+      getDestinationKey={String}
+      renderDestination={() => (
+        <>
+          {inner}
+          <h2 tabIndex={-1}>Outer destination</h2>
+        </>
+      )}
+    >
+      {(navigation) => (
+        <>
+          {inner}
+          <button type="button" onClick={() => navigation.push("next")}>
+            Push outer
+          </button>
+        </>
+      )}
+    </NavigationStack>,
+  )
+  fireEvent.click(screen.getByRole("button", { name: "Push outer" }))
+  expect(screen.getByRole("heading", { name: "Outer destination" })).toHaveFocus()
+})
+
+it("falls back to the owned screen when only nested headings exist", () => {
+  render(
+    <NavigationStack<string>
+      getDestinationKey={String}
+      renderDestination={() => (
+        <NavigationStack getDestinationKey={String} renderDestination={String}>
+          <h3 tabIndex={-1}>Nested only</h3>
+        </NavigationStack>
+      )}
+    >
+      {(navigation) => (
+        <button type="button" onClick={() => navigation.push("next")}>
+          Push outer
+        </button>
+      )}
+    </NavigationStack>,
+  )
+  fireEvent.click(screen.getByRole("button", { name: "Push outer" }))
+  const heading = screen.getByRole("heading", { name: "Nested only" })
+  expect(heading.closest(".lq-navigation-stack")?.parentElement).toHaveFocus()
+})
+
+it("times and cancels its own exit without borrowing a nested screen duration", () => {
+  vi.useFakeTimers()
+  vi.spyOn(globalThis, "getComputedStyle").mockImplementation(
+    (element) =>
+      ({
+        transitionDuration: element.getAttribute("data-testid") === "nested-exit" ? "3s" : "30ms",
+      }) as CSSStyleDeclaration,
+  )
+  let navigation: NavigationStackController<string> | undefined
+  const view = render(
+    <NavigationStack<string>
+      defaultValue={["First"]}
+      getDestinationKey={String}
+      backButton={null}
+      header={(controller) => {
+        navigation = controller
+        return null
+      }}
+      renderDestination={(value) => <p>{value}</p>}
+    >
+      <div className="lq-navigation-stack">
+        <div data-position="next" data-testid="nested-exit">
+          Nested outgoing screen
+        </div>
+      </div>
+    </NavigationStack>,
+  )
+  act(() => navigation?.back())
+  act(() => vi.advanceTimersByTime(29))
+  expect(screen.getByText("First")).toBeInTheDocument()
+  act(() => vi.advanceTimersByTime(1))
+  expect(screen.queryByText("First")).toBeNull()
+  act(() => navigation?.push("Second"))
+  act(() => navigation?.back())
+  const activeTimers = vi.getTimerCount()
+  view.unmount()
+  expect(vi.getTimerCount()).toBeLessThan(activeTimers)
+  vi.restoreAllMocks()
+})
