@@ -1,0 +1,646 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 3,
+  "slug": "expandable-bar-region",
+  "status": "draft",
+  "header": {
+    "description": "Reveal secondary bar controls while keeping their drafts and action behavior under application control.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "Use a named disclosure to keep frequently used controls visible and reveal related actions when needed. The region manages presentation; your application decides what each action does."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Choose ExpandableBarRegion for a small set of related bar controls. Keep the trigger near the controls it reveals and give it a label that explains their purpose. Use a dialog or a dedicated page when the task needs a larger workspace."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "basic"
+        }
+      ]
+    },
+    {
+      "id": "state-and-actions",
+      "title": "State and action ownership",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Give every item a stable "
+            },
+            {
+              "kind": "code",
+              "text": "id"
+            },
+            {
+              "kind": "text",
+              "text": ". Its "
+            },
+            {
+              "kind": "code",
+              "text": "content"
+            },
+            {
+              "kind": "text",
+              "text": " can be a React node or a function receiving "
+            },
+            {
+              "kind": "code",
+              "text": "open"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "code",
+              "text": "close"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "toggle"
+            },
+            {
+              "kind": "text",
+              "text": ". A child press does not implicitly dismiss the region. Call "
+            },
+            {
+              "kind": "code",
+              "text": "close()"
+            },
+            {
+              "kind": "text",
+              "text": " only when your application has reached the intended stopping point."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "defaultOpen"
+            },
+            {
+              "kind": "text",
+              "text": " to seed local presentation state, or supply "
+            },
+            {
+              "kind": "code",
+              "text": "open"
+            },
+            {
+              "kind": "text",
+              "text": " and handle "
+            },
+            {
+              "kind": "code",
+              "text": "onOpenChange"
+            },
+            {
+              "kind": "text",
+              "text": " in the parent. A controlled request does not overwrite the parent value. A read-only controlled region is supported; keep its controlled or uncontrolled mode stable after mount."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "controlled"
+        },
+        {
+          "kind": "figure",
+          "id": "ownership"
+        }
+      ]
+    },
+    {
+      "id": "placement-and-identity",
+      "title": "Placement and persistent content",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Choose "
+            },
+            {
+              "kind": "code",
+              "text": "side"
+            },
+            {
+              "kind": "text",
+              "text": " for placement above or below the trigger and "
+            },
+            {
+              "kind": "code",
+              "text": "arrangement"
+            },
+            {
+              "kind": "text",
+              "text": " for a stack or row of controls. The content stays mounted while closed. Closing, changing placement and changing arrangement preserve child state when item identities remain stable."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Persistent content preserves an in-memory draft; it does not save it to storage. Removing an item, changing its id or unmounting the region can reset its child state. Keep durable application data outside the region when it must outlive that UI."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The disclosed controls are positioned outside the trigger’s layout box. Reserve enough surrounding space, avoid clipping ancestors and choose a placement that fits the available area. Check long labels, row width and text enlargement in the actual bar."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "placement"
+        }
+      ]
+    },
+    {
+      "id": "custom-triggers",
+      "title": "Custom triggers and localized names",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Supply complete "
+            },
+            {
+              "kind": "code",
+              "text": "actionLabels"
+            },
+            {
+              "kind": "text",
+              "text": " for both expansion and closure. They are used verbatim, independently of the visible "
+            },
+            {
+              "kind": "code",
+              "text": "label"
+            },
+            {
+              "kind": "text",
+              "text": ". The compatibility fallback uses English action words and a lowercased label; localized applications should supply both complete names."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "A custom "
+            },
+            {
+              "kind": "code",
+              "text": "trigger"
+            },
+            {
+              "kind": "text",
+              "text": " renderer receives the trigger ref, click handler, children and disclosure ARIA relationship. Forward these to the same native interactive element. Spread the supplied props before intentional overrides, and preserve the accessible name, expanded state and controls link. The region owns multiple elements and does not support "
+            },
+            {
+              "kind": "code",
+              "text": "asChild"
+            },
+            {
+              "kind": "text",
+              "text": "."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "localized-trigger"
+        }
+      ]
+    },
+    {
+      "id": "focus-and-dismissal",
+      "title": "Focus and dismissal",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Escape requests closure from inside the region when "
+            },
+            {
+              "kind": "code",
+              "text": "closeOnEscape"
+            },
+            {
+              "kind": "text",
+              "text": " permits it. A descendant or root key handler can consume the event with "
+            },
+            {
+              "kind": "code",
+              "text": "preventDefault()"
+            },
+            {
+              "kind": "text",
+              "text": ". Escape during composition is ignored. Application child handlers remain responsible for committing or canceling their own work."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "When focused content closes, the default handoff returns focus to the trigger. "
+            },
+            {
+              "kind": "code",
+              "text": "onCloseAutoFocus"
+            },
+            {
+              "kind": "text",
+              "text": " runs before that handoff. Prevent its default and focus another connected control when the next task has a clearer destination. Cancellation alone suppresses component-driven restoration; it does not make hidden content focusable."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "A parent-controlled close does not reclaim focus after the user has already moved outside. Returning focus is distinct from "
+            },
+            {
+              "kind": "code",
+              "text": "onOpenChange"
+            },
+            {
+              "kind": "text",
+              "text": ": the state callback requests a presentation change, not animation completion."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "close-focus"
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "list",
+          "items": [
+            [
+              {
+                "kind": "text",
+                "text": "Use a visible, descriptive label and complete localized expand/close names. Name every child control independently."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Retain the supplied native trigger semantics, ref, click handler and aria-expanded/aria-controls relationship when customizing the trigger."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Closed item content is inert and hidden after its exit transition; do not use it as an interactive destination while closed."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Preserve normal form behavior in caller-owned fields and buttons. Choose submit/reset semantics deliberately and do not treat disclosure as form submission."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Reduced motion overrides animated morphs. Verify contrast over the actual background and user preference modes, keyboard order, screen-reader announcements and enlarged text in your application."
+              }
+            ]
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "These mechanisms support accessible composition. They do not constitute automatic accessibility certification; application labels, materials, focus destinations and layout still need verification."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ]
+    },
+    {
+      "id": "customization-and-tokens",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "className"
+            },
+            {
+              "kind": "text",
+              "text": " and the shipped token cascade for customization. Raw "
+            },
+            {
+              "kind": "code",
+              "text": "style"
+            },
+            {
+              "kind": "text",
+              "text": " is rejected and filtered. The root ref and native attributes target the group wrapper; they do not implicitly rename or restyle arbitrary child controls."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The region composes shared glass and morph primitives. It exposes placement and arrangement rather than a separate size, material or performance axis. Apply child control options directly to those controls."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Apple disclosure guidance informs progressive revelation of nearby functionality. Grouped glass draws on the related SwiftUI container concept; the React state, focus and action contracts are web adaptations, not direct SwiftUI initializer equivalents."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "basic",
+      "title": "Reveal project actions",
+      "description": "Edit a caller-owned draft and close explicitly from an application action.",
+      "source": "template-examples/basic.tsx"
+    },
+    {
+      "id": "controlled",
+      "title": "Let a parent accept or reject requests",
+      "description": "Presentation follows the parent value; a request does not force the region open or closed.",
+      "source": "template-examples/controlled.tsx"
+    },
+    {
+      "id": "placement",
+      "title": "Move retained controls",
+      "description": "Switch placement and arrangement without replacing an existing draft.",
+      "source": "template-examples/placement.tsx"
+    },
+    {
+      "id": "localized-trigger",
+      "title": "Keep visible and accessible labels independent",
+      "description": "Forward the trigger contract while supplying complete Spanish action names.",
+      "source": "template-examples/localized-trigger.tsx"
+    },
+    {
+      "id": "close-focus",
+      "title": "Choose the next focus destination",
+      "description": "Cancel default restoration and direct focus to the next connected task control.",
+      "source": "template-examples/close-focus.tsx"
+    }
+  ],
+  "figures": [
+    {
+      "id": "ownership",
+      "title": "Presentation and application ownership",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The region owns disclosure state and the trigger relationship. Its items remain mounted while closed; the application owns child actions and durable data."
+        }
+      ],
+      "alt": "Ownership diagram: the disclosure trigger controls a persistent item group; application handlers decide actions, dismissal and durable storage.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/ownership.mjs",
+      "assets": {
+        "light": {
+          "source": "template-assets/ownership-light.svg",
+          "width": 960,
+          "height": 480
+        },
+        "dark": {
+          "source": "template-assets/ownership-dark.svg",
+          "width": 960,
+          "height": 480
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/ownership-mobile-light.svg",
+          "width": 360,
+          "height": 720
+        },
+        "dark": {
+          "source": "template-assets/ownership-mobile-dark.svg",
+          "width": 360,
+          "height": 720
+        }
+      },
+      "provenance": "template-assets/ownership.receipt.json"
+    }
+  ],
+  "props": [
+    {
+      "name": "label"
+    },
+    {
+      "name": "items"
+    },
+    {
+      "name": "open"
+    },
+    {
+      "name": "defaultOpen"
+    },
+    {
+      "name": "onOpenChange"
+    },
+    {
+      "name": "side"
+    },
+    {
+      "name": "arrangement"
+    },
+    {
+      "name": "trigger"
+    },
+    {
+      "name": "actionLabels"
+    },
+    {
+      "name": "closeOnEscape"
+    },
+    {
+      "name": "onCloseAutoFocus"
+    },
+    {
+      "name": "animated"
+    },
+    {
+      "name": "className"
+    },
+    {
+      "name": "ref"
+    }
+  ],
+  "tokens": [],
+  "related": [
+    {
+      "title": "Button",
+      "href": "/components/button",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for the native trigger and child actions."
+        }
+      ]
+    },
+    {
+      "title": "BarLayout",
+      "href": "/components/bar-layout",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for arranging controls within a bar."
+        }
+      ]
+    },
+    {
+      "title": "MinimizableBarRegion",
+      "href": "/components/minimizable-bar-region",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for replacing a region with a compact presentation."
+        }
+      ]
+    },
+    {
+      "sourceId": "apple-hig-disclosure-controls",
+      "relationship": "related",
+      "rationale": "Supports keeping secondary functionality near a named disclosure and maintaining a clear relationship to its controls.",
+      "adaptation": "Use a native button and synchronized web disclosure semantics; do not copy platform-specific glyphs or impose an application-wide single-region rule.",
+      "headings": [
+        "Best practices",
+        "Disclosure buttons"
+      ]
+    },
+    {
+      "sourceId": "apple-hig-materials",
+      "relationship": "related",
+      "rationale": "Explains a restrained functional glass layer distinct from document content.",
+      "adaptation": "Use the shared glass engine and verify web backgrounds and preferences; native materials do not establish browser contrast.",
+      "headings": [
+        "Liquid Glass"
+      ]
+    },
+    {
+      "sourceId": "apple-swiftui-glass-effect-container",
+      "relationship": "related",
+      "rationale": "Provides the grouped morphing-glass concept behind the shared rendering primitive.",
+      "adaptation": "React props, native child controls and cancellable browser focus remain distinct web contracts; no SwiftUI API-name or platform parity is claimed.",
+      "headings": [
+        "Overview"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "link",
+      "title": "Storybook",
+      "href": "/playground/index.html?path=/story/controls-expandablebarregion--default"
+    }
+  ]
+}

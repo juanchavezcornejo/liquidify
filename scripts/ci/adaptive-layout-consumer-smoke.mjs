@@ -110,6 +110,7 @@ import { useAdaptiveLayoutContext } from "@liquidify/react/navigation-split-view
 import { AppBar } from "@liquidify/react/app-bar"
 import { MinimizableBarRegion } from "@liquidify/react/minimizable-bar-region"
 import { ExpandableBarRegion } from "@liquidify/react/expandable-bar-region"
+import { ExpandableBarRegion as RootExpandableBarRegion } from "@liquidify/react"
 function ReadContext() {
   const layout = useAdaptiveLayoutContext()
   assert.equal(layout?.topBarState, "minimized")
@@ -124,6 +125,21 @@ function Mixed() {
 assert.match(renderToString(<Mixed />), /data-minimized="true"/)
 assert.match(renderToString(<NavigationSplitView topBar={null} bottomBar={null}>Content</NavigationSplitView>), /Content/)
 assert.match(renderToString(<ExpandableBarRegion label="Actions" defaultOpen items={[]} />), /data-open="true"/)
+const validProps = { label: "Packed actions", items: [{ id: "draft", content: <input aria-label="Draft" defaultValue="seed" /> }] } as const
+const nativeRoot = <ExpandableBarRegion {...validProps} className="token-class" id="packed-root" onClick={(event) => { const element: HTMLDivElement = event.currentTarget; void element }} />
+const rootEntry = <RootExpandableBarRegion {...validProps} ref={(node) => { if (node) { const element: HTMLDivElement = node; void element } return () => {} }} />
+// @ts-expect-error Raw inline style is not a supported component prop.
+const rejectedSubpathStyle = <ExpandableBarRegion {...validProps} style={{ backgroundColor: "red" }} />
+// @ts-expect-error Root and subpath exports share the same style prohibition.
+const rejectedRootStyle = <RootExpandableBarRegion {...validProps} style={{ backgroundColor: "red" }} />
+// @ts-expect-error Multi-element composition does not support asChild.
+const rejectedSlot = <ExpandableBarRegion {...validProps} asChild />
+void [nativeRoot, rootEntry, rejectedSubpathStyle, rejectedRootStyle, rejectedSlot]
+for (const Component of [ExpandableBarRegion, RootExpandableBarRegion]) {
+  const html = renderToString(h(Component, { ...validProps, style: { backgroundColor: "red" } } as any))
+  assert.doesNotMatch(html, /background-color:red/)
+}
+
 console.log("Packed adaptive layout: imports, CSS, SSR, and mixed-entry context passed")
 `,
   )

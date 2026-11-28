@@ -155,6 +155,8 @@ export interface GlassMorphItemProps extends HTMLAttributes<HTMLDivElement> {
   keepMounted?: boolean
   /** Overrides sourceId's first available control for focus recovery. */
   returnFocusRef?: { readonly current: HTMLElement | null }
+  /** Recover focus from concealed content. Disable when a composing owner handles the handoff. Defaults to true. */
+  restoreFocus?: boolean
 }
 
 export function GlassMorphItem({
@@ -163,6 +165,7 @@ export function GlassMorphItem({
   sourceId,
   keepMounted = false,
   returnFocusRef,
+  restoreFocus = true,
   className,
   children,
   ...props
@@ -200,6 +203,7 @@ export function GlassMorphItem({
       present,
       sourceId,
       returnFocusRef,
+      restoreFocus,
       complete,
     }
     registration.current = item
@@ -215,6 +219,7 @@ export function GlassMorphItem({
         present,
         sourceId,
         returnFocusRef,
+        restoreFocus,
         surface: surface.current,
         complete,
       })

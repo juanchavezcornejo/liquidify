@@ -75,6 +75,25 @@ const settle = () =>
   })
 
 describe("GlassMorphGroup", () => {
+  it("lets an owner suppress focus recovery for a closing item", () => {
+    const element = (present: boolean, restoreFocus: boolean) => (
+      <GlassMorphGroup animated={false}>
+        <GlassMorphItem morphId="one">
+          <button type="button">Owner trigger</button>
+        </GlassMorphItem>
+        <GlassMorphItem morphId="two" present={present} sourceId="one" keepMounted restoreFocus={restoreFocus}>
+          <input aria-label="Owner draft" defaultValue="draft" />
+        </GlassMorphItem>
+      </GlassMorphGroup>
+    )
+    const view = render(element(true, true))
+    view.getByRole("textbox").focus()
+    const focus = vi.spyOn(view.getByText("Owner trigger"), "focus")
+    view.rerender(element(false, false))
+    expect(focus).not.toHaveBeenCalled()
+    expect(view.getByText("Owner trigger")).not.toHaveAttribute("restoreFocus")
+  })
+
   it("retains an exiting input until settlement, recovers focus, and preserves its node and selection", async () => {
     function Fields({ open }: { open: boolean }) {
       return (

@@ -12,6 +12,7 @@ export interface MorphRegistration {
   present: boolean
   sourceId?: string
   returnFocusRef?: RefObject
+  restoreFocus?: boolean
   complete: () => void
 }
 type RefObject = { readonly current: HTMLElement | null }

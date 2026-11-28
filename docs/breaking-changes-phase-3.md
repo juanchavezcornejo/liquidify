@@ -432,3 +432,14 @@ Charter: `docs/api-conventions.md`; audit: `docs/audit-2026-07-unified.md` §7 (
 | # | Change | Before | After | Kind | Consumer impact | Migration |
 |---|--------|--------|-------|------|-----------------|-----------|
 | 1 | Public `ref` narrowed to the concrete root element (charter §4 rules 1/2/4; §4 applicability row: Divider → `Ref<HTMLDivElement>` → `role="separator"` root) | `DividerProps extends ControlProps` ⇒ inherited `ref?: Ref<HTMLElement>` | `DividerProps extends ControlProps<HTMLDivElement>` ⇒ `ref?: Ref<HTMLDivElement>` | Type-level breaking (no runtime change) | Source-compatible for consumers who left the ref inferred or used `useRef<HTMLDivElement>(null)`; breaks consumers who bound `RefObject<HTMLElement>` / `createRef<HTMLElement>()` (invariant `current` ⇒ not assignable to `Ref<HTMLDivElement>`) | Retype the ref holder to `HTMLDivElement` (`useRef<HTMLDivElement>(null)` / `createRef<HTMLDivElement>()`) |
+
+
+## ExpandableBarRegion audit remediation
+
+`ExpandableBarRegion` now rejects the accidentally inherited `style` prop and filters it for JavaScript callers. Move overrides to a `className` and token-backed stylesheet. Native root attributes, events and refs remain supported.
+
+Changing `side` preserves keyed child controls and drafts. `onCloseAutoFocus` now runs before any component-driven trigger focus, so preventing its default cancels the handoff and caller-selected focus stays authoritative.
+
+The motion package adds optional `GlassMorphItem.restoreFocus` (default true). Composing owners can suppress automatic recovery for a controlled handoff; existing motion consumers keep the default behavior.
+
+The component's documentation JSON alias now resolves to its template bundle (schema version 4). JSON consumers should inspect the declared format and schema version. Website route registration and editorial approval remain separate.

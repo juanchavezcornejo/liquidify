@@ -17,9 +17,11 @@ export interface ExpandableBarRegionActions {
 
 export interface ExpandableBarRegionProps
   extends ControlProps<HTMLDivElement>,
-    Omit<HTMLAttributes<HTMLDivElement>, "children" | "className" | "ref"> {
+    Omit<HTMLAttributes<HTMLDivElement>, "children" | "className" | "ref" | "style"> {
   /** Multiple owned elements cannot be merged onto one child. */
   asChild?: never
+  /** Customize through className and tokens rather than raw inline styles. */
+  style?: never
   ref?: Ref<HTMLDivElement>
   label: string
   /** Complete accessible action names, used verbatim and independently of the visible label. */
@@ -55,6 +57,7 @@ export function ExpandableBarRegion({
   ref,
   className = "",
   onKeyDown,
+  style: _style,
   ...props
 }: ExpandableBarRegionProps) {
   const [open, setOpen] = useControllableState({
@@ -72,11 +75,14 @@ export function ExpandableBarRegion({
   useLayoutEffect(() => {
     if (previous.current && !open && focusWasInside.current) {
       const event = new Event("closeAutoFocus", { cancelable: true })
+      const document = root.current?.ownerDocument
+      const active = document?.activeElement
       onCloseAutoFocus?.(event)
-      if (!event.defaultPrevented) trigger.current?.focus({ preventScroll: true })
+      const focusMoved = document?.activeElement !== active && document?.activeElement !== document?.body
+      if (!event.defaultPrevented && !focusMoved) trigger.current?.focus({ preventScroll: true })
     }
     previous.current = open
-  }, [open, onCloseAutoFocus])
+  }, [open, onCloseAutoFocus, root])
   const actions: ExpandableBarRegionActions = {
     open,
     close: () => setOpen(false),
@@ -92,13 +98,25 @@ export function ExpandableBarRegion({
     children: label,
   }
   const content = (
-    <div id={contentId} className="lq-expandable-bar-content" inert={!open}>
+    <div key="content" id={contentId} className="lq-expandable-bar-content" inert={!open}>
       {items.map((item) => (
-        <GlassMorphItem key={item.id} morphId={`item:${item.id}`} sourceId="trigger" present={open} keepMounted>
+        <GlassMorphItem
+          key={item.id}
+          morphId={`item:${item.id}`}
+          sourceId="trigger"
+          present={open}
+          keepMounted
+          restoreFocus={open}
+        >
           {typeof item.content === "function" ? item.content(actions) : item.content}
         </GlassMorphItem>
       ))}
     </div>
+  )
+  const triggerContent = (
+    <GlassMorphItem key="trigger" morphId="trigger">
+      {renderTrigger ? renderTrigger(triggerProps, actions) : <Button {...triggerProps} />}
+    </GlassMorphItem>
   )
   return (
     <GlassMorphGroup
@@ -136,11 +154,7 @@ export function ExpandableBarRegion({
         }
       }}
     >
-      {side === "top" && content}
-      <GlassMorphItem morphId="trigger">
-        {renderTrigger ? renderTrigger(triggerProps, actions) : <Button {...triggerProps} />}
-      </GlassMorphItem>
-      {side === "bottom" && content}
+      {side === "top" ? [content, triggerContent] : [triggerContent, content]}
     </GlassMorphGroup>
   )
 }
