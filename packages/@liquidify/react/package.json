@@ -246,7 +246,7 @@
     "./documentation/labeled-content.json": "./dist/documentation/labeled-content.json",
     "./documentation/link.json": "./dist/documentation/templates/link.json",
     "./documentation/list.json": "./dist/documentation/list.json",
-    "./documentation/menu.json": "./dist/documentation/menu.json",
+    "./documentation/menu.json": "./dist/documentation/templates/menu.json",
     "./documentation/minimizable-bar-region.json": "./dist/documentation/minimizable-bar-region.json",
     "./documentation/navigation-split-view.json": "./dist/documentation/navigation-split-view.json",
     "./documentation/navigation-stack.json": "./dist/documentation/navigation-stack.json",

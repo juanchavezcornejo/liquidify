@@ -70,8 +70,9 @@ import {
   useState,
   useSyncExternalStore,
 } from "react"
-import { createPortal } from "react-dom"
+import { createPortal, flushSync } from "react-dom"
 import { ownDescriptionToken } from "./description-token"
+import { focusableWithin } from "./focus-navigation"
 import { useMergedRefs } from "./merge-refs"
 import {
   type Alignment,
@@ -84,6 +85,7 @@ import {
   canRestoreLayerFocus,
   isFrontmostLayer,
   layerContains,
+  ownedLayerRoots,
   PresentationActivityContext,
   type PresentationLayer,
   PresentationLayerContext,
@@ -128,7 +130,7 @@ interface PopupContextValue {
   readonly themeScheme: "light" | "dark" | "light dark" | undefined
 }
 
-const PopupContext = createContext<PopupContextValue | null>(null)
+const PopupContext = /* @__PURE__ */ createContext<PopupContextValue | null>(null)
 
 // `useSyncExternalStore` args for the client-only portal guard (stable module
 // singletons so the hook never re-subscribes). The store never changes, so
@@ -388,6 +390,8 @@ export interface PopupContentProps {
    * own focus targets; Popover enables it.
    */
   readonly focusOnOpen?: boolean
+  /** Opt-in command-menu dismissal: return unclaimed focus and route Tab from the trigger. */
+  readonly manageMenuFocus?: boolean
   /**
    * Vocabulary for the panel's `data-state` attribute. Defaults to
    * `open` / `closed`; Tooltip's spec vocabulary is `shown` / `hidden`.
@@ -419,6 +423,7 @@ const PopupContent = ({
   role,
   closeOnFocusOut = false,
   focusOnOpen = false,
+  manageMenuFocus = false,
   stateVocab = { open: "open", closed: "closed" },
   material,
   perf,
@@ -428,8 +433,12 @@ const PopupContent = ({
 }: PopupContentProps): ReactElement | null => {
   const { layer, isOpen, close, contentId, triggerRef, panelRef, placement, align, anchorRef, themeScheme } =
     usePopupContext("Content")
+  const lastPanelRef = useRef<HTMLDivElement | null>(null)
+  const skipFocusReturn = useRef(false)
+  const focusSessionOpen = useRef(false)
   const attachPanel = useCallback(
     (node: HTMLDivElement | null): void => {
+      if (node !== null) lastPanelRef.current = node
       panelRef.current = node
       refreshPresentationLayers()
     },
@@ -445,6 +454,68 @@ const PopupContent = ({
   // are unaffected). On the server the panel renders nothing; the trigger
   // (rendered by `Popup.Trigger`) still carries the SSR `aria-expanded` marker.
   const isClient = useSyncExternalStore(subscribeNoop, getClientSnapshot, getServerSnapshot)
+
+  // Only an accepted close edge can restore focus. Run after all new layers
+  // have committed and focused their content; never steal a caller's focus.
+  useLayoutEffect(() => {
+    const wasOpen = focusSessionOpen.current
+    focusSessionOpen.current = isOpen
+    if (isOpen) skipFocusReturn.current = false
+    if (!manageMenuFocus || isOpen || !wasOpen || skipFocusReturn.current) return
+    const panel = lastPanelRef.current
+    const frame = requestAnimationFrame(() => {
+      const trigger = triggerRef.current
+      const active = document.activeElement
+      if (!trigger?.isConnected || trigger.matches(":disabled") || trigger.closest("[inert]")) return
+      if (!canRestoreLayerFocus(layer)) return
+      if (active === document.body || active === null || panel?.contains(active)) trigger.focus()
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [manageMenuFocus, isOpen, triggerRef, layer])
+
+  // A body portal's DOM position is unrelated to its invoking button. Route
+  // ordinary Tab through the button's actual tab-order neighbours instead.
+  useLayoutEffect(() => {
+    if (!manageMenuFocus || !isOpen || !isClient) return
+    const panel = panelRef.current
+    if (panel === null) return
+    const onTab = (event: KeyboardEvent): void => {
+      if (event.key !== "Tab" || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return
+      if (!isFrontmostLayer(layer)) return
+      const trigger = triggerRef.current
+      if (!trigger?.isConnected) return
+      let modal = layer.parent
+      while (modal !== null && modal.kind !== "modal") modal = modal.parent
+      const roots = modal?.root.current ? [modal.root.current, ...ownedLayerRoots(modal)] : [document.body]
+      const candidates = [...new Set(roots.flatMap(focusableWithin))].filter((el) => !layerContains(layer, el))
+      const index = candidates.indexOf(trigger)
+      const nextIndex = index + (event.shiftKey ? -1 : 1)
+      const destination =
+        index < 0
+          ? undefined
+          : (candidates[nextIndex] ?? (modal ? candidates[event.shiftKey ? candidates.length - 1 : 0] : undefined))
+      skipFocusReturn.current = true
+      // Commit the close before native navigation sees a retained exit panel.
+      // A controlled parent may refuse it; its open state is never overwritten.
+      flushSync(close)
+      // A refused Tab request must not suppress a later accepted command close.
+      if (layer.active) skipFocusReturn.current = false
+      const active = document.activeElement
+      if (!canRestoreLayerFocus(layer) || (active !== document.body && active !== trigger && !panel.contains(active)))
+        return
+      if (destination?.isConnected) {
+        event.preventDefault()
+        destination.focus()
+      } else {
+        // At the document boundary, let the browser continue to its own chrome
+        // from the trigger. A refused close must not re-enter the portal.
+        trigger.focus()
+        if (layer.active) event.preventDefault()
+      }
+    }
+    panel.addEventListener("keydown", onTab)
+    return () => panel.removeEventListener("keydown", onTab)
+  }, [manageMenuFocus, isOpen, isClient, panelRef, triggerRef, layer, close])
 
   // A body portal no longer inherits its source's HTML/CSS direction. Observe
   // only the source's ancestry while open, so local dir/class/style changes
@@ -712,7 +783,7 @@ const PopupContent = ({
  * The anchored-popover primitive. Compose {@link PopupTrigger} and
  * {@link PopupContent} inside it. See {@link PopupProps}.
  */
-export const Popup = Object.assign(PopupRoot, {
+export const Popup = /* @__PURE__ */ Object.assign(PopupRoot, {
   Trigger: PopupTrigger,
   Content: PopupContent,
 })

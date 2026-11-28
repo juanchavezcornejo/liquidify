@@ -631,6 +631,107 @@
           "Overview"
         ]
       }
+    },
+    {
+      "id": "apple-hig-menus",
+      "kind": "apple-hig",
+      "title": "Menus",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/menus",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/menus.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-28T04:07:17.403Z",
+      "headings": [
+        "Menus",
+        "Discussion",
+        "Labels",
+        "Icons",
+        "Organization",
+        "Submenus",
+        "Toggled items",
+        "In-game menus",
+        "Platform considerations",
+        "iOS, iPadOS",
+        "visionOS",
+        "Resources",
+        "Related",
+        "Developer documentation",
+        "Change log"
+      ],
+      "sha256": "9c73373b7ba9f7573911e0e7a3037f8c74cff20ad94f1e7f1f85410ac9f6299e",
+      "review": {
+        "reviewer": "Codex Apple source reviewer",
+        "reviewedAt": "2026-11-28T04:07:55.155Z",
+        "sha256": "9c73373b7ba9f7573911e0e7a3037f8c74cff20ad94f1e7f1f85410ac9f6299e",
+        "headings": [
+          "Discussion",
+          "Labels",
+          "Icons",
+          "Organization",
+          "Submenus"
+        ]
+      }
+    },
+    {
+      "id": "apple-hig-pull-down-buttons",
+      "kind": "apple-hig",
+      "title": "Pull-down buttons",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/pull-down-buttons",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/pull-down-buttons.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-28T04:07:26.147Z",
+      "headings": [
+        "Pull-down buttons",
+        "Discussion",
+        "Best practices",
+        "Platform considerations",
+        "iOS, iPadOS",
+        "Resources",
+        "Related",
+        "Developer documentation",
+        "Change log"
+      ],
+      "sha256": "93a74c79f9eb36c463d5c3bfd13ab961834fb112f0f4fd8eb875df348dfe6251",
+      "review": {
+        "reviewer": "Codex Apple source reviewer",
+        "reviewedAt": "2026-11-28T04:07:55.584Z",
+        "sha256": "93a74c79f9eb36c463d5c3bfd13ab961834fb112f0f4fd8eb875df348dfe6251",
+        "headings": [
+          "Discussion",
+          "Best practices"
+        ]
+      }
+    },
+    {
+      "id": "apple-swiftui-menu",
+      "kind": "apple-swiftui",
+      "title": "Menu",
+      "url": "https://developer.apple.com/documentation/swiftui/menu",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/menu.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-28T04:07:33.587Z",
+      "headings": [
+        "Menu",
+        "Overview",
+        "Primary action",
+        "Styling menus",
+        "Topics",
+        "Creating a menu from content",
+        "Creating a menu with a primary action",
+        "Creating a menu from a configuration",
+        "Relationships",
+        "Conforms To"
+      ],
+      "sha256": "99e6d9f18eeaef470b3baf6871111cfcf7da61373a1b2467608485669bc0a0aa",
+      "review": {
+        "reviewer": "Codex Apple source reviewer",
+        "reviewedAt": "2026-11-28T04:07:56.066Z",
+        "sha256": "99e6d9f18eeaef470b3baf6871111cfcf7da61373a1b2467608485669bc0a0aa",
+        "headings": [
+          "Overview",
+          "Primary action",
+          "Styling menus"
+        ]
+      }
     }
   ]
 }

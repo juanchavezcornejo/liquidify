@@ -54,7 +54,7 @@ const LayerComposition = ({ host, initiallyOpen, initialMenu }: LayerStoryProps)
             kind: "item",
             id: "menu-action",
             label: "Menu action",
-            onSelect: () => setExecutions((value) => value + 1),
+            onClick: () => setExecutions((value) => value + 1),
           },
         ]}
       />

@@ -16,7 +16,7 @@
  *
  * Mutation-Probe coverage: an assertion that the panel is gone after pressing
  * an item — dropping the (future) implementation's `setOpen(false)` after
- * `onSelect` leaves the menu mounted and this test goes red.
+ * `onClick` leaves the menu mounted and this test goes red.
  */
 import { expect, test } from "@playwright/test"
 import { runAxeWithHigPolicy } from "../../test-utils/axe"
@@ -96,7 +96,9 @@ test.describe("Menu", () => {
   test("forced-colors: a menu item keeps a visible focus ring (WCAG 2.4.7)", async ({ page }) => {
     await page.goto(STORY)
     await page.getByRole("button", { name: "Actions", exact: true }).first().click()
-    await expectForcedColorsFocusRing(page, page.getByRole("menuitem", { name: "Copy" }).first())
+    const row = page.getByRole("menuitem", { name: "Copy" }).first()
+    await expect(row).toBeVisible()
+    await expectForcedColorsFocusRing(page, row, undefined, "ArrowDown")
   })
 
   // The five locked StorySections (spec.md ## Anatomy) must exist by exact

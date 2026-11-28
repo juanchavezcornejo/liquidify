@@ -443,3 +443,12 @@ Changing `side` preserves keyed child controls and drafts. `onCloseAutoFocus` no
 The motion package adds optional `GlassMorphItem.restoreFocus` (default true). Composing owners can suppress automatic recovery for a controlled handoff; existing motion consumers keep the default behavior.
 
 The component's documentation JSON alias now resolves to its template bundle (schema version 4). JSON consumers should inspect the declared format and schema version. Website route registration and editorial approval remain separate.
+
+
+## Menu command callbacks and focus (2026-11-28)
+
+`MenuItem.onSelect()` becomes `MenuItem.onClick(event: React.MouseEvent<HTMLDivElement>)` without an alias. Migrate command objects, including nested section/submenu items. Pointer, Enter and Space share the same click event; `event.preventDefault()` keeps the menu open. Thrown callbacks do not dismiss and returned promises are not awaited.
+
+After an accepted action close, unclaimed focus returns to the connected enabled trigger. A callback that moves focus into an editor or opens a dialog retains that focus. Tab and Shift+Tab leave relative to the trigger, respecting any enclosing modal. Controlled callers still own whether a close request is accepted.
+
+New event/cancellation and focus regressions replace the obsolete zero-argument callback contract; existing once-per-activation and disabled assertions remain.

@@ -11,7 +11,7 @@
  *
  * Mutation probe (ADR-0002): make the (future) implementation commit an item
  * press without dismissing the menu (drop the trailing `setOpen(false)` after
- * `onSelect`) — "activating an item dismisses the menu" goes red.
+ * `onClick`) — "activating an item dismisses the menu" goes red.
  *
  * Testing libraries used:
  *   - React Testing Library (render, screen, fireEvent, within)
@@ -246,22 +246,22 @@ describe("Menu — open/close", () => {
     expect(screen.queryByRole("menu")).not.toBeInTheDocument()
   })
 
-  it("activating an item runs onSelect and dismisses the menu", () => {
-    const onSelect = vi.fn()
-    render(menu({ items: [item({ id: "copy", label: "Copy", onSelect })] }))
+  it("activating an item runs onClick and dismisses the menu", () => {
+    const onClick = vi.fn()
+    render(menu({ items: [item({ id: "copy", label: "Copy", onClick })] }))
     fireEvent.click(screen.getByRole("button", NAME))
     fireEvent.click(screen.getByRole("menuitem", { name: "Copy" }))
-    expect(onSelect).toHaveBeenCalledTimes(1)
+    expect(onClick).toHaveBeenCalledTimes(1)
     expect(screen.queryByRole("menu")).not.toBeInTheDocument()
   })
 
-  it("item-press: activating an item via Enter runs onSelect once and fires onOpenChange(false)", () => {
-    const onSelect = vi.fn()
+  it("item-press: activating an item via Enter runs onClick once and fires onOpenChange(false)", () => {
+    const onClick = vi.fn()
     const onOpenChange = vi.fn()
-    render(menu({ items: [item({ id: "copy", label: "Copy", onSelect })], onOpenChange }))
+    render(menu({ items: [item({ id: "copy", label: "Copy", onClick })], onOpenChange }))
     fireEvent.click(screen.getByRole("button", NAME))
     fireEvent.keyDown(screen.getByRole("menuitem", { name: "Copy" }), { key: "Enter" })
-    expect(onSelect).toHaveBeenCalledTimes(1)
+    expect(onClick).toHaveBeenCalledTimes(1)
     expect(onOpenChange).toHaveBeenCalledWith(false)
     expect(screen.queryByRole("menu")).not.toBeInTheDocument()
   })
@@ -302,13 +302,13 @@ describe("Menu — rows", () => {
   })
 
   it("a disabled item is aria-disabled + data-disabled, kept in the tree, not activatable", () => {
-    const onSelect = vi.fn()
-    render(menu({ items: [item({ id: "move", label: "Move", disabled: true, onSelect })] }))
+    const onClick = vi.fn()
+    render(menu({ items: [item({ id: "move", label: "Move", disabled: true, onClick })] }))
     fireEvent.click(screen.getByRole("button", NAME))
     const row = screen.getByRole("menuitem", { name: "Move" })
     expect(row).toHaveAttribute("aria-disabled", "true")
     fireEvent.click(row)
-    expect(onSelect).not.toHaveBeenCalled()
+    expect(onClick).not.toHaveBeenCalled()
     expect(screen.getByRole("menu")).toBeInTheDocument()
   })
 
@@ -524,12 +524,12 @@ describe("Menu — recursive drill-in contract", () => {
   })
 
   it("nested command activation preserves the trigger ref and emits one controlled close request", () => {
-    const onSelect = vi.fn()
+    const onClick = vi.fn()
     const onOpenChange = vi.fn()
     let trigger: HTMLButtonElement | null = null
     render(
       menu({
-        items: tree([item({ id: "run", label: "Run", onSelect })]),
+        items: tree([item({ id: "run", label: "Run", onClick })]),
         open: true,
         onOpenChange,
         ref: (node) => {
@@ -540,7 +540,7 @@ describe("Menu — recursive drill-in contract", () => {
     const originalTrigger = screen.getByRole("button", NAME)
     openDeepest()
     enter("Run", "Enter")
-    expect(onSelect).toHaveBeenCalledTimes(1)
+    expect(onClick).toHaveBeenCalledTimes(1)
     expect(onOpenChange).toHaveBeenCalledTimes(1)
     expect(onOpenChange).toHaveBeenCalledWith(false)
     expect(trigger).toBe(originalTrigger)
