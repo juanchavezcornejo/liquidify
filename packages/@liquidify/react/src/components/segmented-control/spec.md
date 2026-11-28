@@ -169,6 +169,13 @@ in-flight lens drives `data-state`). The selection is conveyed by indicator
 
 ## Sizes
 
+Size tokens define the minimum single-line track height. When labels need more
+space, equal-width columns wrap complete text and the row grows to the tallest
+label; the resting indicator follows that row height with its normal insets.
+Both fill and fit distributions stay within the available container. Short labels
+retain their normal single-line sizing; no truncation or alternate control is
+introduced.
+
 `export type SegmentedControlSize = Extract<Size, "mini" | "small" | "regular" | "large" | "xlarge">`
 (an explicit **own** `Extract` over the shared union, NOT a bare `Size` alias — no
 cross-aliasing, so sizable-ness stays readable from the type graph, charter §7
@@ -199,6 +206,18 @@ On coarse pointers each segment's hit target clamps up to
 smaller sizes never fall below the touch floor.
 
 ## Interaction
+
+Native ancestor-form reset restores the mount-time uncontrolled seed silently;
+controlled selection continues to follow the current parent value. After the
+browser action, native `checked`, `aria-checked`, roving tab stop and indicator
+agree. Cancelled reset changes nothing; reset emits no `onChange` and cancels an
+active gesture without a trailing selection. This adds no `name`/`form`/`required`
+prop or submission-value API.
+
+Nonactive presses retain native label focus/click behavior without pointer
+capture. Temporary owner-document listeners complete an outside release/cancel;
+they are removed on completion, disable and unmount. Only an active-pill press
+arms dragging and pointer capture.
 
 - **controlled: yes.** VALUE-bearing controlled triad (ADR-0015), run through the
   shared `useControllableState<string>` primitive (§6.1 shared triad, §8): string

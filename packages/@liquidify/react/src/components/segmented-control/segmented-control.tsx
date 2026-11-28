@@ -65,6 +65,7 @@ import type { SizedControlProps } from "../../liquid-component-props"
 import { resolveActiveId } from "../../shared/collection/collection"
 import { isRtl } from "../../shared/direction"
 import { edgeIndex as sharedEdgeIndex, indexOf as sharedIndexOf, stepIndex } from "../../shared/list-navigation"
+import { observeSegmentPointer, useSegmentedControlFormReset } from "../../shared/segmented-control-interaction"
 import { resolveSegments, SegmentedControlItem } from "../../shared/segmented-control-items"
 
 export type { SegmentedControlItemProps } from "../../shared/segmented-control-items"
@@ -153,7 +154,9 @@ export interface SegmentedControlProps
 
   /**
    * Uncontrolled seed for the internal selection (read once at mount; ignored
-   * once {@link SegmentedControlProps.value} is supplied). A seed that matches no
+   * once {@link SegmentedControlProps.value} is supplied). A native form reset
+   * silently restores this mount-time seed; controlled owners keep their value.
+   * A cancelled reset changes nothing. A seed that matches no
    * `.Item` resolves to no selection, like a missing controlled `value`.
    *
    * @defaultValue the first child's `value`
@@ -272,7 +275,7 @@ const SegmentedControlRoot = ({
 
   // The value triad through the shared machine (§6.1 / §8): single-fire onChange,
   // no-op / disabled suppression, no stale closures, and a dev mode-switch warning.
-  const [rawValue, setValue] = useControllableState<string>({
+  const [rawValue, setValue, resetToDefault] = useControllableState<string>({
     value,
     defaultValue: defaultValue ?? items[0]?.value ?? "",
     onChange,
@@ -317,24 +320,13 @@ const SegmentedControlRoot = ({
   const latestIndex = useRef(lensIndex)
   latestIndex.current = lensIndex
   const settleTimer = useRef(0)
+  const removePointerListeners = useRef<(() => void) | undefined>(undefined)
 
-  // The magnifier — the resting pill blooms into a glassy lens with the SAME
-  // magnification feel as the Toggle / Slider thumb. The `progressParams` mirror
-  // Toggle's bloom spring (stiffness 500 / damping 30 / mass 1) so the rest→lens
-  // grow reads identical; the box ratio (rest → 48×40-from-34×24 lens) is carried
-  // in CSS via the --lq-segmented-control-{rest,lens}-* tokens. The glide spring is
-  // SOFTER than Toggle's thumb travel (stiffness 340 vs 420, damping 26 / mass 1 ≈
-  // 300–360ms, slight overshoot, no bounce) so the wide pill glides rather than
-  // darts. stretchMax 1.4 / stretchRef 900 make --lq-lens-stretch a 1→1.4
-  // velocity SIGNAL (the pill is a full-segment-wide capsule, so the thumb's
-  // one-axis WIDEN blew it into a wide oval overflowing its neighbours mid-glide);
-  // the CSS reads that signal but shrinks BOTH axes below 1 (scaleX & scaleY) so
-  // the pill contracts / pulls in while it glides and snaps back on landing,
-  // never widening past its segment. travelBoostRef 520
-  // floors the velocity-glass so even a pure-pointer drag reads as the open lens.
-  // The bloom is gesture-driven (Slider's model): `grab` on press / first arrow,
-  // `release` on pointerup / a keyboard-idle beat — not pinned for a fixed hold.
-  // Bound to the pill — it is the only moving element.
+  // The pill reuses Toggle's bloom spring with a softer glide. Gesture
+  // grab/release brackets its bloom, as in Slider; it is not pinned to a timer.
+  // CSS tokens own rest/lens dimensions and turn the preset's velocity stretch
+  // into contraction. The travel boost keeps pure-pointer dragging glassy.
+  // Only the indicator moves; the track remains a stationary glass surface.
   const lens = useLiquidLens(pillRef, { shape: "pill", ...LENS_PRESETS.segmented })
 
   // The track is the glass surface — like Button, it follows the ambient
@@ -421,6 +413,8 @@ const SegmentedControlRoot = ({
     const id = gesturePointer.current
     if (id !== null) cancelledPointers.current.add(id)
     gesturePointer.current = null
+    removePointerListeners.current?.()
+    window.clearTimeout(settleTimer.current)
     const target = trackRef.current
     if (id !== null && target?.hasPointerCapture?.(id)) target.releasePointerCapture(id)
     drag.current.active = false
@@ -434,7 +428,18 @@ const SegmentedControlRoot = ({
   useEffect(() => {
     if (disabled) cancelPointer()
   }, [disabled, cancelPointer])
-  useEffect(() => () => window.clearTimeout(settleTimer.current), [])
+  useEffect(
+    () => () => {
+      removePointerListeners.current?.()
+      window.clearTimeout(settleTimer.current)
+    },
+    [],
+  )
+
+  useSegmentedControlFormReset(trackRef, () => {
+    cancelPointer()
+    resetToDefault()
+  })
 
   // Select an index: request the value through the shared triad (single-fire
   // onChange, no-op / disabled suppressed), then glide / track the pill there.
@@ -536,6 +541,7 @@ const SegmentedControlRoot = ({
         if (items[idx]?.disabled) return // pressing a disabled segment: ignore
         gesturePointer.current = e.pointerId
         requestedValue.current = undefined
+        window.clearTimeout(settleTimer.current)
         window.clearTimeout(keyGlide.current.timer) // cancel any pending deflate
         keyGlide.current.bursting = true
         pointerActive.current = true
@@ -546,6 +552,8 @@ const SegmentedControlRoot = ({
         if (idx === selectedIndex) {
           e.currentTarget.setPointerCapture(e.pointerId)
           drag.current = { active: true, moved: false, startX: e.clientX, x: physicalIndex(idx) * segWidth() }
+        } else {
+          removePointerListeners.current = observeSegmentPointer(e.currentTarget, e.pointerId, cancelPointer)
         }
         lens?.grab() // bloom on press
         select(idx) // soft-glide to the pressed segment
@@ -561,6 +569,7 @@ const SegmentedControlRoot = ({
       }}
       onPointerUp={(e) => {
         if (gesturePointer.current === null || gesturePointer.current !== e.pointerId) return
+        removePointerListeners.current?.()
         gesturePointer.current = null
         const d = drag.current
         if (!d.active && !pointerActive.current) return // stray up with no press
