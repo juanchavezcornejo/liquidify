@@ -550,7 +550,7 @@
         "Configuring a dialog",
         "Showing a sheet, cover, or popover",
         "Adapting a presentation size",
-        "Configuring a sheet’s height and placement",
+        "Configuring a sheet\u2019s height and placement",
         "Styling a sheet and its background",
         "Presenting an alert",
         "Getting confirmation for an action",
@@ -963,6 +963,71 @@
         "headings": [
           "Overview",
           "Adding headers and footers"
+        ]
+      }
+    },
+    {
+      "id": "picker-hig-segmented",
+      "kind": "apple-hig",
+      "title": "Segmented controls",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/segmented-controls",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/segmented-controls.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-28T08:30:03.620Z",
+      "headings": [
+        "Segmented controls",
+        "Discussion",
+        "Best practices",
+        "Content",
+        "Platform considerations",
+        "iOS, iPadOS",
+        "macOS",
+        "tvOS",
+        "visionOS",
+        "Resources",
+        "Related",
+        "Developer documentation",
+        "Change log"
+      ],
+      "sha256": "3a37681cd47aff4ea4fcebfebb23ee35f8e2a48bca410633b7593efa2e492051",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-28T08:30:29.484Z",
+        "sha256": "3a37681cd47aff4ea4fcebfebb23ee35f8e2a48bca410633b7593efa2e492051",
+        "headings": [
+          "Best practices",
+          "Content"
+        ]
+      }
+    },
+    {
+      "id": "picker-swiftui-picker",
+      "kind": "apple-swiftui",
+      "title": "Picker",
+      "url": "https://developer.apple.com/documentation/swiftui/picker",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/picker.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-28T08:30:04.891Z",
+      "headings": [
+        "Picker",
+        "Overview",
+        "Iterating over a picker\u2019s options",
+        "Styling pickers",
+        "Topics",
+        "Creating a picker",
+        "Creating a picker for a collection",
+        "Creating a picker with an image label",
+        "Initializers",
+        "Relationships",
+        "Conforms To"
+      ],
+      "sha256": "84dabe36ebabcc8523387c6c3f886219cebb5098eaeac1d72da3b1c25647b365",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-28T08:30:29.910Z",
+        "sha256": "84dabe36ebabcc8523387c6c3f886219cebb5098eaeac1d72da3b1c25647b365",
+        "headings": [
+          "Overview"
         ]
       }
     }

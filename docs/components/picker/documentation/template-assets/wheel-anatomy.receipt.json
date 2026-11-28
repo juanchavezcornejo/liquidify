@@ -1,0 +1,22 @@
+{
+  "format": "liquidify-template-figure",
+  "schemaVersion": 1,
+  "package": "0.0.0",
+  "evidence": "28a2ee768169217753bd648e6b3c1b7fb04a37e84928bb78e23c585fbbfbfb87",
+  "source": "04f2cae060b33bb36ca469ac7e21404ac41f63dbad95619bdee065809b441d34",
+  "browser": "151.0.7922.34",
+  "assets": {
+    "assets/light": {
+      "path": "template-assets/wheel-anatomy-light.png",
+      "width": 760,
+      "height": 440,
+      "sha256": "278526cde32ccc0617746fbd4f688c162d81b2beb200ab1773cc45edffc74ef6"
+    },
+    "assets/dark": {
+      "path": "template-assets/wheel-anatomy-dark.png",
+      "width": 760,
+      "height": 440,
+      "sha256": "4df9c39c3e19cd9301717aff5fd5da08da15cc007c916eb0f97bad2c45400e38"
+    }
+  }
+}

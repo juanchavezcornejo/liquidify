@@ -1,0 +1,599 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 3,
+  "slug": "picker",
+  "status": "draft",
+  "header": {
+    "description": "Choose one value from an ordered set of options.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "Use Picker to keep a single choice in context. Select a presentation that fits the number and length of the choices, provide a clear name, and keep saving and validation in your application."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Give each item a stable, unique string value and a useful visible label. Connect a visible heading with aria-labelledby, or use aria-label when nearby content already makes the purpose clear. Use value and onChange when the application owns the selection."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "basic"
+        }
+      ]
+    },
+    {
+      "id": "choosing-a-presentation",
+      "title": "Choose a presentation",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "All four variants select one value. Choose a compact menu when space is limited, a wheel when the ordered values benefit from scrolling, segments for a short set of closely related choices, or radioGroup to show choices as vertical checkmark rows."
+            }
+          ]
+        },
+        {
+          "kind": "table",
+          "columns": [
+            [
+              {
+                "kind": "text",
+                "text": "Presentation"
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Use it for"
+              }
+            ]
+          ],
+          "rows": [
+            [
+              [
+                {
+                  "kind": "code",
+                  "text": "menu"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "A compact current-value trigger with a popover list."
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "code",
+                  "text": "wheel"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "An ordered scrollable set with the accepted value in the center band."
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "code",
+                  "text": "segmented"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "A few short choices whose selected state should stay visible."
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "code",
+                  "text": "radioGroup"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Visible vertical choices with a checkmark on the selected row."
+                }
+              ]
+            ]
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Keep the order predictable and segment labels short and similar in length. Picker does not automatically switch variants with the platform or viewport, and it does not provide searchable or virtualized lists."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "variants"
+        }
+      ]
+    },
+    {
+      "id": "selection-ownership",
+      "title": "Selection ownership",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use defaultValue to seed an uncontrolled selection once. Later changes to defaultValue do not reset it. Use value with onChange to keep the application in charge: a request does not replace the controlled value until the application accepts it. Reselecting the current value emits no new change request."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "ownership"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "For the wheel, scrolling requests the enabled row nearest the center after scrolling settles. The center band then follows the accepted value. Keeping the previous value returns the wheel to it; a later accepted value moves the wheel again. onChange does not wait for promises, save data, or submit a form."
+            }
+          ]
+        },
+        {
+          "kind": "figure",
+          "id": "wheel-anatomy"
+        },
+        {
+          "kind": "note",
+          "title": "Keep identity separate from labels",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Use stable item values when translating or reordering choices. Updating the accessible name or visible text does not replace the wheel listbox or its focus. If a selected key is removed, Picker does not silently select a replacement; the application decides the next value."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "availability-and-menu-state",
+      "title": "Availability and menu state",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Disable individual items to keep unavailable choices visible while skipping them during selection. Disable the whole control to suppress interaction and remove its enabled keyboard entry. The selected value and the first enabled focus target are separate, so a disabled selected item does not force a new application value."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "disabled"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Disabling a wheel cancels an unfinished scroll-settle request and returns to the accepted value. Re-enabling does not replay that request. Changing the selected value externally, or changing option keys, order or availability, also cancels the unfinished request; translating labels alone does not."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The menu owns its open state by default. Use open and onOpenChange to control it, or defaultOpen to seed it. A disabled menu stays closed. placement chooses the trigger corner; viewport collision handling can adjust the final panel position."
+            }
+          ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "SwiftUI comparison",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Picker is related to SwiftUI’s mutually exclusive selection control and its styles. The React API uses string keys, explicit variants and controlled or uncontrolled ownership. Native automatic styling, multi-selection and platform-specific input features are not implied."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "list",
+          "items": [
+            [
+              {
+                "kind": "text",
+                "text": "Provide an accessible name for every Picker. A visible item label names that option; it does not replace the group or trigger name."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Menu uses a button and listbox options. ArrowDown opens it; arrows and Home/End move the active option, Enter/Space select it, and Escape dismisses it."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Wheel uses one focusable listbox with exposed options and aria-activedescendant. Up/Down and Home/End request an enabled value. The public ref points to the outer wrapper, not the listbox."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Segmented and radioGroup use native radios. Arrow keys move focus and request selection; Space selects the focused option. Navigation skips disabled options and clamps at the ends."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Keep string labels readable in both themes and under user preferences. Supply accessible text for icon-only ReactNode labels. Test your complete interface with the browser and assistive technology you support."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Picker has no public name, form or required prop. Handle form data and validation explicitly in the application rather than treating it as a native select."
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The generated reference describes the current exported contract. items defines the options; value/defaultValue/onChange define selection ownership. Open-state and placement props affect the menu presentation."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ]
+    },
+    {
+      "id": "customization-and-tokens",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use labelProps for token-backed typography on string and number labels. React element labels pass through without another text wrapper. Use className for scoped --lq-* token overrides; Picker does not expose a style, material, size or tint prop."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "basic",
+      "title": "Choose a workspace",
+      "description": "Keep the selected workspace in application state.",
+      "source": "template-examples/basic.tsx"
+    },
+    {
+      "id": "variants",
+      "title": "Compare the four presentations",
+      "description": "Choose independently in menu, wheel, segmented and radioGroup presentations.",
+      "source": "template-examples/variants.tsx"
+    },
+    {
+      "id": "ownership",
+      "title": "Accept or keep a requested value",
+      "description": "Compare immediate acceptance, rejection and a delayed application update.",
+      "source": "template-examples/ownership.tsx"
+    },
+    {
+      "id": "disabled",
+      "title": "Control availability",
+      "description": "Skip an unavailable choice and disable the whole wheel without replaying pending input.",
+      "source": "template-examples/disabled.tsx"
+    }
+  ],
+  "figures": [
+    {
+      "id": "wheel-anatomy",
+      "title": "The wheel’s accepted selection",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The center band shows the accepted value; neighboring rows remain available for the next selection. A change request and the application’s accepted value can differ."
+        }
+      ],
+      "alt": "A delivery-window wheel with Afternoon in the center band, Morning and Evening as neighboring choices, and visible explanations of the accepted value and selection requests.",
+      "kind": "capture",
+      "example": "ownership",
+      "required": true,
+      "assets": {
+        "light": {
+          "source": "template-assets/wheel-anatomy-light.png",
+          "width": 760,
+          "height": 440
+        },
+        "dark": {
+          "source": "template-assets/wheel-anatomy-dark.png",
+          "width": 760,
+          "height": 440
+        }
+      },
+      "provenance": "template-assets/wheel-anatomy.receipt.json",
+      "brief": "Capture the actual ownership example with its wheel, center-band explanation and accepted-value status visible in both themes."
+    }
+  ],
+  "props": [
+    {
+      "name": "items",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Values must be unique stable keys. Labels can be text or React nodes; disabled items stay visible but cannot be selected."
+        }
+      ]
+    },
+    {
+      "name": "variant",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Explicit presentation choice; it does not change automatically with the platform."
+        }
+      ]
+    },
+    {
+      "name": "value",
+      "note": [
+        {
+          "kind": "text",
+          "text": "The accepted controlled key. The application decides whether to accept a request."
+        }
+      ]
+    },
+    {
+      "name": "defaultValue",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Seeds uncontrolled state once; later changes do not reset the selection."
+        }
+      ]
+    },
+    {
+      "name": "onChange",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Receives the next enabled item’s string value, not a native change event. Same-value requests are suppressed."
+        }
+      ]
+    },
+    {
+      "name": "disabled",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Also cancels any unfinished wheel scroll request; re-enabling does not replay it."
+        }
+      ]
+    },
+    {
+      "name": "aria-label",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Name the trigger/listbox/group when a visible heading is not connected."
+        }
+      ]
+    },
+    {
+      "name": "aria-labelledby",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Reference the visible text that describes the selection’s purpose."
+        }
+      ]
+    },
+    {
+      "name": "labelProps",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Applies to string and number labels, not caller-created React elements."
+        }
+      ]
+    },
+    {
+      "name": "open",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Controls menu presentation only."
+        }
+      ]
+    },
+    {
+      "name": "defaultOpen",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Initial menu presentation only; disabled suppresses opening."
+        }
+      ]
+    },
+    {
+      "name": "onOpenChange",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Notifies menu open/close requests without overriding a controlled open prop."
+        }
+      ]
+    },
+    {
+      "name": "placement",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Menu trigger-corner preference; collision handling may adjust the final panel position."
+        }
+      ]
+    },
+    {
+      "name": "className",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Scoped token customization on the outer root."
+        }
+      ]
+    },
+    {
+      "name": "ref",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Receives the outer HTMLDivElement. The wheel listbox and menu trigger are internal elements."
+        }
+      ]
+    }
+  ],
+  "tokens": [],
+  "related": [
+    {
+      "title": "DatePicker",
+      "href": "/docs/building-blocks/components/date-picker",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for choosing a calendar date"
+        }
+      ]
+    },
+    {
+      "title": "SegmentedControl",
+      "href": "/docs/building-blocks/components/segmented-control",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for a dedicated segmented selection surface"
+        }
+      ]
+    },
+    {
+      "sourceId": "apple-hig-pickers",
+      "relationship": "direct",
+      "rationale": "Ordered choices and keeping selection near its context guide the presentation decision.",
+      "adaptation": "The web control uses explicit menu/wheel/segmented/radioGroup variants and caller-owned labels; native date/time entry and automatic platform styles are not promised.",
+      "headings": [
+        "Discussion",
+        "Best practices"
+      ]
+    },
+    {
+      "sourceId": "picker-hig-segmented",
+      "relationship": "related",
+      "rationale": "Related choices, visible grouping and short consistent content inform the segmented presentation.",
+      "adaptation": "Picker segmented is single-select with native radio semantics; native multi-select and momentary action modes are not supported.",
+      "headings": [
+        "Best practices",
+        "Content"
+      ]
+    },
+    {
+      "sourceId": "picker-swiftui-picker",
+      "relationship": "direct",
+      "rationale": "The selection binding and named set of mutually exclusive values supply the conceptual analogue.",
+      "adaptation": "React uses stable string item keys and value/onChange or defaultValue; SwiftUI generic tags and native modifiers are not web props.",
+      "headings": [
+        "Overview"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ],
+  "figureBriefs": []
+}

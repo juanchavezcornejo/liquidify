@@ -252,7 +252,7 @@
     "./documentation/navigation-stack.json": "./dist/documentation/navigation-stack.json",
     "./documentation/page-control.json": "./dist/documentation/page-control.json",
     "./documentation/panel.json": "./dist/documentation/panel.json",
-    "./documentation/picker.json": "./dist/documentation/picker.json",
+    "./documentation/picker.json": "./dist/documentation/templates/picker.json",
     "./documentation/popover.json": "./dist/documentation/popover.json",
     "./documentation/progress-indicator.json": "./dist/documentation/progress-indicator.json",
     "./documentation/section.json": "./dist/documentation/section.json",

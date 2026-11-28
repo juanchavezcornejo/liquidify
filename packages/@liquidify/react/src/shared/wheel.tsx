@@ -23,7 +23,17 @@
  * wheel baselines do not move.
  */
 
-import { type KeyboardEvent, type ReactElement, type ReactNode, useCallback, useEffect, useId, useRef } from "react"
+import {
+  type KeyboardEvent,
+  type ReactElement,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react"
 import { edgeIndex, indexOf, type NavItem, resolveFocusIndex, stepIndex } from "./list-navigation"
 import { type LabelProps, TextLabel } from "./text-label"
 
@@ -102,6 +112,13 @@ function WheelColumn({
   const settleTimer = useRef(0)
   const guardTimer = useRef(0)
   const seeded = useRef(false)
+  const [settled, setSettled] = useState(0)
+  // A delayed scroll request belongs to the committed options/selection, not
+  // the render that happened to schedule its timer. Labels and callbacks may
+  // change without cancelling a gesture; selection/availability changes do.
+  const latest = useRef({ items, selectedValue, onSelect, disabled })
+  const optionIdentity = JSON.stringify(items.map((item) => [item.value, Boolean(item.disabled)]))
+  const previousIdentity = useRef(optionIdentity)
 
   // Live drum geometry, read from the DOM so the scroll math is correct no
   // matter how the spacers / margins lay out. `firstTop` is the first option's
@@ -118,19 +135,16 @@ function WheelColumn({
   }, [])
 
   // Nearest selectable index to `from` — a scroll may settle on a disabled row.
-  const nearestEnabled = useCallback(
-    (from: number): number => {
-      if (items[from] !== undefined && items[from]?.disabled !== true) return from
-      for (let d = 1; d < items.length; d++) {
-        const lo = items[from - d]
-        if (lo !== undefined && lo.disabled !== true) return from - d
-        const hi = items[from + d]
-        if (hi !== undefined && hi.disabled !== true) return from + d
-      }
-      return -1
-    },
-    [items],
-  )
+  const nearestEnabled = (options: readonly WheelItem[], from: number): number => {
+    if (options[from] !== undefined && options[from]?.disabled !== true) return from
+    for (let d = 1; d < options.length; d++) {
+      const lo = options[from - d]
+      if (lo !== undefined && lo.disabled !== true) return from - d
+      const hi = options[from + d]
+      if (hi !== undefined && hi.disabled !== true) return from + d
+    }
+    return -1
+  }
 
   // Scroll the drum so option `index` seats under the centre band. First pass
   // after mount jumps (auto); later passes glide (smooth), honouring
@@ -163,14 +177,29 @@ function WheelColumn({
     [geometry],
   )
 
-  // Keep the centred row in sync with the selected value (keyboard, click, a
-  // settled scroll, or a controlled value change). First pass jumps; later
-  // passes glide.
+  useLayoutEffect(() => {
+    const previous = latest.current
+    const interrupted = previous.disabled !== disabled || previousIdentity.current !== optionIdentity
+    latest.current = { items, selectedValue, onSelect, disabled }
+    previousIdentity.current = optionIdentity
+    if (interrupted || previous.selectedValue !== selectedValue) {
+      window.clearTimeout(settleTimer.current)
+    }
+    if (interrupted) {
+      // Stop an in-flight gesture immediately; re-enabling cannot revive it.
+      if (selectedIndex >= 0) centerTo(selectedIndex, false)
+    }
+  })
+
+  // Reconcile after every settled request, even if the controlled owner keeps
+  // the same value and therefore does not rerender. A synchronous acceptance
+  // is processed in the same React batch; delayed acceptance follows its prop.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: settled is the request-completion signal; rejected values need reconciliation without a prop change.
   useEffect(() => {
     // No selection (value removed from items) → do not scroll to a -1 row.
     if (selectedIndex >= 0) centerTo(selectedIndex, seeded.current)
     seeded.current = true
-  }, [selectedIndex, centerTo])
+  }, [selectedIndex, centerTo, settled])
 
   useEffect(
     () => () => {
@@ -185,16 +214,19 @@ function WheelColumn({
   // is in flight.
   const handleScroll = (): void => {
     if (disabled || programmatic.current) return
-    const g = geometry()
-    if (g === null) return
     window.clearTimeout(settleTimer.current)
     settleTimer.current = window.setTimeout(() => {
+      const current = latest.current
+      const g = geometry()
+      if (current.disabled || g === null) return
       const viewportCenter = g.el.scrollTop + g.viewport / 2
       const raw = Math.round((viewportCenter - g.firstTop - g.optH / 2) / g.optH)
-      const clamped = Math.max(0, Math.min(items.length - 1, raw))
-      const next = nearestEnabled(clamped)
-      const nextItem = items[next]
-      if (nextItem !== undefined && !nextItem.disabled && next !== selectedIndex) onSelect(nextItem.value)
+      const clamped = Math.max(0, Math.min(current.items.length - 1, raw))
+      const next = nearestEnabled(current.items, clamped)
+      const nextItem = current.items[next]
+      if (nextItem !== undefined && !nextItem.disabled && nextItem.value !== current.selectedValue)
+        current.onSelect(nextItem.value)
+      setSettled((previous) => previous + 1)
     }, WHEEL_SETTLE_MS)
   }
 
@@ -336,7 +368,10 @@ export function Wheel({
         const edge = cols.length === 1 ? "both" : i === 0 ? "start" : i === cols.length - 1 ? "end" : ""
         return (
           <WheelColumn
-            key={c.ariaLabel ?? c.ariaLabelledby ?? i}
+            // Columns occupy fixed structural slots (Picker: one; DatePicker:
+            // month/year). Translating a name must not replace a focused drum.
+            // biome-ignore lint/suspicious/noArrayIndexKey: private columns are fixed structural slots, not a reorderable item collection.
+            key={i}
             {...c}
             labelProps={labelProps}
             disabled={disabled}

@@ -58,14 +58,17 @@ ARIA role of its own for the `menu` style — the ARIA root depends on the activ
   value in `--lq-color-accent` (system blue by default) with a trailing
   up/down chevron icon (`aria-hidden`).
 
-- **`wheel`** — root is `<div role="listbox" aria-label="…">` wrapping a
-  custom scroll-snap drum. The drum is a scrollable column of option rows that
-  snaps by row height; the center row is the selected value and sits on a
-  horizontal solid-fill selection band (`.lq-picker-wheel-band`, quaternary
-  label fill — see §Colour) spanning the full width. Neighbor rows fade with distance via
-  CSS opacity off scroll position. The accessible surface provides a fallback
-  (roving-`aria-selected` listbox) for AT; the visual drum is `aria-hidden` on
-  its individual fading rows, leaving only the selected item announced.
+- **`wheel`** — the public ref points to a presentational outer `<div>` hosting
+  the selection band. Its inner scroll drum is the named `<div role="listbox">`.
+  Option rows remain exposed as `role="option"` with `aria-selected`; the
+  listbox's `aria-activedescendant` identifies the enabled keyboard target.
+  Decorative spacers and the center band are `aria-hidden`, not the option rows.
+  The band shows the accepted selected value. After a scroll request, the drum
+  recenters on that value even when a controlled owner keeps its previous value.
+  A later accepted value retargets the drum normally. Disabling the control,
+  changing selection externally, or changing option keys/order/availability
+  cancels a pending scroll-settle request. Re-enabling does not replay it.
+  Translating names or labels updates the existing drum without replacing focus.
 
 - **`segmented`** — root is `<div role="radiogroup" aria-label="…">`. Each
   segment is a visually-hidden native **`<input type="radio">`** behind its
