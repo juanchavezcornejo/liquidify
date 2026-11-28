@@ -205,7 +205,7 @@ export function createMorphController(
         observed.add(node)
       }
     for (const item of items.values()) {
-      if (targets.has(item.id) || !item.node.contains(document.activeElement)) continue
+      if (item.restoreFocus === false || targets.has(item.id) || !item.node.contains(document.activeElement)) continue
       const source = item.sourceId ? targets.get(item.sourceId)?.item : undefined
       const destination =
         item.returnFocusRef?.current ??

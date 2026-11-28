@@ -144,6 +144,73 @@
       }
     },
     {
+      "id": "apple-hig-disclosure-controls",
+      "kind": "apple-hig",
+      "title": "Disclosure controls",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/disclosure-controls",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/disclosure-controls.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-28T04:21:31.308Z",
+      "headings": [
+        "Disclosure controls",
+        "Discussion",
+        "Best practices",
+        "Disclosure triangles",
+        "Disclosure buttons",
+        "Platform considerations",
+        "iOS, iPadOS, visionOS",
+        "Resources",
+        "Related",
+        "Developer documentation",
+        "Videos"
+      ],
+      "sha256": "909666a23bcd05f68a3384f782f6fb8c6d1fa740ba87cbcb2714db60bd1ba879",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-28T04:23:03.178Z",
+        "sha256": "909666a23bcd05f68a3384f782f6fb8c6d1fa740ba87cbcb2714db60bd1ba879",
+        "headings": [
+          "Best practices",
+          "Disclosure buttons"
+        ]
+      }
+    },
+    {
+      "id": "apple-hig-materials",
+      "kind": "apple-hig",
+      "title": "Materials",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/materials",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/materials.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-28T04:21:33.495Z",
+      "headings": [
+        "Materials",
+        "Discussion",
+        "Liquid Glass",
+        "Standard materials",
+        "Platform considerations",
+        "iOS, iPadOS",
+        "macOS",
+        "tvOS",
+        "visionOS",
+        "watchOS",
+        "Resources",
+        "Related",
+        "Developer documentation",
+        "Videos",
+        "Change log"
+      ],
+      "sha256": "9af86a1221fe73906516edfc28d51d7290b39c03bd9275b9acac4783c0c8eb55",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-28T04:23:03.589Z",
+        "sha256": "9af86a1221fe73906516edfc28d51d7290b39c03bd9275b9acac4783c0c8eb55",
+        "headings": [
+          "Liquid Glass"
+        ]
+      }
+    },
+    {
       "id": "apple-hig-modality",
       "kind": "apple-hig",
       "title": "Modality",
@@ -385,6 +452,32 @@
       }
     },
     {
+      "id": "apple-swiftui-glass-effect-container",
+      "kind": "apple-swiftui",
+      "title": "GlassEffectContainer",
+      "url": "https://developer.apple.com/documentation/swiftui/glasseffectcontainer",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/glasseffectcontainer.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-28T04:21:35.096Z",
+      "headings": [
+        "GlassEffectContainer",
+        "Overview",
+        "Topics",
+        "Initializers",
+        "Relationships",
+        "Conforms To"
+      ],
+      "sha256": "ae2cb242f5b28311d22ab59edebed59abef7ef9cbbbe3ec5d22583d4cabf7617",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-28T04:23:03.990Z",
+        "sha256": "ae2cb242f5b28311d22ab59edebed59abef7ef9cbbbe3ec5d22583d4cabf7617",
+        "headings": [
+          "Overview"
+        ]
+      }
+    },
+    {
       "id": "apple-swiftui-modal-presentations",
       "kind": "apple-swiftui",
       "title": "Modal presentations",
@@ -400,7 +493,7 @@
         "Configuring a dialog",
         "Showing a sheet, cover, or popover",
         "Adapting a presentation size",
-        "Configuring a sheet\u2019s height and placement",
+        "Configuring a sheet’s height and placement",
         "Styling a sheet and its background",
         "Presenting an alert",
         "Getting confirmation for an action",
