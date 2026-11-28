@@ -1,14 +1,23 @@
 "use client"
 
 import { GlassPrimitive } from "@liquidify/glass"
-import { type PointerEvent, type ReactElement, useCallback, useEffect, useId, useRef, useState } from "react"
+import {
+  type PointerEvent,
+  type ReactElement,
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react"
 import type { SizedControlProps } from "../../liquid-component-props"
 /**
  * PageControl — the bare page-indicator dot row of `\@liquidify/react` (LQ-715).
  *
  * The web analogue of the index overlay SwiftUI synthesises for
  * `TabView { … }.tabViewStyle(.page)` (backed by `UIPageControl`): a horizontal
- * row of neutral dots — one per page, the current one enlarged + brightened —
+ * window of up to seven neutral dots, the current one enlarged + brightened,
  * that reports and drives the active page index. It renders no paged content of
  * its own; the caller owns the pages and any `aria-controls` wiring to them.
  *
@@ -46,6 +55,7 @@ import type { SizedControlProps } from "../../liquid-component-props"
  * <PageControl count={4} aria-label="Onboarding" value={page} onChange={setPage} />
  * ```
  */
+import { resolveDirection } from "../../shared/direction"
 import { coerceFinite } from "../../shared/finite"
 import { useForwardedRef } from "../../shared/merge-refs"
 import { useControllableState } from "../../shared/use-controllable-state"
@@ -71,6 +81,7 @@ export type PageControlSize = Extract<Size, "regular" | "large">
  * ordinary click would flash an `"interacting"` backing plate for a frame.
  */
 const SCRUB_SLOP_PX = 3
+const MAX_VISIBLE_PAGES = 7
 
 /**
  * Props for the {@link PageControl} component.
@@ -103,6 +114,13 @@ export interface PageControlProps extends SizedControlProps<HTMLDivElement> {
 
   /** Fires with the next 0-based index whenever the page changes. */
   readonly onChange?: (index: number) => void
+
+  /**
+   * Accessible name for a page, receiving its original zero-based index and
+   * total page count (including pages outside the visible window).
+   * Omit to use the English "Page N of M" default. The formatter must be pure.
+   */
+  readonly getPageLabel?: (index: number, count: number) => string
 
   /** Whether the dot row renders. @defaultValue `"automatic"` */
   readonly indexDisplay?: "always" | "automatic" | "never"
@@ -174,6 +192,7 @@ export const PageControl = ({
   value,
   defaultValue,
   onChange,
+  getPageLabel,
   indexDisplay = "automatic",
   backgroundDisplay = "automatic",
   hidesForSinglePage = true,
@@ -236,7 +255,41 @@ export const PageControl = ({
   }
 
   const [rootRef, setRootRef] = useForwardedRef<HTMLDivElement>(forwardedRef)
-  const dotRefs = useRef<(HTMLButtonElement | null)[]>([])
+  const dotRefs = useRef(new Map<number, HTMLButtonElement>())
+  const metricsRef = useRef<HTMLSpanElement>(null)
+  const focusWithinRef = useRef(false)
+  const pointerClickRef = useRef(false)
+  const [capacity, setCapacity] = useState(MAX_VISIBLE_PAGES)
+  const visibleCount = Math.min(count, capacity)
+  const windowStart = Math.max(0, Math.min(resolvedIndex - Math.floor(visibleCount / 2), count - visibleCount))
+  const windowEnd = windowStart + visibleCount
+  const rowVisible =
+    indexDisplay === "never" ? false : indexDisplay === "always" ? true : count > 1 || !hidesForSinglePage
+
+  // The root reserves the natural width of up to seven slots (capped by its
+  // container), even when fewer fit. Measuring it therefore does not form a
+  // shrink/expand feedback loop when the rendered window changes. The hidden
+  // ruler resolves arbitrary CSS token overrides to pixels without parsing rem
+  // values or assuming the user's root font size.
+  useLayoutEffect(() => {
+    const root = rootRef.current
+    if (!root || !rowVisible) return
+    const measure = (): void => {
+      const metrics = metricsRef.current?.getBoundingClientRect()
+      if (!metrics || metrics.width <= 0 || root.clientWidth <= 0) return
+      const style = getComputedStyle(root)
+      const gap = Number.parseFloat(style.columnGap) || 0
+      const available = root.clientWidth - Number.parseFloat(style.paddingLeft) - Number.parseFloat(style.paddingRight)
+      const fitting = Math.floor((available + gap - (metrics.height - metrics.width)) / (metrics.width + gap))
+      setCapacity(Math.max(1, Math.min(MAX_VISIBLE_PAGES, fitting)))
+    }
+    measure()
+    if (typeof ResizeObserver !== "function") return
+    const observer = new ResizeObserver(measure)
+    observer.observe(root)
+    if (metricsRef.current) observer.observe(metricsRef.current)
+    return () => observer.disconnect()
+  }, [rowVisible, rootRef])
 
   // Live-SCRUB flag: true once a held pointer has travelled past the slop
   // threshold, false again on release/cancel. Drives the `data-interacting`
@@ -269,9 +322,8 @@ export const PageControl = ({
   const indexAt = (clientX: number): number => {
     let nearest = resolvedIndex
     let nearestDistance = Number.POSITIVE_INFINITY
-    for (let i = 0; i < count; i++) {
-      const rect = dotRefs.current[i]?.getBoundingClientRect()
-      if (rect === undefined) continue
+    for (const [i, dot] of dotRefs.current) {
+      const rect = dot.getBoundingClientRect()
       const distance = Math.abs((rect.left + rect.right) / 2 - clientX)
       if (distance < nearestDistance) {
         nearestDistance = distance
@@ -315,11 +367,16 @@ export const PageControl = ({
   // control, follow it to the newly-active dot (APG Tabs roving focus). Guarded
   // by an in-control focus check so mount and parent-driven changes never steal
   // focus into the group.
-  useEffect(() => {
-    if (rootRef.current?.contains(document.activeElement)) {
-      dotRefs.current[resolvedIndex]?.focus()
+  useLayoutEffect(() => {
+    if (!rowVisible || disabled) {
+      focusWithinRef.current = false
+      return
     }
-  }, [resolvedIndex, rootRef])
+    const focused = document.activeElement
+    if (rootRef.current?.contains(focused) || (focusWithinRef.current && focused === document.body)) {
+      dotRefs.current.get(resolvedIndex)?.focus({ preventScroll: true })
+    }
+  }, [resolvedIndex, rowVisible, disabled, rootRef])
 
   // Toggling `disabled` true while a dot is focused blurs the control so focus
   // leaves alongside the dots' removal from the tab order (spec open question 6).
@@ -336,9 +393,6 @@ export const PageControl = ({
   // Row visibility (indexDisplay): `never` hides always; `always` shows always;
   // `automatic` shows for >1 page (and, via hidesForSinglePage, for a lone page
   // only when the caller opts out of the single-page hide).
-  const rowVisible =
-    indexDisplay === "never" ? false : indexDisplay === "always" ? true : count > 1 || !hidesForSinglePage
-
   // Backing plate (backgroundDisplay): `always` is persistent; `interacting`
   // mounts the plate only for the duration of a live pointer gesture (the
   // SwiftUI `.interactive` reveal); `automatic`/`never` never mount it.
@@ -346,20 +400,28 @@ export const PageControl = ({
 
   const dots: ReactElement[] = []
   if (rowVisible) {
-    for (let i = 0; i < count; i++) {
+    for (let i = windowStart; i < windowEnd; i++) {
       const active = i === resolvedIndex
       dots.push(
         <button
           key={i}
           ref={(node) => {
-            dotRefs.current[i] = node
+            if (node) dotRefs.current.set(i, node)
+            else dotRefs.current.delete(i)
           }}
           type="button"
           role="tab"
           id={`${baseId}-tab-${i}`}
           aria-selected={active}
-          aria-label={`Page ${i + 1} of ${count}`}
+          aria-label={getPageLabel ? getPageLabel(i, count) : `Page ${i + 1} of ${count}`}
           data-state={active ? "active" : "inactive"}
+          data-edge={
+            !active && i === windowStart && windowStart > 0
+              ? "start"
+              : !active && i === windowEnd - 1 && windowEnd < count
+                ? "end"
+                : undefined
+          }
           tabIndex={!disabled && active ? 0 : -1}
           className="lq-page-control-dot"
           onClick={() => commit(i)}
@@ -368,11 +430,11 @@ export const PageControl = ({
             switch (e.key) {
               case "ArrowRight":
                 e.preventDefault()
-                commit((i + 1) % count)
+                commit((i + (resolveDirection(rootRef.current) === "rtl" ? -1 : 1) + count) % count)
                 break
               case "ArrowLeft":
                 e.preventDefault()
-                commit((i - 1 + count) % count)
+                commit((i + (resolveDirection(rootRef.current) === "rtl" ? 1 : -1) + count) % count)
                 break
               case "Home":
                 e.preventDefault()
@@ -389,7 +451,9 @@ export const PageControl = ({
                 break
             }
           }}
-        />,
+        >
+          <span className="lq-page-control-indicator" role="presentation" />
+        </button>,
       )
     }
   }
@@ -404,15 +468,34 @@ export const PageControl = ({
       aria-disabled={disabled || undefined}
       data-disabled={disabled || undefined}
       data-size={size}
+      data-page-slots={Math.min(count, MAX_VISIBLE_PAGES)}
+      data-row-visible={rowVisible || undefined}
       data-index-display={indexDisplay}
       data-background-display={backgroundDisplay}
       data-interacting={interacting || undefined}
       className={["lq-page-control", className].filter(Boolean).join(" ")}
+      onFocusCapture={() => {
+        focusWithinRef.current = true
+      }}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) focusWithinRef.current = false
+      }}
+      onClickCapture={(event) => {
+        const pointerHandled = pointerClickRef.current
+        pointerClickRef.current = false
+        // Native pointer clicks follow a press already handled by the scrub
+        // machine. Keyboard/AT/programmatic clicks (detail=0) remain available.
+        if (pointerHandled && event.detail > 0) {
+          event.preventDefault()
+          event.stopPropagation()
+        }
+      }}
       onPointerDown={(e: PointerEvent<HTMLDivElement>) => {
         // Shape-W: disabled hard-suppresses every pointer handler.
         if (disabled) return
         if (!allowsContinuousInteraction || e.button > 0 || e.isPrimary === false || pressOriginRef.current !== null)
           return
+        pointerClickRef.current = true
         // Capture so the scrub keeps tracking once the pointer leaves the row.
         try {
           e.currentTarget.setPointerCapture?.(e.pointerId)
@@ -438,6 +521,7 @@ export const PageControl = ({
       onPointerCancel={endGesture}
       onLostPointerCapture={endGesture}
     >
+      <span ref={metricsRef} className="lq-page-control-metrics" role="presentation" />
       {plateVisible ? (
         <GlassPrimitive
           key="plate"
