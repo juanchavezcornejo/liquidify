@@ -1,11 +1,13 @@
 "use client"
-import type { ComponentPropsWithRef } from "react"
+import type { ComponentPropsWithRef, ReactNode } from "react"
 import type { ComposedProps } from "../../liquid-component-props"
 import { nativeAttributes } from "../../shared/native-attributes"
 import { Text, type TextResponsiveStyle } from "../text/text"
 export interface HeadingProps
   extends ComposedProps<HTMLHeadingElement>,
-    Omit<ComponentPropsWithRef<"h1">, "style" | "className" | "ref" | "dangerouslySetInnerHTML"> {
+    Omit<ComponentPropsWithRef<"h1">, "style" | "className" | "ref" | "children" | "dangerouslySetInnerHTML"> {
+  /** Native heading content. children role: content. @defaultValue `undefined` */
+  readonly children?: ReactNode
   /** Semantic heading level. @defaultValue `"h2"` */
   readonly as?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6"
   /** Visual recipe, independent of heading level. @defaultValue inferred from `as` */
