@@ -463,6 +463,9 @@
  */
 .lq-toggle[data-variant="checkbox"] {
   width: auto;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  flex-shrink: 1;
   height: auto;
   padding: 0;
   border-radius: var(--lq-radius-6);
@@ -559,10 +562,19 @@
  */
 .lq-toggle[data-variant="checkbox"] .lq-toggle-checkbox-label {
   display: inline-flex;
+  flex: 1 1 auto;
+  min-inline-size: 0;
   align-items: center;
   gap: var(--lq-space-4);
+  text-align: start;
+  overflow-wrap: anywhere;
   font-size: var(--lq-font-size-body);
   color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+}
+
+:where(.lq-toggle-checkbox-label) > .lq-text {
+  min-inline-size: 0;
+  max-inline-size: 100%;
 }
 
 /*
