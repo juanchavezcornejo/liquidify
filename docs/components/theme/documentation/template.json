@@ -1,0 +1,349 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 3,
+  "slug": "theme",
+  "status": "draft",
+  "header": {
+    "description": "Scope a color scheme to a subtree while keeping its content and state in place.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "Follow the system appearance for ordinary interfaces, or choose a light or dark scope for a specific preview or presentation."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Theme sets the appearance of its descendants. Start with the system scheme when content should respond to the person’s appearance preference. The selector below demonstrates the available choices; an application does not need a separate appearance setting to follow the system."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "dynamic"
+        }
+      ]
+    },
+    {
+      "id": "appearance",
+      "title": "Choose an appearance",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "code",
+              "text": "<Theme/>"
+            },
+            {
+              "kind": "text",
+              "text": " defaults to "
+            },
+            {
+              "kind": "fact",
+              "reference": {
+                "kind": "prop",
+                "name": "type",
+                "field": "default"
+              }
+            },
+            {
+              "kind": "text",
+              "text": ". This is different from omitting the provider entirely: without Theme, descendants inherit the document’s color scheme. The distributed stylesheet enables both light and dark, so the system preference applies unless the application overrides the document scheme."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "With type=\"system\", CSS resolves the effective appearance and responds when the system preference changes. useThemeContext() returns the nearest declared value, so it continues to return type: \"system\" rather than reporting the resolved light or dark appearance. Outside every provider, the hook returns null."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Changing type on the same mounted scope preserves the identity and state of its children. Keep keys stable when a draft should survive an appearance change. Intentionally unmounting the scope also unmounts its children; an uncontrolled draft then starts fresh on remount. Store a draft in the application when it must outlive that subtree."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nested-scopes",
+      "title": "Nest independent scopes",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use an inner Theme to override only its descendants. Ancestors and sibling scopes keep their own appearance. Theme uses a display: contents div: it adds a DOM wrapper but no layout box, background, padding or surface."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Supply a background that adapts with the foreground. These examples use the system Canvas color so each panel receives a background for its own scheme. Choose valid HTML placement for the wrapper; display: contents does not turn its div into an inline or table element."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "nested"
+        }
+      ]
+    },
+    {
+      "id": "portals",
+      "title": "Carry appearance into a portal",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "A React portal keeps access to the owner’s Theme context, but its DOM moves outside that scope. CSS inheritance does not cross that move. Place a Theme at a custom portal destination, using the nearest declared scheme; this preserves system behavior as well as explicit light or dark choices."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "portals"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "This example is a nonmodal notice. Theme does not supply dialog roles, dismissal, focus containment or focus restoration. Use the library’s Dialog for a modal presentation; its overlay bridges the declared scheme to the portalled root. Token overrides and CSS direction are separate inherited values: bridge those as well when a custom portal needs them."
+            }
+          ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "SwiftUI comparison",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "A subtree Theme is related to setting SwiftUI’s colorScheme environment value for a view and its children. It does not propagate a preferred appearance upward to an enclosing window or presentation. Its context reports the declared web configuration, while CSS determines the actual appearance."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "list",
+          "items": [
+            [
+              {
+                "kind": "text",
+                "text": "Respect the system appearance when the application has no specific reason to choose an explicit scheme."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Test text, controls, focus indicators and custom backgrounds in both appearances, including increased contrast and supported forced colors. A scheme provider alone does not guarantee sufficient contrast."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Keep labels and native control semantics on the children. Theme does not create an interactive role or keyboard operation."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Check reduced transparency, zoom, text enlargement and screen readers on the actual supported platforms. Automated checks and screenshots do not establish spoken output."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "IncreaseContrast is a separate provider from @liquidify/glass. It changes the application’s contrast configuration; choosing a dark scheme is not an increased-contrast mode."
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ]
+    },
+    {
+      "id": "customization-and-tokens",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Theme selects a scheme; it is not a general style or native-attribute passthrough. To change design tokens for the content, wrap the scheme scope in LiquidTokenProvider from @liquidify/glass. Provide suitable values for both appearances and verify their contrast on the chosen background."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "tokens"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Theme has no component-specific token props. The token provider supplies shared engine values to its descendants; each control can consume additional tokens of its own."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "dynamic",
+      "title": "Change appearance while editing",
+      "description": "Switch between system, light and dark without remounting the draft.",
+      "source": "template-examples/dynamic.tsx"
+    },
+    {
+      "id": "nested",
+      "title": "Keep a nested preview dark",
+      "description": "Compare independent scopes and an inner override.",
+      "source": "template-examples/nested.tsx"
+    },
+    {
+      "id": "tokens",
+      "title": "Customize both label palettes",
+      "description": "Apply token overrides before the light and dark scopes.",
+      "source": "template-examples/tokens.tsx"
+    },
+    {
+      "id": "portals",
+      "title": "Scope a portalled notice",
+      "description": "Apply the declared scheme where the custom portal enters the DOM.",
+      "source": "template-examples/portals.tsx"
+    }
+  ],
+  "figures": [],
+  "props": [
+    {
+      "name": "children"
+    },
+    {
+      "name": "type",
+      "note": [
+        {
+          "kind": "text",
+          "text": "An explicit provider defaults to light; use system to follow the system preference."
+        }
+      ]
+    }
+  ],
+  "tokens": [],
+  "related": [
+    {
+      "title": "Themes",
+      "href": "/docs/building-blocks/foundations/themes",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for application-wide appearance decisions"
+        }
+      ]
+    },
+    {
+      "title": "Dialog",
+      "href": "/docs/building-blocks/components/dialog",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for a modal presentation with managed focus"
+        }
+      ]
+    },
+    {
+      "sourceId": "apple-hig-dark-mode",
+      "relationship": "related",
+      "rationale": "Supports following system appearance and checking adaptive semantic colors in both appearances.",
+      "adaptation": "Use CSS color-scheme and light-dark token pairs; Theme does not supply a background, global setting or contrast certification.",
+      "headings": [
+        "Best practices",
+        "Dark Mode colors"
+      ]
+    },
+    {
+      "sourceId": "apple-swiftui-color-scheme",
+      "relationship": "related",
+      "rationale": "Explains the view-subtree color-scheme environment concept.",
+      "adaptation": "Theme is a descendant CSS/React scope, not an upward presentation preference; the hook reports the declared system value rather than the effective OS appearance.",
+      "headings": [
+        "Discussion"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    }
+  ]
+}

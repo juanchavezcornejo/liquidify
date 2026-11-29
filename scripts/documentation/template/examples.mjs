@@ -43,6 +43,7 @@ export async function compileTemplateExamples(ctx, component, page) {
       ...exportedTypes,
       react: ["packages/@liquidify/react/node_modules/@types/react/index.d.ts"],
       "react/*": ["packages/@liquidify/react/node_modules/@types/react/*"],
+      "react-dom": ["packages/@liquidify/react/node_modules/@types/react-dom/index.d.ts"],
       "react-dom/*": ["packages/@liquidify/react/node_modules/@types/react-dom/*"],
     },
   }

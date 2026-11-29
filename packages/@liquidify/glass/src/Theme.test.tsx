@@ -1,6 +1,6 @@
-import { render, renderHook } from "@testing-library/react"
-import { createElement, type ReactNode } from "react"
-import { describe, expect, it } from "vitest"
+import { act, fireEvent, render, renderHook } from "@testing-library/react"
+import { createElement, type ReactNode, StrictMode, useEffect, useState } from "react"
+import { describe, expect, it, vi } from "vitest"
 import { Theme, useThemeContext } from "./Theme"
 
 /**
@@ -62,5 +62,100 @@ describe("<Theme> provider", () => {
   it("yields null context outside any provider", () => {
     const { result } = renderHook(() => useThemeContext())
     expect(result.current).toBeNull()
+  })
+
+  it("keeps the declared system context while CSS resolves the appearance", () => {
+    const { result } = renderHook(() => useThemeContext(), {
+      wrapper: ({ children }) => <Theme type="system">{children}</Theme>,
+    })
+    expect(result.current).toEqual({ type: "system" })
+  })
+
+  it("preserves keyed child drafts, selection and focus when scopes update and reorder", () => {
+    function Draft({ id }: { id: string }) {
+      const [value, setValue] = useState(id)
+      return <input aria-label={id} value={value} onChange={(event) => setValue(event.target.value)} />
+    }
+    function Scopes({ reverse, dark }: { reverse: boolean; dark: boolean }) {
+      return (reverse ? ["second", "first"] : ["first", "second"]).map((id) => (
+        <Theme key={id} type={dark ? "dark" : "light"}>
+          <Draft id={id} />
+        </Theme>
+      ))
+    }
+    const view = render(<Scopes reverse={false} dark={false} />)
+    const input = view.getByRole("textbox", { name: "first" }) as HTMLInputElement
+    fireEvent.change(input, { target: { value: "retained draft" } })
+    input.focus()
+    input.setSelectionRange(2, 7)
+    view.rerender(<Scopes reverse dark />)
+    expect(view.getByRole("textbox", { name: "first" })).toBe(input)
+    expect(input).toHaveValue("retained draft")
+    expect(input).toHaveFocus()
+    expect([input.selectionStart, input.selectionEnd]).toEqual([2, 7])
+  })
+
+  it("delivers the current nearest scheme to asynchronously arriving descendants", async () => {
+    let reveal: (() => void) | undefined
+    function Read() {
+      return <output>{useThemeContext()?.type}</output>
+    }
+    function Later() {
+      const [visible, setVisible] = useState(false)
+      useEffect(() => {
+        reveal = () => setVisible(true)
+        return () => {
+          reveal = undefined
+        }
+      }, [])
+      return visible ? <Read /> : null
+    }
+    const view = render(
+      <Theme type="light">
+        <Later />
+      </Theme>,
+    )
+    view.rerender(
+      <Theme type="dark">
+        <Later />
+      </Theme>,
+    )
+    await act(async () => {
+      await Promise.resolve()
+      reveal?.()
+    })
+    expect(view.getByRole("status")).toHaveTextContent("dark")
+  })
+
+  it("balances child effects under development StrictMode and resets only after unmount", () => {
+    const setup = vi.fn(),
+      cleanup = vi.fn()
+    function Child() {
+      useEffect(() => {
+        setup()
+        return cleanup
+      }, [])
+      return <input aria-label="Strict draft" defaultValue="seed" />
+    }
+    const content = (type: "light" | "dark") => (
+      <StrictMode>
+        <Theme type={type}>
+          <Child />
+        </Theme>
+      </StrictMode>
+    )
+    const view = render(content("light"))
+    expect(setup).toHaveBeenCalledTimes(2)
+    expect(cleanup).toHaveBeenCalledTimes(1)
+    const input = view.getByRole("textbox")
+    fireEvent.change(input, { target: { value: "draft" } })
+    view.rerender(content("dark"))
+    expect(view.getByRole("textbox")).toBe(input)
+    expect(input).toHaveValue("draft")
+    expect(setup).toHaveBeenCalledTimes(2)
+    view.unmount()
+    expect(cleanup).toHaveBeenCalledTimes(2)
+    const remount = render(content("dark"))
+    expect(remount.getByRole("textbox")).toHaveValue("seed")
   })
 })

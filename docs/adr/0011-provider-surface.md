@@ -29,7 +29,9 @@ the engine package because the scheme governs the whole engine — every
 `--lq-glass-*` token pair and the engine's default font colour are authored as
 `light-dark(…)` and resolve against the `color-scheme` that `<Theme>` sets. The
 dependency direction is `react → glass → tokens`; `package_boundaries` permits
-it. Consumers import `Theme` from `@liquidify/glass`.
+it. Consumers can import `Theme` from `@liquidify/glass` or use the convenience
+re-export from the root of `@liquidify/react`. Both imports refer to the same
+provider and context; implementation ownership remains in `@liquidify/glass`.
 
 - Providers set **scoped defaults only**; they never render a surface or a background. There is
   **no `<Backdrop src=…>`** — `<Backdrop>` is a performance region, not a background element
@@ -58,6 +60,7 @@ it. Consumers import `Theme` from `@liquidify/glass`.
   video hero without also re-declaring scheme and material.
 - **`<Backdrop src>` as a background renderer.** Invites the engine to inspect and own the
   backdrop — violates D1 (the dev declares volatility; the engine never looks behind the glass).
-- **Export `<Theme>` from `@liquidify/react`.** The scheme governs the engine's
-  own tokens, so the provider belongs in `@liquidify/glass` beside the other two
-  scopes, not in the consumer-facing component package.
+- **Implement `<Theme>` in `@liquidify/react`.** The scheme governs the engine's
+  own tokens, so its implementation belongs in `@liquidify/glass` beside the
+  other scopes. The root `@liquidify/react` convenience re-export does not move
+  that implementation or create a second context.

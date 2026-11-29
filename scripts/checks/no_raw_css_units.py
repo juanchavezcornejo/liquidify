@@ -318,8 +318,21 @@ def _zero_fallback_spans(line: str) -> list[tuple[int, int]]:
     return [(m.start(), m.end()) for m in VAR_ZERO_FALLBACK_RE.finditer(line)]
 
 
+def _theme_engine_line(line: str, fpath: Path | None, expected: str) -> bool:
+    # Theme is an engine primitive: its DOM-free scope needs color-scheme on
+    # first paint. Match only the existing owner and exact sanctioned line;
+    # extra properties, styles or Tailwind calls remain subject to the gate.
+    owner = Path('packages/@liquidify/glass/src/Theme.tsx')
+    return bool(
+        fpath is not None and fpath.parts[-len(owner.parts):] == owner.parts
+        and line.strip() == expected
+    )
+
+
 def _inline_style_is_exempt(line: str, fpath: Path | None = None) -> bool:
     """F-1 — ADR-0003 carve-out for ``style={{ '--lq-*': 'var(--lq-*)' }}``."""
+    if _theme_engine_line(line, fpath, '<div data-lq-theme={type} style={{ display: "contents", colorScheme }}>'):
+        return True
     # StatusBar's normalized finite percentage is runtime geometry. Serialize
     # only this exact expression on its fill span so SSR needs no layout effect.
     if '--lq-sb-fill-w' in line and INLINE_STYLE_RE.search(line):
@@ -476,7 +489,9 @@ class NoRawCssUnits(Checker):
                 fix=hint,
             ))
 
-        if TAILWIND_RE.search(line):
+        if TAILWIND_RE.search(line) and not _theme_engine_line(
+            line, fpath, 'export function Theme({ children, type = "light" }: ThemeProps): ReactElement {'
+        ):
             reports.append(Report(
                 checker=self.name,
                 severity='error',
