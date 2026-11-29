@@ -4,6 +4,7 @@
    the `@liquidify/react/toggle` subpath; carries no unrelated component's
    selectors (enforced by scripts/checks/css_selector_leakage.py). */
 @import "../shared.css";
+@import "./text.css";
 
 /* ======================================================================== */
 /* Toggle (LQ-710) — the glass on/off switch.                               */

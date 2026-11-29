@@ -208,7 +208,7 @@
 /*                                                                          */
 /* Colour follows each control's tint via `--lq-focus-ring-color` (set on    */
 /* the control root — see `.lq-button` / `.lq-toggle` / `.lq-slider`),        */
-/* defaulting to the system accent (Stepper has no tint axis, so it takes    */
+/* defaulting to the scheme-aware system accent (Stepper has no tint axis;    */
 /* the default). The ring is drawn on each control's ROUNDED surface so it    */
 /* hugs the shape: the focusable root for Button / Toggle (which is itself    */
 /* the pill), but the inner `.lq-slider-track` / `.lq-stepper-capsule` for    */
@@ -222,7 +222,8 @@
 .lq-stepper:has(.lq-stepper-segment:focus-visible) .lq-stepper-capsule,
 .lq-disclosure-group-header:focus-visible,
 .lq-sheet-resize:focus-visible {
-  outline: var(--lq-space-2) solid var(--lq-focus-ring-color, var(--lq-color-accent));
+  outline: var(--lq-space-2) solid
+    var(--lq-focus-ring-color, light-dark(var(--lq-color-accent), var(--lq-color-system-blue-default-dark)));
   outline-offset: var(--lq-space-2);
 }
 

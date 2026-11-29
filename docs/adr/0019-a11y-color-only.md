@@ -1,7 +1,8 @@
-# ADR-0019 — Accessibility is colour-only; the glass engine is never demoted
+# ADR-0019 — Increased contrast palette and opaque readability floor
 
 - **Status:** Accepted
 - **Date:** 2026-06-14
+- **Amended:** 2026-11-28 — LQ-903, approved opaque readability fallback
 - **Supersedes (in part):** [ADR-0010] — the `prefers-contrast` /
   `prefers-reduced-transparency` material demotion.
 - **Relates to:** [LQ-534] · [LQ-532] · §04 D6 · [ADR-0011]
@@ -23,8 +24,14 @@ swept into the same block for no principled reason.
 
 ## Decision
 
-**Accessibility is colour-only. The glass engine is never demoted by an a11y
-preference.**
+**Increased contrast remaps colours and supplies an opaque readability fill.
+Material selection, blur, refraction and geometry remain unchanged.**
+
+LQ-903 measured primary and secondary text over light, dark and gradient
+backdrops in Chromium, Firefox and WebKit. Palette remapping alone failed to
+keep text readable on transparent glass (clear/light over black reached
+1.08:1 for primary text). The approved amendment prioritizes readability in
+increased-contrast mode over preserving transparency. Normal mode is unchanged.
 
 1. Every colour token has an increased-contrast (`-ic`) sibling
    (`--lq-color-<name>-ic[-light|-dark]`, [ADR-0010]→[LQ-534]). Achromatic
@@ -33,11 +40,13 @@ preference.**
    chromatics use Apple's accessible variants.
 2. Both the OS preference (`@media (prefers-contrast: more)`, the *auto* path,
    scoped to `:root`) and an app-forced `<IncreaseContrast level="on">` (which
-   stamps `data-glass-contrast="on"`) do **exactly one thing**: remap each base
-   colour token to its `-ic` sibling, in `glass.css`. Descendants resolve the
-   higher-contrast palette through the cascade.
-3. `glass-tint*` is deliberately **not** remapped, so the material is provably
-   untouched. No `backdrop-filter`, `filter`, `blur()`, `url()`, `box-shadow`,
+   stamps `data-glass-contrast="on"`) remap each base colour token to its `-ic` sibling in `glass.css`.
+   Glass surfaces also receive an opaque `background-color` using
+   `light-dark(var(--lq-color-bg-primary), var(--lq-color-fg-primary))`.
+   The existing achromatic token pair follows the nearest Theme. Descendants
+   resolve the higher-contrast palette through the cascade.
+3. `glass-tint*` is deliberately **not** remapped, the material settings remain unchanged. The opaque fill is a
+   readability exception to the original transparency-preservation rule. No `backdrop-filter`, `filter`, `blur()`, `url()`, `box-shadow`,
    or `transform` may appear in a `[data-glass-contrast]` or `prefers-contrast`
    rule — guarded by the `contrast_color_only` checker.
 4. `prefers-reduced-transparency: reduce` is **unhandled** — it is a
@@ -52,7 +61,12 @@ ADR-0010 are unchanged — those are mandatory OS/engine-support modes, not the
 
 ## Consequences
 
-- High-contrast surfaces keep their exact glass material; only colours shift.
+- High-contrast surfaces retain their material settings but appear opaque.
+- App forcing is local to each stamped surface; an inner `off` or `auto`
+  cancels an ancestor app `on`. OS increased contrast still applies.
+- Forced-colors system backgrounds override the readability fill.
+- Custom colour tokens remain supported; authors must verify contrast when
+  overriding the achromatic pair or foreground colours.
 - The `-ic` remap lives entirely in CSS (`glass.css` + the token layer), so it
   is SSR-safe and needs no re-render (ADR-0009, CSS-first).
 - Deterministic guards: `contrast_color_only` rejects any engine declaration in
@@ -69,4 +83,5 @@ ADR-0010 are unchanged — those are mandatory OS/engine-support modes, not the
 - **Render a DOM wrapper from `<IncreaseContrast>` to stamp the attribute
   higher.** Kept it a zero-DOM context (ADR-0011); the per-surface stamp plus the
   document-level `prefers-contrast` `:root` remap covers both paths.
-- **Bump `glass-tint` for contrast.** That *is* changing the glass; excluded.
+- **Bump `glass-tint` for contrast.** A translucent tint cannot guarantee
+  readable text over arbitrary backdrops. Use the opaque fill instead.

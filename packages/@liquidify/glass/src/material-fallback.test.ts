@@ -6,13 +6,10 @@ import { GLASS_MATERIALS } from "./layers"
 /**
  * Material scale + a11y policy (§06, D6, ADR-0010 → ADR-0019).
  *
- * The scale is `frosted · regular · clear`. Accessibility is **colour-only**
- * (ADR-0019, supersedes the ADR-0010 demotion): neither
- * `prefers-reduced-transparency` nor `prefers-contrast` may change the material
- * tier, blur, or warp — they remap colour tokens to their increased-contrast
- * (-ic) siblings and nothing else. The contract is asserted against the shipped
- * CSS text because the cascade *is* the implementation: jsdom applies no media
- * queries, so the stylesheet source is the deterministic surface.
+ * The scale is `frosted · regular · clear`. Increased contrast remaps
+ * colours and supplies an opaque readability floor (LQ-903). Material,
+ * blur and warp remain unchanged. Source checks complement the browser
+ * regression and measured rendered foreground/background pairs.
  */
 const glassCss = readFileSync(join(import.meta.dirname, "glass.css"), "utf8")
 const materialCss = readFileSync(
@@ -44,7 +41,7 @@ describe("material scale (D6, ADR-0010)", () => {
   })
 })
 
-describe("a11y is colour-only — no engine demotion (ADR-0019)", () => {
+describe("a11y readability floor — no engine demotion (ADR-0019)", () => {
   it("generated material CSS has no reduced-transparency / contrast demotion", () => {
     // The material tier never changes for an a11y preference any more.
     expect(materialCss).not.toContain("prefers-reduced-transparency")
@@ -78,8 +75,14 @@ describe("a11y is colour-only — no engine demotion (ADR-0019)", () => {
       expect(block, `forced-contrast block must not set ${decl}`).not.toContain(decl)
     }
     expect(block).toContain("--lq-color-label-primary-light: var(--lq-color-label-primary-ic-light)")
-    // glass-tint* is never remapped, so the material is provably untouched.
+    // The fill override does not mutate the material tint token.
     expect(block).not.toContain("--lq-color-glass-tint")
+  })
+
+  it("both contrast paths provide an opaque scheme-aware fill", () => {
+    const fill = "background-color: light-dark(var(--lq-color-bg-primary), var(--lq-color-fg-primary))"
+    expect(glassCss).toContain(`.lq-glass[data-glass-contrast="on"] {\n  ${fill}`)
+    expect(glassCss).toContain(`@media (prefers-contrast: more) {\n  .lq-glass {\n    ${fill}`)
   })
 
   it("forced-colors strips the material to the system palette (solid floor)", () => {

@@ -9,20 +9,24 @@
  * only needs the direction (Slider) does not pull the `@floating-ui/dom`
  * dependency into its bundle.
  *
- * Resolution is exactly the one HTML itself applies: the nearest `[dir]`
- * ancestor of the element, else `<html dir>`, else LTR.
+ * Connected elements use the browser's resolved direction, including CSS
+ * inheritance and `dir="auto"`. Detached elements use explicit attributes.
  */
 
 /** The effective writing direction of an element's subtree. */
 export type Direction = "ltr" | "rtl"
 
 /**
- * Resolve the effective document direction for `el` — the nearest `[dir]`
- * ancestor, falling back to `<html dir>`, then `"ltr"`. A `null` element (not
+ * Resolve the effective document direction for `el` from computed style,
+ * falling back to the nearest `[dir]`, then `<html dir>`, then `"ltr"`. A `null` element (not
  * yet mounted / SSR) resolves from `<html dir>` when a document exists, else
  * `"ltr"`.
  */
 export const resolveDirection = (el: Element | null): Direction => {
+  if (el?.isConnected) {
+    const computed = el.ownerDocument.defaultView?.getComputedStyle(el).direction
+    if (computed === "rtl" || computed === "ltr") return computed
+  }
   const dir =
     el?.closest("[dir]")?.getAttribute("dir") ??
     (typeof document !== "undefined" ? document.documentElement.getAttribute("dir") : null)

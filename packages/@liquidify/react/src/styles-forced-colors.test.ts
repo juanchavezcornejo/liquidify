@@ -12,13 +12,21 @@ import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 
 const css = readFileSync(join(import.meta.dirname, "styles.css"), "utf8")
-// Inner rule braces are 2-space indented, so the first line-start `}` is the
-// @media close — non-greedy up to it captures the whole block.
-const block = css.match(/@media\s*\(forced-colors:\s*active\)\s*\{[\s\S]*?\n\}/)?.[0] ?? ""
+// The composed sheet contains multiple forced-colors sections. Check the
+// declaration belonging to each selector, regardless of section order.
+const blocks = [...css.matchAll(/@media\s*\(forced-colors:\s*active\)\s*\{([\s\S]*?)\n\}/g)]
+const rules = blocks.flatMap((block) => [
+  ...(block[1] ?? "").replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]+)\}/g),
+])
+const declarations = (selector: string): string =>
+  rules
+    .filter((rule) => (rule[1] ?? "").split(",").some((part) => part.trim() === selector))
+    .map((rule) => rule[2])
+    .join("\n")
 
 describe("forced-colors focus-ring fallback (A17)", () => {
   it("styles.css declares a forced-colors block", () => {
-    expect(block).not.toBe("")
+    expect(blocks.length).toBeGreaterThan(0)
   })
 
   it("box-shadow-only rings get a system Highlight outline", () => {
@@ -30,9 +38,8 @@ describe("forced-colors focus-ring fallback (A17)", () => {
       ".lq-menu-trigger--menu:focus-visible",
       ".lq-menu-trigger--button:focus-visible",
     ]) {
-      expect(block).toContain(sel)
+      expect(declarations(sel)).toMatch(/outline:\s*[^;]*Highlight/)
     }
-    expect(block).toMatch(/outline:\s*[^;]*Highlight/)
   })
 
   it("outline-based rings remap outline-color to the system Highlight", () => {
@@ -46,8 +53,7 @@ describe("forced-colors focus-ring fallback (A17)", () => {
       ".lq-text-field-shell:focus-within",
       ".lq-picker:focus-visible",
     ]) {
-      expect(block).toContain(sel)
+      expect(declarations(sel)).toMatch(/outline-color:\s*Highlight/)
     }
-    expect(block).toMatch(/outline-color:\s*Highlight/)
   })
 })

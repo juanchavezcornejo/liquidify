@@ -62,9 +62,8 @@ export const COLLISION_PADDING_PX = 8
 /**
  * Resolve a logical side against the effective document direction.
  *
- * Direction is read from the nearest `[dir]` ancestor of `el` (falling back to
- * `<html dir>`, then LTR) — the same resolution HTML itself applies. Physical
- * sides pass through untouched.
+ * Direction follows the browser-resolved style of `el`, with an attribute
+ * fallback for detached elements and SSR. Physical sides pass through untouched.
  */
 export const resolveLogicalSide = (side: LogicalSide, el: Element | null): PhysicalSide => {
   if (side !== "start" && side !== "end") return side

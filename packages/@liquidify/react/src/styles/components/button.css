@@ -34,7 +34,10 @@
   /* Feeds the shared library focus ring (see "LIBRARY FOCUS RING" below): the
      ring colour follows the tint axis via --lq-button-ring, defaulting to the
      system accent on untinted buttons. */
-  --lq-focus-ring-color: var(--lq-button-ring, var(--lq-color-accent));
+  --lq-focus-ring-color: var(
+    --lq-button-ring,
+    light-dark(var(--lq-color-accent), var(--lq-color-system-blue-default-dark))
+  );
   display: inline-flex;
   align-items: center;
   justify-content: center;

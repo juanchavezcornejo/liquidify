@@ -1,7 +1,8 @@
 """contrast_color_only.py — ADR-0019 enforcement (LQ-534).
 
 Accessibility is colour-only: a rule scoped to an increased-contrast signal
-may remap colour tokens and nothing else. It must never touch the glass engine
+may remap colour tokens and set an opaque background-color readability floor
+(LQ-903). It must never touch the glass engine
 (no `backdrop-filter`, `filter`, `box-shadow`, `transform`, `opacity`, `mask`,
 `clip-path`, or any `--lq-glass-*` custom property).
 
@@ -44,7 +45,7 @@ FORBIDDEN_PROP_RE = re.compile(
 )
 
 # A contrast-scoped selector (app-forced).
-DATA_CONTRAST_RE = re.compile(r"\[data-glass-contrast")
+DATA_CONTRAST_RE = re.compile(r"\[data-(?:glass|lq)-contrast")
 # An a11y media condition that must stay colour-only.
 A11Y_MEDIA_RE = re.compile(
     r"prefers-contrast|prefers-reduced-transparency", re.IGNORECASE

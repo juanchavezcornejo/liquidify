@@ -89,8 +89,8 @@ export interface UseGlassOptions {
    * `prop ?? <IncreaseContrast level> ?? "auto"`. When the resolved level is
    * `"on"`, the surface stamps `data-glass-contrast="on"`, which the `glass.css`
    * cascade reads to remap the colour tokens to their increased-contrast (-ic)
-   * siblings. Colour only — the material, blur, and refraction warp are
-   * untouched (ADR-0019: accessibility never alters the engine).
+   * siblings and provide an opaque readability fill. Material selection,
+   * blur and refraction settings remain unchanged (ADR-0019).
    */
   readonly contrast?: ContrastLevel
 }
@@ -125,7 +125,7 @@ export interface GlassSurfaceProps {
    * App-forced high contrast (LQ-532/534). Present only when an enclosing
    * `<IncreaseContrast level="on">` (or a `contrast="on"` prop) forces the
    * subtree; the `glass.css` `[data-glass-contrast="on"]` cascade then remaps
-   * the colour tokens to their -ic siblings (colour only — no engine change).
+   * the colour tokens to their -ic siblings and provides an opaque fill.
    * Absent on the default (`auto`/`off`) path.
    */
   readonly "data-glass-contrast"?: "on"
@@ -169,7 +169,8 @@ export function useGlass(options: UseGlassOptions = {}): UseGlassResult {
   const contrastContext = useIncreaseContrastContext()
   const contrast = options.contrast ?? contrastContext?.level ?? "auto"
   const forced = contrast === "on"
-  // Increased contrast is colour-only (ADR-0019): it never forces a material or
+  const contrastScope = options.contrast ?? contrastContext?.level
+  // Increased contrast retains material selection (ADR-0019): it never forces a material or
   // touches the engine. Material follows the normal prop ?? context ?? default
   // chain; `forced` only stamps data-glass-contrast so glass.css can remap the
   // colour tokens to their -ic siblings.
@@ -195,7 +196,10 @@ export function useGlass(options: UseGlassOptions = {}): UseGlassResult {
         "data-glass-shape": shape,
         style: consumerStyle ? { ...STANDARD_SURFACE_VARS, ...consumerStyle } : STANDARD_SURFACE_VARS,
         ...(forced ? { "data-glass-contrast": "on" as const } : {}),
+        // An explicit off/auto scope must reset inherited app-forced colors.
+        // Keep the private DOM hook absent outside a declared contrast scope.
+        ...(contrastScope ? { "data-lq-contrast": contrastScope } : {}),
       },
     }
-  }, [className, consumerStyle, material, perf, backdrop, shape, forced])
+  }, [className, consumerStyle, material, perf, backdrop, shape, forced, contrastScope])
 }

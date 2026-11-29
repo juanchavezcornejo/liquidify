@@ -9,6 +9,18 @@ import { type LiquidTokenOverrides, LiquidTokenProvider, useLiquidTokenContext }
  * root so descendants inherit via the cascade; nestable with inner-wins merge.
  */
 describe("<LiquidTokenProvider>", () => {
+  it("retains scoped normal colors for contrast reset without exposing private aliases in context", () => {
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <LiquidTokenProvider tokens={{ "--lq-color-label-secondary-light": "rgb(12, 34, 56)" }}>
+        {children}
+      </LiquidTokenProvider>
+    )
+    const { result } = renderHook(() => useLiquidTokenContext(), { wrapper })
+    expect(result.current?.tokens).toEqual({ "--lq-color-label-secondary-light": "rgb(12, 34, 56)" })
+    const { container } = render(wrapper({ children: <span>content</span> }))
+    const scope = container.querySelector("[data-lq-tokens]") as HTMLElement
+    expect(scope.style.getPropertyValue("--lq-contrast-base-label-secondary-light")).toBe("rgb(12, 34, 56)")
+  })
   it("writes an accepted override as a custom property on its own root", () => {
     const { container } = render(
       <LiquidTokenProvider tokens={{ "--lq-color-accent": "rgb(1, 2, 3)" }}>

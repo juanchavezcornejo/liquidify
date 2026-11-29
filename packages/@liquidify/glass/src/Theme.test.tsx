@@ -1,3 +1,4 @@
+import "@testing-library/jest-dom/vitest"
 import { act, fireEvent, render, renderHook } from "@testing-library/react"
 import { createElement, type ReactNode, StrictMode, useEffect, useState } from "react"
 import { describe, expect, it, vi } from "vitest"
