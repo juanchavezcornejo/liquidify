@@ -81,11 +81,9 @@ export interface TextSurfaceProps<E extends TextSurfaceElement>
 
   /**
    * Initial uncontrolled text, read once on mount. Ignored when value is supplied.
-   * An uncanceled native form reset silently restores this mount-time seed.
+   * An uncanceled native form reset silently restores this mount-time seed;
+   * a canceled reset keeps the edited value.
    * Controlled values remain owned by the caller, including during reset.
-   *
-   * Native form reset silently restores the mount-time seed after an uncanceled
-   * reset. Controlled owners manage their own reset value.
    *
    * @defaultValue `""`
    */
