@@ -102,6 +102,7 @@ it("supports replace, pop to root and ignores changed uncontrolled defaults", ()
   expect(onChange).toHaveBeenLastCalledWith([])
 })
 it("preserves stable destination identity when the parent rebuilds value objects", () => {
+  // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
   function Stateful() {
     const [count, setCount] = useState(0)
     return (
@@ -155,6 +156,7 @@ it("forwards native root attributes, events and ref", () => {
 it("unmounts popped screens after their exit and never revives them on a repeated push", async () => {
   const { waitFor } = await import("@testing-library/react")
   const dispose = vi.fn()
+  // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
   function Destination() {
     const [count, setCount] = useState(0)
     return (
@@ -184,6 +186,7 @@ it("unmounts popped screens after their exit and never revives them on a repeate
 })
 
 it("gives duplicate destinations independent instances and render slots current controller state", () => {
+  // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
   function Destination({ navigation }: { navigation: NavigationStackController<string> }) {
     const [count, setCount] = useState(0)
     return (

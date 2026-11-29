@@ -115,6 +115,7 @@ describe("modal-owned popup layers", () => {
     expect(screen.queryByRole("menu")).not.toBeInTheDocument()
   })
   it("registers portal ownership and stacking when content attaches after its open root", () => {
+    // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
     const DelayedContent = (): ReactElement | null => {
       const [mounted, setMounted] = useState(false)
       useEffect(() => setMounted(true), [])

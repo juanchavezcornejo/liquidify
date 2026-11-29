@@ -89,6 +89,7 @@ export type SolidPrimitiveProps<E extends ElementType = "div"> = SolidOwnProps &
  * @param props - See {@link SolidPrimitiveProps}.
  */
 export const SolidPrimitive = /* @__PURE__ */ (() => {
+  // biome-ignore lint/correctness/noComponentHookFactories: Module-level pure IIFE runs once at import; component identity stays stable across renders.
   function SolidPrimitive<E extends ElementType = "div">(props: SolidPrimitiveProps<E>): ReactElement {
     // The cast to the `"div"` instantiation is local to this destructure: it
     // gives TS a concrete shape to pull our own props (`as`, `color`) off without

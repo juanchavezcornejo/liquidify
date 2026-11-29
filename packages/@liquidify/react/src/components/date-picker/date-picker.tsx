@@ -56,8 +56,7 @@ import { Text } from "../text/text"
 export type { ControlProps } from "../../liquid-component-props"
 export type { DatePickerFormatters } from "../../shared/calendar-format"
 
-// Pure date-math helpers live in shared/date-math.ts, re-exported here for the
-// public/test surface (spec Acceptance criteria #2: unit-tested independently).
+// Pure date-math helpers are re-exported from shared/date-math.ts for public use and independent tests.
 export {
   addDays,
   addMonths,
@@ -218,6 +217,7 @@ export interface DatePickerProps
  * ```
  */
 export const DatePicker = /* @__PURE__ */ (() => {
+  // biome-ignore lint/correctness/noComponentHookFactories: Module-level pure IIFE runs once at import; component identity stays stable across renders.
   const DatePicker = ({
     value,
     defaultValue,

@@ -62,6 +62,7 @@ export interface SegmentedControlItemProps {
  * ```
  */
 export const SegmentedControlItem = /* @__PURE__ */ (() => {
+  // biome-ignore lint/correctness/noComponentHookFactories: Module-level pure IIFE runs once at import; component identity stays stable across renders.
   const SegmentedControlItem = (_props: SegmentedControlItemProps): null => null
   SegmentedControlItem.displayName = "SegmentedControl.Item"
   return SegmentedControlItem

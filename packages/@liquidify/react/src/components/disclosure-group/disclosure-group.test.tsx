@@ -238,6 +238,7 @@ describe("DisclosureGroup — controlled / uncontrolled", () => {
   })
 
   it("controlled: a round-trip through the parent's own state updates the rendered result", () => {
+    // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
     const Harness = () => {
       const [open, setOpen] = useState(false)
       return (

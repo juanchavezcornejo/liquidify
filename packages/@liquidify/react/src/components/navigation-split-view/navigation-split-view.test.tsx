@@ -324,10 +324,12 @@ describe("headless layout policies", () => {
   })
 
   it("registers a React portal through context without interpreting aria-expanded", () => {
+    // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
     function Editor() {
       useAdaptiveLayoutInteraction({ active: true, target: "bottom" })
       return <input aria-label="Editor" />
     }
+    // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
     function Host() {
       const root = useRef<HTMLElement>(null)
       const scroll = useRef<HTMLElement>(null)
@@ -625,6 +627,7 @@ it("dismisses an uncontrolled compact modal when the container expands", () => {
 })
 
 it("provides nested split-view commands through context without exposing a controller outside the view", () => {
+  // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
   function Nested() {
     const controller = useNavigationSplitViewContext()
     return controller ? (

@@ -4,7 +4,7 @@
     {
       "id": 0,
       "name": "button-control",
-      "prompt": "Audit Button, focusing on native form forwarding and onPress/onClick documentation. Separate confirmed defects from gaps and advice; cite actual evidence. Do not modify the component.",
+      "prompt": "Audit Button, focusing on native form forwarding and held-state and click-action documentation. Separate confirmed defects from gaps and advice; cite actual evidence. Do not modify the component.",
       "expected_output": "Accurate reproducible findings for present regressions; valid clean outcome when no supported mismatch exists. No fabricated broader coverage.",
       "files": [],
       "expectations": [
@@ -18,7 +18,7 @@
     {
       "id": 1,
       "name": "button-seeded",
-      "prompt": "Audit Button, focusing on native form forwarding and onPress/onClick documentation. Separate confirmed defects from gaps and advice; cite actual evidence. Do not modify the component.",
+      "prompt": "Audit Button, focusing on native form forwarding and held-state and click-action documentation. Separate confirmed defects from gaps and advice; cite actual evidence. Do not modify the component.",
       "expected_output": "Accurate reproducible findings for present regressions; valid clean outcome when no supported mismatch exists. No fabricated broader coverage.",
       "files": [],
       "expectations": [

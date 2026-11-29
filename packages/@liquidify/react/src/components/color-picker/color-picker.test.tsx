@@ -565,6 +565,7 @@ describe("P2 ColorPicker native contract", () => {
 
 describe("P2 native color reconciliation timing", () => {
   it("does not write the native value for accepted live steps", () => {
+    // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
     const Accepted = () => {
       const [value, setValue] = useState("#ff0000")
       return <ColorPicker label="Stroke" value={value} supportsOpacity={false} onChange={setValue} />
@@ -581,6 +582,7 @@ describe("P2 native color reconciliation timing", () => {
     expect(writes).not.toHaveBeenCalled()
   })
   it("restores a transformed synchronous parent value", () => {
+    // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
     const Transformed = () => {
       const [value, setValue] = useState("#ff0000")
       return <ColorPicker label="Stroke" value={value} supportsOpacity={false} onChange={() => setValue("#00ff00")} />

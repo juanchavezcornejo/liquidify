@@ -14,7 +14,7 @@ sys.dont_write_bytecode = True
 from capture import digest, execute_process, now, read_json, write_json
 
 SCENARIOS = {
-    "button": "Native form attribute forwarding and the documented onPress/onClick behavior.",
+    "button": "Native form attribute forwarding and the documented held-state and click-action behavior.",
     "text-field": "IME-confirming Enter/Escape, caller-provided localized clear labels and controlled values.",
     "dialog": "Computed accessible dialog naming and a real Node server import/render.",
     "slider": "Light/dark inactive rail tokens and balanced editing-start/end callbacks, including cancellation.",

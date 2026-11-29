@@ -107,6 +107,7 @@ export type TabsItemProps = TabsItemTabProps | TabsItemNavProps
  * ```
  */
 export const TabsItem = /* @__PURE__ */ (() => {
+  // biome-ignore lint/correctness/noComponentHookFactories: Module-level pure IIFE runs once at import; component identity stays stable across renders.
   const TabsItem = (_props: TabsItemProps): null => null
   TabsItem.displayName = "Tabs.Item"
   return TabsItem

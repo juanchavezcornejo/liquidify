@@ -252,12 +252,18 @@ class StoryIdExists(Checker):
             return []
 
         stories_path = _stories_path_for(spec)
-        stories_paths = [stories_path] if stories_path.exists() else []
-        # Shared integration specs exercise several components' real stories.
-        # Keep component-local specs paired with their sibling, but validate
-        # shared specs against all CSF exports in the same package source tree.
-        if not stories_paths and spec.parent.name == "shared":
-            stories_paths = sorted(spec.parent.parent.rglob("*.stories.tsx"))
+        # Component specs can use owned regression companions in shared/;
+        # integration specs in shared/ can exercise the whole package.
+        source_root = next((parent for parent in spec.parents if parent.name == "src"), None)
+        if source_root and spec.parent.name == "shared":
+            stories_paths = sorted(source_root.rglob("*.stories.tsx"))
+        else:
+            component = spec.parent.name
+            stories_paths = sorted(spec.parent.glob(f"{component}*.stories.tsx"))
+            if source_root:
+                stories_paths += sorted((source_root / "shared").glob(f"{component}*.stories.tsx"))
+            if not stories_paths and stories_path.exists():
+                stories_paths = [stories_path]
         if not stories_paths:
             return [
                 Report(
@@ -284,7 +290,7 @@ class StoryIdExists(Checker):
                         file=spec,
                     )
                 ]
-        source_name = stories_path.name if stories_path.exists() else "the package story inventory"
+        source_name = "the package story inventory"
         fix = None
         if valid_ids:
             fix = "Exported story IDs: " + ", ".join(sorted(valid_ids))

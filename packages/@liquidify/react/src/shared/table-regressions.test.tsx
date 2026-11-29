@@ -150,3 +150,20 @@ function required<T>(value: T | null | undefined): T {
   if (value == null) throw new Error("Missing Table fixture value")
   return value
 }
+
+it("cancels an armed pointer move when its source is removed before dragging", () => {
+  const onDrop = vi.fn()
+  const dragDrop = { getDragItems: () => [{ type: "text/plain", data: "a" }], onDrop }
+  const view = render(<Table {...base} dragDrop={dragDrop} />)
+  const handle = screen.getByRole("button", { name: "Move Ada" })
+  Object.defineProperties(handle, {
+    setPointerCapture: { value: vi.fn() },
+    hasPointerCapture: { value: () => true },
+    releasePointerCapture: { value: vi.fn() },
+  })
+  fireEvent.pointerDown(handle, { pointerId: 1, button: 0, isPrimary: true })
+  view.rerender(<Table {...base} items={rows.slice(1)} dragDrop={dragDrop} />)
+  expect(screen.getByRole("status")).toHaveTextContent("Drop could not be completed.")
+  expect(handle.releasePointerCapture).toHaveBeenCalled()
+  expect(onDrop).not.toHaveBeenCalled()
+})

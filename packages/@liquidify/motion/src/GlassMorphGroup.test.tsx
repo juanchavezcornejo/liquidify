@@ -95,6 +95,7 @@ describe("GlassMorphGroup", () => {
   })
 
   it("retains an exiting input until settlement, recovers focus, and preserves its node and selection", async () => {
+    // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
     function Fields({ open }: { open: boolean }) {
       return (
         <GlassMorphGroup>

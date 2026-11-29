@@ -18,7 +18,7 @@ BASE = "packages/@liquidify/react/src/"
 SEEDS = {
     "button": [
         (BASE + "components/button/button.tsx", "{...nativeAttributes(rest)}", "{...nativeAttributes({ ...rest, form: undefined })}", "api.native-form", ["api", "behavior"], False),
-        ("docs/components/button/documentation/template.json", "Reports held state as true/false, including boundary exit/re-entry and cancellation. Use onClick for the action.", "Fires once after a completed activation. Use onPress for the action.", "documentation.press-semantics", ["documentation"], False)],
+        ("docs/components/button/documentation/template.json", "Reports held state as true/false, including boundary exit/re-entry and cancellation. Use onClick for the action.", "Fires once after a completed activation. Use this callback for the action.", "documentation.press-semantics", ["documentation"], False)],
     "text-field": [
         (BASE + "components/text-field/text-field.tsx", "if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return", "if (false) return", "behavior.ime-composition", ["behavior"], True),
         (BASE + "components/text-field/text-field.tsx", "aria-label={clearLabel}", 'aria-label="Clear text"', "localization.caller-label", ["localization", "accessibility"], False)],

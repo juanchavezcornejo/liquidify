@@ -69,3 +69,8 @@ describe("P2 complete localized date labels", () => {
     expect(resolveCalendarFormat({}).fullDateLabel(new Date(2021, 8, 23))).toBe("23 September 2021")
   })
 })
+
+it("formats standalone calendar numbers using the caller locale", () => {
+  const format = resolveCalendarFormat({ locale: "ar-EG" })
+  expect(format.formatNumber(2034)).toBe(new Intl.NumberFormat("ar-EG", { useGrouping: false }).format(2034))
+})

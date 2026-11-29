@@ -93,6 +93,16 @@
           }
         }
       }
+    },
+    {
+      "includes": ["packages/@liquidify/react/src/styles.css", "packages/@liquidify/react/src/styles/**/*.css"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDescendingSpecificity": "off"
+          }
+        }
+      }
     }
   ]
 }

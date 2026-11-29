@@ -290,6 +290,7 @@ describe("Overlay — focus", () => {
 // 6. Focus trap (Tab cycling)
 // ---------------------------------------------------------------------------
 describe("Overlay — focus trap", () => {
+  // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
   const TwoButtons = (): ReactElement => (
     <Overlay defaultOpen>
       <button type="button">first</button>
@@ -385,6 +386,7 @@ describe("Overlay — hide-others isolation (P0.B5)", () => {
   }
 
   /** Two sibling overlays portalled to body, individually switchable. */
+  // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
   const Stack = ({ a, b }: { readonly a: boolean; readonly b: boolean }): ReactElement => (
     <>
       <Overlay open={a} className="ov-a">
@@ -488,6 +490,7 @@ describe("Overlay — hide-others isolation (P0.B5)", () => {
 
   it("nested-in-JSX overlays: closing the inner one keeps the page hidden for the outer", () => {
     const bg = addBackground()
+    // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
     const Nested = ({ inner }: { readonly inner: boolean }): ReactElement => (
       <Overlay open className="ov-outer">
         <button type="button">outer</button>
@@ -661,6 +664,7 @@ describe("Overlay — theme re-stamp", () => {
 // ---------------------------------------------------------------------------
 describe("Overlay — controlled open prop", () => {
   it("mounts when open flips false→true and unmounts on true→false", () => {
+    // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
     const Harness = (): ReactElement => {
       const [open, setOpen] = useState(false)
       return (

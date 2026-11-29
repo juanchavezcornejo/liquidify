@@ -95,6 +95,7 @@ export interface DividerProps extends ControlProps<HTMLDivElement> {
  * ```
  */
 export const Divider = /* @__PURE__ */ (() => {
+  // biome-ignore lint/correctness/noComponentHookFactories: Module-level pure IIFE runs once at import; component identity stays stable across renders.
   const Divider = ({ orientation = "horizontal", className, ref: forwardedRef }: DividerProps): ReactElement => {
     // Engine seam (D3 / glass_required): Divider participates in the glass
     // engine lifecycle but renders no surface of its own — identical posture
@@ -106,10 +107,8 @@ export const Divider = /* @__PURE__ */ (() => {
     const [, setRef] = useForwardedRef<HTMLDivElement>(forwardedRef)
 
     return (
-      // biome-ignore lint/a11y/useFocusableInteractive: this is the static WAI-ARIA separator pattern (never focusable, no tabindex), not the focusable window-splitter variant — per spec ## Accessibility / ## Interaction, Divider is intentionally excluded from the tab order.
       <div
         ref={setRef}
-        // biome-ignore lint/a11y/useAriaPropsForRole: aria-valuenow/-min/-max are required only by the focusable "window-splitter" separator variant per WAI-ARIA APG — this static, non-focusable separator carries no value range to report (spec ## Accessibility).
         role="separator"
         aria-orientation={orientation}
         data-orientation={orientation}

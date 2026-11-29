@@ -1,7 +1,7 @@
 /// <reference types="@testing-library/jest-dom" />
 import { cleanup, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
-import { Block, Caption, Grid, Row, Stack, StoryBlock } from "."
+import { Block, Caption, Grid, Row, ScrollStack, Stack, StoryBlock } from "."
 
 afterEach(cleanup)
 
@@ -149,4 +149,18 @@ describe("Block", () => {
     expect(div.style.padding).toContain("var(--lq-space-24)")
     expect(div.style.getPropertyValue("--lq-picker-wheel-h")).toContain("calc(")
   })
+})
+
+it("ScrollStack contains caller-owned content and keeps its allocated region scrollable", () => {
+  render(
+    <ScrollStack gap="var(--lq-space-8)" pad="var(--lq-space-12)">
+      <span>Scroll content</span>
+    </ScrollStack>,
+  )
+  const stack = screen.getByText("Scroll content").parentElement
+  if (!stack) throw new Error("Missing ScrollStack root")
+  expect(stack.style.overflow).toBe("auto")
+  expect(stack.style.flex).toBe("1 1 0%")
+  expect(stack.style.minBlockSize).toBe("0px")
+  expect(stack.style.padding).toBe("var(--lq-space-12)")
 })

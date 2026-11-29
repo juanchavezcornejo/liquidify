@@ -9863,7 +9863,9 @@
 /* Morph envelopes cannot use the ordinary side-slot scroll clipping. Reserve
    their measured width so narrow/RTL slots don't push controls offscreen. */
 .lq-adaptive-bar
-.lq-bar-layout[data-center="true"][data-grow="true"][data-shrink="true"]:has(> .lq-bar-layout-side .lq-adaptive-morph) {
+  .lq-bar-layout[data-center="true"][data-grow="true"][data-shrink="true"]:has(
+    > .lq-bar-layout-side .lq-adaptive-morph
+  ) {
   grid-template-columns: minmax(0, var(--bar-first-size, 0)) minmax(0, 1fr) minmax(0, var(--bar-last-size, 0));
 }
 .lq-adaptive-app[data-top-state="hidden"] > .lq-adaptive-toolbar,

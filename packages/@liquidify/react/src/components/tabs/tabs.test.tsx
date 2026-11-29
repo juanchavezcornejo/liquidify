@@ -444,6 +444,23 @@ describe("Tabs — pointer drag (the SegmentedControl gesture, iOS semantics)", 
     }
   })
 
+  it("lost pointer capture cancels an armed drag and ignores later movement", () => {
+    const restore = armDrag()
+    const onChange = vi.fn()
+    try {
+      render(labelled({ onChange }))
+      const bar = screen.getByRole("tablist", LABEL)
+      fireEvent.pointerDown(screen.getByRole("tab", { name: "Watch Now" }), { clientX: 40, pointerId: 1 })
+      expect(bar).toHaveAttribute("data-state", "dragging")
+      fireEvent.lostPointerCapture(bar, { pointerId: 1 })
+      expect(bar).toHaveAttribute("data-state", "idle")
+      fireEvent.pointerMove(bar, { clientX: 240, pointerId: 1 })
+      expect(onChange).not.toHaveBeenCalled()
+    } finally {
+      restore()
+    }
+  })
+
   it("ignores a sub-deadzone wobble — that is a tap, not a drag", () => {
     const restore = armDrag()
     const onChange = vi.fn()

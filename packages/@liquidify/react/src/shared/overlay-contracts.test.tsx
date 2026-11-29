@@ -77,6 +77,7 @@ describe("P2 O-14 trigger runtime composition", () => {
   ]
   for (const { name, wrap } of wrappers) {
     it(`${name} preserves native/curated/custom ref and event composition`, () => {
+      // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
       const Custom = ({
         ref,
         ...props

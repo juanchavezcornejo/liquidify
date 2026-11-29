@@ -141,6 +141,7 @@ const Item = /* @__PURE__ */ (() => {
   function ListItem(props: ListActionItemProps): ReactElement
   function ListItem(props: ListSelectionItemProps): ReactElement
   function ListItem(props: ListStaticItemProps): ReactElement
+  // biome-ignore lint/correctness/noComponentHookFactories: Module-level pure IIFE runs once at import; component identity stays stable across renders.
   function ListItem(props: ListItemProps): ReactElement {
     const selection = useContext(Selection)
     const {
@@ -281,6 +282,7 @@ const Item = /* @__PURE__ */ (() => {
 })()
 
 const Section = /* @__PURE__ */ (() => {
+  // biome-ignore lint/correctness/noComponentHookFactories: Module-level pure IIFE runs once at import; component identity stays stable across renders.
   const Section = ({
     header,
     footer,
@@ -329,6 +331,7 @@ const Section = /* @__PURE__ */ (() => {
 })()
 
 const ListRoot = /* @__PURE__ */ (() => {
+  // biome-ignore lint/correctness/noComponentHookFactories: Module-level pure IIFE runs once at import; component identity stays stable across renders.
   const ListRoot = ({
     children,
     selectionMode = "none",

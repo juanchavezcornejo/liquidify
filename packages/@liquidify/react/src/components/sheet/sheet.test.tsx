@@ -285,6 +285,7 @@ describe("Sheet — controlled / dismissal", () => {
   })
 
   it("drives open state from a parent (controlled round-trip)", () => {
+    // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
     const Harness = (): ReactElement => {
       const [open, setOpen] = useState(false)
       return (
@@ -452,6 +453,7 @@ describe("Sheet — drag (pan region)", () => {
   })
 
   it("resets to the resting detent on reopen after a drag-dismiss (frozen height cleared)", () => {
+    // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
     const Harness = (): ReactElement => {
       const [open, setOpen] = useState(true)
       return (
@@ -733,6 +735,7 @@ describe("Sheet — exit height after a drag-snap (§6.4)", () => {
 // ---------------------------------------------------------------------------
 describe("Sheet — open-triad state contract (§8/§9)", () => {
   it("reads defaultOpen exactly once — a later change to it is ignored", () => {
+    // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
     const Harness = ({ seed }: { seed: boolean }): ReactElement => <Sheet aria-label="Details" defaultOpen={seed} />
     const { rerender } = render(<Harness seed />)
     expect(screen.getByRole("dialog")).toBeInTheDocument()

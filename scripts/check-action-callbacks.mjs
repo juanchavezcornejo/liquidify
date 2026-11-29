@@ -11,7 +11,7 @@ const focusedTests = new Set([
 ])
 const guards = new Set(["scripts/check-action-callbacks.mjs", "scripts/check-action-callbacks.test.mjs"])
 const excluded =
-  /^(?:node_modules|\.git|\.cache|\.turbo|coverage|test-results|playwright-report)(?:\/|$)|(?:^|\/)(?:node_modules|\.tsbuild|\.next[^/]*)(?:\/|$)/
+  /^(?:node_modules|\.git|\.cache|\.turbo|coverage|test-results|playwright-report)(?:\/|$)|(?:^|\/)(?:node_modules|\.vitest|\.tsbuild|\.next[^/]*)(?:\/|$)/
 // Storybook's manager is copied third-party tooling, like installed dependencies.
 const foreignTooling = /^(?:apps\/playground\/storybook-static|public\/playground)\/sb-manager\//
 const executable =

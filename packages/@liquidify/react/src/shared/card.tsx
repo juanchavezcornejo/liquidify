@@ -69,6 +69,7 @@ export interface CardProps {
  * @param props - See {@link CardProps}.
  */
 export const Card = /* @__PURE__ */ (() => {
+  // biome-ignore lint/correctness/noComponentHookFactories: Module-level pure IIFE runs once at import; component identity stays stable across renders.
   const Card = ({
     children,
     className,

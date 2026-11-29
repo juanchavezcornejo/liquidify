@@ -436,3 +436,24 @@ test("renders", async ({ page }) => { await page.goto(STORY) })
     reports = _run(spec)
     assert len(reports) == 1
     assert "controls-widget--checkbox" in reports[0].message
+
+
+def test_component_regression_spec_can_target_shared_companion_story(tmp_path):
+    _, spec = _write_pair(tmp_path, stories_body=VALID_STORIES, spec_body='page.goto("/iframe.html?id=internal-widget--regression")')
+    shared = spec.parent.parent.parent / "shared"
+    shared.mkdir()
+    (shared / "widget-regressions.stories.tsx").write_text('const meta = { title: "Internal/Widget" }; export default meta;\nexport const Regression = {}')
+    assert _run(spec) == []
+    spec.write_text('page.goto("/iframe.html?id=internal-widget--missing")')
+    assert len(_run(spec)) == 1
+
+
+def test_shared_spec_checks_full_inventory_even_with_a_same_named_story(tmp_path):
+    root = tmp_path / "packages/@liquidify/react/src"
+    shared = root / "shared"
+    shared.mkdir(parents=True)
+    (shared / "contrast.stories.tsx").write_text('const meta = {title:"Internal/Contrast"};export default meta;\nexport const Default = {}')
+    (root / "slider.stories.tsx").write_text('const meta = {title:"Controls/Slider"};export default meta;\nexport const Default = {}')
+    spec = shared / "contrast.e2e.spec.ts"
+    spec.write_text('page.goto("/iframe.html?id=controls-slider--default")')
+    assert _run(spec) == []
