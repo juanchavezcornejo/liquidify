@@ -7,7 +7,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "description": "Design tokens for @liquidify/react \u2014 Style Dictionary single source of truth, rem-primary unit policy (ADR-0003)",
+  "description": "Design tokens for @liquidify/react — Style Dictionary single source of truth, rem-primary unit policy (ADR-0003)",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -40,11 +40,11 @@
   },
   "devDependencies": {
     "@types/node": "^26",
-    "@vitest/coverage-v8": "^4.1.10",
+    "@vitest/coverage-v8": "5.0.0",
     "typescript": "^7.0.2",
-    "vitest": "^4.1.10"
+    "vitest": "5.0.0"
   },
   "dependencies": {
-    "style-dictionary": "4"
+    "style-dictionary": "5.5.3"
   }
 }
