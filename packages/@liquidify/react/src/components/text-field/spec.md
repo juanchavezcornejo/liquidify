@@ -232,6 +232,12 @@ seam to route — the field renders on the same `body` type-ramp token trio as
 
 ## Interaction
 
+Native form reset silently restores the mount-time uncontrolled `defaultValue`
+(or the empty string). Later seed-prop changes do not replace that reset seed.
+A controlled value stays with its owner; `onReset` may update parent state.
+Canceled reset leaves the current value intact. Reset does not emit `onChange`,
+and pending reset work is canceled on unmount or native-element replacement.
+
 - **controlled: yes.** String-bearing controlled triad (ADR-0015), wired
   through the shared `useControllableState` machine (audit §6.1): `value?:
   string` (controlled current text), `defaultValue?: string` (uncontrolled

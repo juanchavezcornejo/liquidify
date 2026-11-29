@@ -175,6 +175,13 @@ is not meaningful (ADR-0016).
 | — (empty state) | `placeholder?: string` (**[RESOLVED Q1]** — adopted) | SwiftUI `TextEditor` has **no** native placeholder and the demo starts pre-filled; adopted for library consistency with TextField (library-consistency-second, no sim conflict — the demo simply never exercises an empty state). Renders through the native `<textarea>` `placeholder` attribute at the secondary-label token. |
 | `.tint(_:)` (**not demoed**) | `tint?: LiquidTintValue` (**[RESOLVED Q4]** — adopted) | TextField exposes tint for caret / selection; the TextEditor demo never exercises it, but TextEditor mirrors TextField's tint surface (extends `TintableControlProps`, default `"blue"`). |
 
+Native form reset silently restores the mount-time uncontrolled `defaultValue`
+(or the empty string). Later seed-prop changes do not replace that reset seed.
+A controlled value stays with its owner; `onReset` may update parent state.
+Canceled reset leaves the current value intact. Reset does not emit `onChange`,
+and pending reset work is canceled on unmount or native-element replacement.
+
+
 Controlled-triad split: the single `Binding<String>` becomes the three-prop
 `value` / `defaultValue` / `onChange` triad (ADR-0015). No secondary binding
 (selection) is in scope — SwiftUI exposes none in this surface. Advanced SwiftUI

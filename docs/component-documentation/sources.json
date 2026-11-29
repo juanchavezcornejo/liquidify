@@ -550,7 +550,7 @@
         "Configuring a dialog",
         "Showing a sheet, cover, or popover",
         "Adapting a presentation size",
-        "Configuring a sheet\u2019s height and placement",
+        "Configuring a sheet’s height and placement",
         "Styling a sheet and its background",
         "Presenting an alert",
         "Getting confirmation for an action",
@@ -1051,7 +1051,7 @@
       "headings": [
         "Picker",
         "Overview",
-        "Iterating over a picker\u2019s options",
+        "Iterating over a picker’s options",
         "Styling pickers",
         "Topics",
         "Creating a picker",
@@ -1066,6 +1066,64 @@
         "reviewer": "Codex",
         "reviewedAt": "2026-11-28T08:30:29.910Z",
         "sha256": "84dabe36ebabcc8523387c6c3f886219cebb5098eaeac1d72da3b1c25647b365",
+        "headings": [
+          "Overview"
+        ]
+      }
+    },
+    {
+      "id": "apple-hig-text-views",
+      "kind": "apple-hig",
+      "title": "Text views",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/text-views",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/text-views.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-28T19:32:18.441Z",
+      "headings": [
+        "Text views",
+        "Discussion",
+        "Best practices",
+        "Platform considerations",
+        "iOS, iPadOS",
+        "tvOS",
+        "Resources",
+        "Related",
+        "Developer documentation",
+        "Change log"
+      ],
+      "sha256": "d8de2d418267473e5ccc7ebe13875e2df6735ac134bf8528755674506e316e45",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-28T19:33:02.555Z",
+        "sha256": "d8de2d418267473e5ccc7ebe13875e2df6735ac134bf8528755674506e316e45",
+        "headings": [
+          "Best practices"
+        ]
+      }
+    },
+    {
+      "id": "apple-swiftui-texteditor",
+      "kind": "apple-swiftui",
+      "title": "TextEditor",
+      "url": "https://developer.apple.com/documentation/swiftui/texteditor",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/texteditor.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-28T19:32:19.550Z",
+      "headings": [
+        "TextEditor",
+        "Overview",
+        "Text formatting",
+        "Topics",
+        "Creating a text editor",
+        "Initializers",
+        "Relationships",
+        "Conforms To"
+      ],
+      "sha256": "418eebfea08b2b814bed963e774da258a04d424ea89518a765a742b6b30de52b",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-28T19:33:02.702Z",
+        "sha256": "418eebfea08b2b814bed963e774da258a04d424ea89518a765a742b6b30de52b",
         "headings": [
           "Overview"
         ]

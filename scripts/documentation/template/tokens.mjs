@@ -134,6 +134,24 @@ export async function componentTokens(root, component, tokens) {
       return
     }
     const tree = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true)
+    // useRowBounds writes <literal-prefix>-min/-max at runtime. These are
+    // internal row counts, not missing public design tokens. Resolve the
+    // actual shared import (including aliases), never an unrelated same-name
+    // function. The shared implementation is also followed below as evidence.
+    const rowBoundsImports = new Set()
+    for (const statement of tree.statements) {
+      if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier)) continue
+      const bindings = statement.importClause?.namedBindings
+      if (!bindings || !ts.isNamedImports(bindings)) continue
+      if (
+        (await resolveImport(statement.moduleSpecifier.text, path)) !==
+        resolve(root, "packages/@liquidify/react/src/shared/use-row-bounds.ts")
+      )
+        continue
+      for (const binding of bindings.elements)
+        if (!binding.isTypeOnly && (binding.propertyName?.text ?? binding.name.text) === "useRowBounds")
+          rowBoundsImports.add(binding.name.text)
+    }
     // Follow named barrel exports instead of pulling in unrelated components.
     const barrel = tree.statements.every(
       (s) =>
@@ -180,6 +198,13 @@ export async function componentTokens(root, component, tokens) {
     }
     if (barrel) return
     function visit(node) {
+      if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && rowBoundsImports.has(node.expression.text)) {
+        const prefix = node.arguments[1]
+        if (prefix && ts.isStringLiteralLike(prefix) && /^--lq-[\w-]+-rows$/.test(prefix.text)) {
+          defined.add(`${prefix.text}-min`)
+          defined.add(`${prefix.text}-max`)
+        }
+      }
       if (ts.isJsxAttribute(node)) attributes.add(node.name.getText(tree))
       if (
         ts.isStringLiteralLike(node) ||

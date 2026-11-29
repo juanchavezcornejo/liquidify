@@ -34,7 +34,9 @@ import {
   type MutableRefObject,
   type Ref,
   type RefCallback,
+  useEffect,
   useId,
+  useState,
 } from "react"
 import type { TintableControlProps } from "../liquid-component-props"
 import { useForwardedRef } from "./merge-refs"
@@ -72,93 +74,82 @@ export interface TextSurfaceProps<E extends TextSurfaceElement>
   readonly ref?: Ref<E>
 
   /**
-   * Controlled current text value. Passing this switches the surface to
-   * controlled mode: the rendered value always reflects this prop and the
-   * consumer owns it via {@link TextSurfaceProps.onChange}.
+   * Current text owned by the parent. Supply onChange to accept edit requests;
+   * the displayed value continues to follow this prop until the parent updates it.
    */
   readonly value?: string
 
   /**
-   * Uncontrolled seed for the internal value (ignored once
-   * {@link TextSurfaceProps.value} is supplied). Read once, on mount.
+   * Initial uncontrolled text, read once on mount. Ignored when value is supplied.
+   * An uncanceled native form reset silently restores this mount-time seed.
+   * Controlled values remain owned by the caller, including during reset.
    *
    * @defaultValue `""`
    */
   readonly defaultValue?: string
 
   /**
-   * Fires with the next string whenever the content changes — the SwiftUI
-   * `Binding<String>` write-back analogue. Called in both controlled and
-   * uncontrolled modes; never called while {@link TextSurfaceProps.disabled} or
-   * {@link TextSurfaceProps.readOnly}.
+   * Receives the next string on an accepted edit in controlled or uncontrolled
+   * mode. Disabled and read-only surfaces suppress it. Native form reset is silent.
    */
   readonly onChange?: (next: string) => void
 
   /**
-   * Placeholder text shown when the surface is empty — the SwiftUI title-arg
-   * analogue (the `prompt` parameter).
+   * Hint shown while the surface is empty. Provide a persistent label separately.
    */
   readonly placeholder?: string
 
   /**
-   * When `true`, the native `disabled` attribute is set on the inner element:
-   * the surface is removed from the tab order and all input is suppressed.
-   * `aria-disabled` is NOT set — the native attribute already provides
-   * full-suppression semantics.
+   * Prevents editing and removes the native element from the tab order and form
+   * submission. The native disabled attribute supplies the accessibility state.
    */
   readonly disabled?: boolean
 
   /**
-   * Native form field name. When set, the element participates in form
-   * submission and React Hook Form can register it (A16).
+   * Native form field name used as the key in FormData and form submission.
    */
   readonly name?: string
 
   /**
-   * Explicit id for the native element. Falls back to a generated stable id so
-   * an external `<label htmlFor>` or error message can target it (A16).
+   * ID of the native element for a visible label or related message.
+   * Falls back to a generated stable ID when omitted.
    */
   readonly id?: string
 
-  /** Marks the surface required — sets the native `required` + `aria-required`. */
+  /** Requires a value through native form validation and the aria-required state. */
   readonly required?: boolean
 
   /**
-   * Marks the surface invalid — sets `aria-invalid="true"` for AT / validation
-   * styling. An explicit `aria-invalid` on the same element always wins
-   * (including `false` / `"grammar"` / `"spelling"`); `invalid` is only the
-   * shorthand fallback.
+   * Shorthand for the aria-invalid state. An explicit aria-invalid value takes
+   * precedence, including false, grammar and spelling. This does not validate text.
    */
   readonly invalid?: boolean
 
-  /** Native `autocomplete` passthrough. */
+  /** Native autocomplete hint. */
   readonly autoComplete?: string
 
-  /** Native `inputmode` passthrough — hints the on-screen keyboard variant. */
+  /** Native input mode hint for the on-screen keyboard. */
   readonly inputMode?: TextInputMode
 
   /**
-   * When `true`, the surface stays focusable and its value is submitted, but no
-   * edit is possible: the native `readOnly` attribute is set and `onChange` is
-   * hard-suppressed (never a silent CSS-only block).
+   * Prevents editing while keeping the text focusable, selectable and included
+   * in form data. Editing callbacks are suppressed.
    */
   readonly readOnly?: boolean
 
-  /** Native `maxlength` passthrough. */
+  /** Native maximum text length. */
   readonly maxLength?: number
 
-  /** Native `minlength` passthrough. */
+  /** Native minimum text length used by form validation. */
   readonly minLength?: number
 
   /**
-   * Low-level native passthrough; fires on native focus of the element. Never
-   * fires while {@link TextSurfaceProps.disabled} is `true`.
+   * Native focus event for the concrete input or textarea. Suppressed while disabled.
    */
   readonly onFocus?: (event: FocusEvent<E>) => void
 
   /**
-   * Low-level native passthrough; fires on native blur of the element. Never
-   * fires while {@link TextSurfaceProps.disabled} is `true`.
+   * Native blur event for the concrete input or textarea. Suppressed while disabled.
    */
   readonly onBlur?: (event: FocusEvent<E>) => void
 }
@@ -280,7 +271,7 @@ export const useTextSurface = <E extends TextSurfaceElement>({
   // The shared controlled/uncontrolled state machine (audit §6.1): mode is
   // resolved per render from `value !== undefined`, `defaultValue` seeds once,
   // and the default no-op policy suppresses same-value requests.
-  const [resolvedValue, setValue] = useControllableState<string>({
+  const [resolvedValue, setValue, resetToDefault] = useControllableState<string>({
     value,
     defaultValue,
     onChange,
@@ -291,6 +282,38 @@ export const useTextSurface = <E extends TextSurfaceElement>({
   // The control-root pattern: one internal handle the component reads for focus
   // management, merged with the consumer's forwarded ref (A14).
   const [elementRef, setElementRef] = useForwardedRef<E>(ref)
+  const [, reconcileReset] = useState(0)
+
+  useEffect(() => {
+    const document = elementRef.current?.ownerDocument
+    const window = document?.defaultView
+    if (document === undefined || window == null) return
+    const timers = new Set<number>()
+    const onReset = (event: Event): void => {
+      // Resolve ownership at dispatch time, including native reassociation and
+      // TextField switching between input/textarea without replacing the hook.
+      const element = elementRef.current
+      const owner = element?.form
+      if (element == null || owner == null || event.target !== owner) return
+      // A microtask can run between native listeners, before React's delegated
+      // onReset can cancel. A task also lets the native default action finish.
+      const timer = window.setTimeout(() => {
+        timers.delete(timer)
+        if (event.defaultPrevented || !element.isConnected || elementRef.current !== element || element.form !== owner)
+          return
+        resetToDefault()
+        // Reassert the latest controlled prop even when resetToDefault is a
+        // no-op. Reset is not an editing request and must not emit onChange.
+        reconcileReset((epoch) => epoch + 1)
+      }, 0)
+      timers.add(timer)
+    }
+    document.addEventListener("reset", onReset, true)
+    return () => {
+      document.removeEventListener("reset", onReset, true)
+      for (const timer of timers) window.clearTimeout(timer)
+    }
+  }, [elementRef, resetToDefault])
 
   const handleChange = (event: ChangeEvent<E>): void => {
     // Hard suppression, not a native-only guarantee (charter §3): disabled and
