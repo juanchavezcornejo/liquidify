@@ -550,7 +550,7 @@
         "Configuring a dialog",
         "Showing a sheet, cover, or popover",
         "Adapting a presentation size",
-        "Configuring a sheet’s height and placement",
+        "Configuring a sheet\u2019s height and placement",
         "Styling a sheet and its background",
         "Presenting an alert",
         "Getting confirmation for an action",
@@ -1051,7 +1051,7 @@
       "headings": [
         "Picker",
         "Overview",
-        "Iterating over a picker’s options",
+        "Iterating over a picker\u2019s options",
         "Styling pickers",
         "Topics",
         "Creating a picker",
@@ -1182,6 +1182,51 @@
         "sha256": "4e48a5a13fedde2e1766cb9da46c8f68d3fd8c9167f16826d531e92897f79a2b",
         "headings": [
           "Discussion"
+        ]
+      }
+    },
+    {
+      "id": "figure-hig-layout",
+      "kind": "apple-hig",
+      "title": "Layout",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/layout",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/layout.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-28T04:22:24.433Z",
+      "headings": [
+        "Layout",
+        "Discussion",
+        "Visual hierarchy",
+        "Adaptability",
+        "Size classes",
+        "Guides and safe areas",
+        "Platform considerations",
+        "macOS",
+        "tvOS",
+        "Grids",
+        "Two-column grid",
+        "Three-column grid",
+        "Four-column grid",
+        "Five-column grid",
+        "Six-column grid",
+        "Seven-column grid",
+        "Eight-column grid",
+        "Nine-column grid",
+        "visionOS",
+        "watchOS",
+        "Resources",
+        "Related",
+        "Developer documentation",
+        "Videos",
+        "Change log"
+      ],
+      "sha256": "f879503cad6dfcf3890182b16f4528ad11789174ae6d2cf8f71b74daf7f3a67f",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-28T04:23:19.932Z",
+        "sha256": "f879503cad6dfcf3890182b16f4528ad11789174ae6d2cf8f71b74daf7f3a67f",
+        "headings": [
+          "Adaptability"
         ]
       }
     }
