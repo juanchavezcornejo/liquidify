@@ -45,8 +45,8 @@
  * `var(--lq-*)` tokens via `data-*` attribute selectors in `styles.css`; no raw
  * units live in source (ADR-0003). The value triad, the native form
  * passthroughs, the a11y set, and the `aria-invalid` precedence rule come from
- * the shared `useTextSurface` machine; row bounds reach CSS through
- * `useRowBounds`; supplied line counts are normalized by `normalizeRowBounds`.
+ * the shared `useTextSurface` machine; normalized row bounds are serialized
+ * as runtime CSS custom properties for matching server and client layout.
  *
  * @example
  * ```tsx
@@ -66,11 +66,10 @@
  * ```
  */
 import { GlassPrimitive } from "@liquidify/glass"
-import { type AriaAttributes, type KeyboardEvent, type ReactElement, type ReactNode, useRef } from "react"
+import type { AriaAttributes, CSSProperties, KeyboardEvent, ReactElement, ReactNode } from "react"
 import type { TintableControlProps } from "../../liquid-component-props"
 import { normalizeRowBounds } from "../../shared/row-bounds"
 import { type TextSurfaceElement, type TextSurfaceProps, useTextSurface } from "../../shared/text-surface"
-import { useRowBounds } from "../../shared/use-row-bounds"
 
 export type { LiquidColor, LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
 
@@ -395,9 +394,7 @@ export const TextField = ({
   // wrapper (internal only — no public rootRef; see charter §4 migration
   // notes). The values are runtime row counts (from props), so they cannot be
   // static tokens. Single-line fields carry no row vars.
-  const rootElRef = useRef<HTMLDivElement>(null)
   const rowBounds = rest.multiline ? normalizeRowBounds(rest.minLines, rest.maxLines, "TextField") : null
-  useRowBounds(rootElRef, "--lq-text-field-rows", rowBounds)
 
   // The clear affordance and the Escape key share one path, so the button and
   // the keyboard can never drift apart: commit "" through the controlled triad
@@ -484,7 +481,9 @@ export const TextField = ({
     const { sizing = "relative" } = rest
     return (
       <div
-        ref={rootElRef}
+        style={
+          { "--lq-text-field-rows-min": rowBounds?.min, "--lq-text-field-rows-max": rowBounds?.max } as CSSProperties
+        }
         data-component="text-field"
         data-variant={variant}
         data-distribution={distribution}
@@ -510,7 +509,6 @@ export const TextField = ({
 
   return (
     <div
-      ref={rootElRef}
       data-component="text-field"
       data-variant={variant}
       data-distribution={distribution}

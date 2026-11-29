@@ -250,6 +250,10 @@ and pending reset work is canceled on unmount or native-element replacement.
   handler, not only via the native attribute — charter §3). The
   `controlled_props` checker is satisfied because the spec declares
   `controlled: yes` and the component exposes all three props.
+- **Native form reset:** an uncanceled reset silently restores the mount-time
+  uncontrolled seed, including while disabled or read-only. It emits no change,
+  clear, or submit notification. Controlled values remain caller-owned: reset
+  parent state in the form’s reset handler when the application wants to reset.
 - **Native form-participation props (audit §6.6 P1.6 — previously missing):**
   `autoComplete`, `inputMode`, `readOnly`, `maxLength`, `minLength` on both
   branches; `pattern` on the single-line branch only (no SwiftUI textarea

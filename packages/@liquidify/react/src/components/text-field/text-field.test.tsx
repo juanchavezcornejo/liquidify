@@ -578,7 +578,7 @@ describeControlledStateContract<string>({
 // 12. StrictMode / SSR — TextField-specific extras beyond the shared matrix
 // ---------------------------------------------------------------------------
 describe("TextField — StrictMode (multiline row vars stay single-set)", () => {
-  it("writes --lq-text-field-rows-* once under StrictMode double-invoked effects", () => {
+  it("serializes --lq-text-field-rows-* consistently under StrictMode", () => {
     const { container } = render(
       <StrictMode>
         <TextField aria-label="Bio" multiline minLines={3} maxLines={6} />

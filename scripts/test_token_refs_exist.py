@@ -40,21 +40,23 @@ def _run_on(content: str, fake_tokens: Path, suffix: str = ".css") -> list:
     return TokenRefsExist(changed_files=[], stage="pre-commit").run([src])
 
 
-def test_runtime_row_bounds_require_a_real_call_and_both_writer_operations(fake_tokens: Path):
-    source = fake_tokens.parent.parent.parent.parent / "src"
-    writer = source / "shared/use-row-bounds.ts"
-    writer.parent.mkdir(parents=True, exist_ok=True)
-    writer.write_text('el.style.setProperty(`${prefix}-min`, min); el.style.setProperty(`${prefix}-max`, max);')
-    component = source / "components/field/field.tsx"
+@pytest.mark.parametrize("owner,bounds", [("text-field", "rowBounds?."), ("text-editor", "bounds.")])
+def test_runtime_row_bounds_require_real_normalized_jsx_declarations(fake_tokens: Path, owner: str, bounds: str):
+    source = fake_tokens.parents[3] / "react/src"
+    component = source / f"components/{owner}/{owner}.tsx"
     component.parent.mkdir(parents=True, exist_ok=True)
-    component.write_text('import { useRowBounds } from "../../shared/use-row-bounds"; useRowBounds(ref, "--lq-field-rows", bounds);')
-    assert not _run_on('.field { height: var(--lq-field-rows-min); max-height: var(--lq-field-rows-max); }', fake_tokens)
-    assert _run_on('.field { height: var(--lq-unknown-rows-min); }', fake_tokens)
-    component.write_text('import { useRowBounds } from "../../shared/use-row-bounds"; // useRowBounds(ref, "--lq-field-rows", bounds);')
-    assert _run_on('.field { height: var(--lq-field-rows-min); }', fake_tokens)
-    component.write_text('import { useRowBounds } from "../../shared/use-row-bounds"; useRowBounds(ref, "--lq-field-rows", bounds);')
-    writer.write_text('el.style.setProperty(`${prefix}-min`, min);')
-    assert _run_on('.field { height: var(--lq-field-rows-min); }', fake_tokens)
+    declaration = f'style={{{{ "--lq-{owner}-rows-min": {bounds}min, "--lq-{owner}-rows-max": {bounds}max }} as CSSProperties}}'
+    component.write_text(f'export const Field = () => <div {declaration} />')
+    css = source / "styles.css"
+    css.write_text(f'.field {{ height: var(--lq-{owner}-rows-min); max-height: var(--lq-{owner}-rows-max); }}')
+    checker = TokenRefsExist()
+    assert not checker.run([css])
+    component.write_text(f'// <div {declaration} />')
+    assert checker.run([css])
+    component.write_text(f'export const Field = () => <div {declaration.replace(bounds + "min", "123")} />')
+    assert checker.run([css])
+    component.unlink()
+    assert checker.run([css])
 
 
 def test_known_design_token_resolves(fake_tokens: Path):

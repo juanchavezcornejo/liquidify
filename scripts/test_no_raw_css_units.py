@@ -11,7 +11,29 @@ from pathlib import Path
 
 import pytest
 
-from scripts.checks.no_raw_css_units import _inline_style_is_exempt
+from scripts.checks.no_raw_css_units import _inline_style_is_exempt, _text_row_style_lines
+
+
+class TestTextRowRuntimeGeometry:
+    @pytest.mark.parametrize('component,bounds', [('text-field', 'rowBounds?.'), ('text-editor', 'bounds.')])
+    def test_exact_normalized_bounds_support_formatter_line_breaks(self, component, bounds):
+        owner = Path(f'packages/@liquidify/react/src/components/{component}/{component}.tsx')
+        source = (f'\nstyle={{{{\n "--lq-{component}-rows-min": {bounds}min,\n'
+                  f' "--lq-{component}-rows-max": {bounds}max,\n}} as CSSProperties}}')
+        assert _text_row_style_lines(source, owner) == {2}
+
+    @pytest.mark.parametrize('replacement', ['arbitrary', 'getBounds()', '3'])
+    def test_other_expressions_are_rejected(self, replacement):
+        owner = Path('packages/@liquidify/react/src/components/text-field/text-field.tsx')
+        source = f'style={{{{ "--lq-text-field-rows-min": {replacement}, "--lq-text-field-rows-max": rowBounds?.max }} as CSSProperties}}'
+        assert _text_row_style_lines(source, owner) == set()
+
+    def test_other_keys_and_owners_are_rejected(self):
+        source = 'style={{ "--lq-text-field-rows-min": rowBounds?.min, "--lq-text-field-rows-max": rowBounds?.max } as CSSProperties}'
+        owner = Path('packages/@liquidify/react/src/components/text-field/text-field.tsx')
+        assert _text_row_style_lines(source.replace(' } as', ', width: rowBounds?.min } as'), owner) == set()
+        assert _text_row_style_lines(source.replace(' } as', ', "--lq-other": rowBounds?.min } as'), owner) == set()
+        assert _text_row_style_lines(source, Path('packages/@liquidify/react/src/components/button/button.tsx')) == set()
 
 
 class TestStatusBarRuntimeGeometry:

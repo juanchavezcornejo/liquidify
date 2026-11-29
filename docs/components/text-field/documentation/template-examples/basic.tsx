@@ -1,5 +1,5 @@
 import { TextField } from "@liquidify/react/text-field";
-import "@liquidify/react/styles.css";
+import "@liquidify/react/text-field/styles.css";
 import "./styles.css";
 
 export default function Example() {

@@ -44,7 +44,8 @@
     "docs:check:api": "node scripts/documentation/check-api.mjs",
     "check:callbacks": "node --test scripts/check-action-callbacks.test.mjs && node scripts/check-action-callbacks.mjs",
     "test:sidebar:packed": "node --test scripts/ci/sidebar-packed.test.mjs",
-    "test:theme:packed": "pnpm --filter @liquidify/react... build && node --test scripts/ci/theme-packed.test.mjs"
+    "test:theme:packed": "pnpm --filter @liquidify/react... build && node --test scripts/ci/theme-packed.test.mjs",
+    "test:text-field:packed": "node --test scripts/ci/text-field-packed.test.mjs"
   },
   "browserslist": [
     "Safari >= 17.5",

@@ -84,6 +84,9 @@ export interface TextSurfaceProps<E extends TextSurfaceElement>
    * An uncanceled native form reset silently restores this mount-time seed.
    * Controlled values remain owned by the caller, including during reset.
    *
+   * Native form reset silently restores the mount-time seed after an uncanceled
+   * reset. Controlled owners manage their own reset value.
+   *
    * @defaultValue `""`
    */
   readonly defaultValue?: string
@@ -286,32 +289,44 @@ export const useTextSurface = <E extends TextSurfaceElement>({
 
   useEffect(() => {
     const document = elementRef.current?.ownerDocument
-    const window = document?.defaultView
-    if (document === undefined || window == null) return
+    if (document === undefined) return
+    const window = document.defaultView
+    if (window === null) return
+    let active = true
     const timers = new Set<number>()
     const onReset = (event: Event): void => {
-      // Resolve ownership at dispatch time, including native reassociation and
-      // TextField switching between input/textarea without replacing the hook.
+      // Resolve at dispatch, since the input/textarea branch and native form
+      // association can change without remounting this shared state machine.
       const element = elementRef.current
       const owner = element?.form
       if (element == null || owner == null || event.target !== owner) return
-      // A microtask can run between native listeners, before React's delegated
-      // onReset can cancel. A task also lets the native default action finish.
+      // Browsers can drain microtasks between native listeners, before React's
+      // delegated reset handler can cancel. A task waits for the whole event.
       const timer = window.setTimeout(() => {
         timers.delete(timer)
-        if (event.defaultPrevented || !element.isConnected || elementRef.current !== element || element.form !== owner)
+        // Ancestor React handlers may cancel reset. Wait for them and the
+        // native default action; never apply old work to a new node/form.
+        if (
+          !active ||
+          event.defaultPrevented ||
+          elementRef.current !== element ||
+          !element.isConnected ||
+          element.form !== owner
+        )
           return
         resetToDefault()
-        // Reassert the latest controlled prop even when resetToDefault is a
-        // no-op. Reset is not an editing request and must not emit onChange.
+        // Reassert the latest controlled prop after the native default action.
+        // Reset is silent and does not request an edit from the parent.
         reconcileReset((epoch) => epoch + 1)
       }, 0)
       timers.add(timer)
     }
     document.addEventListener("reset", onReset, true)
     return () => {
+      active = false
       document.removeEventListener("reset", onReset, true)
       for (const timer of timers) window.clearTimeout(timer)
+      timers.clear()
     }
   }, [elementRef, resetToDefault])
 
