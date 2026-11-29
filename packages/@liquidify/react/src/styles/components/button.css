@@ -507,6 +507,20 @@
   );
 }
 
+/* High-contrast translucent labels use the HC foreground pair instead of
+   repeating the accent over its tinted fill. Only colour changes (ADR-0019);
+   the existing fill still follows the system tint's HC tokens. */
+@media (prefers-contrast: more) {
+  .lq-button[data-variant="translucent"],
+  .lq-button[data-variant="translucent"][data-tint] {
+    --lq-button-label: light-dark(var(--lq-color-label-primary-ic-light), var(--lq-color-label-primary-ic-dark));
+  }
+}
+
+.lq-button[data-variant="translucent"][data-glass-contrast="on"] {
+  --lq-button-label: light-dark(var(--lq-color-label-primary-ic-light), var(--lq-color-label-primary-ic-dark));
+}
+
 /* Prominent per-tint fill — applies to BOTH solid-fill prominent variants
  * (borderedProminent + glassProminent) so `.tint()` recolours the capsule on
  * either. Sourced from the shared --lq-tint-current (the [data-tint] map earlier
