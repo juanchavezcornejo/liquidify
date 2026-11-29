@@ -34,7 +34,7 @@ test("Button uses native, anchor and asChild call contracts, including event/ref
     assert.match(prop("button", "ref").type, new RegExp(type))
     assert.match(prop("button", "onClick").type, new RegExp(type))
   }
-  assert.equal(prop("button", "aria-label").required, false)
+  assert.equal(prop("button", "aria-label").required, true)
   assert.equal(prop("button", "children").required, false)
   assert.match(prop("button", "variant").type, /borderedProminent/)
   assert.doesNotMatch(prop("button", "variant").type, /"prominent"/)
@@ -82,7 +82,7 @@ test("actual example type checking rejects unsupported enums and invalid conditi
     () =>
       checkExampleSource(
         root,
-        'import {Button} from "@liquidify/react"; export default () => <Button variant="prominent"/>',
+        'import {Button} from "@liquidify/react"; export default () => <Button aria-label="Action" variant="prominent"/>',
       ),
     /not assignable/,
   )
@@ -95,12 +95,24 @@ test("actual example type checking rejects unsupported enums and invalid conditi
     /not assignable/,
   )
   assert.throws(
-    () => checkExampleSource(root, 'import {Button} from "@liquidify/react"; export default () => <Button as="a"/>'),
+    () =>
+      checkExampleSource(
+        root,
+        'import {Button} from "@liquidify/react"; export default () => <Button aria-label="Details" as="a"/>',
+      ),
     /href/,
+  )
+  assert.throws(
+    () =>
+      checkExampleSource(
+        root,
+        'import {Button} from "@liquidify/react"; export default () => <Button>Unnamed</Button>',
+      ),
+    /aria-label/,
   )
   checkExampleSource(
     root,
-    'import {Button} from "@liquidify/react"; export default () => <Button asChild><a href="#x">Details</a></Button>',
+    'import {Button} from "@liquidify/react"; export default () => <Button aria-label="Details" asChild><a href="#x">Details</a></Button>',
   )
 })
 async function fixture(run) {

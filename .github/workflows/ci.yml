@@ -338,7 +338,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec turbo run build --filter=@liquidify/mcp...
-      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright install --with-deps chromium webkit firefox
       - run: pnpm check:ai
       - run: pnpm --filter @liquidify/mcp exec vitest run --coverage
       - run: pnpm check:ai:packed

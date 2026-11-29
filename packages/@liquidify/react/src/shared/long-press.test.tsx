@@ -260,7 +260,7 @@ it.each(["onPointerUp", "onPointerCancel"] as const)(
       clientX: 0,
       clientY: 0,
       currentTarget: document.body,
-    } as ReactPointerEvent
+    } as unknown as ReactPointerEvent
     try {
       act(() => result.current.handlers.onPointerDown(event))
       expect(result.current.armed).toBe(true)
