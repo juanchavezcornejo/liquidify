@@ -383,6 +383,7 @@
   z-index: var(--lq-z-modal);
   display: grid;
   place-items: center;
+  grid-template-columns: minmax(0, 1fr);
   /* Edge breathing room so a tall card never touches the viewport rim. One
      value → all four sides equal (presentational surface, no thumb/track, so
      no --lq-*-pad two-axis contract applies). */
@@ -400,6 +401,7 @@
   z-index: 1;
   max-width: 100%;
   max-height: 100%;
+  min-inline-size: 0;
 }
 
 /* Enter (data-state="open") — scrim fades in; the card settles from slightly

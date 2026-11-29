@@ -45,6 +45,20 @@
   border-radius: calc(var(--lq-alert-inset) + var(--lq-space-20));
 }
 
+.lq-modal.lq-alert {
+  box-sizing: border-box;
+  inline-size: calc(var(--lq-space-64) * 5 + var(--lq-alert-inset) * 2);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.lq-alert-header,
+.lq-alert-message,
+.lq-alert-action {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
 .lq-alert-header {
   /* Title-only alerts centre (refs "Bookmarked" / "Unsaved changes"); a
      title+message block left-aligns (refs "Saved" / "Delete file?"). Title and
@@ -57,7 +71,7 @@
 
 .lq-alert:has(.lq-alert-message) .lq-alert-header,
 .lq-alert-message {
-  text-align: left;
+  text-align: start;
 }
 
 .lq-alert-message {
