@@ -72,6 +72,18 @@ export function LiquidTokenProvider({ children, tokens }: LiquidTokenProviderPro
     return style as CSSProperties
   }, [tokens])
 
+  // Keep caller-owned normal colors available to nested contrast-off surfaces.
+  // These private aliases do not enter the public merged override context.
+  const contrastBaselines = useMemo<CSSProperties>(() => {
+    const values: Record<string, string> = {}
+    for (const [key, value] of Object.entries(ownStyle)) {
+      if (key.startsWith("--lq-color-")) {
+        values[`--lq-contrast-base-${key.slice("--lq-color-".length)}`] = value as string
+      }
+    }
+    return values as CSSProperties
+  }, [ownStyle])
+
   // The context carries the MERGED map (parent ∪ own, own wins) so JS consumers
   // see the same resolution the CSS cascade produces.
   const contextValue = useMemo<LiquidTokenContextValue>(
@@ -81,7 +93,7 @@ export function LiquidTokenProvider({ children, tokens }: LiquidTokenProviderPro
 
   return (
     <LiquidTokenContext.Provider value={contextValue}>
-      <div data-lq-tokens="" style={{ display: "contents", ...ownStyle }}>
+      <div data-lq-tokens="" style={{ display: "contents", ...ownStyle, ...contrastBaselines }}>
         {children}
       </div>
     </LiquidTokenContext.Provider>

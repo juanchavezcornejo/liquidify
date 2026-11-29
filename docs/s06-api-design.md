@@ -32,7 +32,7 @@ Accessibility-graded glass clarity — the single visual axis a consumer chooses
 | `regular` | standard liquid glass | **default** |
 | `clear` | transparent + refractive, least readable | the showpiece |
 
-Set the app default via `<Material default>`, override per element via `material`. **Automatic accessibility floors** layer on top of the authored value — the component never opts in: `forced-colors: active` and no-`backdrop-filter` support render the plain **solid** surface (the unnamed, irreducible floor — not a `material` value); `prefers-reduced-motion` freezes any animation to the static frame. Accessibility is colour-only and never changes the material (ADR-0019). 
+Set the app default via `<Material default>`, override per element via `material`. **Automatic accessibility floors** layer on top of the authored value — the component never opts in: `forced-colors: active` and no-`backdrop-filter` support render the plain **solid** surface (the unnamed, irreducible floor — not a `material` value); `prefers-reduced-motion` freezes any animation to the static frame. Increased contrast remaps the palette and gives glass an opaque readability fill; material selection, blur and refraction settings stay unchanged (ADR-0019, amended by LQ-903).
 ### Controlled vs uncontrolled 
 Every component supports both. Uncontrolled is the default; `defaultValue` seeds it. Controlled requires both `value` and `onChange`. Attempting one without the other produces a development-mode warning. This is React idiom — we do not invent. 
 ### Refs & `asChild`

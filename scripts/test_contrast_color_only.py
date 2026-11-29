@@ -32,6 +32,11 @@ def test_colour_only_contrast_blocks_pass(tmp_path):
     assert _run(tmp_path, COLOUR_ONLY_BLOCK) == []
 
 
+def test_opaque_scope_cannot_change_the_engine(tmp_path):
+    assert _run(tmp_path, '[data-lq-contrast="off"] { --lq-color-accent: var(--lq-contrast-base-accent); }') == []
+    assert len(_run(tmp_path, '[data-lq-contrast="on"] { filter: blur(2px); }')) == 1
+
+
 def test_backdrop_filter_in_data_contrast_is_flagged(tmp_path):
     css = '[data-glass-contrast="on"] {\n  backdrop-filter: blur(20px);\n}\n'
     reports = _run(tmp_path, css)
@@ -74,3 +79,10 @@ def test_real_glass_css_is_colour_only(tmp_path):
     glass = REPO_ROOT / "packages" / "@liquidify" / "glass" / "src" / "glass.css"
     reports = ContrastColorOnly(changed_files=[], stage="pre-commit").run([glass])
     assert reports == [], [r.message for r in reports]
+
+
+def test_opaque_readability_fill_is_allowed(tmp_path):
+    assert _run(tmp_path, '\n'.join([
+        '[data-glass-contrast="on"] { background-color: light-dark(var(--lq-color-bg-primary), var(--lq-color-fg-primary)); }',
+        '@media (prefers-contrast: more) { .lq-glass { background-color: light-dark(var(--lq-color-bg-primary), var(--lq-color-fg-primary)); } }',
+    ])) == []

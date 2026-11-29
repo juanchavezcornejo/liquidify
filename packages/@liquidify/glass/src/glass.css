@@ -337,19 +337,66 @@
   overflow: hidden;
 }
 
-/* Increased contrast = COLOUR ONLY (LQ-534, ADR-0019). Accessibility NEVER
-   alters the glass engine: no change to blur, saturation, the refraction warp,
-   the specular, or the material tier. Both the OS preference
-   (`prefers-contrast: more`, the auto path) and an app-forced
-   `<IncreaseContrast level="on">` (which stamps data-glass-contrast="on" on the
-   surface) do exactly one thing — remap each base colour token to its
-   increased-contrast (-ic) sibling so every descendant resolves the
-   higher-contrast palette through the cascade. `prefers-reduced-transparency`
-   is intentionally NOT handled here: it is a transparency signal, not a colour
-   one, and must not demote the material (ADR-0019 supersedes ADR-0010 §a11y).
-   glass-tint* is deliberately NOT remapped (its -ic is identity anyway) so the
-   material is provably untouched. Token-only (var(--lq-color-*-ic)); the
-   ADR-0003 no-literal-colour guard holds. Guarded by `contrast_color_only`. */
+/* Ambient color snapshots resolve on :root before any app scope. Inherited
+   custom properties carry their computed values, so nested off/auto surfaces
+   can restore these without losing OS increased contrast or root overrides. */
+:root {
+  --lq-contrast-base-bg-primary: var(--lq-color-bg-primary);
+  --lq-contrast-base-bg-secondary: var(--lq-color-bg-secondary);
+  --lq-contrast-base-bg-tertiary: var(--lq-color-bg-tertiary);
+  --lq-contrast-base-fg-primary: var(--lq-color-fg-primary);
+  --lq-contrast-base-fg-secondary: var(--lq-color-fg-secondary);
+  --lq-contrast-base-label-primary-light: var(--lq-color-label-primary-light);
+  --lq-contrast-base-label-primary-dark: var(--lq-color-label-primary-dark);
+  --lq-contrast-base-label-secondary-light: var(--lq-color-label-secondary-light);
+  --lq-contrast-base-label-secondary-dark: var(--lq-color-label-secondary-dark);
+  --lq-contrast-base-label-tertiary-light: var(--lq-color-label-tertiary-light);
+  --lq-contrast-base-label-tertiary-dark: var(--lq-color-label-tertiary-dark);
+  --lq-contrast-base-label-quaternary-light: var(--lq-color-label-quaternary-light);
+  --lq-contrast-base-label-quaternary-dark: var(--lq-color-label-quaternary-dark);
+  --lq-contrast-base-selection-coat-dark: var(--lq-color-selection-coat-dark);
+  --lq-contrast-base-accent: var(--lq-color-accent);
+  --lq-contrast-base-system-blue-default-light: var(--lq-color-system-blue-default-light);
+  --lq-contrast-base-system-blue-default-dark: var(--lq-color-system-blue-default-dark);
+  --lq-contrast-base-system-brown-default-light: var(--lq-color-system-brown-default-light);
+  --lq-contrast-base-system-brown-default-dark: var(--lq-color-system-brown-default-dark);
+  --lq-contrast-base-system-cyan-default-light: var(--lq-color-system-cyan-default-light);
+  --lq-contrast-base-system-cyan-default-dark: var(--lq-color-system-cyan-default-dark);
+  --lq-contrast-base-system-green-default-light: var(--lq-color-system-green-default-light);
+  --lq-contrast-base-system-green-default-dark: var(--lq-color-system-green-default-dark);
+  --lq-contrast-base-system-indigo-default-light: var(--lq-color-system-indigo-default-light);
+  --lq-contrast-base-system-indigo-default-dark: var(--lq-color-system-indigo-default-dark);
+  --lq-contrast-base-system-mint-default-light: var(--lq-color-system-mint-default-light);
+  --lq-contrast-base-system-mint-default-dark: var(--lq-color-system-mint-default-dark);
+  --lq-contrast-base-system-orange-default-light: var(--lq-color-system-orange-default-light);
+  --lq-contrast-base-system-orange-default-dark: var(--lq-color-system-orange-default-dark);
+  --lq-contrast-base-system-pink-default-light: var(--lq-color-system-pink-default-light);
+  --lq-contrast-base-system-pink-default-dark: var(--lq-color-system-pink-default-dark);
+  --lq-contrast-base-system-purple-default-light: var(--lq-color-system-purple-default-light);
+  --lq-contrast-base-system-purple-default-dark: var(--lq-color-system-purple-default-dark);
+  --lq-contrast-base-system-red-default-light: var(--lq-color-system-red-default-light);
+  --lq-contrast-base-system-red-default-dark: var(--lq-color-system-red-default-dark);
+  --lq-contrast-base-system-teal-default-light: var(--lq-color-system-teal-default-light);
+  --lq-contrast-base-system-teal-default-dark: var(--lq-color-system-teal-default-dark);
+  --lq-contrast-base-system-yellow-default-light: var(--lq-color-system-yellow-default-light);
+  --lq-contrast-base-system-yellow-default-dark: var(--lq-color-system-yellow-default-dark);
+  --lq-contrast-base-separator: var(--lq-color-separator);
+  --lq-contrast-base-contrast-floor: var(--lq-color-contrast-floor);
+  --lq-contrast-base-action-primary: var(--lq-color-action-primary);
+  --lq-contrast-base-action-secondary: var(--lq-color-action-secondary);
+  --lq-contrast-base-action-tinted: var(--lq-color-action-tinted);
+  --lq-contrast-base-action-destructive: var(--lq-color-action-destructive);
+  --lq-contrast-base-action-plain: var(--lq-color-action-plain);
+  --lq-contrast-base-on-action-primary: var(--lq-color-on-action-primary);
+  --lq-contrast-base-on-action-secondary: var(--lq-color-on-action-secondary);
+  --lq-contrast-base-on-action-tinted: var(--lq-color-on-action-tinted);
+  --lq-contrast-base-on-action-destructive: var(--lq-color-on-action-destructive);
+  --lq-contrast-base-on-action-plain: var(--lq-color-on-action-plain);
+}
+
+/* Increased contrast remaps semantic colours and gives glass an opaque
+   readability floor (LQ-903, ADR-0019). Material selection, blur, refraction,
+   and geometry remain unchanged. Reduced transparency is a separate policy. */
 @media (prefers-contrast: more) {
   :root {
     --lq-color-bg-primary: var(--lq-color-bg-primary-ic);
@@ -413,6 +460,7 @@
 /* App-forced high contrast (LQ-532/534) — same colour-only remap on the forced
    subtree. data-glass-contrast="on" is stamped by useGlass on the surface; the
    redefined custom properties cascade to its content. No engine declaration. */
+[data-lq-contrast="on"],
 [data-glass-contrast="on"] {
   --lq-color-bg-primary: var(--lq-color-bg-primary-ic);
   --lq-color-bg-secondary: var(--lq-color-bg-secondary-ic);
@@ -469,16 +517,61 @@
   --lq-color-on-action-plain: var(--lq-color-on-action-plain-ic);
 }
 
-/* Forced colors (high-contrast / Windows): strip the material entirely and
-   defer to the system palette so the surface stays legible. System color
-   keywords (Canvas/CanvasText) are not literal colors under ADR-0003. */
-@media (forced-colors: active) {
-  .lq-glass {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    background-color: Canvas;
-    color: CanvasText;
-  }
+/* An explicit opaque off/auto scope cancels app forcing, not the OS palette.
+   Baselines may also be supplied by LiquidTokenProvider for scoped themes. */
+[data-lq-contrast="off"],
+[data-lq-contrast="auto"] {
+  --lq-color-bg-primary: var(--lq-contrast-base-bg-primary);
+  --lq-color-bg-secondary: var(--lq-contrast-base-bg-secondary);
+  --lq-color-bg-tertiary: var(--lq-contrast-base-bg-tertiary);
+  --lq-color-fg-primary: var(--lq-contrast-base-fg-primary);
+  --lq-color-fg-secondary: var(--lq-contrast-base-fg-secondary);
+  --lq-color-label-primary-light: var(--lq-contrast-base-label-primary-light);
+  --lq-color-label-primary-dark: var(--lq-contrast-base-label-primary-dark);
+  --lq-color-label-secondary-light: var(--lq-contrast-base-label-secondary-light);
+  --lq-color-label-secondary-dark: var(--lq-contrast-base-label-secondary-dark);
+  --lq-color-label-tertiary-light: var(--lq-contrast-base-label-tertiary-light);
+  --lq-color-label-tertiary-dark: var(--lq-contrast-base-label-tertiary-dark);
+  --lq-color-label-quaternary-light: var(--lq-contrast-base-label-quaternary-light);
+  --lq-color-label-quaternary-dark: var(--lq-contrast-base-label-quaternary-dark);
+  --lq-color-selection-coat-dark: var(--lq-contrast-base-selection-coat-dark);
+  --lq-color-accent: var(--lq-contrast-base-accent);
+  --lq-color-system-blue-default-light: var(--lq-contrast-base-system-blue-default-light);
+  --lq-color-system-blue-default-dark: var(--lq-contrast-base-system-blue-default-dark);
+  --lq-color-system-brown-default-light: var(--lq-contrast-base-system-brown-default-light);
+  --lq-color-system-brown-default-dark: var(--lq-contrast-base-system-brown-default-dark);
+  --lq-color-system-cyan-default-light: var(--lq-contrast-base-system-cyan-default-light);
+  --lq-color-system-cyan-default-dark: var(--lq-contrast-base-system-cyan-default-dark);
+  --lq-color-system-green-default-light: var(--lq-contrast-base-system-green-default-light);
+  --lq-color-system-green-default-dark: var(--lq-contrast-base-system-green-default-dark);
+  --lq-color-system-indigo-default-light: var(--lq-contrast-base-system-indigo-default-light);
+  --lq-color-system-indigo-default-dark: var(--lq-contrast-base-system-indigo-default-dark);
+  --lq-color-system-mint-default-light: var(--lq-contrast-base-system-mint-default-light);
+  --lq-color-system-mint-default-dark: var(--lq-contrast-base-system-mint-default-dark);
+  --lq-color-system-orange-default-light: var(--lq-contrast-base-system-orange-default-light);
+  --lq-color-system-orange-default-dark: var(--lq-contrast-base-system-orange-default-dark);
+  --lq-color-system-pink-default-light: var(--lq-contrast-base-system-pink-default-light);
+  --lq-color-system-pink-default-dark: var(--lq-contrast-base-system-pink-default-dark);
+  --lq-color-system-purple-default-light: var(--lq-contrast-base-system-purple-default-light);
+  --lq-color-system-purple-default-dark: var(--lq-contrast-base-system-purple-default-dark);
+  --lq-color-system-red-default-light: var(--lq-contrast-base-system-red-default-light);
+  --lq-color-system-red-default-dark: var(--lq-contrast-base-system-red-default-dark);
+  --lq-color-system-teal-default-light: var(--lq-contrast-base-system-teal-default-light);
+  --lq-color-system-teal-default-dark: var(--lq-contrast-base-system-teal-default-dark);
+  --lq-color-system-yellow-default-light: var(--lq-contrast-base-system-yellow-default-light);
+  --lq-color-system-yellow-default-dark: var(--lq-contrast-base-system-yellow-default-dark);
+  --lq-color-separator: var(--lq-contrast-base-separator);
+  --lq-color-contrast-floor: var(--lq-contrast-base-contrast-floor);
+  --lq-color-action-primary: var(--lq-contrast-base-action-primary);
+  --lq-color-action-secondary: var(--lq-contrast-base-action-secondary);
+  --lq-color-action-tinted: var(--lq-contrast-base-action-tinted);
+  --lq-color-action-destructive: var(--lq-contrast-base-action-destructive);
+  --lq-color-action-plain: var(--lq-contrast-base-action-plain);
+  --lq-color-on-action-primary: var(--lq-contrast-base-on-action-primary);
+  --lq-color-on-action-secondary: var(--lq-contrast-base-on-action-secondary);
+  --lq-color-on-action-tinted: var(--lq-contrast-base-on-action-tinted);
+  --lq-color-on-action-destructive: var(--lq-contrast-base-on-action-destructive);
+  --lq-color-on-action-plain: var(--lq-contrast-base-on-action-plain);
 }
 
 /* No backdrop-filter support (older/headless browsers): blur, saturation and
@@ -489,5 +582,32 @@
 @supports not ((backdrop-filter: blur(0)) or (-webkit-backdrop-filter: blur(0))) {
   .lq-glass {
     background-color: var(--lq-color-bg-primary);
+  }
+}
+
+/* The fill is local to each surface: an inner off/auto scope does not inherit
+   app forcing. The OS preference remains authoritative for every surface.
+   Use the existing achromatic pair so light/dark follow the nearest Theme. */
+.lq-glass[data-glass-contrast="on"] {
+  background-color: light-dark(var(--lq-color-bg-primary), var(--lq-color-fg-primary));
+}
+@media (prefers-contrast: more) {
+  .lq-glass {
+    background-color: light-dark(var(--lq-color-bg-primary), var(--lq-color-fg-primary));
+  }
+}
+
+/* Forced colors (high-contrast / Windows): strip the material entirely and
+   defer to the system palette so the surface stays legible. System color
+   keywords (Canvas/CanvasText) are not literal colors under ADR-0003. */
+@media (forced-colors: active) {
+  .lq-glass {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background-color: Canvas;
+    color: CanvasText;
+  }
+  .lq-glass[data-glass-contrast="on"] {
+    background-color: Canvas;
   }
 }

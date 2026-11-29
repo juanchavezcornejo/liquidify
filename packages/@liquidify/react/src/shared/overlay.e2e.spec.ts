@@ -7,7 +7,7 @@
  * only a real browser proves the background actually becomes non-interactive
  * (focus is refused) and interactive again after restore, and that focus
  * returns to the invoker. This spec drives the `Internal/Overlay` isolation
- * fixture in real Chromium:
+ * fixture across browser engines:
  *
  * - **Pre-existing state restores exactly.** `<body>` children injected with
  *   `inert`, `aria-hidden="false"`, or nothing are all stamped hidden while a
@@ -80,7 +80,7 @@ const expectBackgroundRestored = async (page: Page): Promise<void> => {
   expect(await plainButtonAcceptsFocus(page)).toBe(true)
 }
 
-test.describe("nested_overlay_isolation", () => {
+test.describe("nested_overlay_isolation", { tag: "@browser-matrix" }, () => {
   test.beforeEach(async ({ page }) => {
     // No exit animation: release + unmount land immediately on close, so the
     // exiting overlay never lingers as an unowned <body> child mid-assertion.
@@ -90,7 +90,9 @@ test.describe("nested_overlay_isolation", () => {
   })
 
   test("pre-existing inert/aria-hidden body children restore exactly after close", async ({ page }) => {
-    await page.getByRole("button", { name: "Open A" }).click()
+    // Keyboard activation gives every engine an actual focus-restoration target.
+    await page.getByRole("button", { name: "Open A" }).focus()
+    await page.keyboard.press("Enter")
     await expect(page.locator(OVERLAY_A)).toBeVisible()
     await expectBackgroundIsolated(page)
     await expect(page.locator(OVERLAY_A)).not.toHaveAttribute("inert")
@@ -104,8 +106,11 @@ test.describe("nested_overlay_isolation", () => {
   })
 
   test("nested overlays: closing the inner one keeps the outer one isolated", async ({ page }) => {
-    await page.getByRole("button", { name: "Open A" }).click()
-    await page.getByRole("button", { name: "Open B" }).click()
+    // Keyboard activation gives every engine an actual focus-restoration target.
+    await page.getByRole("button", { name: "Open A" }).focus()
+    await page.keyboard.press("Enter")
+    await page.getByRole("button", { name: "Open B" }).focus()
+    await page.keyboard.press("Enter")
     await expect(page.locator(OVERLAY_B)).toBeVisible()
 
     // Both live portal roots stay interactive; the page stays hidden.
@@ -130,8 +135,11 @@ test.describe("nested_overlay_isolation", () => {
   })
 
   test("Escape closes only the dismissible inner overlay, never the blocking outer one", async ({ page }) => {
-    await page.getByRole("button", { name: "Open A" }).click()
-    await page.getByRole("button", { name: "Open B" }).click()
+    // Keyboard activation gives every engine an actual focus-restoration target.
+    await page.getByRole("button", { name: "Open A" }).focus()
+    await page.keyboard.press("Enter")
+    await page.getByRole("button", { name: "Open B" }).focus()
+    await page.keyboard.press("Enter")
     await expect(page.locator(OVERLAY_B)).toBeVisible()
 
     await page.keyboard.press("Escape")

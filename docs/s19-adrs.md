@@ -22,7 +22,7 @@ Twenty ADRs are locked, contiguous from 0001. Each records why a non-obvious dec
 | ADR-0016 | Public component API surface and data-attribute namespace | The shared prop vocabulary and the `data-*` attribute namespace every component exposes. |
 | ADR-0017 | Semantic HTML and the per-component ARIA contract | Native elements first; the keyboard, focus, and ARIA obligations each widget owes. |
 | ADR-0018 | Canonical size scale | The `mini · small · regular · large · xlarge` size scale shared across the catalog. |
-| ADR-0019 | Accessibility is colour-only · the glass engine is never demoted | `prefers-contrast` / `<IncreaseContrast>` remap colour tokens to their `-ic` siblings only; blur/warp/specular are untouched. Supersedes the ADR-0010 material demotion. |
+| ADR-0019 | Increased contrast palette and opaque readability floor | `prefers-contrast` / `<IncreaseContrast>` remap colour tokens and supply an opaque light/dark fill; material selection and blur/warp/specular settings are untouched (LQ-903 amendment). Supersedes the ADR-0010 material demotion. |
 | ADR-0020 | Component-catalog stories carry no bespoke styling | Stories use the providers and component props only; no inline style or ad-hoc CSS. |
 
 ### How to write the next ADR 
