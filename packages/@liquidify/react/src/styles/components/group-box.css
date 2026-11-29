@@ -24,11 +24,6 @@
 /* one-step-lighter fill (Apple's own grouped-background system has        */
 /* exactly two tiers).                                                     */
 /*                                                                          */
-/* Known token-scale gap (spec ## Tokens, tracked as follow-up, LQ-tbd):   */
-/* --lq-color-bg-primary/-secondary carry no scheme-aware -light/-dark     */
-/* pair today, so the fill is declared flat (not wrapped in light-dark())  */
-/* — the dark-mode render is imperfect until that token gap closes.        */
-/*                                                                          */
 /* Token-driven geometry:                                                  */
 /*   --lq-group-box-pad       ONE inset token, both padding axes           */
 /* GroupBox is a padded card sized to its content — not a moving-thumb     */
