@@ -22,6 +22,7 @@
  * Internal `shared/` primitive — **not** exported from the package (like
  * `Card`/`thumb`/`track`).
  */
+import { useIncreaseContrastContext } from "@liquidify/glass"
 import type { ComponentPropsWithRef, ElementType, ReactElement, Ref } from "react"
 
 /**
@@ -87,30 +88,37 @@ export type SolidPrimitiveProps<E extends ElementType = "div"> = SolidOwnProps &
  *
  * @param props - See {@link SolidPrimitiveProps}.
  */
-export function SolidPrimitive<E extends ElementType = "div">(props: SolidPrimitiveProps<E>): ReactElement {
-  // The cast to the `"div"` instantiation is local to this destructure: it
-  // gives TS a concrete shape to pull our own props (`as`, `color`) off without
-  // erasing the polymorphic boundary the caller sees. Neither is an HTML
-  // attribute on the rendered element — the `Omit` in `SolidPrimitiveProps`
-  // keeps that checkable — so `rest` (including `style` and every other native
-  // prop) is spread back onto the element unchanged, no own-prop leaking past
-  // the boundary and no raw colour written inline (ADR-0003).
-  const { as, color, className, children, ref, ...rest } = props as SolidPrimitiveProps<"div"> & {
-    children?: ReactElement
-    ref?: Ref<HTMLElement>
+export const SolidPrimitive = /* @__PURE__ */ (() => {
+  function SolidPrimitive<E extends ElementType = "div">(props: SolidPrimitiveProps<E>): ReactElement {
+    // The cast to the `"div"` instantiation is local to this destructure: it
+    // gives TS a concrete shape to pull our own props (`as`, `color`) off without
+    // erasing the polymorphic boundary the caller sees. Neither is an HTML
+    // attribute on the rendered element — the `Omit` in `SolidPrimitiveProps`
+    // keeps that checkable — so `rest` (including `style` and every other native
+    // prop) is spread back onto the element unchanged, no own-prop leaking past
+    // the boundary and no raw colour written inline (ADR-0003).
+    const { as, color, className, children, ref, ...rest } = props as SolidPrimitiveProps<"div"> & {
+      children?: ReactElement
+      ref?: Ref<HTMLElement>
+    }
+    const Tag = (as ?? "div") as ElementType
+    // Opaque surfaces participate in the color scope without acquiring glass
+    // classes, styles or material/performance attributes. Explicit off/auto
+    // scopes restore the ambient (OS-aware) palette inside an app-on ancestor.
+    const contrast = useIncreaseContrastContext()
+
+    return (
+      <Tag
+        ref={ref}
+        className={["lq-solid", className].filter(Boolean).join(" ")}
+        data-color={color}
+        {...(rest as Record<string, unknown>)}
+        data-lq-contrast={contrast?.level}
+      >
+        {children}
+      </Tag>
+    )
   }
-  const Tag = (as ?? "div") as ElementType
-
-  return (
-    <Tag
-      ref={ref}
-      className={["lq-solid", className].filter(Boolean).join(" ")}
-      data-color={color}
-      {...(rest as Record<string, unknown>)}
-    >
-      {children}
-    </Tag>
-  )
-}
-
-SolidPrimitive.displayName = "SolidPrimitive"
+  SolidPrimitive.displayName = "SolidPrimitive"
+  return SolidPrimitive
+})()
