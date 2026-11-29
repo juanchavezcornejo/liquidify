@@ -1,0 +1,368 @@
+{
+  "version": "2.0.0",
+  "componentProfiles": {
+    "Button": "control",
+    "TextField": "input",
+    "Slider": "input",
+    "Dialog": "overlay",
+    "Table": "collection"
+  },
+  "common": [
+    {
+      "id": "common.api.callable",
+      "criterionId": "api.callable",
+      "description": "Compare exported signatures, overloads/unions, polymorphism, native attributes, refs and event payloads using positive and negative TypeScript consumers."
+    },
+    {
+      "id": "common.api.state",
+      "criterionId": "api.state",
+      "description": "Verify controlled/uncontrolled ownership, defaults, restrictions and reset behavior against runtime and declarations."
+    },
+    {
+      "id": "common.api.exports",
+      "criterionId": "api.exports",
+      "description": "Resolve root and declared subpath imports from the packed package; verify types, CSS and matching sibling dependencies. Root-only subpaths are N/A."
+    },
+    {
+      "id": "common.api.compatibility",
+      "criterionId": "api.compatibility",
+      "description": "Check documented supported API forms without weakening callback/readonly contracts or calling valid React APIs obsolete defects."
+    },
+    {
+      "id": "common.behavior.activation",
+      "criterionId": "behavior.activation",
+      "description": "Exercise keyboard/pointer/touch activation and applicable disabled/loading/error/selection states; assert transitions and callback counts."
+    },
+    {
+      "id": "common.behavior.forms",
+      "criterionId": "behavior.forms",
+      "description": "Test submit/reset/validation, associated form attributes and native event behavior where applicable."
+    },
+    {
+      "id": "common.behavior.input",
+      "criterionId": "behavior.input",
+      "description": "Test IME composition, autofill and input formatting using real browser evidence where applicable; jsdom is not native IME proof."
+    },
+    {
+      "id": "common.behavior.lifecycle",
+      "criterionId": "behavior.lifecycle",
+      "description": "Exercise nesting, asynchronous content, mount/unmount and cancellation. Confirm focus/selection/state remain coherent."
+    },
+    {
+      "id": "common.accessibility.semantics",
+      "criterionId": "accessibility.semantics",
+      "description": "Inspect computed accessible names, roles, descriptions and state transitions; collect raw axe WCAG 2.2 AA results including violations/incomplete nodes."
+    },
+    {
+      "id": "common.accessibility.keyboard",
+      "criterionId": "accessibility.keyboard",
+      "description": "Exercise complete keyboard flow, focus visibility/order, dismissal and restoration. Check essential operation without pointer input."
+    },
+    {
+      "id": "common.accessibility.contrast",
+      "criterionId": "accessibility.contrast",
+      "description": "Evaluate applicable text/non-text contrast on actual light/dark/glass backgrounds. Keep raw contrast findings; incomplete checks need manual measurement."
+    },
+    {
+      "id": "common.accessibility.reflow",
+      "criterionId": "accessibility.reflow",
+      "description": "Check 200% text resize, 400% zoom/reflow and clipping against applicable WCAG requirements, including narrow viewport and text expansion."
+    },
+    {
+      "id": "common.accessibility.preferences",
+      "criterionId": "accessibility.preferences",
+      "description": "Test forced colors, reduced motion and supported transparency alternatives; record OS/browser limits explicitly."
+    },
+    {
+      "id": "common.accessibility.assistive",
+      "criterionId": "accessibility.assistive",
+      "description": "Run exact manual screen-reader procedures on required real browser/OS/AT combinations. Axe, DOM and screenshots are insufficient."
+    },
+    {
+      "id": "common.localization.direction",
+      "criterionId": "localization.direction",
+      "description": "Test logical layout, directional controls, portals and nested direction; preserve correct mixed-direction text."
+    },
+    {
+      "id": "common.localization.labels",
+      "criterionId": "localization.labels",
+      "description": "Verify caller-provided labels and expanded strings are used; inspect fallback labels without assuming every English default is a defect."
+    },
+    {
+      "id": "common.localization.values",
+      "criterionId": "localization.values",
+      "description": "Test relevant number/date formatting, input parsing and accessible announcements in supported locales."
+    },
+    {
+      "id": "react.render-purity",
+      "criterionId": "react.purity",
+      "description": "Check render-side effects, hook ordering, state derivation and supported React APIs. Do not demand memoization without evidence."
+    },
+    {
+      "id": "react.identity-reconciliation",
+      "criterionId": "react.identity",
+      "description": "Exercise StrictMode and ordinary rerenders; verify IDs/keys and caller child state survive where identity should remain stable."
+    },
+    {
+      "id": "react.effect-cleanup",
+      "criterionId": "react.cleanup",
+      "description": "Verify subscriptions, timers, portals and listeners release on unmount; check context scope and controlled state ownership."
+    },
+    {
+      "id": "common.ssr.server",
+      "criterionId": "ssr.server",
+      "description": "Import the actual package and render supported forms in a real Node server process; detect browser-global dependencies."
+    },
+    {
+      "id": "common.ssr.hydration",
+      "criterionId": "ssr.hydration",
+      "description": "Hydrate SSR markup and observe errors, stable IDs, client boundaries and portals with a real consumer."
+    },
+    {
+      "id": "common.ssr.consumers",
+      "criterionId": "ssr.consumers",
+      "description": "Build/run target-specific Vite and Next consumers using the same matching packed artifacts and actual rendered CSS."
+    },
+    {
+      "id": "common.visual.themes",
+      "criterionId": "visual.themes",
+      "description": "Capture and inspect representative states in both themes, including actual computed tokens and glass backgrounds."
+    },
+    {
+      "id": "common.visual.layout",
+      "criterionId": "visual.layout",
+      "description": "Inspect narrow/wide layouts, text overflow and sizing; do not infer rendered behavior from changed props alone."
+    },
+    {
+      "id": "common.visual.customization",
+      "criterionId": "visual.customization",
+      "description": "Test supported token/customization paths and browser fallbacks; distinguish intended adaptation from unsupported pixel-parity demands."
+    },
+    {
+      "id": "common.performance.bundle",
+      "criterionId": "performance.bundle",
+      "description": "Measure minified consumer JS/CSS and gzip with pinned bundler/options, root/subpath and optional imports. Source gzip is only a proxy."
+    },
+    {
+      "id": "common.performance.runtime",
+      "criterionId": "performance.runtime",
+      "description": "Collect reproducible traces or deterministic mount/work counts for a representative workload; justify optimization with observed work."
+    },
+    {
+      "id": "common.performance.budget",
+      "criterionId": "performance.budget",
+      "description": "Compare measurements to applicable approved budgets/constraints, including constrained devices where required. No budget means not tested, not invented failure."
+    },
+    {
+      "id": "common.swiftui.mapping",
+      "criterionId": "swiftui.mapping",
+      "description": "Review primary Apple source sections and explain direct/related mappings and justified web adaptations. No exact API-name parity requirement."
+    },
+    {
+      "id": "common.swiftui.contract",
+      "criterionId": "swiftui.contract",
+      "description": "Verify claimed SwiftUI concepts against Liquidify runtime/declared API. Do not infer web behavior from native docs or generic Apple overviews."
+    },
+    {
+      "id": "common.documentation.api",
+      "criterionId": "documentation.api",
+      "description": "Reuse docs:check:api and inspect callable contracts, structural displayTypes, absent public branches, defaults and HTML/Markdown parity."
+    },
+    {
+      "id": "common.documentation.examples",
+      "criterionId": "documentation.examples",
+      "description": "Run relevant examples/Storybook; verify prose against actual supported behavior and accessible use. Legacy docs may exist without new templates."
+    },
+    {
+      "id": "common.documentation.tests",
+      "criterionId": "documentation.tests",
+      "description": "Check focused semantic regression coverage, matching hashes and honest review status. Zero collected tests and stale receipts do not pass."
+    },
+    {
+      "id": "common.apple.purpose",
+      "criterionId": "apple.purpose",
+      "description": "Review appropriate control, prominence, grouping and content versus controls with a direct or related Apple mapping."
+    },
+    {
+      "id": "common.apple.material",
+      "criterionId": "apple.material",
+      "description": "Review legibility, restrained material use, geometry, themes and fallback against selected Apple sections."
+    },
+    {
+      "id": "common.apple.interaction",
+      "criterionId": "apple.interaction",
+      "description": "Compare applicable activation, selection, cancellation, dismissal and state feedback with the mapped native concept."
+    },
+    {
+      "id": "common.apple.accessibility",
+      "criterionId": "apple.accessibility",
+      "description": "Review relevant Apple accessibility guidance with web adaptation; actual accessibility evidence is still required."
+    },
+    {
+      "id": "common.apple.adaptation",
+      "criterionId": "apple.adaptation",
+      "description": "Review adaptive layout, content expansion, direction and locale behavior against applicable Apple guidance."
+    },
+    {
+      "id": "common.apple.motion",
+      "criterionId": "apple.motion",
+      "description": "Review purposeful transitions, interruption, state continuity and reduced-motion fallback."
+    },
+    {
+      "id": "common.apple.web-contract",
+      "criterionId": "apple.web-contract",
+      "description": "Explain differences from SwiftUI while retaining native HTML semantics and idiomatic supported React ownership."
+    },
+    {
+      "id": "react.strictmode-replay",
+      "criterionId": "react.cleanup",
+      "description": "Mount under StrictMode; start the supported interaction, replay setup/cleanup, unmount and remount. Assert callbacks, subscriptions, timers, observers, pointer captures and focus are not duplicated or leaked."
+    },
+    {
+      "id": "react.controlled-reconciliation",
+      "criterionId": "react.identity",
+      "description": "Rerender a controlled caller with new value/open/selection and callbacks; reorder keyed instances and verify identity, fresh callback delivery, caller-owned draft state and ref attachment remain correct. Review unsupported ownership modes explicitly as N/A."
+    },
+    {
+      "id": "composition.active-cleanup",
+      "criterionId": "react.cleanup",
+      "description": "Start an active drag/press/input/transition in a composing fixture; unmount or replace the target. Assert cleanup, caller state, callbacks and focus without relying on idle teardown."
+    },
+    {
+      "id": "composition.form-overlay",
+      "criterionId": "behavior.forms",
+      "description": "Place the target in a native form with an overlay peer: normal activation, Enter, submit/reset and dismissal must preserve intended form semantics, callback counts and caller-owned values; review unsupported roles explicitly."
+    },
+    {
+      "id": "common.conventions.api",
+      "criterionId": "conventions.api",
+      "description": "Verify applicable public API, callback, ref, state and composition conventions against the captured project charter; cite its exact rules and explicit exceptions."
+    },
+    {
+      "id": "common.conventions.styling",
+      "criterionId": "conventions.styling",
+      "description": "Verify token-based styles and customization against captured styling ADRs and checks; distinguish approved exceptions from violations."
+    },
+    {
+      "id": "common.conventions.architecture",
+      "criterionId": "conventions.architecture",
+      "description": "Verify applicable module boundaries, shared primitives and generated/source ownership against captured project instructions and ADRs; do not invent architecture preferences."
+    }
+  ],
+  "profiles": [
+    {
+      "id": "control",
+      "version": "2.0.0",
+      "scenarios": [
+        {
+          "id": "control.activation",
+          "criterionId": "behavior.activation",
+          "description": "Exercise native, link and Slot/polymorphic arms if supported: pointer, Space, Enter, disabled/loading, cancellation and callbacks. Preserve native activation and navigation semantics."
+        },
+        {
+          "id": "control.refs-types",
+          "criterionId": "api.callable",
+          "description": "Compile positive and negative JSX/ref/event consumers for every supported root; attach, replace and detach refs and verify element type at runtime."
+        }
+      ]
+    },
+    {
+      "id": "input",
+      "version": "2.0.0",
+      "scenarios": [
+        {
+          "id": "input.ownership",
+          "criterionId": "api.state",
+          "description": "Exercise controlled/uncontrolled value, external rerender, native reset, disabled/readOnly and validation; preserve caller values and callback payload/count."
+        },
+        {
+          "id": "input.native-editing",
+          "criterionId": "behavior.input",
+          "description": "Exercise actual editing with selection, caret, paste, autofill and IME; synthetic composition events do not certify native IME. For non-text inputs review these branches explicitly."
+        },
+        {
+          "id": "input.direction-keys",
+          "criterionId": "accessibility.keyboard",
+          "description": "Exercise keyboard/pointer steps, boundaries and RTL direction for supported input kinds; verify focus, value and callback sequence."
+        },
+        {
+          "id": "composition.textfield-dialog",
+          "criterionId": "behavior.lifecycle",
+          "description": "Compose a TextField peer inside Dialog while auditing only the selected target; edit a caller-owned draft, change parent state, dismiss/reopen and verify retention, callback order and focus."
+        },
+        {
+          "id": "composition.rtl-portals",
+          "criterionId": "localization.direction",
+          "description": "Use nested RTL/LTR scopes and a supported portal; inspect effective direction, keyboard expectations, mixed-direction labels and focus order."
+        },
+        {
+          "id": "composition.ime-dismissal",
+          "criterionId": "behavior.input",
+          "description": "During native IME composition in the target or a composing input peer, exercise supported Enter/Escape paths. Record actual platform/input method; no unintended submit/dismiss/commit or caller draft loss."
+        }
+      ]
+    },
+    {
+      "id": "overlay",
+      "version": "2.0.0",
+      "scenarios": [
+        {
+          "id": "overlay.dismissal-focus",
+          "criterionId": "accessibility.keyboard",
+          "description": "Open by keyboard and pointer; test initial focus, trap where applicable, Escape/outside dismissal, restoration and disabled trigger. Inspect caller-owned open/draft state."
+        },
+        {
+          "id": "overlay.portal-state",
+          "criterionId": "behavior.lifecycle",
+          "description": "Change content and controlled open during entry/exit, portal into supported containers and unmount while open; verify focus, body/scroll cleanup, event ordering and state preservation."
+        },
+        {
+          "id": "composition.textfield-dialog",
+          "criterionId": "behavior.lifecycle",
+          "description": "Compose a TextField peer inside Dialog while auditing only the selected target; edit a caller-owned draft, change parent state, dismiss/reopen and verify retention, callback order and focus."
+        },
+        {
+          "id": "composition.nested-overlays",
+          "criterionId": "accessibility.keyboard",
+          "description": "Compose nested overlays; verify topmost dismissal, event ownership, focus restoration and parent state without certifying peer components."
+        },
+        {
+          "id": "composition.rtl-portals",
+          "criterionId": "localization.direction",
+          "description": "Use nested RTL/LTR scopes and a supported portal; inspect effective direction, keyboard expectations, mixed-direction labels and focus order."
+        },
+        {
+          "id": "composition.ime-dismissal",
+          "criterionId": "behavior.input",
+          "description": "During native IME composition in the target or a composing input peer, exercise supported Enter/Escape paths. Record actual platform/input method; no unintended submit/dismiss/commit or caller draft loss."
+        }
+      ]
+    },
+    {
+      "id": "collection",
+      "version": "2.0.0",
+      "scenarios": [
+        {
+          "id": "collection.keys-state",
+          "criterionId": "react.identity",
+          "description": "Reorder, insert and remove keyed rows/items; verify selection, expansion, focus and caller state remain with identity."
+        },
+        {
+          "id": "collection.keyboard-structure",
+          "criterionId": "accessibility.semantics",
+          "description": "Verify native table/list structure, headings/labels, row/item states and keyboard operation for the supported collection pattern; do not invent grid behavior for a semantic table."
+        },
+        {
+          "id": "collection.scale",
+          "criterionId": "performance.runtime",
+          "description": "Exercise a representative documented data size and updates using measured runtime/render evidence; record actual fixture size, limits and approved budget or keep budget unresolved."
+        },
+        {
+          "id": "composition.rtl-portals",
+          "criterionId": "localization.direction",
+          "description": "Use nested RTL/LTR scopes and a supported portal; inspect effective direction, keyboard expectations, mixed-direction labels and focus order."
+        }
+      ]
+    }
+  ]
+}

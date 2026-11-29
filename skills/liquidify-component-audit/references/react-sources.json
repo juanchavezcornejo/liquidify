@@ -1,0 +1,323 @@
+{
+  "version": "1.0.0",
+  "retrievedAt": "2026-11-24",
+  "authority": "Official React documentation at react.dev",
+  "liveDocumentationVersionObserved": "19.3",
+  "contentSnapshotsStored": false,
+  "sourcePolicy": "Discovery and reviewed guidance index only. Recapture the selected source section and its content hash when an audit report relies on it. URLs and this index do not prove component behavior or execution.",
+  "projectBaseline": {
+    "observedAt": "2026-11-24",
+    "libraryReactPeer": "^19.0.0",
+    "libraryReactDomPeer": "^19.0.0",
+    "libraryLockedReact": "19.2.8",
+    "libraryLockedReactDom": "19.2.8",
+    "libraryInstalledReact": "19.2.8",
+    "libraryInstalledReactDom": "19.2.8",
+    "siteDeclaredReact": "19.2.6",
+    "siteDeclaredReactDom": "19.2.6",
+    "siteInstalledReact": "19.2.6",
+    "siteDeclaredNext": "16.2.10",
+    "reactCompilerEnabled": "not established by this reference pass; inspect each audited build configuration",
+    "meaning": "Read-only package/lock/installed-manifest observations, not a compatibility test result. Re-resolve versions for every captured audit target.",
+    "evidence": [
+      {
+        "id": "library-manifest",
+        "path": "/Users/juan/Projects/liquidify/packages/@liquidify/react/package.json",
+        "sha256": "7e2e1ed554557b75e0a97f2902208a8e0efa9e6593a5a3b3bfbd650aa5293998",
+        "kind": "read-only local file"
+      },
+      {
+        "id": "library-lock",
+        "path": "/Users/juan/Projects/liquidify/pnpm-lock.yaml",
+        "sha256": "e98f46f4f016c2131e4145f153cfcbb9e7640ea8e83459f35ac1fbfe442b3d60",
+        "kind": "read-only local file"
+      },
+      {
+        "id": "library-installed-react",
+        "path": "/Users/juan/Projects/liquidify/packages/@liquidify/react/node_modules/react/package.json",
+        "sha256": "e40c3ed9b633c9ecf188e09a4be309780a1ea0a9c068278a30ff6a27e7b2dbb6",
+        "kind": "read-only local file"
+      },
+      {
+        "id": "library-installed-react-dom",
+        "path": "/Users/juan/Projects/liquidify/packages/@liquidify/react/node_modules/react-dom/package.json",
+        "sha256": "7c82f0967114d4b5d38b1f07e543af87c9919e8d3243f9604004819319cb2200",
+        "kind": "read-only local file"
+      },
+      {
+        "id": "site-manifest",
+        "path": "/Users/juan/Projects/liquidify-page/package.json",
+        "sha256": "b48a1582e1d23771a1bb15d01f691c5866b5d0389614cea9fecc6909230fd43d",
+        "kind": "read-only local file"
+      },
+      {
+        "id": "site-installed-react",
+        "path": "/Users/juan/Projects/liquidify-page/node_modules/react/package.json",
+        "sha256": "e631b6ac066fa758d9b36f226d96e8fc05425d1e8993ffcc99c6de2d6aa7268c",
+        "kind": "read-only local file"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "react-docs-versions",
+      "title": "React Versions",
+      "url": "https://react.dev/versions",
+      "retrievedAt": "2026-11-24",
+      "authority": "React team primary documentation",
+      "reviewedSection": "Latest version; previous major versions",
+      "versionApplicability": "Documentation site version, not the audited runtime.",
+      "auditUse": "Identify moving documentation coverage and select version-compatible guidance."
+    },
+    {
+      "id": "react-docs-release-19",
+      "title": "React v19",
+      "url": "https://react.dev/blog/2024/12/05/react-19",
+      "retrievedAt": "2026-11-24",
+      "authority": "React team primary documentation",
+      "reviewedSection": "New API: use; ref as a prop; Context as a provider; ref cleanup",
+      "versionApplicability": "Introduced in React 19.",
+      "auditUse": "Establish availability without requiring migration from supported APIs."
+    },
+    {
+      "id": "react-docs-release-19-2",
+      "title": "React 19.2",
+      "url": "https://react.dev/blog/2025/10/01/react-19-2",
+      "retrievedAt": "2026-11-24",
+      "authority": "React team primary documentation",
+      "reviewedSection": "useEffectEvent; Performance Tracks",
+      "versionApplicability": "Introduced in React 19.2; not the entire ^19.0.0 range.",
+      "auditUse": "Gate optional newer APIs and profiling features against declared support."
+    },
+    {
+      "id": "react-docs-purity",
+      "title": "Components and Hooks must be pure",
+      "url": "https://react.dev/reference/rules/components-and-hooks-must-be-pure",
+      "retrievedAt": "2026-11-24",
+      "authority": "React team primary documentation",
+      "reviewedSection": "Idempotence; side effects; props/state and Hook arguments",
+      "versionApplicability": "Core React rules; distinguish local mutation and supported initialization.",
+      "auditUse": "Review reachable mutation or render effects and reproduce their consequences."
+    },
+    {
+      "id": "react-docs-hooks",
+      "title": "Rules of Hooks",
+      "url": "https://react.dev/reference/rules/rules-of-hooks",
+      "retrievedAt": "2026-11-24",
+      "authority": "React team primary documentation",
+      "reviewedSection": "Top-level calls; React functions",
+      "versionApplicability": "Ordinary Hooks; read the separate React use API exception.",
+      "auditUse": "Trace Hook ordering across branches and early returns."
+    },
+    {
+      "id": "react-docs-use",
+      "title": "use",
+      "url": "https://react.dev/reference/react/use",
+      "retrievedAt": "2026-11-24",
+      "authority": "React team primary documentation",
+      "reviewedSection": "use(context); use(promise); caveats",
+      "versionApplicability": "Conditional/loop use is available in React 19; do not import 19.3-only resource APIs into older consumers.",
+      "auditUse": "Preserve the use exception while checking component/Hook scope and try/catch restrictions."
+    },
+    {
+      "id": "react-docs-effect",
+      "title": "useEffect",
+      "url": "https://react.dev/reference/react/useEffect",
+      "retrievedAt": "2026-11-24",
+      "authority": "React team primary documentation",
+      "reviewedSection": "Dependencies; cleanup; fetching and races; client execution",
+      "versionApplicability": "Use semantics supported by the captured React runtime.",
+      "auditUse": "Verify lifecycle resources, closure freshness and out-of-order completion."
+    },
+    {
+      "id": "react-docs-effect-event",
+      "title": "useEffectEvent",
+      "url": "https://react.dev/reference/react/useEffectEvent",
+      "retrievedAt": "2026-11-24",
+      "authority": "React team primary documentation",
+      "reviewedSection": "Caveats; effect-only use; dependency restrictions",
+      "versionApplicability": "React 19.2+; optional and incompatible with an unqualified 19.0 minimum.",
+      "auditUse": "Do not use as a dependency escape or an ordinary callback passed to children."
+    },
+    {
+      "id": "react-docs-state-owner",
+      "title": "Sharing State Between Components",
+      "url": "https://react.dev/learn/sharing-state-between-components",
+      "retrievedAt": "2026-11-24",
+      "authority": "React team primary documentation",
+      "reviewedSection": "Controlled/uncontrolled components; one owner per state",
+      "versionApplicability": "General React state ownership.",
+      "auditUse": "Separate change requests from committed parent state in acceptance/rejection probes."
+    },
+    {
+      "id": "react-docs-reducer",
+      "title": "useReducer",
+      "url": "https://react.dev/reference/react/useReducer",
+      "retrievedAt": "2026-11-24",
+      "authority": "React team primary documentation",
+      "reviewedSection": "Reducer/initializer purity; dispatch; immutable updates",
+      "versionApplicability": "Supported reducer patterns; no required conversion from useState.",
+      "auditUse": "Probe transition sequences and previous-state immutability."
+    },
+    {
+      "id": "react-docs-id",
+      "title": "useId",
+      "url": "https://react.dev/reference/react/useId",
+      "retrievedAt": "2026-11-24",
+      "authority": "React team primary documentation",
+      "reviewedSection": "Accessibility IDs; caveats; server/client identifierPrefix",
+      "versionApplicability": "Verify runtime-supported forms; literal ID format is not a contract.",
+      "auditUse": "Test uniqueness and associations through SSR/hydration; do not use IDs as list keys."
+    },
+    {
+      "id": "react-docs-keys",
+      "title": "Rendering Lists",
+      "url": "https://react.dev/learn/rendering-lists",
+      "retrievedAt": "2026-11-24",
+      "authority": "React team primary documentation",
+      "reviewedSection": "Keeping list items in order with key",
+      "versionApplicability": "Stable item identity for supported collection mutations.",
+      "auditUse": "Reorder and insert items with local state before alleging an identity defect."
+    },
+    {
+      "id": "react-docs-preserve-state",
+      "title": "Preserving and Resetting State",
+      "url": "https://react.dev/learn/preserving-and-resetting-state",
+      "retrievedAt": "2026-11-24",
+      "authority": "React team primary documentation",
+      "reviewedSection": "Position in the tree; keys and types; reset behavior",
+      "versionApplicability": "General reconciliation semantics.",
+      "auditUse": "Distinguish intended resets from accidental remounts and state loss."
+    },
+    {
+      "id": "react-docs-ref",
+      "title": "useRef",
+      "url": "https://react.dev/reference/react/useRef",
+      "retrievedAt": "2026-11-24",
+      "authority": "React team primary documentation",
+      "reviewedSection": "Caveats; avoiding recreated ref contents",
+      "versionApplicability": "Predictable render-time initialization exception remains relevant.",
+      "auditUse": "Inspect ref usage without treating every render write as an automatic defect."
+    },
+    {
+      "id": "react-docs-forward-ref",
+      "title": "forwardRef",
+      "url": "https://react.dev/reference/react/forwardRef",
+      "retrievedAt": "2026-11-24",
+      "authority": "React team primary documentation",
+      "reviewedSection": "React 19 migration note; forwarding DOM nodes/handles",
+      "versionApplicability": "Supported API at inspected React 19.2; migration advice is not a correctness failure.",
+      "auditUse": "Test ref behavior rather than requiring stylistic replacement."
+    },
+    {
+      "id": "react-docs-dom-common",
+      "title": "Common components",
+      "url": "https://react.dev/reference/react-dom/components/common",
+      "retrievedAt": "2026-11-24",
+      "authority": "React team primary documentation",
+      "reviewedSection": "Ref callback cleanup; React events; composition/keyboard events",
+      "versionApplicability": "Ref cleanup functions were added in React 19.",
+      "auditUse": "Verify ref registration lifecycle and native/event composition separately."
+    },
+    {
+      "id": "react-docs-context",
+      "title": "createContext",
+      "url": "https://react.dev/reference/react/createContext",
+      "retrievedAt": "2026-11-24",
+      "authority": "React team primary documentation",
+      "reviewedSection": "SomeContext Provider; value",
+      "versionApplicability": "React 19 allows direct provider syntax; existing Provider remains supported.",
+      "auditUse": "Test nearest provider and supported syntax without automatic migration findings."
+    },
+    {
+      "id": "react-docs-use-context",
+      "title": "useContext",
+      "url": "https://react.dev/reference/react/useContext",
+      "retrievedAt": "2026-11-24",
+      "authority": "React team primary documentation",
+      "reviewedSection": "Caveats; nested providers; provider troubleshooting",
+      "versionApplicability": "Use the actual context module identity in the consumer.",
+      "auditUse": "Separate missing provider/duplicate module issues from ordinary context rerenders."
+    },
+    {
+      "id": "react-docs-portal",
+      "title": "createPortal",
+      "url": "https://react.dev/reference/react-dom/createPortal",
+      "retrievedAt": "2026-11-24",
+      "authority": "React team primary documentation",
+      "reviewedSection": "Parameters; caveats; modal dialog usage",
+      "versionApplicability": "React ancestry and physical DOM placement are distinct.",
+      "auditUse": "Build context/event, nesting, RTL and form-owner composition probes."
+    },
+    {
+      "id": "react-docs-hydration",
+      "title": "hydrateRoot",
+      "url": "https://react.dev/reference/react-dom/client/hydrateRoot",
+      "retrievedAt": "2026-11-24",
+      "authority": "React team primary documentation",
+      "reviewedSection": "Caveats; identifierPrefix; hydration errors",
+      "versionApplicability": "Use supported options in the captured React DOM version.",
+      "auditUse": "Verify matching initial markup, IDs, error receipts and post-hydration interaction."
+    },
+    {
+      "id": "react-docs-client-boundary",
+      "title": "'use client'",
+      "url": "https://react.dev/reference/rsc/use-client",
+      "retrievedAt": "2026-11-24",
+      "authority": "React team primary documentation",
+      "reviewedSection": "Module boundary; third-party libraries; serializable types",
+      "versionApplicability": "RSC-enabled framework integration, distinct from Node SSR alone.",
+      "auditUse": "Test real boundary serialization/directive behavior without declaring all interactive components defective."
+    },
+    {
+      "id": "react-docs-input",
+      "title": "input",
+      "url": "https://react.dev/reference/react-dom/components/input",
+      "retrievedAt": "2026-11-24",
+      "authority": "React team primary documentation",
+      "reviewedSection": "Controlled input caveats; default values; caret and mode changes",
+      "versionApplicability": "Native React DOM behavior; Liquidify callback signatures may differ.",
+      "auditUse": "Bind input ownership, selection and reset probes to supported public contracts."
+    },
+    {
+      "id": "react-docs-form",
+      "title": "form",
+      "url": "https://react.dev/reference/react-dom/components/form",
+      "retrievedAt": "2026-11-24",
+      "authority": "React team primary documentation",
+      "reviewedSection": "Event-handler submission; Actions; resets; multiple submission types",
+      "versionApplicability": "React 19 Actions and ordinary native/event-handler form paths are distinct.",
+      "auditUse": "Verify real form ownership, submitter, validation, reset and cancellation."
+    },
+    {
+      "id": "react-docs-strict",
+      "title": "StrictMode",
+      "url": "https://react.dev/reference/react/StrictMode",
+      "retrievedAt": "2026-11-24",
+      "authority": "React team primary documentation",
+      "reviewedSection": "Development checks; effects and callback-ref replay",
+      "versionApplicability": "Record build mode and StrictMode placement for the actual runtime.",
+      "auditUse": "Test replay balance without mislabeling expected development calls as production duplicates."
+    },
+    {
+      "id": "react-docs-profiler",
+      "title": "Profiler",
+      "url": "https://react.dev/reference/react/Profiler",
+      "retrievedAt": "2026-11-24",
+      "authority": "React team primary documentation",
+      "reviewedSection": "Caveats; onRender; profiling production build",
+      "versionApplicability": "Ordinary production builds disable this profiling instrumentation.",
+      "auditUse": "Collect versioned raw performance evidence and disclose profiling overhead."
+    },
+    {
+      "id": "react-docs-memo",
+      "title": "memo",
+      "url": "https://react.dev/reference/react/memo",
+      "retrievedAt": "2026-11-24",
+      "authority": "React team primary documentation",
+      "reviewedSection": "Optimization; custom comparison; compiler",
+      "versionApplicability": "Compiler behavior requires actual compiler configuration.",
+      "auditUse": "Recommend memoization from measurements; reproduce stale comparator callbacks as correctness defects."
+    }
+  ]
+}

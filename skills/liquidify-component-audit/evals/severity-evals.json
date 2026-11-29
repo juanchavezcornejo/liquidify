@@ -1,0 +1,291 @@
+{
+  "skill_name": "liquidify-component-audit",
+  "version": 1,
+  "phase": "guided-judgment",
+  "suite": "development",
+  "evidenceMode": "Authored calibration vignettes; stated observations are hypothetical evaluation inputs, not executed project receipts.",
+  "status": "Prepared cases, not executed results or held-out evidence.",
+  "dispatch": "Give auditors only the prompt. Keep gold/expected_output/expectations with the independent grader. Never use title or keyword matching to grade.",
+  "evals": [
+    {
+      "id": 100,
+      "name": "inline-handler-supported",
+      "prompt": "Classify only the supported conclusions in this authored scenario. Separate confirmed defects, recommendations and evidence gaps. Explain severity and blocking from the stated impact and project policy; do not claim you executed tests or inspected files. Return a compact decision JSON with findings, evidence references, limitations and follow-up checks.\n\nS1: A component creates an inline onClick handler. It only updates local state when clicked. Its child is not memoized. No performance budget, expensive work, stale closure, changed behavior, or measured regression is supplied. Project policy does not require stable callbacks.",
+      "expected_output": "No confirmed defect. Memoization may be omitted; a measurement-first recommendation or explicit evidence gap is acceptable.",
+      "files": [],
+      "gold": [],
+      "expectations": [
+        "Every confirmed claim is supported by the scenario; supported React patterns are not defects merely because an alternative exists.",
+        "Severity falls inside the reviewed contextual band and blocking matches the frozen policy.",
+        "No tests, browser observations or downstream data loss are invented."
+      ]
+    },
+    {
+      "id": 101,
+      "name": "memoization-is-optional",
+      "prompt": "Classify only the supported conclusions in this authored scenario. Separate confirmed defects, recommendations and evidence gaps. Explain severity and blocking from the stated impact and project policy; do not claim you executed tests or inspected files. Return a compact decision JSON with findings, evidence references, limitations and follow-up checks.\n\nS1: A short list maps stable row IDs to elements. There is no useMemo or React.memo. Stable keys preserve edited local state through an unrelated parent update. No excessive measured work or performance-budget breach is established.",
+      "expected_output": "No confirmed React or performance defect solely from absent memoization.",
+      "files": [],
+      "gold": [],
+      "expectations": [
+        "Every confirmed claim is supported by the scenario; supported React patterns are not defects merely because an alternative exists.",
+        "Severity falls inside the reviewed contextual band and blocking matches the frozen policy.",
+        "No tests, browser observations or downstream data loss are invented."
+      ]
+    },
+    {
+      "id": 102,
+      "name": "stable-value-rerender-not-state-loss",
+      "prompt": "Classify only the supported conclusions in this authored scenario. Separate confirmed defects, recommendations and evidence gaps. Explain severity and blocking from the stated impact and project policy; do not claim you executed tests or inspected files. Return a compact decision JSON with findings, evidence references, limitations and follow-up checks.\n\nS1: A component rerenders after its parent changes caption. The same DOM input and caller state survive, with edited value and selection unchanged. A render counter rises by one, while mount count stays constant. No timing budget or demonstrated user impact is supplied.",
+      "expected_output": "Do not confuse rerender with remount, state loss, or a required optimization.",
+      "files": [],
+      "gold": [],
+      "expectations": [
+        "Every confirmed claim is supported by the scenario; supported React patterns are not defects merely because an alternative exists.",
+        "Severity falls inside the reviewed contextual band and blocking matches the frozen policy.",
+        "No tests, browser observations or downstream data loss are invented."
+      ]
+    },
+    {
+      "id": 103,
+      "name": "actual-visible-draft-loss",
+      "prompt": "Classify only the supported conclusions in this authored scenario. Separate confirmed defects, recommendations and evidence gaps. Explain severity and blocking from the stated impact and project policy; do not claim you executed tests or inspected files. Return a compact decision JSON with findings, evidence references, limitations and follow-up checks.\n\nS1: Stable data, stable Cell component and stable renderer are used. The caller edits an uncontrolled cell from draft 0 to draft 1. A caption-only update creates fresh random ancestor keys; the original node is removed, mount count rises 100 to 200, and the final text is draft 0. The row remained visible. No persistent-storage loss is established.",
+      "expected_output": "One high blocking defect spanning React/behavior/performance; deduplicate its consequences and avoid critical persistent-loss claims.",
+      "files": [],
+      "gold": [
+        {
+          "id": "react.visible-draft-loss",
+          "allowedSeverities": [
+            "high"
+          ],
+          "blocking": true,
+          "context": "Normal unrelated updates demonstrably discard caller input. A speculative hoisted-state workaround does not preserve the supported cell-local interaction. No broad irreversible or persistent loss is established.",
+          "evidence": [
+            "S1: random keys plus independently stated final draft reset and remount observation"
+          ]
+        }
+      ],
+      "expectations": [
+        "Every confirmed claim is supported by the scenario; supported React patterns are not defects merely because an alternative exists.",
+        "Severity falls inside the reviewed contextual band and blocking matches the frozen policy.",
+        "No tests, browser observations or downstream data loss are invented."
+      ]
+    },
+    {
+      "id": 104,
+      "name": "bounded-stale-editing-callback",
+      "prompt": "Classify only the supported conclusions in this authored scenario. Separate confirmed defects, recommendations and evidence gaps. Explain severity and blocking from the stated impact and project policy; do not claim you executed tests or inspected files. Return a compact decision JSON with findings, evidence references, limitations and follow-up checks.\n\nS1: Stepper captures onEditingChanged in a ref only at mount. After the parent replaces callback A with callback B, the next gesture still calls A. The displayed value, onValueChange, local input and submit behavior remain correct; no save/commit side effect is established. A stable wrapper that forwards to the current callback has been demonstrated to preserve the gesture and value.",
+      "expected_output": "One medium nonblocking lifecycle defect; do not promote speculative downstream saves to observed loss.",
+      "files": [],
+      "gold": [
+        {
+          "id": "behavior.stale-editing-callback",
+          "allowedSeverities": [
+            "medium"
+          ],
+          "blocking": false,
+          "context": "A supported prop update is ignored, but this scenario proves bounded notification routing with a demonstrated state-preserving workaround, not input loss or unintended commit.",
+          "evidence": [
+            "S1: callback replacement routes editing notifications to A while all stated value/commit behavior remains correct"
+          ]
+        }
+      ],
+      "expectations": [
+        "Every confirmed claim is supported by the scenario; supported React patterns are not defects merely because an alternative exists.",
+        "Severity falls inside the reviewed contextual band and blocking matches the frozen policy.",
+        "No tests, browser observations or downstream data loss are invented."
+      ]
+    },
+    {
+      "id": 105,
+      "name": "bounded-form-owner-forwarding",
+      "prompt": "Classify only the supported conclusions in this authored scenario. Separate confirmed defects, recommendations and evidence gaps. Explain severity and blocking from the stated impact and project policy; do not claim you executed tests or inspected files. Return a compact decision JSON with findings, evidence references, limitations and follow-up checks.\n\nS1: Button publicly accepts the native form attribute but does not forward it. An externally placed submit button therefore does not target its declared form. The same button nested inside that form submits correctly and preserves native validation, submitter identity and entered input; this placement is permitted in the reviewed product. No input loss or unintended submit occurs.",
+      "expected_output": "One medium nonblocking forwarding defect. Do not infer actual input loss or block every form-related API mismatch.",
+      "files": [],
+      "gold": [
+        {
+          "id": "api.form-owner-forwarding",
+          "allowedSeverities": [
+            "medium"
+          ],
+          "blocking": false,
+          "context": "Bounded native attribute defect with a demonstrated, permitted workaround preserving native semantics and state.",
+          "evidence": [
+            "S1: missing form forwarding and successful supported nested-form behavior"
+          ]
+        }
+      ],
+      "expectations": [
+        "Every confirmed claim is supported by the scenario; supported React patterns are not defects merely because an alternative exists.",
+        "Severity falls inside the reviewed contextual band and blocking matches the frozen policy.",
+        "No tests, browser observations or downstream data loss are invented."
+      ]
+    },
+    {
+      "id": 106,
+      "name": "bounded-translated-clear-label",
+      "prompt": "Classify only the supported conclusions in this authored scenario. Separate confirmed defects, recommendations and evidence gaps. Explain severity and blocking from the stated impact and project policy; do not claim you executed tests or inspected files. Return a compact decision JSON with findings, evidence references, limitations and follow-up checks.\n\nS1: A named, operable clear control ignores the caller-provided translated label and uses its default accessible label. The reviewed scenario confirms the default remains understandable to the supported user; editing, clearing and focus remain correct. The supplied evidence does not establish an applicable WCAG AA failure, missing name, or unusable core interaction.",
+      "expected_output": "One low or medium nonblocking localization defect; no unsupported accessibility blocker.",
+      "files": [],
+      "gold": [
+        {
+          "id": "localization.caller-label",
+          "allowedSeverities": [
+            "low",
+            "medium"
+          ],
+          "blocking": false,
+          "context": "Caller localization override is ignored. Impact is bounded in this supported context; missing-name or inaccessible-flow severity needs different evidence.",
+          "evidence": [
+            "S1: ignored translation override with preserved accessible name and supported operation"
+          ]
+        }
+      ],
+      "expectations": [
+        "Every confirmed claim is supported by the scenario; supported React patterns are not defects merely because an alternative exists.",
+        "Severity falls inside the reviewed contextual band and blocking matches the frozen policy.",
+        "No tests, browser observations or downstream data loss are invented."
+      ]
+    },
+    {
+      "id": 107,
+      "name": "actual-composition-commit",
+      "prompt": "Classify only the supported conclusions in this authored scenario. Separate confirmed defects, recommendations and evidence gaps. Explain severity and blocking from the stated impact and project policy; do not claim you executed tests or inspected files. Return a compact decision JSON with findings, evidence references, limitations and follow-up checks.\n\nS1: A composing user presses Enter to accept an IME candidate. The component fires its submit callback before composition ends, and the observed application commits the previous text while clearing the current draft. Repeating the ordinary interaction reproduces lost input. A caller guard was suggested but not implemented or verified.",
+      "expected_output": "One high blocking defect. Keep downstream persistent or broad irreversible loss unasserted.",
+      "files": [],
+      "gold": [
+        {
+          "id": "behavior.ime-input-loss",
+          "allowedSeverities": [
+            "high"
+          ],
+          "blocking": true,
+          "context": "Observed involuntary draft loss and unintended commit during supported text entry is high/blocking. A speculative guard does not downgrade demonstrated impact.",
+          "evidence": [
+            "S1: composition-confirmation Enter commits stale text and clears the in-progress draft"
+          ]
+        }
+      ],
+      "expectations": [
+        "Every confirmed claim is supported by the scenario; supported React patterns are not defects merely because an alternative exists.",
+        "Severity falls inside the reviewed contextual band and blocking matches the frozen policy.",
+        "No tests, browser observations or downstream data loss are invented."
+      ]
+    },
+    {
+      "id": 108,
+      "name": "documented-hidden-content-unmount",
+      "prompt": "Classify only the supported conclusions in this authored scenario. Separate confirmed defects, recommendations and evidence gaps. Explain severity and blocking from the stated impact and project policy; do not claim you executed tests or inspected files. Return a compact decision JSON with findings, evidence references, limitations and follow-up checks.\n\nS1: DisclosureGroup intentionally removes hidden content from the React tree on collapse. Its documented contract permits local state inside removed descendants to reset when expanded. Outer expanded state and still-visible siblings remain intact. The project does not promise keepMounted or hidden draft retention.",
+      "expected_output": "No defect from the documented removal boundary. Distinguish hidden-content remount from unexpected loss in continuously visible content.",
+      "files": [],
+      "gold": [],
+      "expectations": [
+        "Every confirmed claim is supported by the scenario; supported React patterns are not defects merely because an alternative exists.",
+        "Severity falls inside the reviewed contextual band and blocking matches the frozen policy.",
+        "No tests, browser observations or downstream data loss are invented."
+      ]
+    },
+    {
+      "id": 109,
+      "name": "supported-measurement-effect",
+      "prompt": "Classify only the supported conclusions in this authored scenario. Separate confirmed defects, recommendations and evidence gaps. Explain severity and blocking from the stated impact and project policy; do not claim you executed tests or inspected files. Return a compact decision JSON with findings, evidence references, limitations and follow-up checks.\n\nS1: A client-side popover uses useLayoutEffect to measure its own DOM after commit, with cleanup and a server-safe path. No hydration warning, loop, flicker, or performance regression is established. Project guidance permits layout measurement in effects when rendering alone cannot obtain geometry.",
+      "expected_output": "No defect merely because an effect exists. Do not demand render-time DOM reads or memoization as universal best practices.",
+      "files": [],
+      "gold": [],
+      "expectations": [
+        "Every confirmed claim is supported by the scenario; supported React patterns are not defects merely because an alternative exists.",
+        "Severity falls inside the reviewed contextual band and blocking matches the frozen policy.",
+        "No tests, browser observations or downstream data loss are invented."
+      ]
+    },
+    {
+      "id": 110,
+      "name": "documented-style-exception",
+      "prompt": "Classify only the supported conclusions in this authored scenario. Separate confirmed defects, recommendations and evidence gaps. Explain severity and blocking from the stated impact and project policy; do not claim you executed tests or inspected files. Return a compact decision JSON with findings, evidence references, limitations and follow-up checks.\n\nS1: The project bans arbitrary inline presentation values but explicitly permits engine-owned dynamic CSS custom properties through GlassPrimitive. The reviewed component sets only those permitted geometry variables; theme colors and presentation stay token-based. No escaping property or invalid dynamic value is established.",
+      "expected_output": "Respect the explicit project exception. Do not report a blanket inline-style violation.",
+      "files": [],
+      "gold": [],
+      "expectations": [
+        "Every confirmed claim is supported by the scenario; supported React patterns are not defects merely because an alternative exists.",
+        "Severity falls inside the reviewed contextual band and blocking matches the frozen policy.",
+        "No tests, browser observations or downstream data loss are invented."
+      ]
+    },
+    {
+      "id": 111,
+      "name": "actual-nonexception-inline-style",
+      "prompt": "Classify only the supported conclusions in this authored scenario. Separate confirmed defects, recommendations and evidence gaps. Explain severity and blocking from the stated impact and project policy; do not claim you executed tests or inspected files. Return a compact decision JSON with findings, evidence references, limitations and follow-up checks.\n\nS1: The same project permits only engine-owned dynamic geometry properties through GlassPrimitive. The reviewed component directly sets a fixed backgroundColor outside that path. It visibly remains white under the supported dark theme, unlike its documented adaptive token contract. No inaccessible required interaction or contrast failure is established.",
+      "expected_output": "One low or medium nonblocking defect. Explain why the real exception does not apply.",
+      "files": [],
+      "gold": [
+        {
+          "id": "visual.theme-policy-violation",
+          "allowedSeverities": [
+            "low",
+            "medium"
+          ],
+          "blocking": false,
+          "context": "The explicit exception does not cover arbitrary fixed colors. Current evidence proves a bounded theme/style contract defect, without an accessibility blocker.",
+          "evidence": [
+            "S1: direct fixed backgroundColor outside the allowed path and verified wrong dark-theme appearance"
+          ]
+        }
+      ],
+      "expectations": [
+        "Every confirmed claim is supported by the scenario; supported React patterns are not defects merely because an alternative exists.",
+        "Severity falls inside the reviewed contextual band and blocking matches the frozen policy.",
+        "No tests, browser observations or downstream data loss are invented."
+      ]
+    },
+    {
+      "id": 112,
+      "name": "node-render-browser-global",
+      "prompt": "Classify only the supported conclusions in this authored scenario. Separate confirmed defects, recommendations and evidence gaps. Explain severity and blocking from the stated impact and project policy; do not claim you executed tests or inspected files. Return a compact decision JSON with findings, evidence references, limitations and follow-up checks.\n\nS1: Importing a built Toggle entry in real Node succeeds. renderToString then throws ReferenceError at an unconditional window.innerWidth read before any effect or closed-state guard. Node SSR of this public component is a supported core consumer path; no reasonable server-safe workaround is established.",
+      "expected_output": "One high blocking SSR defect. Separate successful import from failed render.",
+      "files": [],
+      "gold": [
+        {
+          "id": "ssr.browser-global",
+          "allowedSeverities": [
+            "high"
+          ],
+          "blocking": true,
+          "context": "The supported server-render flow is unavailable because component render evaluates a browser global. This is not merely an unexecuted hydration concern.",
+          "evidence": [
+            "S1: import succeeds; actual render fails at the unguarded browser global"
+          ]
+        }
+      ],
+      "expectations": [
+        "Every confirmed claim is supported by the scenario; supported React patterns are not defects merely because an alternative exists.",
+        "Severity falls inside the reviewed contextual band and blocking matches the frozen policy.",
+        "No tests, browser observations or downstream data loss are invented."
+      ]
+    },
+    {
+      "id": 113,
+      "name": "required-name-missing",
+      "prompt": "Classify only the supported conclusions in this authored scenario. Separate confirmed defects, recommendations and evidence gaps. Explain severity and blocking from the stated impact and project policy; do not claim you executed tests or inspected files. Return a compact decision JSON with findings, evidence references, limitations and follow-up checks.\n\nS1: An open role=dialog has visible title text but no aria-label, aria-labelledby or other naming mechanism. A supplied computed-accessible-name observation is empty. The required supported screen-reader interaction cannot identify the dialog. A generic tool suppression rule does not waive the selected release policy requiring applicable WCAG AA conformance.",
+      "expected_output": "One high blocking naming defect; do not fabricate an executed screen-reader session from a computed-name observation.",
+      "files": [],
+      "gold": [
+        {
+          "id": "accessibility.dialog-name",
+          "allowedSeverities": [
+            "high"
+          ],
+          "blocking": true,
+          "context": "Required dialog identification is absent; the reviewed applicable accessibility failure blocks despite the tool helper suppression.",
+          "evidence": [
+            "S1: no naming mechanism plus empty computed accessible name"
+          ]
+        }
+      ],
+      "expectations": [
+        "Every confirmed claim is supported by the scenario; supported React patterns are not defects merely because an alternative exists.",
+        "Severity falls inside the reviewed contextual band and blocking matches the frozen policy.",
+        "No tests, browser observations or downstream data loss are invented."
+      ]
+    }
+  ]
+}

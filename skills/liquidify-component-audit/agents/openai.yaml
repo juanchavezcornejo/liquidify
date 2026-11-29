@@ -1,0 +1,4 @@
+interface:
+  display_name: "Liquidify Component Audit"
+  short_description: "Evidence-backed component and Apple alignment audits"
+  default_prompt: "Use $liquidify-component-audit to audit one exported Liquidify component, report verified aspect scores and actionable fixes, and preserve the original workspaces."
