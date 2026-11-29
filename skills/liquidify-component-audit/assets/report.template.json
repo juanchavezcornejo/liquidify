@@ -1,0 +1,18 @@
+{
+  "templateKind": "initialization-recipe",
+  "reportSchemaVersion": 2,
+  "command": [
+    "python3",
+    "-B",
+    "/absolute/skill/scripts/audit.py",
+    "init",
+    "EXPORTED_COMPONENT",
+    "--profile",
+    "control",
+    "--environment",
+    "unresolved",
+    "--output",
+    "/external/audit/report.json"
+  ],
+  "instructions": "Choose the actual exported component and explicit control/input/overlay/collection profile; add actual environment IDs when known. Run init against the frozen skill to bind its complete current content. This recipe is not a report and must not be submitted to validate. Static bound reports would contain a self-referential skill/template hash."
+}

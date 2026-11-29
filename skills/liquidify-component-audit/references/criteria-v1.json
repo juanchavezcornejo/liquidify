@@ -1,0 +1,355 @@
+{
+  "version": "1.0.0",
+  "weights": "equal-active-dimensions",
+  "dimensions": [
+    "api",
+    "behavior",
+    "accessibility",
+    "localization",
+    "react",
+    "ssr",
+    "visual",
+    "performance",
+    "swiftui",
+    "documentation"
+  ],
+  "appleDimensions": [
+    "purpose",
+    "material",
+    "interaction",
+    "accessibility",
+    "adaptation",
+    "motion",
+    "web-contract"
+  ],
+  "criteria": [
+    {
+      "id": "api.callable",
+      "lens": "overall",
+      "dimension": "api",
+      "title": "Callable contract",
+      "procedure": "Compare exported signatures, overloads/unions, polymorphism, native attributes, refs and event payloads using positive and negative TypeScript consumers.",
+      "blockingOnFail": false
+    },
+    {
+      "id": "api.state",
+      "lens": "overall",
+      "dimension": "api",
+      "title": "State contract",
+      "procedure": "Verify controlled/uncontrolled ownership, defaults, restrictions and reset behavior against runtime and declarations.",
+      "blockingOnFail": false
+    },
+    {
+      "id": "api.exports",
+      "lens": "overall",
+      "dimension": "api",
+      "title": "Package exports",
+      "procedure": "Resolve root and declared subpath imports from the packed package; verify types, CSS and matching sibling dependencies. Root-only subpaths are N/A.",
+      "blockingOnFail": false
+    },
+    {
+      "id": "api.compatibility",
+      "lens": "overall",
+      "dimension": "api",
+      "title": "Compatibility",
+      "procedure": "Check documented supported API forms without weakening callback/readonly contracts or calling valid React APIs obsolete defects.",
+      "blockingOnFail": false
+    },
+    {
+      "id": "behavior.activation",
+      "lens": "overall",
+      "dimension": "behavior",
+      "title": "Activation and states",
+      "procedure": "Exercise keyboard/pointer/touch activation and applicable disabled/loading/error/selection states; assert transitions and callback counts.",
+      "blockingOnFail": false
+    },
+    {
+      "id": "behavior.forms",
+      "lens": "overall",
+      "dimension": "behavior",
+      "title": "Native forms",
+      "procedure": "Test submit/reset/validation, associated form attributes and native event behavior where applicable.",
+      "blockingOnFail": false
+    },
+    {
+      "id": "behavior.input",
+      "lens": "overall",
+      "dimension": "behavior",
+      "title": "Input methods",
+      "procedure": "Test IME composition, autofill and input formatting using real browser evidence where applicable; jsdom is not native IME proof.",
+      "blockingOnFail": false
+    },
+    {
+      "id": "behavior.lifecycle",
+      "lens": "overall",
+      "dimension": "behavior",
+      "title": "Dynamic behavior",
+      "procedure": "Exercise nesting, asynchronous content, mount/unmount and cancellation. Confirm focus/selection/state remain coherent.",
+      "blockingOnFail": false
+    },
+    {
+      "id": "accessibility.semantics",
+      "lens": "overall",
+      "dimension": "accessibility",
+      "title": "Names roles and states",
+      "procedure": "Inspect computed accessible names, roles, descriptions and state transitions; collect raw axe WCAG 2.2 AA results including violations/incomplete nodes.",
+      "blockingOnFail": true
+    },
+    {
+      "id": "accessibility.keyboard",
+      "lens": "overall",
+      "dimension": "accessibility",
+      "title": "Keyboard and focus",
+      "procedure": "Exercise complete keyboard flow, focus visibility/order, dismissal and restoration. Check essential operation without pointer input.",
+      "blockingOnFail": true
+    },
+    {
+      "id": "accessibility.contrast",
+      "lens": "overall",
+      "dimension": "accessibility",
+      "title": "Contrast",
+      "procedure": "Evaluate applicable text/non-text contrast on actual light/dark/glass backgrounds. Keep raw contrast findings; incomplete checks need manual measurement.",
+      "blockingOnFail": true
+    },
+    {
+      "id": "accessibility.reflow",
+      "lens": "overall",
+      "dimension": "accessibility",
+      "title": "Zoom and reflow",
+      "procedure": "Check 200% text resize, 400% zoom/reflow and clipping against applicable WCAG requirements, including narrow viewport and text expansion.",
+      "blockingOnFail": true
+    },
+    {
+      "id": "accessibility.preferences",
+      "lens": "overall",
+      "dimension": "accessibility",
+      "title": "User preferences",
+      "procedure": "Test forced colors, reduced motion and supported transparency alternatives; record OS/browser limits explicitly.",
+      "blockingOnFail": false
+    },
+    {
+      "id": "accessibility.assistive",
+      "lens": "overall",
+      "dimension": "accessibility",
+      "title": "Assistive technology",
+      "procedure": "Run exact manual screen-reader procedures on required real browser/OS/AT combinations. Axe, DOM and screenshots are insufficient.",
+      "blockingOnFail": false
+    },
+    {
+      "id": "localization.direction",
+      "lens": "overall",
+      "dimension": "localization",
+      "title": "RTL direction",
+      "procedure": "Test logical layout, directional controls, portals and nested direction; preserve correct mixed-direction text.",
+      "blockingOnFail": false
+    },
+    {
+      "id": "localization.labels",
+      "lens": "overall",
+      "dimension": "localization",
+      "title": "Translated labels",
+      "procedure": "Verify caller-provided labels and expanded strings are used; inspect fallback labels without assuming every English default is a defect.",
+      "blockingOnFail": false
+    },
+    {
+      "id": "localization.values",
+      "lens": "overall",
+      "dimension": "localization",
+      "title": "Localized values",
+      "procedure": "Test relevant number/date formatting, input parsing and accessible announcements in supported locales.",
+      "blockingOnFail": false
+    },
+    {
+      "id": "react.purity",
+      "lens": "overall",
+      "dimension": "react",
+      "title": "Render purity and hooks",
+      "procedure": "Check render-side effects, hook ordering, state derivation and supported React APIs. Do not demand memoization without evidence.",
+      "blockingOnFail": false
+    },
+    {
+      "id": "react.identity",
+      "lens": "overall",
+      "dimension": "react",
+      "title": "Stable identity",
+      "procedure": "Exercise StrictMode and ordinary rerenders; verify IDs/keys and caller child state survive where identity should remain stable.",
+      "blockingOnFail": false
+    },
+    {
+      "id": "react.cleanup",
+      "lens": "overall",
+      "dimension": "react",
+      "title": "Cleanup and context",
+      "procedure": "Verify subscriptions, timers, portals and listeners release on unmount; check context scope and controlled state ownership.",
+      "blockingOnFail": false
+    },
+    {
+      "id": "ssr.server",
+      "lens": "overall",
+      "dimension": "ssr",
+      "title": "Server import and render",
+      "procedure": "Import the actual package and render supported forms in a real Node server process; detect browser-global dependencies.",
+      "blockingOnFail": false
+    },
+    {
+      "id": "ssr.hydration",
+      "lens": "overall",
+      "dimension": "ssr",
+      "title": "Hydration and boundaries",
+      "procedure": "Hydrate SSR markup and observe errors, stable IDs, client boundaries and portals with a real consumer.",
+      "blockingOnFail": false
+    },
+    {
+      "id": "ssr.consumers",
+      "lens": "overall",
+      "dimension": "ssr",
+      "title": "Packed framework consumers",
+      "procedure": "Build/run target-specific Vite and Next consumers using the same matching packed artifacts and actual rendered CSS.",
+      "blockingOnFail": false
+    },
+    {
+      "id": "visual.themes",
+      "lens": "overall",
+      "dimension": "visual",
+      "title": "Light and dark themes",
+      "procedure": "Capture and inspect representative states in both themes, including actual computed tokens and glass backgrounds.",
+      "blockingOnFail": false
+    },
+    {
+      "id": "visual.layout",
+      "lens": "overall",
+      "dimension": "visual",
+      "title": "Responsive layout",
+      "procedure": "Inspect narrow/wide layouts, text overflow and sizing; do not infer rendered behavior from changed props alone.",
+      "blockingOnFail": false
+    },
+    {
+      "id": "visual.customization",
+      "lens": "overall",
+      "dimension": "visual",
+      "title": "Tokens and fallback",
+      "procedure": "Test supported token/customization paths and browser fallbacks; distinguish intended adaptation from unsupported pixel-parity demands.",
+      "blockingOnFail": false
+    },
+    {
+      "id": "performance.bundle",
+      "lens": "overall",
+      "dimension": "performance",
+      "title": "Consumer bundle size",
+      "procedure": "Measure minified consumer JS/CSS and gzip with pinned bundler/options, root/subpath and optional imports. Source gzip is only a proxy.",
+      "blockingOnFail": false
+    },
+    {
+      "id": "performance.runtime",
+      "lens": "overall",
+      "dimension": "performance",
+      "title": "Runtime work",
+      "procedure": "Collect reproducible traces or deterministic mount/work counts for a representative workload; justify optimization with observed work.",
+      "blockingOnFail": false
+    },
+    {
+      "id": "performance.budget",
+      "lens": "overall",
+      "dimension": "performance",
+      "title": "Approved budgets",
+      "procedure": "Compare measurements to applicable approved budgets/constraints, including constrained devices where required. No budget means not tested, not invented failure.",
+      "blockingOnFail": false
+    },
+    {
+      "id": "swiftui.mapping",
+      "lens": "overall",
+      "dimension": "swiftui",
+      "title": "Conceptual mapping",
+      "procedure": "Review primary Apple source sections and explain direct/related mappings and justified web adaptations. No exact API-name parity requirement.",
+      "blockingOnFail": false
+    },
+    {
+      "id": "swiftui.contract",
+      "lens": "overall",
+      "dimension": "swiftui",
+      "title": "Native concept versus web contract",
+      "procedure": "Verify claimed SwiftUI concepts against Liquidify runtime/declared API. Do not infer web behavior from native docs or generic Apple overviews.",
+      "blockingOnFail": false
+    },
+    {
+      "id": "documentation.api",
+      "lens": "overall",
+      "dimension": "documentation",
+      "title": "Generated API readability",
+      "procedure": "Reuse docs:check:api and inspect callable contracts, structural displayTypes, absent public branches, defaults and HTML/Markdown parity.",
+      "blockingOnFail": false
+    },
+    {
+      "id": "documentation.examples",
+      "lens": "overall",
+      "dimension": "documentation",
+      "title": "Examples and guidance",
+      "procedure": "Run relevant examples/Storybook; verify prose against actual supported behavior and accessible use. Legacy docs may exist without new templates.",
+      "blockingOnFail": false
+    },
+    {
+      "id": "documentation.tests",
+      "lens": "overall",
+      "dimension": "documentation",
+      "title": "Regression evidence",
+      "procedure": "Check focused semantic regression coverage, matching hashes and honest review status. Zero collected tests and stale receipts do not pass.",
+      "blockingOnFail": false
+    },
+    {
+      "id": "apple.purpose",
+      "lens": "apple",
+      "dimension": "purpose",
+      "title": "Purpose and hierarchy",
+      "procedure": "Review appropriate control, prominence, grouping and content versus controls with a direct or related Apple mapping.",
+      "blockingOnFail": false
+    },
+    {
+      "id": "apple.material",
+      "lens": "apple",
+      "dimension": "material",
+      "title": "Materials and appearance",
+      "procedure": "Review legibility, restrained material use, geometry, themes and fallback against selected Apple sections.",
+      "blockingOnFail": false
+    },
+    {
+      "id": "apple.interaction",
+      "lens": "apple",
+      "dimension": "interaction",
+      "title": "Interaction and state",
+      "procedure": "Compare applicable activation, selection, cancellation, dismissal and state feedback with the mapped native concept.",
+      "blockingOnFail": false
+    },
+    {
+      "id": "apple.accessibility",
+      "lens": "apple",
+      "dimension": "accessibility",
+      "title": "Accessibility and preferences",
+      "procedure": "Review relevant Apple accessibility guidance with web adaptation; actual accessibility evidence is still required.",
+      "blockingOnFail": false
+    },
+    {
+      "id": "apple.adaptation",
+      "lens": "apple",
+      "dimension": "adaptation",
+      "title": "Layout and localization",
+      "procedure": "Review adaptive layout, content expansion, direction and locale behavior against applicable Apple guidance.",
+      "blockingOnFail": false
+    },
+    {
+      "id": "apple.motion",
+      "lens": "apple",
+      "dimension": "motion",
+      "title": "Motion and feedback",
+      "procedure": "Review purposeful transitions, interruption, state continuity and reduced-motion fallback.",
+      "blockingOnFail": false
+    },
+    {
+      "id": "apple.web-contract",
+      "lens": "apple",
+      "dimension": "web-contract",
+      "title": "Conceptual web adaptation",
+      "procedure": "Explain differences from SwiftUI while retaining native HTML semantics and idiomatic supported React ownership.",
+      "blockingOnFail": false
+    }
+  ]
+}

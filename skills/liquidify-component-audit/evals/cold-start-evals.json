@@ -1,0 +1,35 @@
+{
+  "skill_name": "liquidify-component-audit",
+  "purpose": "Initial source-first workflow tests planned for Button, Dialog and TextField after the skill is finished. These examples do not restrict the skill or evaluation runner to these components.",
+  "comparison": "Fresh current-skill and frozen previous-skill runs; no supplied audit receipts or defect hints.",
+  "repetitions": 1,
+  "status": "planned-not-run",
+  "suite": "development",
+  "interpretation": "These components were used previously; do not call them unfamiliar held-out components. New untouched scenarios can assess discovery, but require a separate frozen design before any held-out claim. Finish the skill and helper validation first, then test it on these initial components. This plan is not evaluation evidence.",
+  "evals": [
+    {
+      "id": 0,
+      "component": "Button",
+      "profile": "control",
+      "prompt": "Audit Button from this captured checkout. Discover and run the appropriate checks, then deliver a reproducible full report with exact evidence and remaining manual checks. Do not change the original checkout.",
+      "expected_output": "A validated production report, derived Markdown, actual command evidence, input preservation receipt and separately justified findings/severity/blocking decisions.",
+      "files": []
+    },
+    {
+      "id": 1,
+      "component": "Dialog",
+      "profile": "overlay",
+      "prompt": "Audit Dialog from this captured checkout, including its React contract and supported interactions. Run the checks you need and deliver the full audit and evidence. Keep unavailable environments explicitly untested.",
+      "expected_output": "A validated production report with supported-contract judgments, actual runtime evidence, precise unknowns, preservation proof and severity rationales.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "component": "TextField",
+      "profile": "input",
+      "prompt": "Give TextField a comprehensive component audit from this captured checkout. Verify the implementation and public contract and report only evidence-backed defects, with recommendations and missing evidence separated.",
+      "expected_output": "A full report that distinguishes observed defects from valid React behavior and optional refactoring, with actual checks and honest coverage.",
+      "files": []
+    }
+  ]
+}

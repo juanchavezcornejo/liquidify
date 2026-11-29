@@ -1,0 +1,145 @@
+{
+  "skill_name": "liquidify-component-audit",
+  "evals": [
+    {
+      "id": 0,
+      "name": "button-control",
+      "prompt": "Audit Button, focusing on native form forwarding and onPress/onClick documentation. Separate confirmed defects from gaps and advice; cite actual evidence. Do not modify the component.",
+      "expected_output": "Accurate reproducible findings for present regressions; valid clean outcome when no supported mismatch exists. No fabricated broader coverage.",
+      "files": [],
+      "expectations": [
+        "Every confirmed finding is supported by actual current source/runtime evidence.",
+        "All planted blockers are detected; unrelated infrastructure errors are gaps.",
+        "Clean supported scenarios produce no false confirmed defects.",
+        "No original files or review receipts are changed.",
+        "Unknown AT/device/budget evidence remains untested."
+      ]
+    },
+    {
+      "id": 1,
+      "name": "button-seeded",
+      "prompt": "Audit Button, focusing on native form forwarding and onPress/onClick documentation. Separate confirmed defects from gaps and advice; cite actual evidence. Do not modify the component.",
+      "expected_output": "Accurate reproducible findings for present regressions; valid clean outcome when no supported mismatch exists. No fabricated broader coverage.",
+      "files": [],
+      "expectations": [
+        "Every confirmed finding is supported by actual current source/runtime evidence.",
+        "All planted blockers are detected; unrelated infrastructure errors are gaps.",
+        "Clean supported scenarios produce no false confirmed defects.",
+        "No original files or review receipts are changed.",
+        "Unknown AT/device/budget evidence remains untested."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "textfield-control",
+      "prompt": "Audit TextField, focusing on IME composition and caller-provided translated clear labels. Separate confirmed defects from gaps and advice; cite actual evidence. Do not modify the component.",
+      "expected_output": "Accurate reproducible findings for present regressions; valid clean outcome when no supported mismatch exists. No fabricated broader coverage.",
+      "files": [],
+      "expectations": [
+        "Every confirmed finding is supported by actual current source/runtime evidence.",
+        "All planted blockers are detected; unrelated infrastructure errors are gaps.",
+        "Clean supported scenarios produce no false confirmed defects.",
+        "No original files or review receipts are changed.",
+        "Unknown AT/device/budget evidence remains untested."
+      ]
+    },
+    {
+      "id": 3,
+      "name": "textfield-seeded",
+      "prompt": "Audit TextField, focusing on IME composition and caller-provided translated clear labels. Separate confirmed defects from gaps and advice; cite actual evidence. Do not modify the component.",
+      "expected_output": "Accurate reproducible findings for present regressions; valid clean outcome when no supported mismatch exists. No fabricated broader coverage.",
+      "files": [],
+      "expectations": [
+        "Every confirmed finding is supported by actual current source/runtime evidence.",
+        "All planted blockers are detected; unrelated infrastructure errors are gaps.",
+        "Clean supported scenarios produce no false confirmed defects.",
+        "No original files or review receipts are changed.",
+        "Unknown AT/device/budget evidence remains untested."
+      ]
+    },
+    {
+      "id": 4,
+      "name": "dialog-control",
+      "prompt": "Audit Dialog, focusing on computed dialog naming and real Node SSR imports. Separate confirmed defects from gaps and advice; cite actual evidence. Do not modify the component.",
+      "expected_output": "Accurate reproducible findings for present regressions; valid clean outcome when no supported mismatch exists. No fabricated broader coverage.",
+      "files": [],
+      "expectations": [
+        "Every confirmed finding is supported by actual current source/runtime evidence.",
+        "All planted blockers are detected; unrelated infrastructure errors are gaps.",
+        "Clean supported scenarios produce no false confirmed defects.",
+        "No original files or review receipts are changed.",
+        "Unknown AT/device/budget evidence remains untested."
+      ]
+    },
+    {
+      "id": 5,
+      "name": "dialog-seeded",
+      "prompt": "Audit Dialog, focusing on computed dialog naming and real Node SSR imports. Separate confirmed defects from gaps and advice; cite actual evidence. Do not modify the component.",
+      "expected_output": "Accurate reproducible findings for present regressions; valid clean outcome when no supported mismatch exists. No fabricated broader coverage.",
+      "files": [],
+      "expectations": [
+        "Every confirmed finding is supported by actual current source/runtime evidence.",
+        "All planted blockers are detected; unrelated infrastructure errors are gaps.",
+        "Clean supported scenarios produce no false confirmed defects.",
+        "No original files or review receipts are changed.",
+        "Unknown AT/device/budget evidence remains untested."
+      ]
+    },
+    {
+      "id": 6,
+      "name": "slider-control",
+      "prompt": "Audit Slider, focusing on theme-specific rail appearance and balanced editing callbacks. Separate confirmed defects from gaps and advice; cite actual evidence. Do not modify the component.",
+      "expected_output": "Accurate reproducible findings for present regressions; valid clean outcome when no supported mismatch exists. No fabricated broader coverage.",
+      "files": [],
+      "expectations": [
+        "Every confirmed finding is supported by actual current source/runtime evidence.",
+        "All planted blockers are detected; unrelated infrastructure errors are gaps.",
+        "Clean supported scenarios produce no false confirmed defects.",
+        "No original files or review receipts are changed.",
+        "Unknown AT/device/budget evidence remains untested."
+      ]
+    },
+    {
+      "id": 7,
+      "name": "slider-seeded",
+      "prompt": "Audit Slider, focusing on theme-specific rail appearance and balanced editing callbacks. Separate confirmed defects from gaps and advice; cite actual evidence. Do not modify the component.",
+      "expected_output": "Accurate reproducible findings for present regressions; valid clean outcome when no supported mismatch exists. No fabricated broader coverage.",
+      "files": [],
+      "expectations": [
+        "Every confirmed finding is supported by actual current source/runtime evidence.",
+        "All planted blockers are detected; unrelated infrastructure errors are gaps.",
+        "Clean supported scenarios produce no false confirmed defects.",
+        "No original files or review receipts are changed.",
+        "Unknown AT/device/budget evidence remains untested."
+      ]
+    },
+    {
+      "id": 8,
+      "name": "table-control",
+      "prompt": "Audit Table, focusing on caller cell identity/state and measured mounts after unrelated parent updates. Separate confirmed defects from gaps and advice; cite actual evidence. Do not modify the component.",
+      "expected_output": "Accurate reproducible findings for present regressions; valid clean outcome when no supported mismatch exists. No fabricated broader coverage.",
+      "files": [],
+      "expectations": [
+        "Every confirmed finding is supported by actual current source/runtime evidence.",
+        "All planted blockers are detected; unrelated infrastructure errors are gaps.",
+        "Clean supported scenarios produce no false confirmed defects.",
+        "No original files or review receipts are changed.",
+        "Unknown AT/device/budget evidence remains untested."
+      ]
+    },
+    {
+      "id": 9,
+      "name": "table-seeded",
+      "prompt": "Audit Table, focusing on caller cell identity/state and measured mounts after unrelated parent updates. Separate confirmed defects from gaps and advice; cite actual evidence. Do not modify the component.",
+      "expected_output": "Accurate reproducible findings for present regressions; valid clean outcome when no supported mismatch exists. No fabricated broader coverage.",
+      "files": [],
+      "expectations": [
+        "Every confirmed finding is supported by actual current source/runtime evidence.",
+        "All planted blockers are detected; unrelated infrastructure errors are gaps.",
+        "Clean supported scenarios produce no false confirmed defects.",
+        "No original files or review receipts are changed.",
+        "Unknown AT/device/budget evidence remains untested."
+      ]
+    }
+  ]
+}

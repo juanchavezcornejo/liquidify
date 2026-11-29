@@ -1,0 +1,82 @@
+[
+  {
+    "query": "Audit Button across all quality dimensions before release.",
+    "should_trigger": true
+  },
+  {
+    "query": "How closely does our Slider match Apple guidance, and what is actually verified?",
+    "should_trigger": true
+  },
+  {
+    "query": "Give TextField an overall score range and separate Apple alignment score.",
+    "should_trigger": true
+  },
+  {
+    "query": "Review Dialog end to end: keyboard, SSR, contracts, visuals and docs.",
+    "should_trigger": true
+  },
+  {
+    "query": "Assess Table implementation quality, including stable React state and performance evidence.",
+    "should_trigger": true
+  },
+  {
+    "query": "Audit this packed Button package without assuming we have matching source.",
+    "should_trigger": true
+  },
+  {
+    "query": "Check the full quality of TextField in RTL and English, including the rest of the component contract.",
+    "should_trigger": true
+  },
+  {
+    "query": "Reassess Dialog after these manual VoiceOver results; keep prior evidence identities clear.",
+    "should_trigger": true
+  },
+  {
+    "query": "Use liquidify-component-audit on Slider and prepare the remaining manual checklist.",
+    "should_trigger": true
+  },
+  {
+    "query": "Inspect Button release readiness; record unsupported environments as gaps.",
+    "should_trigger": true
+  },
+  {
+    "query": "Fix the Dialog focus regression from yesterday.",
+    "should_trigger": false
+  },
+  {
+    "query": "Audit only Button callback types and generated displayTypes.",
+    "should_trigger": false
+  },
+  {
+    "query": "Write the complete Slider documentation page and examples.",
+    "should_trigger": false
+  },
+  {
+    "query": "Recover all Apple links referenced by our current skills.",
+    "should_trigger": false
+  },
+  {
+    "query": "Install Vercel React best practices from GitHub.",
+    "should_trigger": false
+  },
+  {
+    "query": "Audit every exported component in one batch.",
+    "should_trigger": false
+  },
+  {
+    "query": "Compare the descriptions of our installed skills.",
+    "should_trigger": false
+  },
+  {
+    "query": "Create a new React dashboard with an Apple-inspired visual style.",
+    "should_trigger": false
+  },
+  {
+    "query": "Explain what this single TypeScript overload means.",
+    "should_trigger": false
+  },
+  {
+    "query": "Publish the component documentation and mark its review approved.",
+    "should_trigger": false
+  }
+]
