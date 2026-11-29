@@ -137,54 +137,50 @@ export interface GroupBoxProps extends ControlProps<HTMLDivElement> {
  * </GroupBox>
  * ```
  */
-export const GroupBox = ({
-  label,
-  labelProps,
-  children,
-  className,
-  ref: forwardedRef,
-}: GroupBoxProps): ReactElement => {
-  // Engine seam (D3 / glass_required): called every render, but GroupBox
-  // never applies the returned props — the opaque fill is a flat token-driven
-  // CSS background, not a glass surface (spec ## Anatomy / ## Glass).
-  useGlass({ material: "clear", perf: "low" })
+export const GroupBox = /* @__PURE__ */ (() => {
+  const GroupBox = ({ label, labelProps, children, className, ref: forwardedRef }: GroupBoxProps): ReactElement => {
+    // Engine seam (D3 / glass_required): called every render, but GroupBox
+    // never applies the returned props — the opaque fill is a flat token-driven
+    // CSS background, not a glass surface (spec ## Anatomy / ## Glass).
+    useGlass({ material: "clear", perf: "low" })
 
-  const labelId = useId()
-  // Renderable-node presence guard (audit §7 CONFIRMED fix): `false`, `null`,
-  // `true`, and `""` are all non-rendering per React's own child-elision
-  // rules (mirrored by TextLabel), so none of them may produce a label
-  // region or a dangling `aria-labelledby` — only an actually-rendering
-  // `label` does.
-  const hasLabel = label != null && label !== false && label !== true && label !== ""
+    const labelId = useId()
+    // Renderable-node presence guard (audit §7 CONFIRMED fix): `false`, `null`,
+    // `true`, and `""` are all non-rendering per React's own child-elision
+    // rules (mirrored by TextLabel), so none of them may produce a label
+    // region or a dangling `aria-labelledby` — only an actually-rendering
+    // `label` does.
+    const hasLabel = label != null && label !== false && label !== true && label !== ""
 
-  // The root IS the shared Card (shared/card.tsx) — GroupBox reuses its opaque
-  // grouped-background surface (fill + radius + symmetric inset) and its
-  // role="group" verbatim, so no second group node mounts. `separators={false}`
-  // opts out of Card's auto-hairline rows: GroupBox hosts arbitrary content
-  // (a single Toggle, a ProgressIndicator, a nested GroupBox) with no row
-  // rules, matching SwiftUI GroupBox. The `.lq-group-box` scoping class rides
-  // alongside Card's `.lq-card` base, preserving the nested fill-elevation
-  // descendant selector (`.lq-group-box .lq-group-box`) unchanged. Card's own
-  // `ref` prop is typed `Ref<HTMLElement>` (it also serves non-div hosts);
-  // the cast is sound here because Card always renders a `<div>` and
-  // GroupBoxProps narrows the public ref to `Ref<HTMLDivElement>` (charter §4).
-  return (
-    <Card
-      ref={forwardedRef as Ref<HTMLElement>}
-      separators={false}
-      aria-labelledby={hasLabel ? labelId : undefined}
-      className={["lq-group-box", className].filter(Boolean).join(" ")}
-    >
-      {hasLabel ? (
-        <div id={labelId} className="lq-group-box-label">
-          <TextLabel variant="headline" weight="semibold" color="secondary" {...labelProps}>
-            {label}
-          </TextLabel>
-        </div>
-      ) : null}
-      <div className="lq-group-box-content">{children}</div>
-    </Card>
-  )
-}
-
-GroupBox.displayName = "GroupBox"
+    // The root IS the shared Card (shared/card.tsx) — GroupBox reuses its opaque
+    // grouped-background surface (fill + radius + symmetric inset) and its
+    // role="group" verbatim, so no second group node mounts. `separators={false}`
+    // opts out of Card's auto-hairline rows: GroupBox hosts arbitrary content
+    // (a single Toggle, a ProgressIndicator, a nested GroupBox) with no row
+    // rules, matching SwiftUI GroupBox. The `.lq-group-box` scoping class rides
+    // alongside Card's `.lq-card` base, preserving the nested fill-elevation
+    // descendant selector (`.lq-group-box .lq-group-box`) unchanged. Card's own
+    // `ref` prop is typed `Ref<HTMLElement>` (it also serves non-div hosts);
+    // the cast is sound here because Card always renders a `<div>` and
+    // GroupBoxProps narrows the public ref to `Ref<HTMLDivElement>` (charter §4).
+    return (
+      <Card
+        ref={forwardedRef as Ref<HTMLElement>}
+        separators={false}
+        aria-labelledby={hasLabel ? labelId : undefined}
+        className={["lq-group-box", className].filter(Boolean).join(" ")}
+      >
+        {hasLabel ? (
+          <div id={labelId} className="lq-group-box-label">
+            <TextLabel variant="headline" weight="semibold" color="secondary" {...labelProps}>
+              {label}
+            </TextLabel>
+          </div>
+        ) : null}
+        <div className="lq-group-box-content">{children}</div>
+      </Card>
+    )
+  }
+  GroupBox.displayName = "GroupBox"
+  return GroupBox
+})()

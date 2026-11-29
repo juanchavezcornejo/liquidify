@@ -13,12 +13,16 @@ backdrop completely.
 
 Wrap a related cluster of content — account details, a terms toggle, a
 storage meter — behind one titled, visually-distinct card, so a screen reads
-as sections rather than an undifferentiated list. Apple ships no dedicated
-HIG page for `GroupBox` (unlike Progress Indicators or Sliders); design
-intent here is distilled from the SwiftUI API docs
-(`developer.apple.com/documentation/swiftui/groupbox`) per ADR-0005, plus the
-demo-app's own one-liner: *"A titled container that groups related content on
-a glass card."*
+as sections rather than an undifferentiated list. Apple's
+[Boxes HIG](https://developer.apple.com/design/human-interface-guidelines/boxes)
+provides grouping, concise-title, spacing and platform guidance; the
+[SwiftUI GroupBox API](https://developer.apple.com/documentation/swiftui/groupbox)
+supplies the optional-label and arbitrary-content concept. The web component
+uses a fixed inside-title, opaque presentation modeled on iOS-like grouping.
+Native macOS places a box title above its surface; that platform-specific
+placement is an intentional web adaptation, not a claim of pixel parity.
+Prefer spacing and alignment over excessive nested boxes, and use a succinct
+title when it helps people understand the grouped content.
 
 `GroupBox` is **purely presentational, non-interactive, and non-sizable**: it
 has no value, no controlled state (see Interaction), and no gesture. Any
@@ -101,11 +105,11 @@ foreground — near-white on grey in light, a lighter grey on dark-grey in dark
 purely a structural/CSS-cascade consequence of composition, per the render's
 "standard grouped-background layering, depth without borders." The inner card
 keeps the outer's inset but takes a concentric corner radius — the enclosing pad
-minus the root radius (`--lq-group-box-pad − --lq-radius-14` = `0.125rem`), a
+minus the root radius (the enclosing padding minus `--lq-radius-14`, capped at the outer radius), a
 tighter rounding than the outer's `--lq-radius-14`. There is no
 third elevation step: a `GroupBox` nested three or more levels deep reuses the
 same one-step-lighter fill as a two-level nest (see Out of scope) — Apple's
-own grouped-background system has exactly two tiers
+reference composition uses two elevation tiers
 (`systemGroupedBackground` → `secondarySystemGroupedBackground`), not an
 arbitrary ladder.
 
@@ -181,7 +185,7 @@ exclusive content/elevation shapes actually exercised by the reference:
 | `label-node` | `label` is a `ReactNode` | Card renders the caller's icon+text composite top-left, unwrapped; root's `aria-labelledby` resolves to whatever id the caller's node exposes — the `"Terms"` shape. |
 | `label-less` | `label` omitted, or a non-renderable value (`false`/`null`/`true`/`""`) | No label region; root carries no `aria-labelledby`, no `aria-label` — an intentionally unnamed group — the inner `"Nested"` card's shape. |
 | `top-level` | Not nested inside another `.lq-group-box` | Fill = the base secondary-grouped-background token (see Tokens). |
-| `nested` | Rendered inside another `.lq-group-box`'s content slot | Fill steps one shade toward the foreground via the descendant selector (see Anatomy); corner radius tightens to the concentric `--lq-group-box-pad − --lq-radius-14`; same inset otherwise. |
+| `nested` | Rendered inside another `.lq-group-box`'s content slot | Fill steps one shade toward the foreground via the descendant selector (see Anatomy); corner radius uses `min(--lq-radius-14, --lq-group-box-pad − --lq-radius-14)`; same inset otherwise. |
 
 The label-shape axis (`label-string`/`label-node`/`label-less`) and the
 elevation axis (`top-level`/`nested`) are orthogonal — any combination is
@@ -272,29 +276,37 @@ nesting, never inline `style`.
 ### Spacing / geometry
 
 - `--lq-group-box-pad` — the single padding token feeding both axes of the
-  root container directly (composed from `--lq-space-*`). GroupBox has no
+  root container directly: `--lq-space-20` below 48rem,
+  `--lq-space-24` from 48rem, and `--lq-space-32` from 80rem. GroupBox has no
   thumb/track — it is a static, non-interactive padded card sized to its
   content — so it is correctly excluded from `padding_symmetry`'s
   `MOVING_THUMB_REGISTRY` (audit §6.8/§16.5: "a static presentational
   component needs no fake track/thumb tokens"); no `--lq-group-box-track-h`/
   `-thumb-h`/`-hpad` anchor tokens exist, and none should be added.
 - `--lq-group-box-label-gap` — the label-to-content vertical gap (composed
-  from `--lq-space-*`; `light/all-sections--default.png`).
+  from the same `--lq-group-box-pad` value as the inset; both grow together).
 - `--lq-radius-14` — the card corner radius. The render shows a medium
   continuous radius visibly smaller than the `DemoSection` wrapper's own
   large radius; `--lq-radius-14` (0.875rem) is the existing scale member
   nearest that render (confirmed against the token scale: `4 · 6 · 8 · 10 ·
   14 · 22 · pill` — no gap here, unlike the background fill below). A **nested**
   card tightens this to the concentric `calc(--lq-group-box-pad − --lq-radius-14)`
-  (`1rem − 0.875rem = 0.125rem`), keeping its corner inside the outer's rounded edge.
+  capped at the outer radius: 6px, 10px and 14px at the three default insets
+  (0.375rem, 0.625rem and 0.875rem), keeping its corner inside the outer edge.
 
 ### Colour
+
+The regular semantic palette is unchanged. OS increased contrast and
+`IncreaseContrast` use the same existing `-ic` counterparts, including
+secondary labels. Shared opaque surfaces and `Text` carry a color-only scope;
+an inner `off` or `auto` restores the ambient OS-aware palette without changing
+material, typography or layout. `labelProps` remains the caller typography seam.
 
 - **Card fill (top-level, default):** the shared `.lq-card` surface (via the
   `Card` primitive) — `light-dark(var(--lq-color-bg-secondary),
   var(--lq-color-system-gray-5-default-dark))`: the pale-neutral-grey
   (`≈ systemGray6`) fill on light, a darker system grey on dark so the card
-  sits clearly darker than the near-black page.
+  sits clearly lighter than the near-black page.
 - **Card fill (nested, one token clearer):**
   `light-dark(var(--lq-color-bg-primary),
   var(--lq-color-system-gray-4-default-dark))` — applied by the
@@ -317,13 +329,14 @@ nesting, never inline `style`.
   grouped-background token set (`--lq-color-bg-secondary-{light,dark}` /
   `--lq-color-bg-tertiary-{light,dark}`, mirroring `--lq-color-label-*`) remains
   tracked as follow-up — see Out of scope.
-- **Label text:** `--lq-color-label-secondary` — semibold headline-weight,
+- **Label text:** `--lq-color-label-secondary-light` and
+  `--lq-color-label-secondary-dark` — semibold headline-weight,
   dark-grey in light / light-grey in dark via `light-dark()` (`Text`
   `variant="headline"` `weight="semibold"` `color="secondary"`), matching the
   sim's own headline render.
 - **`LabeledContent` value / secondary content inside `children`:** owned by
   the nested content itself (e.g. `LabeledContent`'s own
-  `--lq-color-label-secondary`), not by GroupBox.
+  `--lq-color-label-secondary-light` / `--lq-color-label-secondary-dark`), not by GroupBox.
 - **Border / stroke:** none — no separator token is referenced; elevation
   reads from fill contrast only, per the render.
 - **`-ic` increased contrast** (ADR-0019) is colour-only and automatic via
@@ -366,10 +379,9 @@ screenshot suite.
 HIG/API references:
 - SwiftUI `GroupBox`: https://developer.apple.com/documentation/swiftui/groupbox
 - SwiftUI `GroupBoxStyle`: https://developer.apple.com/documentation/swiftui/groupboxstyle
-- No dedicated Apple HIG page exists for group boxes (unlike Progress
-  Indicators / Sliders); design intent is distilled from the SwiftUI API
-  docs (ADR-0005), the same posture `Gauge`/`LabeledContent` take for their
-  own undocumented SwiftUI analogues.
+- Boxes HIG: https://developer.apple.com/design/human-interface-guidelines/boxes
+- The fixed inside-title web presentation adapts iOS-like grouping; native
+  macOS title-above placement is not reproduced.
 
 Initial Playwright coverage captures the `Content` and `Icons` StorySections
 (light + dark) on Chromium across the five viewport widths as full-viewport
@@ -441,8 +453,8 @@ the catalog.
   component-local `light-dark()` pairing is deferred to a follow-up ticket
   (LQ-tbd), not this component's spec.
 - **Elevation beyond two tiers** — a `GroupBox` nested three or more levels
-  deep reuses the same one-step-lighter fill as a two-level nest; Apple's own
-  grouped-background system has exactly two tiers, and the demo exercises
+  deep reuses the same one-step-lighter fill as a two-level nest; this component's
+  grouped-background treatment uses two tiers, and the demo exercises
   only one level of nesting (see Anatomy).
 - **Icon-only label (no text)** — every icon-bearing label in the reference
   pairs a glyph with visible text; a label consisting of an icon alone with

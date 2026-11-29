@@ -21,7 +21,7 @@
 import { expect, test } from "@playwright/test"
 import { runAxeWithHigPolicy } from "../../test-utils/axe"
 
-const STORY = "/iframe.html?id=presentational-groupbox--default&viewMode=story"
+const STORY = "/iframe.html?id=presentational-groupbox--default&viewMode=story&globals=labTheme:light;labContrast:auto"
 
 const VIEWPORTS = [
   { name: "sm", width: 640, height: 480 },
@@ -32,6 +32,13 @@ const VIEWPORTS = [
 ] as const
 
 test.describe("GroupBox", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      // Explicit fixture state prevents browser/OS scheme from changing baselines.
+      document.documentElement.dataset.platform = "macos"
+    })
+  })
+
   test("role=group on every card, aria-labelledby present only when labelled", {
     tag: ["@safari", "@firefox"],
   }, async ({ page }) => {
@@ -102,6 +109,7 @@ test.describe("GroupBox", () => {
       await page.setViewportSize({ width: vp.width, height: vp.height })
       await page.goto(STORY)
       await page.locator(".lq-group-box").first().waitFor()
+      await page.evaluate(() => document.fonts.ready)
       await expect(page).toHaveScreenshot(`group-box-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
         maxDiffPixels: 100,
@@ -124,6 +132,18 @@ test.describe("GroupBox", () => {
     await page.setViewportSize({ width: 768, height: 600 })
     await page.goto(STORY)
     await page.locator(".lq-group-box").first().waitFor()
+    await page.evaluate(() => document.fonts.ready)
+    const geometry = await page
+      .locator(".lq-group-box")
+      .first()
+      .evaluate((el) => {
+        const style = getComputedStyle(el)
+        const text = el.querySelector(".lq-text")
+        if (!text) throw new Error("Missing GroupBox label")
+        const label = getComputedStyle(text)
+        return { padding: style.paddingInlineStart, radius: style.borderRadius, labelSize: label.fontSize }
+      })
+    expect(geometry).toEqual({ padding: "24px", radius: "14px", labelSize: "14.84px" })
     await expect(page).toHaveScreenshot(`group-box-cross-engine-md.png`, {
       maxDiffPixelRatio: 0.005,
       maxDiffPixels: 100,

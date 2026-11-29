@@ -5,6 +5,7 @@ import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises"
 import { dirname, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import ts from "typescript-classic"
+import { declaredTokenNames, tokensFromSpec } from "./token-references.mjs"
 import { propsForSymbol } from "./catalog-props.mts"
 import { buildDocumentationValidation } from "../documentation/build-validation.mjs"
 import { buildTemplates } from "../documentation/template/build.mjs"
@@ -34,6 +35,11 @@ if (!["react", "glass", "motion", "tokens"].includes(selected)) throw new Error(
 const packageRoot = resolve(liquidifyRoot, "packages/@liquidify", selected)
 const checking = process.argv.includes("--check")
 const apiTypeEvidence: Record<string, Record<string, string[]>> = {}
+const declaredTokens = declaredTokenNames(await Promise.all([
+  resolve(reactSourceDirectory, "styles.css"),
+  resolve(liquidifyRoot, "packages/@liquidify/glass/src/glass.css"),
+  resolve(liquidifyRoot, "packages/@liquidify/tokens/build/web/ios/variables.css"),
+].map(path => readFile(path, "utf8"))))
 
 const packageDirectories = [
   "packages/@liquidify/glass",
@@ -288,10 +294,6 @@ function swiftUIMapFromSpec(spec: string): SwiftUIMapEntry[] {
   })
 }
 
-function tokensFromSpec(spec: string): string[] {
-  const content = section(spec, /^##\s+Tokens\s*$/iu)
-  return uniqueSorted(content.match(/--lq-[a-z0-9-]+/giu) ?? [])
-}
 
 function keyboardFromSpec(spec: string): KeyboardEntry[] {
   const interaction = section(spec, /^##\s+Interaction\s*$/iu)
@@ -505,7 +507,7 @@ async function buildComponents(
       anatomy: anatomyFromSpec(spec),
       props,
       swiftUIMap,
-      tokens: tokensFromSpec(spec),
+      tokens: tokensFromSpec(spec, declaredTokens),
       keyboard: keyboardFromSpec(spec),
       variants: literalValuesForProp(checker, propsSymbol, "variant"),
       variantPages: variantPagesFor(slug, docs),
