@@ -55,7 +55,11 @@ export interface SidebarHeaderProps extends ControlProps<HTMLDivElement> {
 
 /** Fixed content following the independently scrollable navigation body. */
 export interface SidebarFooterProps extends ControlProps<HTMLDivElement> {
-  /** Caller-owned footer content. @defaultValue undefined */
+  /**
+   * Caller-owned footer content.
+   * children role: `content`.
+   * @defaultValue undefined
+   */
   readonly children?: ReactNode
 }
 
