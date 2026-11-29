@@ -56,6 +56,7 @@ import {
   useSyncExternalStore,
 } from "react"
 import { createPortal } from "react-dom"
+import { resolveDirection } from "./direction"
 import { focusableWithin } from "./focus-navigation"
 import { hideOthers } from "./hide-others"
 import {
@@ -150,6 +151,7 @@ export const Overlay = ({
   }
 
   const rootRef = useRef<HTMLDivElement>(null)
+  const ownerRef = useRef<HTMLSpanElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const layer = usePresentationLayer("modal", resolvedOpen, rootRef)
   // The element focus returns to on close (APG dialog "focus returns to invoker").
@@ -169,6 +171,23 @@ export const Overlay = ({
     () => false,
     () => true,
   )
+
+  const presented = resolvedOpen || exiting
+  useLayoutEffect(() => {
+    const owner = ownerRef.current
+    const root = rootRef.current
+    if (isServer || !presented || owner === null || root === null) return
+    const syncDirection = (): void => {
+      const direction = getComputedStyle(owner).direction || resolveDirection(owner)
+      root.dir = direction === "rtl" ? "rtl" : "ltr"
+    }
+    syncDirection()
+    const observer = new MutationObserver(syncDirection)
+    for (let ancestor = owner.parentElement; ancestor; ancestor = ancestor.parentElement) {
+      observer.observe(ancestor, { attributes: true, attributeFilter: ["dir", "class", "style"] })
+    }
+    return () => observer.disconnect()
+  }, [isServer, presented])
 
   // The enclosing <Theme>'s scheme, re-stamped on the portalled root so the
   // scrim's + card's light-dark() colours resolve outside the <Theme> DOM
@@ -260,6 +279,7 @@ export const Overlay = ({
     const onKeyDown = (e: KeyboardEvent): void => {
       if (e.defaultPrevented || !isTopLayer()) return
       if (e.key === "Escape") {
+        if (e.isComposing || e.keyCode === 229) return
         if (!isFrontmostLayer(layer)) return
         e.preventDefault()
         if (dismissible) setOpen(false)
@@ -330,5 +350,12 @@ export const Overlay = ({
     </PresentationActivityContext.Provider>
   )
 
-  return !isServer && typeof document !== "undefined" ? createPortal(node, document.body) : node
+  return !isServer && typeof document !== "undefined" ? (
+    <>
+      <span ref={ownerRef} data-lq-overlay-owner="" hidden aria-hidden="true" />
+      {createPortal(node, document.body)}
+    </>
+  ) : (
+    node
+  )
 }

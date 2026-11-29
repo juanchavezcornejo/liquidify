@@ -551,6 +551,20 @@
   );
 }
 
+/* High-contrast translucent labels use the HC foreground pair instead of
+   repeating the accent over its tinted fill. Only colour changes (ADR-0019);
+   the existing fill still follows the system tint's HC tokens. */
+@media (prefers-contrast: more) {
+  .lq-button[data-variant="translucent"],
+  .lq-button[data-variant="translucent"][data-tint] {
+    --lq-button-label: light-dark(var(--lq-color-label-primary-ic-light), var(--lq-color-label-primary-ic-dark));
+  }
+}
+
+.lq-button[data-variant="translucent"][data-glass-contrast="on"] {
+  --lq-button-label: light-dark(var(--lq-color-label-primary-ic-light), var(--lq-color-label-primary-ic-dark));
+}
+
 /* Prominent per-tint fill — applies to BOTH solid-fill prominent variants
  * (borderedProminent + glassProminent) so `.tint()` recolours the capsule on
  * either. Sourced from the shared --lq-tint-current (the [data-tint] map earlier
@@ -4963,6 +4977,7 @@
   z-index: var(--lq-z-modal);
   display: grid;
   place-items: center;
+  grid-template-columns: minmax(0, 1fr);
   /* Edge breathing room so a tall card never touches the viewport rim. One
      value → all four sides equal (presentational surface, no thumb/track, so
      no --lq-*-pad two-axis contract applies). */
@@ -4980,6 +4995,7 @@
   z-index: 1;
   max-width: 100%;
   max-height: 100%;
+  min-inline-size: 0;
 }
 
 /* Enter (data-state="open") — scrim fades in; the card settles from slightly
@@ -5530,6 +5546,20 @@
   border-radius: calc(var(--lq-alert-inset) + var(--lq-space-20));
 }
 
+.lq-modal.lq-alert {
+  box-sizing: border-box;
+  inline-size: calc(var(--lq-space-64) * 5 + var(--lq-alert-inset) * 2);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.lq-alert-header,
+.lq-alert-message,
+.lq-alert-action {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
 .lq-alert-header {
   /* Title-only alerts centre (refs "Bookmarked" / "Unsaved changes"); a
      title+message block left-aligns (refs "Saved" / "Delete file?"). Title and
@@ -5542,7 +5572,7 @@
 
 .lq-alert:has(.lq-alert-message) .lq-alert-header,
 .lq-alert-message {
-  text-align: left;
+  text-align: start;
 }
 
 .lq-alert-message {
@@ -7226,11 +7256,6 @@
 /* is still matched by the same descendant selector and reuses the same    */
 /* one-step-lighter fill (Apple's own grouped-background system has        */
 /* exactly two tiers).                                                     */
-/*                                                                          */
-/* Known token-scale gap (spec ## Tokens, tracked as follow-up, LQ-tbd):   */
-/* --lq-color-bg-primary/-secondary carry no scheme-aware -light/-dark     */
-/* pair today, so the fill is declared flat (not wrapped in light-dark())  */
-/* — the dark-mode render is imperfect until that token gap closes.        */
 /*                                                                          */
 /* Token-driven geometry:                                                  */
 /*   --lq-group-box-pad       ONE inset token, both padding axes           */

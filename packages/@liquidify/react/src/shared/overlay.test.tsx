@@ -858,7 +858,9 @@ it("contains repeated forward and reverse traversal while skipping unavailable c
       expect(allowed).toContain(active.getAttribute("aria-label") ?? active.textContent)
     }
   }
-  expect(container).toBeEmptyDOMElement()
+  expect(container).not.toContainElement(document.querySelector(".lq-overlay"))
+  expect(container.querySelector("[data-lq-overlay-owner]")).toHaveAttribute("hidden")
+  expect(container.children).toHaveLength(1)
 })
 
 it("keeps contenteditable and disclosure summaries in the native focus sequence", () => {
