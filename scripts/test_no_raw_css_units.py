@@ -473,3 +473,32 @@ class TestRealStylesCss:
         checker = NoRawCssUnits(changed_files=[], stage="pre-commit")
         errors = [r for r in checker.run([styles]) if r.severity == "error"]
         assert errors == [], [f"{r.line}: {r.message}" for r in errors]
+
+
+class TestThemeEngineScheme:
+    owner = Path('packages/@liquidify/glass/src/Theme.tsx')
+    declaration = 'export function Theme({ children, type = "light" }: ThemeProps): ReactElement {'
+    wrapper = '<div data-lq-theme={type} style={{ display: "contents", colorScheme }}>'
+
+    def findings(self, line, owner=None):
+        checker = NoRawCssUnits(changed_files=[], stage="pre-commit")
+        reports = []
+        checker._check_line(reports, self.owner if owner is None else owner, 1, line)
+        return reports
+
+    def test_existing_provider_scheme_is_not_tailwind_or_design_geometry(self):
+        assert self.findings(self.declaration) == []
+        assert self.findings(self.wrapper) == []
+
+    @pytest.mark.parametrize('line', [
+        wrapper.replace('colorScheme', 'colorScheme, opacity: 0.5'),
+        wrapper.replace('colorScheme', 'background: "red"'),
+        declaration + ' theme("colors.red")',
+    ])
+    def test_other_styles_and_tailwind_remain_rejected(self, line):
+        assert self.findings(line)
+
+    def test_exception_is_limited_to_theme_engine_source(self):
+        other = Path('packages/@liquidify/react/src/components/button/button.tsx')
+        assert self.findings(self.wrapper, other)
+        assert self.findings(self.declaration, other)

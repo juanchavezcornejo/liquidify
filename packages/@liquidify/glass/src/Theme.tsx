@@ -16,8 +16,10 @@ export interface ThemeContextValue {
 const ThemeContext = createContext<ThemeContextValue | null>(null)
 
 /**
- * Read the nearest {@link Theme} context, or `null` outside any provider
- * (components then assume the `"light"` default).
+ * Read the nearest {@link Theme} context, or `null` outside any provider.
+ * This is the declared scheme: `"system"` remains `"system"` while CSS resolves
+ * the effective appearance. Without a provider, CSS inherits the document's
+ * scheme; the distributed stylesheet seeds `color-scheme: light dark`.
  */
 export function useThemeContext(): ThemeContextValue | null {
   return useContext(ThemeContext)
@@ -30,6 +32,7 @@ export interface ThemeProps {
   /**
    * Colour scheme — `light · dark · system`. `system` follows the user's
    * preference (`color-scheme: light dark`). Defaults to `"light"`.
+   * @defaultValue "light"
    */
   readonly type?: ThemeScheme
 }
@@ -44,8 +47,13 @@ export interface ThemeProps {
  * Scopes light/dark/system for its subtree by setting `color-scheme` on a
  * `display: contents` wrapper, so the scheme resolves in CSS with no re-render
  * and no runtime CSS-in-JS. Nestable; the innermost scope wins. Zero-config:
- * with no `<Theme>` at all the document's own scheme applies and components
- * default to light.
+ * an explicit `<Theme>` without `type` defaults to light. With no `<Theme>`
+ * at all, the document's own scheme applies; the distributed stylesheet seeds
+ * `color-scheme: light dark` to follow the user's system preference.
+ *
+ * This scope draws no background. React portals retain its context but leave
+ * its DOM inheritance; a custom portal must apply the declared scheme at its
+ * destination (for example with another `<Theme>`).
  *
  * The wrapper carries `data-lq-theme` so stylesheets (and tests) can key off
  * the declared scheme. The inline style is two keywords — no length or colour

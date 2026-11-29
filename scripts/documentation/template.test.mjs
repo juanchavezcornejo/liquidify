@@ -287,6 +287,16 @@ test("examples resolve public glass provider declarations from the matching pack
     )
     await compileTemplateExamples(local, component, p)
   }))
+test("examples compile React DOM portal imports from the peer declarations", async () =>
+  fixture(async (local, dir) => {
+    const p = clone()
+    p.examples[0].source = "template-examples/portal-peer.tsx"
+    await writeFile(
+      resolve(dir, p.examples[0].source),
+      'import {useState} from "react"; import {createPortal} from "react-dom"; import {Theme} from "@liquidify/react"; export default function Example(){const [open,setOpen]=useState(false);return <><button type="button" onClick={()=>setOpen(!open)}>Toggle</button>{open&&createPortal(<Theme type="dark"><span>Notice</span></Theme>,document.body)}</>}',
+    )
+    await compileTemplateExamples(local, component, p)
+  }))
 test("examples preserve explicit tokens, glass and component CSS order", async () =>
   fixture(async (local, dir) => {
     const p = clone()

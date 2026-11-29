@@ -1128,6 +1128,62 @@
           "Overview"
         ]
       }
+    },
+    {
+      "id": "apple-hig-dark-mode",
+      "kind": "apple-hig",
+      "title": "Dark Mode",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/dark-mode",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/dark-mode.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-28T19:55:13.627Z",
+      "headings": [
+        "Dark Mode",
+        "Discussion",
+        "Best practices",
+        "Dark Mode colors",
+        "Icons and images",
+        "Text",
+        "Platform considerations",
+        "iOS, iPadOS",
+        "macOS",
+        "Resources",
+        "Related",
+        "Videos",
+        "Change log"
+      ],
+      "sha256": "8ea0eaf7931a210516f661797c5496e0cda9109c763f087ad82e44e257f60e72",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-28T19:56:14.354Z",
+        "sha256": "8ea0eaf7931a210516f661797c5496e0cda9109c763f087ad82e44e257f60e72",
+        "headings": [
+          "Best practices",
+          "Dark Mode colors"
+        ]
+      }
+    },
+    {
+      "id": "apple-swiftui-color-scheme",
+      "kind": "apple-swiftui",
+      "title": "colorScheme",
+      "url": "https://developer.apple.com/documentation/swiftui/environmentvalues/colorscheme",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/environmentvalues/colorscheme.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-28T19:55:45.585Z",
+      "headings": [
+        "colorScheme",
+        "Discussion"
+      ],
+      "sha256": "4e48a5a13fedde2e1766cb9da46c8f68d3fd8c9167f16826d531e92897f79a2b",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-28T19:56:14.760Z",
+        "sha256": "4e48a5a13fedde2e1766cb9da46c8f68d3fd8c9167f16826d531e92897f79a2b",
+        "headings": [
+          "Discussion"
+        ]
+      }
     }
   ]
 }
