@@ -8,6 +8,8 @@ Associate supplied media with an optional visible caption.
 
 Plain string/number captions render Text as figcaption. Rich caption elements render inside native figcaption without an added typography wrapper. captionProps exposes only the narrow LabelProps typography seam. Explicit ARIA names take precedence over the generated caption association. Figure contains media but imposes no editorial width limit.
 
+Plain captions default to primary footnote text with breakWord wrapping so long identifiers remain contained. Explicit captionProps values override those defaults, including secondary color or nowrap. Rich captions retain caller-owned typography and wrapping; captionProps does not restructure or restyle rich content.
+
 This semantic composition owns no glass surface and makes no direct glass-engine lifecycle call. Composed controls or typography retain their own engine behavior. Its shared `ComposedProps` base supplies only `className` and the native element `ref`; it exposes no material, performance, tint or control-size axis.
 
 Native figure and optional figcaption. Caption IDs are generated deterministically and the figure is labelled by its caption.
