@@ -73,10 +73,12 @@ describe("<Theme> provider", () => {
   })
 
   it("preserves keyed child drafts, selection and focus when scopes update and reorder", () => {
+    // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
     function Draft({ id }: { id: string }) {
       const [value, setValue] = useState(id)
       return <input aria-label={id} value={value} onChange={(event) => setValue(event.target.value)} />
     }
+    // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
     function Scopes({ reverse, dark }: { reverse: boolean; dark: boolean }) {
       return (reverse ? ["second", "first"] : ["first", "second"]).map((id) => (
         <Theme key={id} type={dark ? "dark" : "light"}>
@@ -98,9 +100,11 @@ describe("<Theme> provider", () => {
 
   it("delivers the current nearest scheme to asynchronously arriving descendants", async () => {
     let reveal: (() => void) | undefined
+    // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
     function Read() {
       return <output>{useThemeContext()?.type}</output>
     }
+    // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
     function Later() {
       const [visible, setVisible] = useState(false)
       useEffect(() => {
@@ -131,6 +135,7 @@ describe("<Theme> provider", () => {
   it("balances child effects under development StrictMode and resets only after unmount", () => {
     const setup = vi.fn(),
       cleanup = vi.fn()
+    // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
     function Child() {
       useEffect(() => {
         setup()

@@ -214,6 +214,7 @@ export interface SectionProps extends ControlProps<HTMLDivElement> {
  * ```
  */
 export const Section = /* @__PURE__ */ (() => {
+  // biome-ignore lint/correctness/noComponentHookFactories: Module-level pure IIFE runs once at import; component identity stays stable across renders.
   const Section = ({
     title,
     header,
@@ -310,6 +311,7 @@ export const Section = /* @__PURE__ */ (() => {
  * ```
  */
 const FormRoot = /* @__PURE__ */ (() => {
+  // biome-ignore lint/correctness/noComponentHookFactories: Module-level pure IIFE runs once at import; component identity stays stable across renders.
   const FormRoot = ({ children, className, ref: forwardedRef }: FormProps): ReactElement => {
     // Engine seam (D3 / glass_required): called every render, but FormRoot
     // never applies the returned props — Form paints no glass surface (spec
@@ -453,6 +455,7 @@ export interface FormBodyProps extends ControlProps<HTMLDivElement> {
  * - No `tabIndex`: never part of the tab sequence.
  */
 const Body = /* @__PURE__ */ (() => {
+  // biome-ignore lint/correctness/noComponentHookFactories: Module-level pure IIFE runs once at import; component identity stays stable across renders.
   const Body = ({
     children,
     className,
@@ -534,6 +537,7 @@ export interface FormHeaderProps extends ControlProps<HTMLDivElement> {
  * @param props - See {@link FormHeaderProps}.
  */
 const Header = /* @__PURE__ */ (() => {
+  // biome-ignore lint/correctness/noComponentHookFactories: Module-level pure IIFE runs once at import; component identity stays stable across renders.
   const Header = ({ children, labelProps, className, id, ref: forwardedRef }: FormHeaderProps): ReactElement => {
     const [, setRef] = useForwardedRef<HTMLDivElement>(forwardedRef)
 
@@ -560,6 +564,7 @@ const Header = /* @__PURE__ */ (() => {
  * @param props - See {@link FormHeaderProps}.
  */
 const Footer = /* @__PURE__ */ (() => {
+  // biome-ignore lint/correctness/noComponentHookFactories: Module-level pure IIFE runs once at import; component identity stays stable across renders.
   const Footer = ({ children, labelProps, className, id, ref: forwardedRef }: FormHeaderProps): ReactElement => {
     const [, setRef] = useForwardedRef<HTMLDivElement>(forwardedRef)
 

@@ -357,6 +357,7 @@ describe("Popover — controlled / dismissal", () => {
 // 5. Focus-loss dismissal (non-modal disclosure — no focus trap)
 // ---------------------------------------------------------------------------
 describe("Popover — focus-loss dismissal", () => {
+  // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
   const Outside = (): React.ReactElement => (
     <button type="button" data-testid="outside">
       Outside

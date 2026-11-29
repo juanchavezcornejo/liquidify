@@ -138,6 +138,7 @@ export interface GroupBoxProps extends ControlProps<HTMLDivElement> {
  * ```
  */
 export const GroupBox = /* @__PURE__ */ (() => {
+  // biome-ignore lint/correctness/noComponentHookFactories: Module-level pure IIFE runs once at import; component identity stays stable across renders.
   const GroupBox = ({ label, labelProps, children, className, ref: forwardedRef }: GroupBoxProps): ReactElement => {
     // Engine seam (D3 / glass_required): called every render, but GroupBox
     // never applies the returned props — the opaque fill is a flat token-driven

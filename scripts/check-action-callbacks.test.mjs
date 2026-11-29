@@ -178,3 +178,22 @@ test("Button callback story permits only its held-state observer", () => {
     [],
   )
 })
+
+test("runner caches are excluded while adjacent authored files remain checked", async () => {
+  const { mkdtemp, mkdir, writeFile, rm } = await import("node:fs/promises")
+  const { tmpdir } = await import("node:os")
+  const { join } = await import("node:path")
+  const root = await mkdtemp(join(tmpdir(), "liquidify-callback-cache-"))
+  try {
+    await mkdir(join(root, "packages/react/.vitest/json"), { recursive: true })
+    await writeFile(
+      join(root, "packages/react/.vitest/json/output.json"),
+      JSON.stringify({ title: "old onPress action" }),
+    )
+    assert.deepEqual((await auditReferences(root)).issues, [])
+    await writeFile(join(root, "packages/react/authored.js"), "action.onPress?.()")
+    assert.equal((await auditReferences(root)).issues.length, 1)
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})

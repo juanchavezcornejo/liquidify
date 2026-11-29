@@ -50,6 +50,7 @@ describe("Menu command event and focus regressions", () => {
     expect(onOpenChange).not.toHaveBeenCalled()
   })
   it("keeps a directly focused non-first cancelled command across parent updates", () => {
+    // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
     function Fixture() {
       const [count, setCount] = useState(0)
       return (
@@ -142,6 +143,7 @@ describe("Menu command event and focus regressions", () => {
   })
   it("restores command focus after a controlled owner previously refused Tab dismissal", async () => {
     let acceptClose = false
+    // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
     function Fixture() {
       const [open, setOpen] = useState(true)
       return (
@@ -188,6 +190,7 @@ describe("Menu command event and focus regressions", () => {
     expect(screen.getByRole("button", { name: "Editor" })).toHaveFocus()
   })
   it("does not restore behind a newly opened Dialog", async () => {
+    // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
     function Fixture() {
       const [open, setOpen] = useState(false)
       return (
@@ -210,6 +213,7 @@ describe("Menu command event and focus regressions", () => {
     expect(screen.getByRole("dialog")).toContainElement(document.activeElement as HTMLElement)
   })
   it("never focuses a removed trigger", async () => {
+    // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
     function Fixture() {
       const [shown, setShown] = useState(true)
       return (

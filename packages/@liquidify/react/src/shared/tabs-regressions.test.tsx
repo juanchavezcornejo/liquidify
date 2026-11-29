@@ -100,6 +100,7 @@ describe("Tabs audit regressions", () => {
       vi.useFakeTimers()
       geometry()
       const changed = vi.fn()
+      // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
       function Parent() {
         const [value, setValue] = useState("a")
         return (

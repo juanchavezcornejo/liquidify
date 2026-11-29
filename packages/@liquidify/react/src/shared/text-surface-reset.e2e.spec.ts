@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 test("native reset restores all shared text surfaces silently", { tag: "@browser-matrix" }, async ({ page }) => {
   for (const name of ["Editor", "Field", "Multiline field", "Native baseline"])
     await page.getByRole("textbox", { name, exact: true }).fill("edited")
-  const callbacks = await page.getByLabel("Editing callbacks").innerText()
+  const callbacks = (await page.getByLabel("Editing callbacks").textContent()) ?? ""
   await page.getByRole("button", { name: "Reset all", exact: true }).click()
   for (const name of ["Editor", "Field", "Multiline field", "Native baseline"])
     await expect(page.getByRole("textbox", { name, exact: true })).toHaveValue("seed")
@@ -34,7 +34,7 @@ test("React cancellation and controlled reset ownership survive native reset", {
   await expect(editor).toHaveValue("seed")
   await expect(controlled).toHaveValue("owner edit")
   await page.getByLabel("Parent resets controlled value").check()
-  const callbacks = await page.getByLabel("Editing callbacks").innerText()
+  const callbacks = (await page.getByLabel("Editing callbacks").textContent()) ?? ""
   await page.getByRole("button", { name: "Reset all", exact: true }).click()
   await expect(controlled).toHaveValue("parent reset")
   await expect(page.getByLabel("Editing callbacks")).toHaveText(callbacks)

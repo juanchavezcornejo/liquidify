@@ -63,6 +63,7 @@ describe.each<Kind>(["input", "textarea", "editor"])("%s native reset", (kind) =
 
   it.each([false, true])("leaves controlled reset ownership with the parent (accept=%s)", async (accept) => {
     const onChange = vi.fn()
+    // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
     const Owner = () => {
       const [value, setValue] = useState("edited")
       return (

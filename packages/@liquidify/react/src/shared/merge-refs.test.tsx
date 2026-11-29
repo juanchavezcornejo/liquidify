@@ -79,6 +79,7 @@ describe("useMergedRefs (P0.B4 — memoized N-ref merge)", () => {
       callbackCalls.push(node)
     }
     const identities: React.RefCallback<HTMLDivElement>[] = []
+    // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
     const Probe = ({ label }: { readonly label: string }): React.ReactElement => {
       const merged = useMergedRefs<HTMLDivElement>(a, b)
       identities.push(merged)
@@ -102,6 +103,7 @@ describe("useForwardedRef", () => {
   it("the local ref and the forwarded ref both observe the mounted node; both get null on unmount", () => {
     const forwarded = createRef<HTMLDivElement>()
     let local: HTMLDivElement | null = null
+    // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
     const Probe = (): React.ReactElement => {
       const [localRef, setRef] = useForwardedRef<HTMLDivElement>(forwarded)
       useEffect(() => {
@@ -146,6 +148,7 @@ describe("P2 React 19 composed callback cleanup", () => {
       secondCleanup = vi.fn()
     const first = vi.fn(() => firstCleanup),
       second = vi.fn(() => secondCleanup)
+    // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
     const Probe = ({ forwarded }: { readonly forwarded: Ref<HTMLDivElement> }) => {
       const [local, callback] = useForwardedRef(forwarded)
       return <div ref={callback} data-local={local.current?.tagName} />
@@ -164,6 +167,7 @@ describe("P2 React 19 composed callback cleanup", () => {
   it("balances StrictMode setup/cleanup cycles", () => {
     const detach = vi.fn(),
       attach = vi.fn((_node: HTMLDivElement | null) => detach)
+    // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
     const Probe = () => {
       const [, callback] = useForwardedRef<HTMLDivElement>(attach)
       return <div ref={callback} />

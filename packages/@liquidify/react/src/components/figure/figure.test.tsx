@@ -55,6 +55,7 @@ it("preserves explicit figure labels and rich captions without nested Text", () 
 })
 
 it("keeps child identity and generated caption IDs across caption changes", () => {
+  // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
   function Child() {
     const [count, setCount] = useState(0)
     return (

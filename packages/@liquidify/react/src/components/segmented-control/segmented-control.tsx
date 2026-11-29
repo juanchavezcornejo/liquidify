@@ -255,6 +255,7 @@ const GLIDE_DEFLATE_MS = 300
  * ```
  */
 const SegmentedControlRoot = /* @__PURE__ */ (() => {
+  // biome-ignore lint/correctness/noComponentHookFactories: Module-level pure IIFE runs once at import; component identity stays stable across renders.
   const SegmentedControlRoot = ({
     children,
     labelProps,
@@ -291,11 +292,10 @@ const SegmentedControlRoot = /* @__PURE__ */ (() => {
     const activeValue = resolveActiveId(items, rawValue)
     const selectedIndex = activeValue === undefined ? -1 : sharedIndexOf(items, activeValue)
     // With no selection, the first enabled segment gets `tabIndex={0}` for keyboard
-    // entry (§8; `-1` = all-disabled / empty → no tabbable segment). `lensIndex`
-    // keeps the pill geometry finite (rests hidden at index 0 when unselected).
+    // entry (§8; -1 = none). `lensIndex` keeps the hidden pill geometry finite.
     const firstEnabledIndex = sharedEdgeIndex(items, 1)
     const tabStopIndex = selectedIndex >= 0 ? selectedIndex : firstEnabledIndex
-    const lensIndex = selectedIndex < 0 ? 0 : selectedIndex
+    const lensIndex = Math.max(0, selectedIndex)
     // Per-instance name so two SegmentedControls never share a native selection.
     const groupName = useId()
 

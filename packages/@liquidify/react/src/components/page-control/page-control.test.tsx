@@ -933,3 +933,45 @@ describe("PageControl approved invalid numeric policy", () => {
     },
   )
 })
+
+it("fits the visible page window to measured token sizes and container padding", () => {
+  const rect = vi
+    .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+    .mockReturnValue({ width: 20, height: 20 } as DOMRect)
+  const width = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(100)
+  const originalStyle = getComputedStyle
+  const style = vi.spyOn(globalThis, "getComputedStyle").mockImplementation((element) => {
+    const computed = originalStyle(element)
+    return element.classList.contains("lq-page-control")
+      ? new Proxy(computed, {
+          get(target, key) {
+            return key === "columnGap"
+              ? "10px"
+              : key === "paddingLeft" || key === "paddingRight"
+                ? "5px"
+                : Reflect.get(target, key)
+          },
+        })
+      : computed
+  })
+  try {
+    const { container } = render(<PageControl count={20} />)
+    expect(container.querySelectorAll('[role="tab"]')).toHaveLength(3)
+  } finally {
+    rect.mockRestore()
+    width.mockRestore()
+    style.mockRestore()
+  }
+})
+it("suppresses the trailing pointer click without suppressing an AT click", () => {
+  const onChange = vi.fn()
+  render(<PageControl count={3} onChange={onChange} />)
+  const root = screen.getByRole("tablist")
+  const second = screen.getAllByRole("tab")[1]
+  if (!second) throw new Error("Missing second page")
+  firePointer(root, "pointerDown", { clientX: 10, buttons: 1 })
+  expect(fireEvent.click(second, { detail: 1 })).toBe(false)
+  expect(onChange).not.toHaveBeenCalled()
+  fireEvent.click(second, { detail: 0 })
+  expect(onChange).toHaveBeenCalledWith(1)
+})

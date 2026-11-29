@@ -437,6 +437,7 @@ it("preserves caller draft, focus and label ID across keyed rerenders in root St
       }
     }
   }
+  // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
   function Child(): ReactElement {
     const [value, setValue] = useState("draft")
     useEffect(() => {

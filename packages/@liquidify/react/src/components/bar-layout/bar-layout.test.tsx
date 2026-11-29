@@ -1,6 +1,6 @@
 import { runAxeUnit } from "../../test-utils/axe-unit"
 import "../../test-utils/adaptive-browser"
-import { fireEvent, render, screen } from "@testing-library/react"
+import { act, fireEvent, render, screen } from "@testing-library/react"
 import { createRef } from "react"
 import { expect, it, vi } from "vitest"
 import { BarLayout } from "./bar-layout"
@@ -31,7 +31,11 @@ it("observes container and content resizing and releases observations on unmount
   const nativeCancelFrame = globalThis.cancelAnimationFrame
   const observed = new Set<Element>()
   const disconnect = vi.fn(() => observed.clear())
-  const requestFrame = vi.fn(() => 42)
+  let flushFrame: FrameRequestCallback = () => {}
+  const requestFrame = vi.fn((callback: FrameRequestCallback) => {
+    flushFrame = callback
+    return 42
+  })
   const cancelFrame = vi.fn()
   let notify = () => {}
   vi.stubGlobal("requestAnimationFrame", requestFrame)
@@ -61,6 +65,11 @@ it("observes container and content resizing and releases observations on unmount
     notify()
     notify()
     expect(requestFrame).toHaveBeenCalledOnce()
+    vi.spyOn(items, "getBoundingClientRect").mockReturnValue({ width: 84 } as DOMRect)
+    act(() => flushFrame(0))
+    expect(root.style.getPropertyValue("--bar-start-size")).toBe("84px")
+    notify()
+    expect(requestFrame).toHaveBeenCalledTimes(2)
     unmount()
     expect(disconnect).toHaveBeenCalledOnce()
     expect(cancelFrame).toHaveBeenCalledWith(42)

@@ -116,6 +116,7 @@ const ModalFooter = ({ className, children, ...rest }: ModalSlotProps): ReactEle
 )
 
 export const Modal = /* @__PURE__ */ (() => {
+  // biome-ignore lint/correctness/noComponentHookFactories: Module-level pure IIFE runs once at import; component identity stays stable across renders.
   const Modal = ({
     children,
     material,

@@ -170,6 +170,7 @@ export interface LabeledContentProps extends ControlProps<HTMLDivElement> {
  * ```
  */
 export const LabeledContent = /* @__PURE__ */ (() => {
+  // biome-ignore lint/correctness/noComponentHookFactories: Module-level pure IIFE runs once at import; component identity stays stable across renders.
   const LabeledContent = ({
     label,
     value,

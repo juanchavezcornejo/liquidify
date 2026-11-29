@@ -33,6 +33,7 @@ describe("Tooltip — composing Escape", () => {
     for (const fallback of [false, true]) {
       it(`${ownership}, ${fallback ? "keyCode=229" : "isComposing"} preserves the input and help`, () => {
         const onOpenChange = vi.fn()
+        // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
         const Fixture = (): ReactElement => {
           const [open, setOpen] = useState(ownership === "rejected")
           return (

@@ -145,6 +145,7 @@ export interface PanelProps extends PresentationalProps<HTMLDivElement> {
  * ```
  */
 export const Panel = /* @__PURE__ */ (() => {
+  // biome-ignore lint/correctness/noComponentHookFactories: Module-level pure IIFE runs once at import; component identity stays stable across renders.
   const Panel = ({ label, labelProps, children, className, material, perf, id, ref }: PanelProps): ReactElement => {
     const morphRef = useGlassMorphSurface(ref)
     // Engine seam (D3 / glass_required), called every render. Unlike GroupBox,

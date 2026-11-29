@@ -71,7 +71,8 @@
     "tsx": "^4.23.15",
     "turbo": "^2.11.13",
     "typescript": "^7.0.2",
-    "typescript-classic": "npm:typescript@^5.7.0"
+    "typescript-classic": "npm:typescript@^5.7.0",
+    "vite": "^7.3.7"
   },
   "pnpm": {
     "overrides": {}

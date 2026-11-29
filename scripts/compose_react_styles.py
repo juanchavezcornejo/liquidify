@@ -14,6 +14,10 @@ Design (why this shape):
     baseline renders through the Storybook preview that loads it — so it must
     remain byte-for-byte stable. This generator therefore never *writes*
     styles.css; it DECOMPOSES it.
+  * Lint specificity ordering is disabled only for this aggregate and its
+    generated parts: separate component/state selectors intentionally share
+    target suffixes without being overrides. Their source order is preserved;
+    formatting, selector leakage, scoping and token gates remain enforced.
   * The aggregate is a **deterministic composition** of the emitted parts:
     `recompose()` re-joins the ordered line partition and asserts it equals
     styles.css byte-for-byte. That invariant is what `react_styles_composed_fresh`
@@ -110,17 +114,17 @@ SECTIONS: list[tuple[int, str]] = [
     (9665, "minimizable-bar-region"),
     (9698, "expandable-bar-region"),
     (9726, "navigation-split-view"),
-    (10196, "list"),
-    (10348, "heading"),
-    (10354, "code"),
-    (10365, "figure"),
-    (10384, "table"),
-    (10649, "code-block"),
-    (10752, "navigation-stack"),
-    (10823, "navigation-split-view"),
-    (10869, "code-block"),
-    (10873, "table"),
-    (10877, "navigation-split-view"),
+    (10198, "list"),
+    (10350, "heading"),
+    (10356, "code"),
+    (10367, "figure"),
+    (10386, "table"),
+    (10651, "code-block"),
+    (10754, "navigation-stack"),
+    (10825, "navigation-split-view"),
+    (10871, "code-block"),
+    (10875, "table"),
+    (10879, "navigation-split-view"),
 ]
 
 # Components that reuse another component's selectors as descendants (genuine

@@ -19,6 +19,7 @@ describe("Alert composition dismissal", () => {
       for (const fallback of [false, true]) {
         it(`${field}, ${controlled ? "controlled" : "uncontrolled"}, ${fallback ? "229" : "isComposing"} retains the draft`, () => {
           const onOpenChange = vi.fn()
+          // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
           const Fixture = () => {
             const [value, setValue] = useState("seed")
             const valueProps = controlled ? { value, onChange: setValue } : { defaultValue: "seed" }
@@ -83,6 +84,7 @@ describe("Alert composition dismissal", () => {
 describe("Alert portal direction", () => {
   it("follows the nearest owner and live overrides without replacing its input", async () => {
     document.documentElement.dir = "rtl"
+    // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
     const Fixture = ({ outer, inner }: { outer: "ltr" | "rtl"; inner?: "ltr" | "rtl" }) => (
       <div dir={outer}>
         <section dir={inner}>

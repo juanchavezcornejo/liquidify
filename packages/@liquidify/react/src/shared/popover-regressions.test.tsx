@@ -147,6 +147,7 @@ describe("Popover — eligible focus entry", () => {
 
   // Mutation-Probe: remove Popup's existing-inside-focus guard.
   it("preserves the caller's chosen focus inside the panel", () => {
+    // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
     const Body = (): ReactElement => {
       const ref = useRef<HTMLInputElement>(null)
       useLayoutEffect(() => {
@@ -174,6 +175,7 @@ describe("Popover — composing Escape preserves editable children", () => {
     for (const fallback of [false, true]) {
       it(`${controlled ? "controlled" : "uncontrolled"} open preserves composing ${fallback ? "keyCode229" : "isComposing"} Escape`, () => {
         const requests = vi.fn()
+        // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
         const Fixture = (): ReactElement => {
           const [open, setOpen] = useState(true)
           return (

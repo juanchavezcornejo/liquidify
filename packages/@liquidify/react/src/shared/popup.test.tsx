@@ -630,6 +630,7 @@ describe("Popup — production positioning (§6.3/§16.9)", () => {
     const trigger = domRect(400, 100, 120, 40)
     const panel = domRect(0, 0, 200, 150)
 
+    // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
     const Aligned = (props: { align: "start" | "end" }): ReactElement => (
       <Popup placement="bottom" align={props.align}>
         <Popup.Trigger>Show actions</Popup.Trigger>
@@ -715,6 +716,7 @@ describe("Popup — production positioning (§6.3/§16.9)", () => {
     const centredTrigger = domRect(500, 300, 100, 40)
     const smallPanel = domRect(0, 0, 200, 150)
 
+    // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
     const Logical = (props: { placement: "start" | "end" }): ReactElement => (
       <Popup placement={props.placement}>
         <Popup.Trigger>Show actions</Popup.Trigger>
@@ -826,6 +828,7 @@ describe("Popup.Trigger — onClick passthrough (§6.3)", () => {
 })
 
 describe("Popup — native Tab departure", () => {
+  // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
   const FocusFixture = ({
     onOpenChange,
     cancelTab = false,
@@ -949,4 +952,27 @@ describe("Popup — native Tab departure", () => {
       vi.useRealTimers()
     }
   })
+})
+
+it("preserves focus moved by the owner while accepting a Tab dismissal", async () => {
+  const outside = createRef<HTMLButtonElement>()
+  render(
+    <>
+      <button type="button" ref={outside}>
+        Owner destination
+      </button>
+      <Popup defaultOpen onOpenChange={() => outside.current?.focus()}>
+        <Popup.Trigger>Open</Popup.Trigger>
+        <Popup.Content role="menu" aria-label="Owner menu" manageMenuFocus>
+          <button type="button">Command</button>
+        </Popup.Content>
+      </Popup>
+    </>,
+  )
+  const command = screen.getByRole("button", { name: "Command" })
+  act(() => command.focus())
+  expect(command).toHaveFocus()
+  fireEvent.keyDown(command, { key: "Tab" })
+  expect(outside.current).toHaveFocus()
+  await waitFor(() => expect(screen.queryByRole("menu")).toBeNull())
 })

@@ -88,6 +88,7 @@ describe("Toggle controlled animation regressions", () => {
   })
 
   it.each([false, true])("keeps accepted drag geometry with synchronous parent update=%s", (synchronous) => {
+    // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
     function Owner() {
       const [checked, setChecked] = useState(false)
       return (

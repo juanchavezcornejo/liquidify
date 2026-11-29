@@ -126,6 +126,7 @@ export interface LabelProps extends ControlProps<HTMLSpanElement> {
  *   D3), called every render but never applied — Label renders no glass.
  */
 export const Label = /* @__PURE__ */ (() => {
+  // biome-ignore lint/correctness/noComponentHookFactories: Module-level pure IIFE runs once at import; component identity stays stable across renders.
   const Label = ({
     title,
     icon,

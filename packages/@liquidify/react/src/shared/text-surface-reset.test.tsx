@@ -67,6 +67,7 @@ describe.each(surfaces)("%s native reset", (_name, surface) => {
 
   it.each([false, true])("keeps controlled ownership when parent accepts reset: %s", (accept) => {
     const changed = vi.fn()
+    // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
     function Owner() {
       const [value, setValue] = useState("owner")
       return (

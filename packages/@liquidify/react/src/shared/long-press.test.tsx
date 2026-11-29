@@ -15,8 +15,8 @@
  */
 
 /// <reference types="@testing-library/jest-dom" />
-import { act, cleanup, createEvent, fireEvent, render, screen } from "@testing-library/react"
-import type { ReactElement } from "react"
+import { act, cleanup, createEvent, fireEvent, render, renderHook, screen } from "@testing-library/react"
+import type { ReactElement, PointerEvent as ReactPointerEvent } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { LONG_PRESS_DEADZONE_PX, LONG_PRESS_DURATION_MS, useLongPress } from "./long-press"
 
@@ -247,3 +247,30 @@ describe("useLongPress — keyboard", () => {
     expect(onOpen).toHaveBeenCalledOnce()
   })
 })
+
+it.each(["onPointerUp", "onPointerCancel"] as const)(
+  "%s cancels when a consumer delegates directly to the hook",
+  (handler) => {
+    vi.useFakeTimers()
+    const onOpen = vi.fn()
+    const { result, unmount } = renderHook(() => useLongPress(onOpen))
+    const event = {
+      pointerId: 12,
+      button: 0,
+      clientX: 0,
+      clientY: 0,
+      currentTarget: document.body,
+    } as ReactPointerEvent
+    try {
+      act(() => result.current.handlers.onPointerDown(event))
+      expect(result.current.armed).toBe(true)
+      act(() => result.current.handlers[handler](event))
+      expect(result.current.armed).toBe(false)
+      act(() => vi.advanceTimersByTime(LONG_PRESS_DURATION_MS))
+      expect(onOpen).not.toHaveBeenCalled()
+    } finally {
+      unmount()
+      vi.useRealTimers()
+    }
+  },
+)

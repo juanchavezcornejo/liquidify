@@ -201,6 +201,7 @@ describe("ControlGroup", () => {
 
   it("inherits size and tint through wrappers without replacing child refs or handlers", () => {
     const ref = createRef<HTMLButtonElement>()
+    // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined once before render, never during component rendering.
     const Wrapped = () => (
       <Button aria-label="Wrapped" ref={ref}>
         Wrapped

@@ -34,7 +34,7 @@ def collect(case):
         receipts.append(execute(root, "build", ["pnpm", "--filter", "@liquidify/react", "build"]))
     receipts.append(execute(root, "inspect", ["pnpm", "docs:inspect", case["component"]]))
     test = f"src/components/{slug}/{slug}.test.tsx" if slug != "table" else "src/components/table/audit-case.test.tsx"
-    patterns = {"button": "native button form attributes|onPress|onClick", "text-field": "composition|clearLabel|label", "dialog": "labels the dialog|closed|title", "slider": "onEditingChanged", "table": "preserves caller cell"}
+    patterns = {"button": "native button form attributes|held|onClick", "text-field": "composition|clearLabel|label", "dialog": "labels the dialog|closed|title", "slider": "onEditingChanged", "table": "preserves caller cell"}
     receipts.append(execute(root, "unit", ["pnpm", "--filter", "@liquidify/react", "exec", "vitest", "run", test, "-t", patterns[slug], "--reporter=json"]))
     for check in ("api", "exports"):
         receipts.append(execute(root, check, ["pnpm", f"docs:check:{check}", slug, "--json"]))

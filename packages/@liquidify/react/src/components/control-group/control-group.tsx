@@ -72,6 +72,7 @@ export interface ControlGroupProps
  * ```
  */
 export const ControlGroup = /* @__PURE__ */ (() => {
+  // biome-ignore lint/correctness/noComponentHookFactories: Module-level pure IIFE runs once at import; component identity stays stable across renders.
   const ControlGroup = ({
     children,
     label,
