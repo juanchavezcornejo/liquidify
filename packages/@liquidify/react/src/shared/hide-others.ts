@@ -69,8 +69,9 @@ interface IsolationRegistry {
 // same snapshots, just as they share logical ownership through the layer registry.
 const isolationKey = Symbol.for("@liquidify/react/modal-isolation/v1")
 const globals = globalThis as typeof globalThis & { [isolationKey]?: IsolationRegistry }
-globals[isolationKey] ??= { hiddenEntries: new Map(), liveOwners: new Set() }
-const state = globals[isolationKey]
+// The private state is needed only when an isolation consumer is retained.
+const state = /* @__PURE__ */ ((): IsolationRegistry =>
+  (globals[isolationKey] ??= { hiddenEntries: new Map(), liveOwners: new Set() }))()
 
 const releaseElement = (element: HTMLElement): void => {
   const entry = state.hiddenEntries.get(element)

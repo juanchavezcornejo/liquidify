@@ -254,409 +254,416 @@ const GLIDE_DEFLATE_MS = 300
  * </SegmentedControl>
  * ```
  */
-const SegmentedControlRoot = ({
-  children,
-  labelProps,
-  value,
-  defaultValue,
-  onChange,
-  disabled = false,
-  size = "regular",
-  distribution = "fill",
-  className,
-  ref: forwardedRef,
-  "aria-label": ariaLabel,
-  "aria-labelledby": ariaLabelledby,
-}: SegmentedControlProps): ReactElement => {
-  // Read the segments off the SegmentedControl.Item children (each marker's props
-  // ARE its segment). Only `.Item` children count; any other node is a dev-mode
-  // error (charter §8 `items` role) and is filtered in production.
-  const items = resolveSegments(children)
-
-  // The value triad through the shared machine (§6.1 / §8): single-fire onChange,
-  // no-op / disabled suppression, no stale closures, and a dev mode-switch warning.
-  const [rawValue, setValue, resetToDefault] = useControllableState<string>({
+const SegmentedControlRoot = /* @__PURE__ */ (() => {
+  const SegmentedControlRoot = ({
+    children,
+    labelProps,
     value,
-    defaultValue: defaultValue ?? items[0]?.value ?? "",
+    defaultValue,
     onChange,
-    componentName: "SegmentedControl",
-    propName: "value",
-  })
+    disabled = false,
+    size = "regular",
+    distribution = "fill",
+    className,
+    ref: forwardedRef,
+    "aria-label": ariaLabel,
+    "aria-labelledby": ariaLabelledby,
+  }: SegmentedControlProps): ReactElement => {
+    // Read the segments off the SegmentedControl.Item children (each marker's props
+    // ARE its segment). Only `.Item` children count; any other node is a dev-mode
+    // error (charter §8 `items` role) and is filtered in production.
+    const items = resolveSegments(children)
 
-  // Reconcile against the live collection (§8): a value matching no segment (a
-  // missing controlled value, a bogus seed, a removed item) resolves to
-  // `undefined` — NO selection, never a silent index-0 fallback; a value on a
-  // disabled segment resolves to the nearest enabled one.
-  const activeValue = resolveActiveId(items, rawValue)
-  const selectedIndex = activeValue === undefined ? -1 : sharedIndexOf(items, activeValue)
-  // With no selection, the first enabled segment gets `tabIndex={0}` for keyboard
-  // entry (§8; `-1` = all-disabled / empty → no tabbable segment). `lensIndex`
-  // keeps the pill geometry finite (rests hidden at index 0 when unselected).
-  const firstEnabledIndex = sharedEdgeIndex(items, 1)
-  const tabStopIndex = selectedIndex >= 0 ? selectedIndex : firstEnabledIndex
-  const lensIndex = selectedIndex < 0 ? 0 : selectedIndex
-  // Per-instance name so two SegmentedControls never share a native selection.
-  const groupName = useId()
+    // The value triad through the shared machine (§6.1 / §8): single-fire onChange,
+    // no-op / disabled suppression, no stale closures, and a dev mode-switch warning.
+    const [rawValue, setValue, resetToDefault] = useControllableState<string>({
+      value,
+      defaultValue: defaultValue ?? items[0]?.value ?? "",
+      onChange,
+      componentName: "SegmentedControl",
+      propName: "value",
+    })
 
-  const [trackRef, setRef] = useForwardedRef<HTMLDivElement>(forwardedRef)
-  const pillRef = useRef<HTMLDivElement>(null)
-  const seeded = useRef(false)
-  const [dragging, setDragging] = useState(false)
-  // A drag spans multiple events; refs (not state) so updates do not re-render
-  // mid-gesture. `moved` distinguishes a tap from a drag; `x` carries the live
-  // indicator-left px (the lens channel).
-  const drag = useRef({ active: false, moved: false, startX: 0, x: 0 })
-  // Keyboard glide is coalesced into one gesture (Slider's model): `bursting`
-  // guards a single `grab` per arrow burst; `timer` debounces the `release`.
-  const keyGlide = useRef<{ bursting: boolean; timer: number }>({ bursting: false, timer: 0 })
-  // True between pointerdown and just-after pointerup so the trailing native
-  // radio `change` (fired by the click) is ignored — the pointer handlers own
-  // selection + the bloom for pointer gestures.
-  const pointerActive = useRef(false)
+    // Reconcile against the live collection (§8): a value matching no segment (a
+    // missing controlled value, a bogus seed, a removed item) resolves to
+    // `undefined` — NO selection, never a silent index-0 fallback; a value on a
+    // disabled segment resolves to the nearest enabled one.
+    const activeValue = resolveActiveId(items, rawValue)
+    const selectedIndex = activeValue === undefined ? -1 : sharedIndexOf(items, activeValue)
+    // With no selection, the first enabled segment gets `tabIndex={0}` for keyboard
+    // entry (§8; `-1` = all-disabled / empty → no tabbable segment). `lensIndex`
+    // keeps the pill geometry finite (rests hidden at index 0 when unselected).
+    const firstEnabledIndex = sharedEdgeIndex(items, 1)
+    const tabStopIndex = selectedIndex >= 0 ? selectedIndex : firstEnabledIndex
+    const lensIndex = selectedIndex < 0 ? 0 : selectedIndex
+    // Per-instance name so two SegmentedControls never share a native selection.
+    const groupName = useId()
 
-  const gesturePointer = useRef<number | null>(null)
-  const cancelledPointers = useRef(new Set<number>())
-  const requestedValue = useRef<string | undefined>(undefined)
-  const latestIndex = useRef(lensIndex)
-  latestIndex.current = lensIndex
-  const settleTimer = useRef(0)
-  const removePointerListeners = useRef<(() => void) | undefined>(undefined)
+    const [trackRef, setRef] = useForwardedRef<HTMLDivElement>(forwardedRef)
+    const pillRef = useRef<HTMLDivElement>(null)
+    const seeded = useRef(false)
+    const [dragging, setDragging] = useState(false)
+    // A drag spans multiple events; refs (not state) so updates do not re-render
+    // mid-gesture. `moved` distinguishes a tap from a drag; `x` carries the live
+    // indicator-left px (the lens channel).
+    const drag = useRef({ active: false, moved: false, startX: 0, x: 0 })
+    // Keyboard glide is coalesced into one gesture (Slider's model): `bursting`
+    // guards a single `grab` per arrow burst; `timer` debounces the `release`.
+    const keyGlide = useRef<{ bursting: boolean; timer: number }>({ bursting: false, timer: 0 })
+    // True between pointerdown and just-after pointerup so the trailing native
+    // radio `change` (fired by the click) is ignored — the pointer handlers own
+    // selection + the bloom for pointer gestures.
+    const pointerActive = useRef(false)
 
-  // The pill reuses Toggle's bloom spring with a softer glide. Gesture
-  // grab/release brackets its bloom, as in Slider; it is not pinned to a timer.
-  // CSS tokens own rest/lens dimensions and turn the preset's velocity stretch
-  // into contraction. The travel boost keeps pure-pointer dragging glassy.
-  // Only the indicator moves; the track remains a stationary glass surface.
-  const lens = useLiquidLens(pillRef, { shape: "pill", ...LENS_PRESETS.segmented })
+    const gesturePointer = useRef<number | null>(null)
+    const cancelledPointers = useRef(new Set<number>())
+    const requestedValue = useRef<string | undefined>(undefined)
+    const latestIndex = useRef(lensIndex)
+    latestIndex.current = lensIndex
+    const settleTimer = useRef(0)
+    const removePointerListeners = useRef<(() => void) | undefined>(undefined)
 
-  // The track is the glass surface — like Button, it follows the ambient
-  // `<Material default>` (material) and `<Backdrop type>` (perf) via `useGlass`;
-  // SegmentedControl exposes no `material` / `perf` prop (the surface is the
-  // component's own engine detail, not a consumer knob). The moving indicator
-  // keeps its own fixed clear/high glass via <Thumb>.
-  const {
-    props: { className: glassClassName, ...glassAttrs },
-  } = useGlass({ className })
+    // The pill reuses Toggle's bloom spring with a softer glide. Gesture
+    // grab/release brackets its bloom, as in Slider; it is not pinned to a timer.
+    // CSS tokens own rest/lens dimensions and turn the preset's velocity stretch
+    // into contraction. The travel boost keeps pure-pointer dragging glassy.
+    // Only the indicator moves; the track remains a stationary glass surface.
+    const lens = useLiquidLens(pillRef, { shape: "pill", ...LENS_PRESETS.segmented })
 
-  // One segment's width off the live track box — so geometry follows
-  // [data-size] / container width without re-encoding px in JS. Falls back to a
-  // unit width when the rect is unmeasurable (jsdom 0×0) so the lens still
-  // receives a finite value under test.
-  const segWidth = useCallback((): number => {
-    const rect = trackRef.current?.getBoundingClientRect()
-    /* v8 ignore next -- jsdom getBoundingClientRect is mocked non-zero in the unit suite, so the 0-width fallback is the unreachable browser-only guard; real browsers always measure a non-zero track post-mount */
-    if (rect === undefined || rect.width === 0 || items.length === 0) return 1
-    return rect.width / items.length
-  }, [items.length, trackRef])
+    // The track is the glass surface — like Button, it follows the ambient
+    // `<Material default>` (material) and `<Backdrop type>` (perf) via `useGlass`;
+    // SegmentedControl exposes no `material` / `perf` prop (the surface is the
+    // component's own engine detail, not a consumer knob). The moving indicator
+    // keeps its own fixed clear/high glass via <Thumb>.
+    const {
+      props: { className: glassClassName, ...glassAttrs },
+    } = useGlass({ className })
 
-  // Logical item order stays stable; only physical horizontal geometry mirrors.
-  const physicalIndex = useCallback(
-    (index: number): number => (isRtl(trackRef.current) ? items.length - 1 - index : index),
-    [items.length, trackRef],
-  )
+    // One segment's width off the live track box — so geometry follows
+    // [data-size] / container width without re-encoding px in JS. Falls back to a
+    // unit width when the rect is unmeasurable (jsdom 0×0) so the lens still
+    // receives a finite value under test.
+    const segWidth = useCallback((): number => {
+      const rect = trackRef.current?.getBoundingClientRect()
+      /* v8 ignore next -- jsdom getBoundingClientRect is mocked non-zero in the unit suite, so the 0-width fallback is the unreachable browser-only guard; real browsers always measure a non-zero track post-mount */
+      if (rect === undefined || rect.width === 0 || items.length === 0) return 1
+      return rect.width / items.length
+    }, [items.length, trackRef])
 
-  // The indicator-left px for a pointer x: clamp to [0, (N-1)*segW] so the pill
-  // never leaves the rail; the lens reads this as `translateX(--lq-lens-x)`.
-  const indicatorX = (clientX: number): number => {
-    const rect = trackRef.current?.getBoundingClientRect()
-    const w = segWidth()
-    /* v8 ignore next -- the rect resolves post-mount in browsers and is mocked non-zero under test; the undefined guard is unreachable in both */
-    if (rect === undefined) return drag.current.x
-    return Math.max(0, Math.min((items.length - 1) * w, clientX - rect.left - w / 2))
-  }
+    // Logical item order stays stable; only physical horizontal geometry mirrors.
+    const physicalIndex = useCallback(
+      (index: number): number => (isRtl(trackRef.current) ? items.length - 1 - index : index),
+      [items.length, trackRef],
+    )
 
-  // Selection changes retain the existing glide. Layout/direction changes only
-  // retarget the resting indicator; they never request a new application value.
-  useEffect(() => {
-    if (lens === null || lensIndex < 0) return
-    const place = (immediate: boolean): void => {
-      if (pointerActive.current) return
-      lens.moveTo(physicalIndex(lensIndex) * segWidth(), { immediate })
+    // The indicator-left px for a pointer x: clamp to [0, (N-1)*segW] so the pill
+    // never leaves the rail; the lens reads this as `translateX(--lq-lens-x)`.
+    const indicatorX = (clientX: number): number => {
+      const rect = trackRef.current?.getBoundingClientRect()
+      const w = segWidth()
+      /* v8 ignore next -- the rect resolves post-mount in browsers and is mocked non-zero under test; the undefined guard is unreachable in both */
+      if (rect === undefined) return drag.current.x
+      return Math.max(0, Math.min((items.length - 1) * w, clientX - rect.left - w / 2))
     }
-    place(!seeded.current)
-    seeded.current = true
-    const target = trackRef.current
-    let previousWidth = target?.getBoundingClientRect().width
-    let previousDirection = isRtl(target)
-    const retargetLayout = (): void => {
-      const width = target?.getBoundingClientRect().width
-      const direction = isRtl(target)
-      if (width === previousWidth && direction === previousDirection) return
-      previousWidth = width
-      previousDirection = direction
-      place(true)
-    }
-    const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(retargetLayout)
-    if (target !== null) resize?.observe(target)
-    const direction = new MutationObserver(retargetLayout)
-    direction.observe(document.documentElement, { attributes: true, subtree: true, attributeFilter: ["dir"] })
-    return () => {
-      resize?.disconnect()
-      direction.disconnect()
-    }
-  }, [lens, lensIndex, segWidth, physicalIndex, trackRef])
 
-  // Resolve the segment index under a pointer x (clamped to a valid segment).
-  const indexAtX = (clientX: number): number => {
-    const rect = trackRef.current?.getBoundingClientRect()
-    /* v8 ignore next -- rect is mocked non-zero under test and resolves post-mount in browsers */
-    if (rect === undefined || rect.width === 0) return lensIndex
-    const i = Math.floor((clientX - rect.left) / (rect.width / items.length))
-    return physicalIndex(Math.max(0, Math.min(items.length - 1, i)))
-  }
+    // Selection changes retain the existing glide. Layout/direction changes only
+    // retarget the resting indicator; they never request a new application value.
+    useEffect(() => {
+      if (lens === null || lensIndex < 0) return
+      const place = (immediate: boolean): void => {
+        if (pointerActive.current) return
+        lens.moveTo(physicalIndex(lensIndex) * segWidth(), { immediate })
+      }
+      place(!seeded.current)
+      seeded.current = true
+      const target = trackRef.current
+      let previousWidth = target?.getBoundingClientRect().width
+      let previousDirection = isRtl(target)
+      const retargetLayout = (): void => {
+        const width = target?.getBoundingClientRect().width
+        const direction = isRtl(target)
+        if (width === previousWidth && direction === previousDirection) return
+        previousWidth = width
+        previousDirection = direction
+        place(true)
+      }
+      const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(retargetLayout)
+      if (target !== null) resize?.observe(target)
+      const direction = new MutationObserver(retargetLayout)
+      direction.observe(document.documentElement, { attributes: true, subtree: true, attributeFilter: ["dir"] })
+      return () => {
+        resize?.disconnect()
+        direction.disconnect()
+      }
+    }, [lens, lensIndex, segWidth, physicalIndex, trackRef])
 
-  const settle = useCallback((): void => {
-    const index = latestIndex.current
-    if (index >= 0) lens?.moveTo(physicalIndex(index) * segWidth())
-  }, [lens, physicalIndex, segWidth])
-  const cancelPointer = useCallback((): void => {
-    const id = gesturePointer.current
-    if (id !== null) cancelledPointers.current.add(id)
-    gesturePointer.current = null
-    removePointerListeners.current?.()
-    window.clearTimeout(settleTimer.current)
-    const target = trackRef.current
-    if (id !== null && target?.hasPointerCapture?.(id)) target.releasePointerCapture(id)
-    drag.current.active = false
-    pointerActive.current = false
-    setDragging(false)
-    keyGlide.current.bursting = false
-    window.clearTimeout(keyGlide.current.timer)
-    lens?.release()
-    settle()
-  }, [lens, settle, trackRef])
-  useEffect(() => {
-    if (disabled) cancelPointer()
-  }, [disabled, cancelPointer])
-  useEffect(
-    () => () => {
+    // Resolve the segment index under a pointer x (clamped to a valid segment).
+    const indexAtX = (clientX: number): number => {
+      const rect = trackRef.current?.getBoundingClientRect()
+      /* v8 ignore next -- rect is mocked non-zero under test and resolves post-mount in browsers */
+      if (rect === undefined || rect.width === 0) return lensIndex
+      const i = Math.floor((clientX - rect.left) / (rect.width / items.length))
+      return physicalIndex(Math.max(0, Math.min(items.length - 1, i)))
+    }
+
+    const settle = useCallback((): void => {
+      const index = latestIndex.current
+      if (index >= 0) lens?.moveTo(physicalIndex(index) * segWidth())
+    }, [lens, physicalIndex, segWidth])
+    const cancelPointer = useCallback((): void => {
+      const id = gesturePointer.current
+      if (id !== null) cancelledPointers.current.add(id)
+      gesturePointer.current = null
       removePointerListeners.current?.()
       window.clearTimeout(settleTimer.current)
-    },
-    [],
-  )
-
-  useSegmentedControlFormReset(trackRef, () => {
-    cancelPointer()
-    resetToDefault()
-  })
-
-  // Select an index: request the value through the shared triad (single-fire
-  // onChange, no-op / disabled suppressed), then glide / track the pill there.
-  // `follow` = stiff tracking spring (drag / rapid keys); `px` overrides the
-  // target with a live pointer x during a drag.
-  const select = (index: number, opts?: { follow?: boolean; px?: number }): void => {
-    const next = items[index]
-    if (disabled || next === undefined || next.disabled) return
-    if (!pointerActive.current || requestedValue.current !== next.value) setValue(next.value)
-    if (pointerActive.current) requestedValue.current = next.value
-    lens?.moveTo(opts?.px ?? physicalIndex(index) * segWidth(), opts?.follow ? { follow: true } : undefined)
-  }
-
-  // Deflate the magnifier a beat after the LAST move so the bloom brackets the
-  // whole soft glide. Re-armed on every step, so a keyboard burst / rapid taps
-  // stay one continuous bloom and only deflate once the final glide has landed.
-  const scheduleDeflate = (): void => {
-    window.clearTimeout(keyGlide.current.timer)
-    keyGlide.current.timer = window.setTimeout(() => {
+      const target = trackRef.current
+      if (id !== null && target?.hasPointerCapture?.(id)) target.releasePointerCapture(id)
+      drag.current.active = false
+      pointerActive.current = false
+      setDragging(false)
       keyGlide.current.bursting = false
+      window.clearTimeout(keyGlide.current.timer)
       lens?.release()
       settle()
-    }, GLIDE_DEFLATE_MS)
-  }
-
-  // Keyboard / AT select — bloom on the first step of a burst, glide each step
-  // with the SOFT travel spring (NOT the stiff pointer-follow spring, which reads
-  // as an instant snap), and deflate a beat after the burst goes idle.
-  const selectFromKey = (index: number): void => {
-    if (!keyGlide.current.bursting) {
-      keyGlide.current.bursting = true
-      lens?.grab() // bloom on the first arrow of the burst
-    }
-    select(index) // soft positionParams glide — gentle ease in / out
-    scheduleDeflate()
-  }
-
-  // Cancel a pending glide deflate on unmount so the timer never fires
-  // `release()` on a torn-down lens.
-  useEffect(() => () => window.clearTimeout(keyGlide.current.timer), [])
-
-  return (
-    <div
-      {...glassAttrs}
-      ref={setRef}
-      role="radiogroup"
-      aria-label={ariaLabel}
-      aria-labelledby={ariaLabelledby}
-      aria-disabled={disabled || undefined}
-      data-state={dragging ? "dragging" : "idle"}
-      data-disabled={disabled || undefined}
-      data-empty={selectedIndex < 0 || undefined}
-      data-size={size}
-      data-count={items.length}
-      data-distribution={distribution}
-      className={["lq-segmented-control", glassClassName].filter(Boolean).join(" ")}
-      onKeyDown={(e: KeyboardEvent<HTMLDivElement>) => {
-        if (disabled) return
-        // Navigate from the roving base: the selected segment, or (with no
-        // selection) the first enabled segment the tab-stop rests on.
-        const base = tabStopIndex
-        let next: number | null = null
-        switch (e.key) {
-          case "ArrowRight":
-            next = stepIndex(items, base, isRtl(trackRef.current) ? -1 : 1)
-            break
-          case "ArrowDown":
-            next = stepIndex(items, base, 1)
-            break
-          case "ArrowLeft":
-            next = stepIndex(items, base, isRtl(trackRef.current) ? 1 : -1)
-            break
-          case "ArrowUp":
-            next = stepIndex(items, base, -1)
-            break
-          case "Home":
-            next = sharedEdgeIndex(items, 1)
-            break
-          case "End":
-            next = sharedEdgeIndex(items, -1)
-            break
-          default:
-            return
-        }
-        e.preventDefault()
-        // No selectable segment (empty / all-disabled) or a clamp at the ends /
-        // past disabled → no move. `-1` is the shared not-found sentinel.
-        if (next === null || next < 0 || next === base) return
-        selectFromKey(next)
-        // Roving focus follows the selection (APG radiogroup): focus the newly
-        // selected segment's input so the next arrow key continues from it.
-        const inputs = e.currentTarget.querySelectorAll<HTMLInputElement>(".lq-segmented-control-input")
-        inputs[next]?.focus()
-      }}
-      onPointerDown={(e: PointerEvent<HTMLDivElement>) => {
-        if (disabled || e.button !== 0 || gesturePointer.current !== null) return
-        cancelledPointers.current.delete(e.pointerId)
-        const idx = indexAtX(e.clientX)
-        if (items[idx]?.disabled) return // pressing a disabled segment: ignore
-        gesturePointer.current = e.pointerId
-        requestedValue.current = undefined
-        window.clearTimeout(settleTimer.current)
-        window.clearTimeout(keyGlide.current.timer) // cancel any pending deflate
-        keyGlide.current.bursting = true
-        pointerActive.current = true
-        // iOS semantics (spec §Interaction): a drag begins only when the press
-        // lands on the ACTIVE pill — a press on a non-active segment is a
-        // tap-select, not a drag. So capture the pointer and arm the gesture
-        // only for the active pill; a non-active press just tap-selects below.
-        if (idx === selectedIndex) {
-          e.currentTarget.setPointerCapture(e.pointerId)
-          drag.current = { active: true, moved: false, startX: e.clientX, x: physicalIndex(idx) * segWidth() }
-        } else {
-          removePointerListeners.current = observeSegmentPointer(e.currentTarget, e.pointerId, cancelPointer)
-        }
-        lens?.grab() // bloom on press
-        select(idx) // soft-glide to the pressed segment
-      }}
-      onPointerMove={(e: PointerEvent<HTMLDivElement>) => {
-        const d = drag.current
-        if (disabled || gesturePointer.current !== e.pointerId || !d.active) return
-        if (!d.moved && Math.abs(e.clientX - d.startX) < DRAG_DEADZONE) return
-        d.moved = true
-        setDragging(true)
-        d.x = indicatorX(e.clientX)
-        select(physicalIndex(Math.round(d.x / segWidth())), { follow: true, px: d.x }) // pill tracks the finger 1:1
-      }}
-      onPointerUp={(e) => {
-        if (gesturePointer.current === null || gesturePointer.current !== e.pointerId) return
+    }, [lens, settle, trackRef])
+    useEffect(() => {
+      if (disabled) cancelPointer()
+    }, [disabled, cancelPointer])
+    useEffect(
+      () => () => {
         removePointerListeners.current?.()
-        gesturePointer.current = null
-        const d = drag.current
-        if (!d.active && !pointerActive.current) return // stray up with no press
-        if (d.active) {
-          d.active = false
-          setDragging(false)
-          if (d.moved) {
-            // If the release lands on a disabled / out-of-range segment, snap the
-            // pill back to the current selection instead of stranding it there (A8).
-            const target = physicalIndex(Math.round(d.x / segWidth()))
-            if (items[target] === undefined || items[target].disabled) {
-              lens?.moveTo(physicalIndex(lensIndex) * segWidth())
-            } else {
-              select(target) // soft snap to the segment centre
-            }
-            keyGlide.current.bursting = false
-            lens?.release() // finger lifted → deflate now
-          } else {
-            select(indexAtX(d.startX)) // tap on the active pill: settle on it
-            scheduleDeflate() // bloom brackets the glide, then a gentle settle
-          }
-        } else {
-          // Tap on a non-active segment: no drag was armed; deflate the press bloom.
-          scheduleDeflate()
-        }
-        // Let the trailing native `change` (the click) see pointerActive=true so it
-        // is ignored, then clear the flag on the next macrotask.
         window.clearTimeout(settleTimer.current)
-        settleTimer.current = window.setTimeout(() => {
-          pointerActive.current = false
-          settle()
-        }, 0)
-      }}
-      onPointerCancel={(e) => {
-        if (gesturePointer.current === e.pointerId) cancelPointer()
-      }}
-      onLostPointerCapture={(e) => {
-        if (gesturePointer.current === e.pointerId) cancelPointer()
-      }}
-      onAuxClickCapture={(e) => {
-        if (e.button !== 0) e.preventDefault()
-      }}
-      onClickCapture={(e) => {
-        const id = (e.nativeEvent as globalThis.PointerEvent).pointerId
-        if (e.button !== 0 || (e.detail > 0 && cancelledPointers.current.has(id))) {
+      },
+      [],
+    )
+
+    useSegmentedControlFormReset(trackRef, () => {
+      cancelPointer()
+      resetToDefault()
+    })
+
+    // Select an index: request the value through the shared triad (single-fire
+    // onChange, no-op / disabled suppressed), then glide / track the pill there.
+    // `follow` = stiff tracking spring (drag / rapid keys); `px` overrides the
+    // target with a live pointer x during a drag.
+    const select = (index: number, opts?: { follow?: boolean; px?: number }): void => {
+      const next = items[index]
+      if (disabled || next === undefined || next.disabled) return
+      if (!pointerActive.current || requestedValue.current !== next.value) setValue(next.value)
+      if (pointerActive.current) requestedValue.current = next.value
+      lens?.moveTo(opts?.px ?? physicalIndex(index) * segWidth(), opts?.follow ? { follow: true } : undefined)
+    }
+
+    // Deflate the magnifier a beat after the LAST move so the bloom brackets the
+    // whole soft glide. Re-armed on every step, so a keyboard burst / rapid taps
+    // stay one continuous bloom and only deflate once the final glide has landed.
+    const scheduleDeflate = (): void => {
+      window.clearTimeout(keyGlide.current.timer)
+      keyGlide.current.timer = window.setTimeout(() => {
+        keyGlide.current.bursting = false
+        lens?.release()
+        settle()
+      }, GLIDE_DEFLATE_MS)
+    }
+
+    // Keyboard / AT select — bloom on the first step of a burst, glide each step
+    // with the SOFT travel spring (NOT the stiff pointer-follow spring, which reads
+    // as an instant snap), and deflate a beat after the burst goes idle.
+    const selectFromKey = (index: number): void => {
+      if (!keyGlide.current.bursting) {
+        keyGlide.current.bursting = true
+        lens?.grab() // bloom on the first arrow of the burst
+      }
+      select(index) // soft positionParams glide — gentle ease in / out
+      scheduleDeflate()
+    }
+
+    // Cancel a pending glide deflate on unmount so the timer never fires
+    // `release()` on a torn-down lens.
+    useEffect(() => () => window.clearTimeout(keyGlide.current.timer), [])
+
+    return (
+      <div
+        {...glassAttrs}
+        ref={setRef}
+        role="radiogroup"
+        aria-label={ariaLabel}
+        aria-labelledby={ariaLabelledby}
+        aria-disabled={disabled || undefined}
+        data-state={dragging ? "dragging" : "idle"}
+        data-disabled={disabled || undefined}
+        data-empty={selectedIndex < 0 || undefined}
+        data-size={size}
+        data-count={items.length}
+        data-distribution={distribution}
+        className={["lq-segmented-control", glassClassName].filter(Boolean).join(" ")}
+        onKeyDown={(e: KeyboardEvent<HTMLDivElement>) => {
+          if (disabled) return
+          // Navigate from the roving base: the selected segment, or (with no
+          // selection) the first enabled segment the tab-stop rests on.
+          const base = tabStopIndex
+          let next: number | null = null
+          switch (e.key) {
+            case "ArrowRight":
+              next = stepIndex(items, base, isRtl(trackRef.current) ? -1 : 1)
+              break
+            case "ArrowDown":
+              next = stepIndex(items, base, 1)
+              break
+            case "ArrowLeft":
+              next = stepIndex(items, base, isRtl(trackRef.current) ? 1 : -1)
+              break
+            case "ArrowUp":
+              next = stepIndex(items, base, -1)
+              break
+            case "Home":
+              next = sharedEdgeIndex(items, 1)
+              break
+            case "End":
+              next = sharedEdgeIndex(items, -1)
+              break
+            default:
+              return
+          }
           e.preventDefault()
-          e.stopPropagation()
-        }
-      }}
-    >
-      <Track className="lq-segmented-control-indicator-track">
-        <Thumb ref={pillRef} className="lq-segmented-control-indicator" coatClassName="lq-toggle-coat" />
-      </Track>
-      {items.map((item, i) => (
-        // Each segment is a real <input type="radio"> (native semantics +
-        // keyboard) visually hidden behind its <label>; the label carries the
-        // glass styling and the focus ring (via :has(:focus-visible)). Roving
-        // tabindex: exactly one enabled segment is tab-stoppable — the selected
-        // one, or (with no selection) the first enabled segment for keyboard entry.
-        <label key={item.value} className="lq-segmented-control-label" data-selected={i === selectedIndex || undefined}>
-          <input
-            type="radio"
-            name={groupName}
-            value={item.value}
-            checked={i === selectedIndex}
-            disabled={disabled || item.disabled}
-            aria-checked={i === selectedIndex}
-            aria-disabled={item.disabled || undefined}
-            tabIndex={disabled || item.disabled || i !== tabStopIndex ? -1 : 0}
-            className="lq-segmented-control-input"
-            onChange={() => {
-              // Pointer gestures are handled by the pointer handlers (which set
-              // pointerActive); this fires only for non-pointer selection
-              // (keyboard space / assistive tech), which blooms via the key path.
-              if (disabled || pointerActive.current) return
-              selectFromKey(i)
-            }}
-          />
-          <TextLabel variant="body" color="inherit" {...labelProps}>
-            {item.label}
-          </TextLabel>
-        </label>
-      ))}
-    </div>
-  )
-}
-SegmentedControlRoot.displayName = "SegmentedControl"
+          // No selectable segment (empty / all-disabled) or a clamp at the ends /
+          // past disabled → no move. `-1` is the shared not-found sentinel.
+          if (next === null || next < 0 || next === base) return
+          selectFromKey(next)
+          // Roving focus follows the selection (APG radiogroup): focus the newly
+          // selected segment's input so the next arrow key continues from it.
+          const inputs = e.currentTarget.querySelectorAll<HTMLInputElement>(".lq-segmented-control-input")
+          inputs[next]?.focus()
+        }}
+        onPointerDown={(e: PointerEvent<HTMLDivElement>) => {
+          if (disabled || e.button !== 0 || gesturePointer.current !== null) return
+          cancelledPointers.current.delete(e.pointerId)
+          const idx = indexAtX(e.clientX)
+          if (items[idx]?.disabled) return // pressing a disabled segment: ignore
+          gesturePointer.current = e.pointerId
+          requestedValue.current = undefined
+          window.clearTimeout(settleTimer.current)
+          window.clearTimeout(keyGlide.current.timer) // cancel any pending deflate
+          keyGlide.current.bursting = true
+          pointerActive.current = true
+          // iOS semantics (spec §Interaction): a drag begins only when the press
+          // lands on the ACTIVE pill — a press on a non-active segment is a
+          // tap-select, not a drag. So capture the pointer and arm the gesture
+          // only for the active pill; a non-active press just tap-selects below.
+          if (idx === selectedIndex) {
+            e.currentTarget.setPointerCapture(e.pointerId)
+            drag.current = { active: true, moved: false, startX: e.clientX, x: physicalIndex(idx) * segWidth() }
+          } else {
+            removePointerListeners.current = observeSegmentPointer(e.currentTarget, e.pointerId, cancelPointer)
+          }
+          lens?.grab() // bloom on press
+          select(idx) // soft-glide to the pressed segment
+        }}
+        onPointerMove={(e: PointerEvent<HTMLDivElement>) => {
+          const d = drag.current
+          if (disabled || gesturePointer.current !== e.pointerId || !d.active) return
+          if (!d.moved && Math.abs(e.clientX - d.startX) < DRAG_DEADZONE) return
+          d.moved = true
+          setDragging(true)
+          d.x = indicatorX(e.clientX)
+          select(physicalIndex(Math.round(d.x / segWidth())), { follow: true, px: d.x }) // pill tracks the finger 1:1
+        }}
+        onPointerUp={(e) => {
+          if (gesturePointer.current === null || gesturePointer.current !== e.pointerId) return
+          removePointerListeners.current?.()
+          gesturePointer.current = null
+          const d = drag.current
+          if (!d.active && !pointerActive.current) return // stray up with no press
+          if (d.active) {
+            d.active = false
+            setDragging(false)
+            if (d.moved) {
+              // If the release lands on a disabled / out-of-range segment, snap the
+              // pill back to the current selection instead of stranding it there (A8).
+              const target = physicalIndex(Math.round(d.x / segWidth()))
+              if (items[target] === undefined || items[target].disabled) {
+                lens?.moveTo(physicalIndex(lensIndex) * segWidth())
+              } else {
+                select(target) // soft snap to the segment centre
+              }
+              keyGlide.current.bursting = false
+              lens?.release() // finger lifted → deflate now
+            } else {
+              select(indexAtX(d.startX)) // tap on the active pill: settle on it
+              scheduleDeflate() // bloom brackets the glide, then a gentle settle
+            }
+          } else {
+            // Tap on a non-active segment: no drag was armed; deflate the press bloom.
+            scheduleDeflate()
+          }
+          // Let the trailing native `change` (the click) see pointerActive=true so it
+          // is ignored, then clear the flag on the next macrotask.
+          window.clearTimeout(settleTimer.current)
+          settleTimer.current = window.setTimeout(() => {
+            pointerActive.current = false
+            settle()
+          }, 0)
+        }}
+        onPointerCancel={(e) => {
+          if (gesturePointer.current === e.pointerId) cancelPointer()
+        }}
+        onLostPointerCapture={(e) => {
+          if (gesturePointer.current === e.pointerId) cancelPointer()
+        }}
+        onAuxClickCapture={(e) => {
+          if (e.button !== 0) e.preventDefault()
+        }}
+        onClickCapture={(e) => {
+          const id = (e.nativeEvent as globalThis.PointerEvent).pointerId
+          if (e.button !== 0 || (e.detail > 0 && cancelledPointers.current.has(id))) {
+            e.preventDefault()
+            e.stopPropagation()
+          }
+        }}
+      >
+        <Track className="lq-segmented-control-indicator-track">
+          <Thumb ref={pillRef} className="lq-segmented-control-indicator" coatClassName="lq-toggle-coat" />
+        </Track>
+        {items.map((item, i) => (
+          // Each segment is a real <input type="radio"> (native semantics +
+          // keyboard) visually hidden behind its <label>; the label carries the
+          // glass styling and the focus ring (via :has(:focus-visible)). Roving
+          // tabindex: exactly one enabled segment is tab-stoppable — the selected
+          // one, or (with no selection) the first enabled segment for keyboard entry.
+          <label
+            key={item.value}
+            className="lq-segmented-control-label"
+            data-selected={i === selectedIndex || undefined}
+          >
+            <input
+              type="radio"
+              name={groupName}
+              value={item.value}
+              checked={i === selectedIndex}
+              disabled={disabled || item.disabled}
+              aria-checked={i === selectedIndex}
+              aria-disabled={item.disabled || undefined}
+              tabIndex={disabled || item.disabled || i !== tabStopIndex ? -1 : 0}
+              className="lq-segmented-control-input"
+              onChange={() => {
+                // Pointer gestures are handled by the pointer handlers (which set
+                // pointerActive); this fires only for non-pointer selection
+                // (keyboard space / assistive tech), which blooms via the key path.
+                if (disabled || pointerActive.current) return
+                selectFromKey(i)
+              }}
+            />
+            <TextLabel variant="body" color="inherit" {...labelProps}>
+              {item.label}
+            </TextLabel>
+          </label>
+        ))}
+      </div>
+    )
+  }
+  SegmentedControlRoot.displayName = "SegmentedControl"
+  return SegmentedControlRoot
+})()
 
 /**
  * SegmentedControl — the glass single-select segmented control of
@@ -673,6 +680,6 @@ SegmentedControlRoot.displayName = "SegmentedControl"
  * </SegmentedControl>
  * ```
  */
-export const SegmentedControl = Object.assign(SegmentedControlRoot, {
+export const SegmentedControl = /* @__PURE__ */ Object.assign(SegmentedControlRoot, {
   Item: SegmentedControlItem,
 })

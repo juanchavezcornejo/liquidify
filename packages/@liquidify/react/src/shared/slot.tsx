@@ -70,7 +70,7 @@ export interface SlotProps {
  * multiple children, a Fragment, or an array — even a single-element array) throws in
  * EVERY build, production included (P0.B4).
  */
-export const Slot = forwardRef<HTMLElement, SlotProps>(function Slot(
+export const Slot = /* @__PURE__ */ forwardRef<HTMLElement, SlotProps>(function Slot(
   { children, ...slotProps },
   forwardedRef: ForwardedRef<HTMLElement>,
 ): ReactElement {

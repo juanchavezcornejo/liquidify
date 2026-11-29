@@ -227,184 +227,186 @@ export interface DisclosureGroupProps extends ControlProps<HTMLDivElement> {
  * </DisclosureGroup>
  * ```
  */
-export const DisclosureGroup = ({
-  label,
-  labelProps,
-  icon,
-  children,
-  expanded,
-  defaultExpanded = false,
-  onExpandedChange,
-  disabled = false,
-  variant = "plain",
-  animated = true,
-  className,
-  ref: forwardedRef,
-}: DisclosureGroupProps): ReactElement => {
-  // Engine seam (D3 / glass_required): called every render, but its props
-  // are spread onto the root only when translucent — mirroring LabeledContent.
-  // material "frosted" / perf "low" match the component's lack of continuous
-  // motion (no edge-lensing needed for a panel that only resizes discretely).
-  const { props: glassProps } = useGlass({ material: "frosted", perf: "low" })
+export const DisclosureGroup = /* @__PURE__ */ (() => {
+  const DisclosureGroup = ({
+    label,
+    labelProps,
+    icon,
+    children,
+    expanded,
+    defaultExpanded = false,
+    onExpandedChange,
+    disabled = false,
+    variant = "plain",
+    animated = true,
+    className,
+    ref: forwardedRef,
+  }: DisclosureGroupProps): ReactElement => {
+    // Engine seam (D3 / glass_required): called every render, but its props
+    // are spread onto the root only when translucent — mirroring LabeledContent.
+    // material "frosted" / perf "low" match the component's lack of continuous
+    // motion (no edge-lensing needed for a panel that only resizes discretely).
+    const { props: glassProps } = useGlass({ material: "frosted", perf: "low" })
 
-  const [, setRef] = useForwardedRef<HTMLDivElement>(forwardedRef)
+    const [, setRef] = useForwardedRef<HTMLDivElement>(forwardedRef)
 
-  const ownerOpen = useContext(PresentationActivityContext)
-  const contentId = useId()
-  const headerRef = useRef<HTMLButtonElement>(null)
-  const contentRef = useRef<HTMLDivElement>(null)
-  const contentFocused = useRef(false)
+    const ownerOpen = useContext(PresentationActivityContext)
+    const contentId = useId()
+    const headerRef = useRef<HTMLButtonElement>(null)
+    const contentRef = useRef<HTMLDivElement>(null)
+    const contentFocused = useRef(false)
 
-  // The shared controlled/uncontrolled state machine (audit §6.1): mode is
-  // resolved per render from `expanded !== undefined`, `defaultExpanded` seeds
-  // once, and `onExpandedChange` fires in both modes. A header click always
-  // requests the OPPOSITE of the resolved state, so the default same-value
-  // no-op policy never suppresses a real toggle.
-  const [resolvedExpanded, setResolvedExpanded] = useControllableState<boolean>({
-    value: expanded,
-    defaultValue: defaultExpanded,
-    onChange: onExpandedChange,
-    componentName: "DisclosureGroup",
-    propName: "expanded",
-  })
+    // The shared controlled/uncontrolled state machine (audit §6.1): mode is
+    // resolved per render from `expanded !== undefined`, `defaultExpanded` seeds
+    // once, and `onExpandedChange` fires in both modes. A header click always
+    // requests the OPPOSITE of the resolved state, so the default same-value
+    // no-op policy never suppresses a real toggle.
+    const [resolvedExpanded, setResolvedExpanded] = useControllableState<boolean>({
+      value: expanded,
+      defaultValue: defaultExpanded,
+      onChange: onExpandedChange,
+      componentName: "DisclosureGroup",
+      propName: "expanded",
+    })
 
-  // Parent-driven collapse can deactivate the focused descendant before a
-  // browser allows focus into the inert subtree. Remember focus ownership and
-  // return it to the still-available disclosure header on the closing commit.
-  useLayoutEffect(() => {
-    if (resolvedExpanded) return
-    if (contentFocused.current || contentRef.current?.contains(document.activeElement)) headerRef.current?.focus()
-    contentFocused.current = false
-  }, [resolvedExpanded])
+    // Parent-driven collapse can deactivate the focused descendant before a
+    // browser allows focus into the inert subtree. Remember focus ownership and
+    // return it to the still-available disclosure header on the closing commit.
+    useLayoutEffect(() => {
+      if (resolvedExpanded) return
+      if (contentFocused.current || contentRef.current?.contains(document.activeElement)) headerRef.current?.focus()
+      contentFocused.current = false
+    }, [resolvedExpanded])
 
-  // Only a children-bearing group has a content region to roll; a childless
-  // header is a pure toggle with nothing to reveal.
-  const hasContent = children != null
+    // Only a children-bearing group has a content region to roll; a childless
+    // header is a pure toggle with nothing to reveal.
+    const hasContent = children != null
 
-  // The roll must NOT play on the initial render (a `defaultExpanded` group
-  // would otherwise animate open on load) — only on a real user toggle. This
-  // latch flips true the first time `setExpanded` runs (header click, in both
-  // controlled and uncontrolled modes) and stamps `data-animate` on the root;
-  // the roll-IN keyframe is scoped to `[data-animate="true"]`, so a freshly
-  // mounted (initial or SSR) group renders at its resting height with no
-  // animation. The roll-OUT keyframe is intentionally NOT gated on this latch
-  // (see the content region below) — Presence itself decides whether an exit
-  // animates, and gating the CSS the same way the enter is gated would strand
-  // a controlled group's PARENT-driven collapse (never routed through
-  // `setExpanded`, so this latch never flips) at `data-state="exiting"`
-  // forever, awaiting an `animationend` the suppressed CSS would never fire.
-  const [hasToggled, setHasToggled] = useState(false)
+    // The roll must NOT play on the initial render (a `defaultExpanded` group
+    // would otherwise animate open on load) — only on a real user toggle. This
+    // latch flips true the first time `setExpanded` runs (header click, in both
+    // controlled and uncontrolled modes) and stamps `data-animate` on the root;
+    // the roll-IN keyframe is scoped to `[data-animate="true"]`, so a freshly
+    // mounted (initial or SSR) group renders at its resting height with no
+    // animation. The roll-OUT keyframe is intentionally NOT gated on this latch
+    // (see the content region below) — Presence itself decides whether an exit
+    // animates, and gating the CSS the same way the enter is gated would strand
+    // a controlled group's PARENT-driven collapse (never routed through
+    // `setExpanded`, so this latch never flips) at `data-state="exiting"`
+    // forever, awaiting an `animationend` the suppressed CSS would never fire.
+    const [hasToggled, setHasToggled] = useState(false)
 
-  const setExpanded = useCallback(
-    (next: boolean): void => {
-      // A real toggle happened — arm the roll-in latch for this and every
-      // later change.
-      setHasToggled(true)
-      setResolvedExpanded(next)
-    },
-    [setResolvedExpanded],
-  )
+    const setExpanded = useCallback(
+      (next: boolean): void => {
+        // A real toggle happened — arm the roll-in latch for this and every
+        // later change.
+        setHasToggled(true)
+        setResolvedExpanded(next)
+      },
+      [setResolvedExpanded],
+    )
 
-  const isTranslucent = variant === "translucent"
+    const isTranslucent = variant === "translucent"
 
-  // Never write a literal inline style prop in JSX (ADR-0003 checker scans
-  // source for that token) — spread the engine's own attrs object instead.
-  const { className: glassClassName, ...glassAttrs } = glassProps
+    // Never write a literal inline style prop in JSX (ADR-0003 checker scans
+    // source for that token) — spread the engine's own attrs object instead.
+    const { className: glassClassName, ...glassAttrs } = glassProps
 
-  const rootClassName = ["lq-disclosure-group", isTranslucent ? glassClassName : undefined, className]
-    .filter(Boolean)
-    .join(" ")
+    const rootClassName = ["lq-disclosure-group", isTranslucent ? glassClassName : undefined, className]
+      .filter(Boolean)
+      .join(" ")
 
-  // The revealed content (spec ## Motion): the outer `.content` is the
-  // animated grid (0fr↔1fr row), the inner clips its overflow so `children`
-  // don't spill while the row collapses. A childless group has nothing to
-  // roll.
-  const contentRegion = hasContent ? (
-    <div
-      ref={contentRef}
-      id={contentId}
-      className="lq-disclosure-group-content"
-      inert={!resolvedExpanded}
-      aria-hidden={!resolvedExpanded || undefined}
-      onFocusCapture={() => {
-        contentFocused.current = true
-      }}
-      onBlurCapture={(event) => {
-        if (resolvedExpanded) contentFocused.current = event.currentTarget.contains(event.relatedTarget)
-      }}
-      onClickCapture={(event) => {
-        if (!resolvedExpanded) {
-          event.preventDefault()
-          event.stopPropagation()
-        }
-      }}
-      onKeyDownCapture={(event) => {
-        if (!resolvedExpanded) {
-          event.preventDefault()
-          event.stopPropagation()
-        }
-      }}
-    >
-      <div className="lq-disclosure-group-content-inner">
-        <PresentationActivityContext.Provider value={resolvedExpanded && ownerOpen}>
-          {children}
-        </PresentationActivityContext.Provider>
-      </div>
-    </div>
-  ) : null
-
-  return (
-    <div
-      ref={setRef}
-      data-variant={variant}
-      data-expanded={resolvedExpanded}
-      data-animate={(animated && hasToggled) || undefined}
-      {...(isTranslucent ? glassAttrs : {})}
-      className={rootClassName}
-    >
-      <button
-        ref={headerRef}
-        type="button"
-        className="lq-disclosure-group-header"
-        aria-expanded={resolvedExpanded}
-        aria-controls={hasContent ? contentId : undefined}
-        disabled={disabled}
-        data-disabled={disabled || undefined}
-        // A native <button> already activates on both Space and Enter (WAI-ARIA
-        // Disclosure pattern keyboard map) and a disabled button dispatches no
-        // click at all, so a single onClick covers pointer + keyboard + the
-        // disabled guard with no extra handler. Internal wiring only — no
-        // public click-level prop exists (charter §1 rule 5).
-        onClick={() => setExpanded(!resolvedExpanded)}
+    // The revealed content (spec ## Motion): the outer `.content` is the
+    // animated grid (0fr↔1fr row), the inner clips its overflow so `children`
+    // don't spill while the row collapses. A childless group has nothing to
+    // roll.
+    const contentRegion = hasContent ? (
+      <div
+        ref={contentRef}
+        id={contentId}
+        className="lq-disclosure-group-content"
+        inert={!resolvedExpanded}
+        aria-hidden={!resolvedExpanded || undefined}
+        onFocusCapture={() => {
+          contentFocused.current = true
+        }}
+        onBlurCapture={(event) => {
+          if (resolvedExpanded) contentFocused.current = event.currentTarget.contains(event.relatedTarget)
+        }}
+        onClickCapture={(event) => {
+          if (!resolvedExpanded) {
+            event.preventDefault()
+            event.stopPropagation()
+          }
+        }}
+        onKeyDownCapture={(event) => {
+          if (!resolvedExpanded) {
+            event.preventDefault()
+            event.stopPropagation()
+          }
+        }}
       >
-        <span className="lq-disclosure-group-label">
-          <TextLabel variant="headline" weight="bold" color="primary" {...labelProps}>
-            {label}
-          </TextLabel>
-        </span>
-        {/* The rotating chevron wrapper carries the transform/transition (rides
+        <div className="lq-disclosure-group-content-inner">
+          <PresentationActivityContext.Provider value={resolvedExpanded && ownerOpen}>
+            {children}
+          </PresentationActivityContext.Provider>
+        </div>
+      </div>
+    ) : null
+
+    return (
+      <div
+        ref={setRef}
+        data-variant={variant}
+        data-expanded={resolvedExpanded}
+        data-animate={(animated && hasToggled) || undefined}
+        {...(isTranslucent ? glassAttrs : {})}
+        className={rootClassName}
+      >
+        <button
+          ref={headerRef}
+          type="button"
+          className="lq-disclosure-group-header"
+          aria-expanded={resolvedExpanded}
+          aria-controls={hasContent ? contentId : undefined}
+          disabled={disabled}
+          data-disabled={disabled || undefined}
+          // A native <button> already activates on both Space and Enter (WAI-ARIA
+          // Disclosure pattern keyboard map) and a disabled button dispatches no
+          // click at all, so a single onClick covers pointer + keyboard + the
+          // disabled guard with no extra handler. Internal wiring only — no
+          // public click-level prop exists (charter §1 rule 5).
+          onClick={() => setExpanded(!resolvedExpanded)}
+        >
+          <span className="lq-disclosure-group-label">
+            <TextLabel variant="headline" weight="bold" color="primary" {...labelProps}>
+              {label}
+            </TextLabel>
+          </span>
+          {/* The rotating chevron wrapper carries the transform/transition (rides
             the root's [data-expanded]); the caller's `icon` (or the default
             accent chevron) sits inside, so a custom glyph still animates. */}
-        <span
-          className="lq-disclosure-group-chevron"
-          data-default-icon={icon === undefined || icon === null || undefined}
-          aria-hidden="true"
-        >
-          {icon ?? <Icon name="chevron-right" tint="accent" />}
-        </span>
-      </button>
-      {contentRegion === null ? null : animated ? (
-        // The shared presence primitive (audit §6.2) owns the exit lifecycle:
-        // the SAME content node stays mounted through the roll-out and
-        // unmounts on its own animationend — no painted null frame, safe
-        // under StrictMode / interrupted close-reopen.
-        <Presence present={resolvedExpanded}>{contentRegion}</Presence>
-      ) : resolvedExpanded ? (
-        // animated=false: bypass Presence entirely for an instant show/hide.
-        contentRegion
-      ) : null}
-    </div>
-  )
-}
-
-DisclosureGroup.displayName = "DisclosureGroup"
+          <span
+            className="lq-disclosure-group-chevron"
+            data-default-icon={icon === undefined || icon === null || undefined}
+            aria-hidden="true"
+          >
+            {icon ?? <Icon name="chevron-right" tint="accent" />}
+          </span>
+        </button>
+        {contentRegion === null ? null : animated ? (
+          // The shared presence primitive (audit §6.2) owns the exit lifecycle:
+          // the SAME content node stays mounted through the roll-out and
+          // unmounts on its own animationend — no painted null frame, safe
+          // under StrictMode / interrupted close-reopen.
+          <Presence present={resolvedExpanded}>{contentRegion}</Presence>
+        ) : resolvedExpanded ? (
+          // animated=false: bypass Presence entirely for an instant show/hide.
+          contentRegion
+        ) : null}
+      </div>
+    )
+  }
+  DisclosureGroup.displayName = "DisclosureGroup"
+  return DisclosureGroup
+})()

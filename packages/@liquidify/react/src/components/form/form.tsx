@@ -213,62 +213,64 @@ export interface SectionProps extends ControlProps<HTMLDivElement> {
  * </Section>
  * ```
  */
-export const Section = ({
-  title,
-  header,
-  footer,
-  labelProps,
-  children,
-  className,
-  ref: forwardedRef,
-}: SectionProps): ReactElement => {
-  // Engine seam (D3 / glass_required): called every render, but Section
-  // never applies the returned props — the opaque fill is a flat
-  // token-driven CSS background, not a glass surface (spec ## Anatomy /
-  // ## Glass).
-  useGlass({ material: "clear", perf: "low" })
+export const Section = /* @__PURE__ */ (() => {
+  const Section = ({
+    title,
+    header,
+    footer,
+    labelProps,
+    children,
+    className,
+    ref: forwardedRef,
+  }: SectionProps): ReactElement => {
+    // Engine seam (D3 / glass_required): called every render, but Section
+    // never applies the returned props — the opaque fill is a flat
+    // token-driven CSS background, not a glass surface (spec ## Anatomy /
+    // ## Glass).
+    useGlass({ material: "clear", perf: "low" })
 
-  const [, setRef] = useForwardedRef<HTMLDivElement>(forwardedRef)
+    const [, setRef] = useForwardedRef<HTMLDivElement>(forwardedRef)
 
-  const headerId = useId()
-  const footerId = useId()
+    const headerId = useId()
+    const footerId = useId()
 
-  // `header` supersedes `title` when both are given (spec ## Variants).
-  const resolvedHeader = header ?? title
-  const hasHeader = resolvedHeader !== undefined
-  const hasFooter = footer !== undefined
+    // `header` supersedes `title` when both are given (spec ## Variants).
+    const resolvedHeader = header ?? title
+    const hasHeader = resolvedHeader !== undefined
+    const hasFooter = footer !== undefined
 
-  return (
-    <div ref={setRef} className={["lq-section", className].filter(Boolean).join(" ")}>
-      {hasHeader ? (
-        <div id={headerId} className="lq-section-header">
-          <TextLabel variant="headline" color="secondary" {...labelProps}>
-            {resolvedHeader}
-          </TextLabel>
-        </div>
-      ) : null}
-      {/* The opaque inset card + its auto-inserted hairline row separators are
+    return (
+      <div ref={setRef} className={["lq-section", className].filter(Boolean).join(" ")}>
+        {hasHeader ? (
+          <div id={headerId} className="lq-section-header">
+            <TextLabel variant="headline" color="secondary" {...labelProps}>
+              {resolvedHeader}
+            </TextLabel>
+          </div>
+        ) : null}
+        {/* The opaque inset card + its auto-inserted hairline row separators are
           the shared {@link Card} primitive; Section only adds the surrounding
           header/footer regions and the aria wiring onto the card. */}
-      <Card
-        className="lq-section-card"
-        aria-labelledby={hasHeader ? headerId : undefined}
-        aria-describedby={hasFooter ? footerId : undefined}
-      >
-        {children}
-      </Card>
-      {hasFooter ? (
-        <div id={footerId} className="lq-section-footer">
-          <TextLabel variant="caption" color="secondary">
-            {footer}
-          </TextLabel>
-        </div>
-      ) : null}
-    </div>
-  )
-}
-
-Section.displayName = "Section"
+        <Card
+          className="lq-section-card"
+          aria-labelledby={hasHeader ? headerId : undefined}
+          aria-describedby={hasFooter ? footerId : undefined}
+        >
+          {children}
+        </Card>
+        {hasFooter ? (
+          <div id={footerId} className="lq-section-footer">
+            <TextLabel variant="caption" color="secondary">
+              {footer}
+            </TextLabel>
+          </div>
+        ) : null}
+      </div>
+    )
+  }
+  Section.displayName = "Section"
+  return Section
+})()
 
 /**
  * Form — the grouped page-level stack of `\@liquidify/react`.
@@ -307,90 +309,92 @@ Section.displayName = "Section"
  * </Form>
  * ```
  */
-const FormRoot = ({ children, className, ref: forwardedRef }: FormProps): ReactElement => {
-  // Engine seam (D3 / glass_required): called every render, but FormRoot
-  // never applies the returned props — Form paints no glass surface (spec
-  // ## Anatomy / ## Glass).
-  useGlass({ material: "clear", perf: "low" })
+const FormRoot = /* @__PURE__ */ (() => {
+  const FormRoot = ({ children, className, ref: forwardedRef }: FormProps): ReactElement => {
+    // Engine seam (D3 / glass_required): called every render, but FormRoot
+    // never applies the returned props — Form paints no glass surface (spec
+    // ## Anatomy / ## Glass).
+    useGlass({ material: "clear", perf: "low" })
 
-  const [, setRef] = useForwardedRef<HTMLDivElement>(forwardedRef)
+    const [, setRef] = useForwardedRef<HTMLDivElement>(forwardedRef)
 
-  const baseId = useId()
+    const baseId = useId()
 
-  const items = Children.toArray(children)
-  const typeOf = (node: ReactNode): unknown => (isValidElement(node) ? node.type : undefined)
+    const items = Children.toArray(children)
+    const typeOf = (node: ReactNode): unknown => (isValidElement(node) ? node.type : undefined)
 
-  // Strict direct-slot children (children role `items`, charter §8): only
-  // Section / Form.Body / Form.Header / Form.Footer are documented slots.
-  // Diagnostic-only, never a filter — a non-slot child still renders
-  // verbatim below (spec ## Anatomy "Bare non-slot rows"); the dev-mode
-  // console.error is read at call time so test spies stay observable
-  // (mirrors SegmentedControl's fragment/wrapper diagnostic, audit §7).
-  if (process.env.NODE_ENV !== "production") {
-    const isFormSlot = (node: ReactNode): boolean => {
+    // Strict direct-slot children (children role `items`, charter §8): only
+    // Section / Form.Body / Form.Header / Form.Footer are documented slots.
+    // Diagnostic-only, never a filter — a non-slot child still renders
+    // verbatim below (spec ## Anatomy "Bare non-slot rows"); the dev-mode
+    // console.error is read at call time so test spies stay observable
+    // (mirrors SegmentedControl's fragment/wrapper diagnostic, audit §7).
+    if (process.env.NODE_ENV !== "production") {
+      const isFormSlot = (node: ReactNode): boolean => {
+        const kind = typeOf(node)
+        return kind === Section || kind === Body || kind === Header || kind === Footer
+      }
+      if (items.some((item) => !isFormSlot(item))) {
+        const { error: reportNonSlotChild } = console
+        reportNonSlotChild(
+          "[Form] `children` should be `Section` / `Form.Body` / `Form.Header` / `Form.Footer` elements only — " +
+            "other direct children still render, but are not part of the documented `items` contract.",
+        )
+      }
+    }
+
+    // Auto-associate composable Form.Header / Form.Footer with the Body they
+    // bracket (spec ## Accessibility): a Header immediately before a Body names
+    // it (aria-labelledby), a Footer immediately after describes it
+    // (aria-describedby). Ids are derived from a single stable useId() suffixed
+    // by child index, so they stay stable across renders — UNLESS the Header/
+    // Footer itself carries a caller-supplied `id`, which is preserved and used
+    // as the wiring target instead of a generated one (never clobbered, audit
+    // §7 A). A caller-supplied Body `aria-labelledby`/`aria-describedby` is
+    // preserved and MERGED with the injected id (caller's IDREFs first, the
+    // injected id space-appended and deduped) rather than overwritten. Non-
+    // Header/Footer/Body children pass through untouched.
+    const idFor = (node: ReactNode, index: number): string =>
+      typeOf(node) === Header ? `${baseId}-h${index}` : `${baseId}-f${index}`
+    const resolvedIds = items.map((node, index) => {
       const kind = typeOf(node)
-      return kind === Section || kind === Body || kind === Header || kind === Footer
-    }
-    if (items.some((item) => !isFormSlot(item))) {
-      const { error: reportNonSlotChild } = console
-      reportNonSlotChild(
-        "[Form] `children` should be `Section` / `Form.Body` / `Form.Header` / `Form.Footer` elements only — " +
-          "other direct children still render, but are not part of the documented `items` contract.",
-      )
-    }
+      if (kind !== Header && kind !== Footer) return undefined
+      const callerId = (node as ReactElement<FormHeaderProps>).props.id
+      return callerId ?? idFor(node, index)
+    })
+    const wired = items.map((node, index) => {
+      const kind = typeOf(node)
+      if (kind === Header || kind === Footer) {
+        const element = node as ReactElement<FormHeaderProps>
+        return element.props.id ? node : cloneElement(element, { id: resolvedIds[index] })
+      }
+      if (kind === Body) {
+        const element = node as ReactElement<FormBodyProps>
+        const injectedLabelledby = typeOf(items[index - 1]) === Header ? resolvedIds[index - 1] : undefined
+        const injectedDescribedby = typeOf(items[index + 1]) === Footer ? resolvedIds[index + 1] : undefined
+        const labelledby = mergeIdRefs(element.props["aria-labelledby"], injectedLabelledby)
+        const describedby = mergeIdRefs(element.props["aria-describedby"], injectedDescribedby)
+        const unchanged =
+          labelledby === element.props["aria-labelledby"] && describedby === element.props["aria-describedby"]
+        if (unchanged) return node
+        return cloneElement(element, {
+          "aria-labelledby": labelledby,
+          "aria-describedby": describedby,
+        })
+      }
+      return node
+    })
+
+    return (
+      // biome-ignore lint/a11y/useSemanticElements: SwiftUI Form is a settings-screen layout grouping, not an HTML submission form — rendering a native <form> would incorrectly imply submit semantics this component never provides (spec ## Accessibility). role="group" on a plain <div> is the correct WAI-ARIA primitive here.
+      <div ref={setRef} role="group" className={["lq-form", className].filter(Boolean).join(" ")}>
+        {wired}
+      </div>
+    )
   }
-
-  // Auto-associate composable Form.Header / Form.Footer with the Body they
-  // bracket (spec ## Accessibility): a Header immediately before a Body names
-  // it (aria-labelledby), a Footer immediately after describes it
-  // (aria-describedby). Ids are derived from a single stable useId() suffixed
-  // by child index, so they stay stable across renders — UNLESS the Header/
-  // Footer itself carries a caller-supplied `id`, which is preserved and used
-  // as the wiring target instead of a generated one (never clobbered, audit
-  // §7 A). A caller-supplied Body `aria-labelledby`/`aria-describedby` is
-  // preserved and MERGED with the injected id (caller's IDREFs first, the
-  // injected id space-appended and deduped) rather than overwritten. Non-
-  // Header/Footer/Body children pass through untouched.
-  const idFor = (node: ReactNode, index: number): string =>
-    typeOf(node) === Header ? `${baseId}-h${index}` : `${baseId}-f${index}`
-  const resolvedIds = items.map((node, index) => {
-    const kind = typeOf(node)
-    if (kind !== Header && kind !== Footer) return undefined
-    const callerId = (node as ReactElement<FormHeaderProps>).props.id
-    return callerId ?? idFor(node, index)
-  })
-  const wired = items.map((node, index) => {
-    const kind = typeOf(node)
-    if (kind === Header || kind === Footer) {
-      const element = node as ReactElement<FormHeaderProps>
-      return element.props.id ? node : cloneElement(element, { id: resolvedIds[index] })
-    }
-    if (kind === Body) {
-      const element = node as ReactElement<FormBodyProps>
-      const injectedLabelledby = typeOf(items[index - 1]) === Header ? resolvedIds[index - 1] : undefined
-      const injectedDescribedby = typeOf(items[index + 1]) === Footer ? resolvedIds[index + 1] : undefined
-      const labelledby = mergeIdRefs(element.props["aria-labelledby"], injectedLabelledby)
-      const describedby = mergeIdRefs(element.props["aria-describedby"], injectedDescribedby)
-      const unchanged =
-        labelledby === element.props["aria-labelledby"] && describedby === element.props["aria-describedby"]
-      if (unchanged) return node
-      return cloneElement(element, {
-        "aria-labelledby": labelledby,
-        "aria-describedby": describedby,
-      })
-    }
-    return node
-  })
-
-  return (
-    // biome-ignore lint/a11y/useSemanticElements: SwiftUI Form is a settings-screen layout grouping, not an HTML submission form — rendering a native <form> would incorrectly imply submit semantics this component never provides (spec ## Accessibility). role="group" on a plain <div> is the correct WAI-ARIA primitive here.
-    <div ref={setRef} role="group" className={["lq-form", className].filter(Boolean).join(" ")}>
-      {wired}
-    </div>
-  )
-}
-
-FormRoot.displayName = "Form"
+  FormRoot.displayName = "Form"
+  return FormRoot
+})()
 
 /**
  * Props for the {@link Form.Body} component.
@@ -448,39 +452,41 @@ export interface FormBodyProps extends ControlProps<HTMLDivElement> {
  *   paints a flat token-driven fill, exactly like {@link Section}'s card.
  * - No `tabIndex`: never part of the tab sequence.
  */
-const Body = ({
-  children,
-  className,
-  ref: forwardedRef,
-  "aria-labelledby": labelledBy,
-  "aria-describedby": describedBy,
-}: FormBodyProps): ReactElement => {
-  // Engine seam (D3 / glass_required): called every render, returned props
-  // never applied — the opaque fill is a flat token-driven CSS background, not
-  // a glass surface (mirrors Section).
-  useGlass({ material: "clear", perf: "low" })
+const Body = /* @__PURE__ */ (() => {
+  const Body = ({
+    children,
+    className,
+    ref: forwardedRef,
+    "aria-labelledby": labelledBy,
+    "aria-describedby": describedBy,
+  }: FormBodyProps): ReactElement => {
+    // Engine seam (D3 / glass_required): called every render, returned props
+    // never applied — the opaque fill is a flat token-driven CSS background, not
+    // a glass surface (mirrors Section).
+    useGlass({ material: "clear", perf: "low" })
 
-  // The opaque inset card + auto-inserted hairline row separators are the
-  // shared {@link Card} primitive; Form.Body is Card with no header/footer
-  // region and the `lq-form-body` scoping class (spec ## Anatomy).
-  return (
-    <Card
-      // Card's own ref prop is typed Ref<HTMLElement> (widened for every
-      // caller, see shared/card.tsx); Form.Body's public ref narrows to
-      // Ref<HTMLDivElement> (charter §4) and Card always renders a <div>, so
-      // the widen-back-out cast here is sound — the same posture Card takes
-      // internally for its own SolidPrimitive ref.
-      ref={forwardedRef as React.Ref<HTMLElement>}
-      className={["lq-form-body", className].filter(Boolean).join(" ")}
-      aria-labelledby={labelledBy}
-      aria-describedby={describedBy}
-    >
-      {children}
-    </Card>
-  )
-}
-
-Body.displayName = "Form.Body"
+    // The opaque inset card + auto-inserted hairline row separators are the
+    // shared {@link Card} primitive; Form.Body is Card with no header/footer
+    // region and the `lq-form-body` scoping class (spec ## Anatomy).
+    return (
+      <Card
+        // Card's own ref prop is typed Ref<HTMLElement> (widened for every
+        // caller, see shared/card.tsx); Form.Body's public ref narrows to
+        // Ref<HTMLDivElement> (charter §4) and Card always renders a <div>, so
+        // the widen-back-out cast here is sound — the same posture Card takes
+        // internally for its own SolidPrimitive ref.
+        ref={forwardedRef as React.Ref<HTMLElement>}
+        className={["lq-form-body", className].filter(Boolean).join(" ")}
+        aria-labelledby={labelledBy}
+        aria-describedby={describedBy}
+      >
+        {children}
+      </Card>
+    )
+  }
+  Body.displayName = "Form.Body"
+  return Body
+})()
 
 /**
  * Props for the {@link Form.Header} / {@link Form.Footer} components.
@@ -527,19 +533,21 @@ export interface FormHeaderProps extends ControlProps<HTMLDivElement> {
  *
  * @param props - See {@link FormHeaderProps}.
  */
-const Header = ({ children, labelProps, className, id, ref: forwardedRef }: FormHeaderProps): ReactElement => {
-  const [, setRef] = useForwardedRef<HTMLDivElement>(forwardedRef)
+const Header = /* @__PURE__ */ (() => {
+  const Header = ({ children, labelProps, className, id, ref: forwardedRef }: FormHeaderProps): ReactElement => {
+    const [, setRef] = useForwardedRef<HTMLDivElement>(forwardedRef)
 
-  return (
-    <div ref={setRef} id={id} className={["lq-form-header", className].filter(Boolean).join(" ")}>
-      <TextLabel variant="headline" color="secondary" {...labelProps}>
-        {children}
-      </TextLabel>
-    </div>
-  )
-}
-
-Header.displayName = "Form.Header"
+    return (
+      <div ref={setRef} id={id} className={["lq-form-header", className].filter(Boolean).join(" ")}>
+        <TextLabel variant="headline" color="secondary" {...labelProps}>
+          {children}
+        </TextLabel>
+      </div>
+    )
+  }
+  Header.displayName = "Form.Header"
+  return Header
+})()
 
 /**
  * Form.Footer — a standalone, composable section footer for a {@link Form}.
@@ -551,18 +559,20 @@ Header.displayName = "Form.Header"
  *
  * @param props - See {@link FormHeaderProps}.
  */
-const Footer = ({ children, labelProps, className, id, ref: forwardedRef }: FormHeaderProps): ReactElement => {
-  const [, setRef] = useForwardedRef<HTMLDivElement>(forwardedRef)
+const Footer = /* @__PURE__ */ (() => {
+  const Footer = ({ children, labelProps, className, id, ref: forwardedRef }: FormHeaderProps): ReactElement => {
+    const [, setRef] = useForwardedRef<HTMLDivElement>(forwardedRef)
 
-  return (
-    <div ref={setRef} id={id} className={["lq-form-footer", className].filter(Boolean).join(" ")}>
-      <TextLabel variant="caption" color="secondary" {...labelProps}>
-        {children}
-      </TextLabel>
-    </div>
-  )
-}
+    return (
+      <div ref={setRef} id={id} className={["lq-form-footer", className].filter(Boolean).join(" ")}>
+        <TextLabel variant="caption" color="secondary" {...labelProps}>
+          {children}
+        </TextLabel>
+      </div>
+    )
+  }
+  Footer.displayName = "Form.Footer"
+  return Footer
+})()
 
-Footer.displayName = "Form.Footer"
-
-export const Form = Object.assign(FormRoot, { Section, Body, Header, Footer })
+export const Form = /* @__PURE__ */ Object.assign(FormRoot, { Section, Body, Header, Footer })

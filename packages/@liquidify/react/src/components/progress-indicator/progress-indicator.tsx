@@ -57,10 +57,13 @@ export type { Size } from "../../sizing"
  * pronounced falloff in the iOS sim reference
  * refs/sim/progress-indicator/light/sizes-circular--small-regular-large.png).
  */
-const SPOKES: ReadonlyArray<{ readonly deg: number; readonly opacity: string }> = Array.from({ length: 12 }, (_, i) => {
-  const t = (i + 1) / 12
-  return { deg: i * 30, opacity: (t * t).toFixed(3) }
-})
+const SPOKES: ReadonlyArray<{ readonly deg: number; readonly opacity: string }> = /* @__PURE__ */ Array.from(
+  { length: 12 },
+  (_, i) => {
+    const t = (i + 1) / 12
+    return { deg: i * 30, opacity: (t * t).toFixed(3) }
+  },
+)
 
 /**
  * The size subset supported by the circular spinner (spec § Sizes).

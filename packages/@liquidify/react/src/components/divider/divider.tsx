@@ -94,28 +94,30 @@ export interface DividerProps extends ControlProps<HTMLDivElement> {
  * <Divider />
  * ```
  */
-export const Divider = ({ orientation = "horizontal", className, ref: forwardedRef }: DividerProps): ReactElement => {
-  // Engine seam (D3 / glass_required): Divider participates in the glass
-  // engine lifecycle but renders no surface of its own — identical posture
-  // to EmptyState/GroupBox. material "clear" / perf "low" keep the seam
-  // cheap and inert.
-  const { props: glassProps } = useGlass({ material: "clear", perf: "low" })
-  const contrastProps = { "data-glass-contrast": glassProps["data-glass-contrast"] }
+export const Divider = /* @__PURE__ */ (() => {
+  const Divider = ({ orientation = "horizontal", className, ref: forwardedRef }: DividerProps): ReactElement => {
+    // Engine seam (D3 / glass_required): Divider participates in the glass
+    // engine lifecycle but renders no surface of its own — identical posture
+    // to EmptyState/GroupBox. material "clear" / perf "low" keep the seam
+    // cheap and inert.
+    const { props: glassProps } = useGlass({ material: "clear", perf: "low" })
+    const contrastProps = { "data-glass-contrast": glassProps["data-glass-contrast"] }
 
-  const [, setRef] = useForwardedRef<HTMLDivElement>(forwardedRef)
+    const [, setRef] = useForwardedRef<HTMLDivElement>(forwardedRef)
 
-  return (
-    // biome-ignore lint/a11y/useFocusableInteractive: this is the static WAI-ARIA separator pattern (never focusable, no tabindex), not the focusable window-splitter variant — per spec ## Accessibility / ## Interaction, Divider is intentionally excluded from the tab order.
-    <div
-      ref={setRef}
-      // biome-ignore lint/a11y/useAriaPropsForRole: aria-valuenow/-min/-max are required only by the focusable "window-splitter" separator variant per WAI-ARIA APG — this static, non-focusable separator carries no value range to report (spec ## Accessibility).
-      role="separator"
-      aria-orientation={orientation}
-      data-orientation={orientation}
-      {...contrastProps}
-      className={["lq-divider", className].filter(Boolean).join(" ")}
-    />
-  )
-}
-
-Divider.displayName = "Divider"
+    return (
+      // biome-ignore lint/a11y/useFocusableInteractive: this is the static WAI-ARIA separator pattern (never focusable, no tabindex), not the focusable window-splitter variant — per spec ## Accessibility / ## Interaction, Divider is intentionally excluded from the tab order.
+      <div
+        ref={setRef}
+        // biome-ignore lint/a11y/useAriaPropsForRole: aria-valuenow/-min/-max are required only by the focusable "window-splitter" separator variant per WAI-ARIA APG — this static, non-focusable separator carries no value range to report (spec ## Accessibility).
+        role="separator"
+        aria-orientation={orientation}
+        data-orientation={orientation}
+        {...contrastProps}
+        className={["lq-divider", className].filter(Boolean).join(" ")}
+      />
+    )
+  }
+  Divider.displayName = "Divider"
+  return Divider
+})()
