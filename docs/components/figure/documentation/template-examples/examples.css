@@ -1,0 +1,7 @@
+.figure-example {
+  display: grid;
+  gap: var(--lq-space-16);
+  min-inline-size: 0;
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+}
+.figure-example p { margin: 0; }

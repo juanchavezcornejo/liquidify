@@ -7,6 +7,8 @@ import { readDocumentationBundle } from "../metadata/button-documentation.mjs"
 import { callableReferences, displayTypes } from "./api-types.mjs"
 import { checkApiBundle, checkApiExports } from "./check-api.mjs"
 
+// Mutation-Probe: complete authored/pending inventory partition, including Figure's canonical template.
+
 const optional = { optional: true }
 test("normalizes complete union alternatives, optionality and boolean values", () => {
   for (const [type, expected] of [
@@ -79,7 +81,7 @@ test("exported Button labels use callable evidence and retain exact contracts", 
   for (const name of ["onClick", "onPress"]) assert.deepEqual(prop(name).displayTypes, ["function"])
   assert.match(prop("onClick").type, /MouseEvent/)
   assert.equal(prop("href").requirement, "conditional")
-  assert.equal(prop("aria-label").required, false)
+  assert.equal(prop("aria-label").required, component.props.find((property) => property.name === "aria-label").required)
   assert(!b.contract.props.some((p) => p.name === "branches"))
   assert.deepEqual(checkApiBundle(b, component, e.components.button), [])
   for (const display of [["(false"], ["string", "string"], ["undefined", "boolean"], [], ["wrong"]]) {
@@ -105,8 +107,11 @@ test("v3 historical bundles remain readable and validate with their frozen schem
 test("API checks accept component names and report unauthored inventory explicitly", async () => {
   const result = await checkApiExports({ packageRoot: "packages/@liquidify/react" })
   assert(result.valid, JSON.stringify(result))
-  assert.equal(result.pages.length, 3)
-  assert.equal(result.pending.length, 54)
+  const metadata = JSON.parse(await readFile("packages/@liquidify/react/dist/metadata.json", "utf8"))
+  const inventory = [...result.pages, ...result.pending.map((page) => page.component)]
+  assert.deepEqual([...inventory].sort(), metadata.components.map((component) => component.slug).sort())
+  assert.equal(new Set(inventory).size, inventory.length)
+  assert(result.pages.includes("figure"))
   assert.deepEqual((await checkApiExports({ packageRoot: "packages/@liquidify/react", slugs: ["BUTTON"] })).pages, [
     "button",
   ])

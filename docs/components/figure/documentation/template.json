@@ -1,0 +1,308 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 3,
+  "slug": "figure",
+  "status": "draft",
+  "header": {
+    "description": "Keep self-contained media and its caption together.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "Use Figure for a diagram, photograph, or other self-contained content that benefits from a visible caption. It preserves native figure semantics while the surrounding page chooses the editorial width."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Supply media with its own meaningful alternative text or accessible name. Use the caption to add context that helps every reader, rather than repeating the media description word for word."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "basic"
+        }
+      ]
+    },
+    {
+      "id": "caption-content",
+      "title": "Plain and rich captions",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Plain strings and numbers use Text with primary footnote typography and wrapping for long unbroken content. Use captionProps to override supported typography choices. Explicit values take precedence over the defaults."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "typography"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "For links, emphasis, or custom typography, supply a rich caption. Figure keeps a native figcaption around that content without adding a Text wrapper. You own the typography, wrapping, contrast, and link names inside a rich caption; captionProps applies only to strings and numbers."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "rich-caption"
+        }
+      ]
+    },
+    {
+      "id": "naming",
+      "title": "Caption and accessible name",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "A supplied caption labels the figure through a generated association. An explicit aria-labelledby takes precedence; otherwise an explicit aria-label replaces the generated naming association. These choices do not remove the visible caption. Caption is optional: without it, Figure adds no caption element or generated label reference."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Keep the media alternative text separate from the figure name. A caption does not name buttons, links, or other controls supplied as children. Give each control its own accessible name."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "responsive-content",
+      "title": "Long content and direction",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Figure uses the available inline width and scales supplied images, video, SVG, and canvas without imposing a reading-column width. Default plain captions break long identifiers so they remain inside the figure as space narrows or text grows."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "long-rtl"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Forward dir and lang when the surrounding document does not already supply the right language and direction. Caller-supplied strings are rendered as provided; Figure does not translate or format values. An explicit captionProps wrap=\"nowrap\" opts out of wrapping, so the application must provide suitable space or intentional overflow handling. Rich captions need their own wrapping policy."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "list",
+          "items": [
+            [
+              {
+                "kind": "text",
+                "text": "Provide meaningful image alternatives, and explain complex diagrams in nearby text when a short name is insufficient."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Check actual foreground and background contrast in both themes. The default plain caption uses the primary text token. A caller-selected secondary color or tint still needs contextual testing."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Keep captions readable when text grows. Test long identifiers, translated content, and rich captions at narrow widths."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Figure adds no keyboard shortcuts or default tab stops. Native links and controls inside it keep their own keyboard behavior."
+              }
+            ]
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "An application may provide an increased-contrast presentation using its real theme and glass scope, or users may enable supported system preferences. Figure does not add a contrast switch. Verify that any alternate presentation is reachable and actually changes the rendered colors; default caption legibility does not require that alternate."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ]
+    },
+    {
+      "id": "customization-and-tokens",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use captionProps for the closed typography choices supported by Text, or className and a scoped token override for application presentation. captionProps does not replace figcaption, inject children, or forward a separate caption ref. Figure has no material or control-size prop."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "basic",
+      "title": "Media with a caption",
+      "description": "Associate a self-contained diagram with visible context.",
+      "source": "template-examples/basic.tsx"
+    },
+    {
+      "id": "rich-caption",
+      "title": "Rich caption and explicit name",
+      "description": "Keep emphasis and a native caption link while naming the figure explicitly.",
+      "source": "template-examples/rich-caption.tsx"
+    },
+    {
+      "id": "typography",
+      "title": "Caption typography",
+      "description": "Override the plain-caption type style without changing its semantic element.",
+      "source": "template-examples/typography.tsx"
+    },
+    {
+      "id": "long-rtl",
+      "title": "Long and mixed-direction content",
+      "description": "Keep a long unbroken caption contained and preserve caller-supplied Arabic direction.",
+      "source": "template-examples/long-rtl.tsx"
+    }
+  ],
+  "figures": [],
+  "props": [
+    {
+      "name": "children"
+    },
+    {
+      "name": "caption"
+    },
+    {
+      "name": "captionProps"
+    },
+    {
+      "name": "id"
+    },
+    {
+      "name": "aria-label"
+    },
+    {
+      "name": "aria-labelledby"
+    },
+    {
+      "name": "className"
+    },
+    {
+      "name": "ref"
+    }
+  ],
+  "tokens": [],
+  "related": [
+    {
+      "title": "Typography",
+      "href": "/docs/building-blocks/foundations/typography",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for choosing a readable text hierarchy"
+        }
+      ]
+    },
+    {
+      "sourceId": "figure-hig-layout",
+      "relationship": "related",
+      "rationale": "Adaptability covers changing available space, text length and direction.",
+      "adaptation": "Logical CSS sizing and native HTML direction adapt caller media/captions; Figure does not implement SwiftUI layout APIs or choose editorial width.",
+      "headings": [
+        "Adaptability"
+      ]
+    },
+    {
+      "sourceId": "figure-hig-typography",
+      "relationship": "related",
+      "rationale": "Ensuring legibility calls for readable text and contextual contrast testing.",
+      "adaptation": "Primary token-backed plain captions and browser enlargement implement the web presentation; native point values do not certify browser accessibility. Rich captions remain caller-owned.",
+      "headings": [
+        "Ensuring legibility"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ],
+  "figureBriefs": []
+}

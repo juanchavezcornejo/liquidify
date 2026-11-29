@@ -238,7 +238,7 @@
     "./documentation/divider.json": "./dist/documentation/divider.json",
     "./documentation/empty-state.json": "./dist/documentation/templates/empty-state.json",
     "./documentation/expandable-bar-region.json": "./dist/documentation/templates/expandable-bar-region.json",
-    "./documentation/figure.json": "./dist/documentation/figure.json",
+    "./documentation/figure.json": "./dist/documentation/templates/figure.json",
     "./documentation/form.json": "./dist/documentation/form.json",
     "./documentation/gauge.json": "./dist/documentation/gauge.json",
     "./documentation/group-box.json": "./dist/documentation/group-box.json",

@@ -144,6 +144,40 @@
       }
     },
     {
+      "id": "apple-hig-dark-mode",
+      "kind": "apple-hig",
+      "title": "Dark Mode",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/dark-mode",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/dark-mode.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-28T19:55:13.627Z",
+      "headings": [
+        "Dark Mode",
+        "Discussion",
+        "Best practices",
+        "Dark Mode colors",
+        "Icons and images",
+        "Text",
+        "Platform considerations",
+        "iOS, iPadOS",
+        "macOS",
+        "Resources",
+        "Related",
+        "Videos",
+        "Change log"
+      ],
+      "sha256": "8ea0eaf7931a210516f661797c5496e0cda9109c763f087ad82e44e257f60e72",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-28T19:56:14.354Z",
+        "sha256": "8ea0eaf7931a210516f661797c5496e0cda9109c763f087ad82e44e257f60e72",
+        "headings": [
+          "Best practices",
+          "Dark Mode colors"
+        ]
+      }
+    },
+    {
       "id": "apple-hig-disclosure-controls",
       "kind": "apple-hig",
       "title": "Disclosure controls",
@@ -172,6 +206,45 @@
         "headings": [
           "Best practices",
           "Disclosure buttons"
+        ]
+      }
+    },
+    {
+      "id": "apple-hig-lists-and-tables",
+      "kind": "apple-hig",
+      "title": "Lists and tables",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/lists-and-tables",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/lists-and-tables.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-28T16:19:34.002Z",
+      "headings": [
+        "Lists and tables",
+        "Discussion",
+        "Best practices",
+        "Content",
+        "Style",
+        "Platform considerations",
+        "iOS, iPadOS, visionOS",
+        "macOS",
+        "tvOS",
+        "watchOS",
+        "Resources",
+        "Related",
+        "Developer documentation",
+        "Videos",
+        "Change log"
+      ],
+      "sha256": "10b86160a2375526ffb255bbcbf54ec7fedcf080fecf82d4f333ed5a20b76f93",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-28T16:22:09.339Z",
+        "sha256": "10b86160a2375526ffb255bbcbf54ec7fedcf080fecf82d4f333ed5a20b76f93",
+        "headings": [
+          "Best practices",
+          "Content",
+          "Style",
+          "iOS, iPadOS, visionOS",
+          "macOS"
         ]
       }
     },
@@ -207,6 +280,45 @@
         "sha256": "9af86a1221fe73906516edfc28d51d7290b39c03bd9275b9acac4783c0c8eb55",
         "headings": [
           "Liquid Glass"
+        ]
+      }
+    },
+    {
+      "id": "apple-hig-menus",
+      "kind": "apple-hig",
+      "title": "Menus",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/menus",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/menus.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-28T04:07:17.403Z",
+      "headings": [
+        "Menus",
+        "Discussion",
+        "Labels",
+        "Icons",
+        "Organization",
+        "Submenus",
+        "Toggled items",
+        "In-game menus",
+        "Platform considerations",
+        "iOS, iPadOS",
+        "visionOS",
+        "Resources",
+        "Related",
+        "Developer documentation",
+        "Change log"
+      ],
+      "sha256": "9c73373b7ba9f7573911e0e7a3037f8c74cff20ad94f1e7f1f85410ac9f6299e",
+      "review": {
+        "reviewer": "Codex Apple source reviewer",
+        "reviewedAt": "2026-11-28T04:07:55.155Z",
+        "sha256": "9c73373b7ba9f7573911e0e7a3037f8c74cff20ad94f1e7f1f85410ac9f6299e",
+        "headings": [
+          "Discussion",
+          "Labels",
+          "Icons",
+          "Organization",
+          "Submenus"
         ]
       }
     },
@@ -275,6 +387,69 @@
       }
     },
     {
+      "id": "apple-hig-pull-down-buttons",
+      "kind": "apple-hig",
+      "title": "Pull-down buttons",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/pull-down-buttons",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/pull-down-buttons.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-28T04:07:26.147Z",
+      "headings": [
+        "Pull-down buttons",
+        "Discussion",
+        "Best practices",
+        "Platform considerations",
+        "iOS, iPadOS",
+        "Resources",
+        "Related",
+        "Developer documentation",
+        "Change log"
+      ],
+      "sha256": "93a74c79f9eb36c463d5c3bfd13ab961834fb112f0f4fd8eb875df348dfe6251",
+      "review": {
+        "reviewer": "Codex Apple source reviewer",
+        "reviewedAt": "2026-11-28T04:07:55.584Z",
+        "sha256": "93a74c79f9eb36c463d5c3bfd13ab961834fb112f0f4fd8eb875df348dfe6251",
+        "headings": [
+          "Discussion",
+          "Best practices"
+        ]
+      }
+    },
+    {
+      "id": "apple-hig-right-to-left",
+      "kind": "apple-hig",
+      "title": "Right to left",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/right-to-left",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/right-to-left.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-28T07:01:47.410Z",
+      "headings": [
+        "Right to left",
+        "Discussion",
+        "Text alignment",
+        "Numbers and characters",
+        "Controls",
+        "Images",
+        "Interface icons",
+        "Platform considerations",
+        "Resources",
+        "Related",
+        "Developer documentation",
+        "Videos"
+      ],
+      "sha256": "1856836029c70a19de55cf4f8c252949febfc3b67583754eed06a4d3af664f3d",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-28T07:02:09.798Z",
+        "sha256": "1856836029c70a19de55cf4f8c252949febfc3b67583754eed06a4d3af664f3d",
+        "headings": [
+          "Controls",
+          "Interface icons"
+        ]
+      }
+    },
+    {
       "id": "apple-hig-text-fields",
       "kind": "apple-hig",
       "title": "Text fields",
@@ -300,6 +475,74 @@
         "reviewer": "Codex",
         "reviewedAt": "2026-11-21T05:50:30.669046+00:00",
         "sha256": "5464e0857dbdf8f1eae9b1ada032eb4eb500023e5693e46243c262b83cf43677",
+        "headings": [
+          "Best practices"
+        ]
+      }
+    },
+    {
+      "id": "apple-hig-text-views",
+      "kind": "apple-hig",
+      "title": "Text views",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/text-views",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/text-views.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-28T19:32:18.441Z",
+      "headings": [
+        "Text views",
+        "Discussion",
+        "Best practices",
+        "Platform considerations",
+        "iOS, iPadOS",
+        "tvOS",
+        "Resources",
+        "Related",
+        "Developer documentation",
+        "Change log"
+      ],
+      "sha256": "d8de2d418267473e5ccc7ebe13875e2df6735ac134bf8528755674506e316e45",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-28T19:33:02.555Z",
+        "sha256": "d8de2d418267473e5ccc7ebe13875e2df6735ac134bf8528755674506e316e45",
+        "headings": [
+          "Best practices"
+        ]
+      }
+    },
+    {
+      "id": "apple-hig-toolbars",
+      "kind": "apple-hig",
+      "title": "Toolbars",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/toolbars",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/toolbars.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-28T06:24:49.621Z",
+      "headings": [
+        "Toolbars",
+        "Discussion",
+        "Best practices",
+        "Titles",
+        "Navigation",
+        "Actions",
+        "Item groupings",
+        "Platform considerations",
+        "iOS",
+        "iPadOS",
+        "macOS",
+        "visionOS",
+        "watchOS",
+        "Resources",
+        "Related",
+        "Developer documentation",
+        "Videos",
+        "Change log"
+      ],
+      "sha256": "d580816599cea411ccb2fa9b65723c5d9ae9ef2b020918216665b91c580bf937",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-28T06:25:25.487Z",
+        "sha256": "d580816599cea411ccb2fa9b65723c5d9ae9ef2b020918216665b91c580bf937",
         "headings": [
           "Best practices"
         ]
@@ -365,6 +608,28 @@
         "headings": [
           "Overview",
           "Assigning a role"
+        ]
+      }
+    },
+    {
+      "id": "apple-swiftui-color-scheme",
+      "kind": "apple-swiftui",
+      "title": "colorScheme",
+      "url": "https://developer.apple.com/documentation/swiftui/environmentvalues/colorscheme",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/environmentvalues/colorscheme.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-28T19:55:45.585Z",
+      "headings": [
+        "colorScheme",
+        "Discussion"
+      ],
+      "sha256": "4e48a5a13fedde2e1766cb9da46c8f68d3fd8c9167f16826d531e92897f79a2b",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-28T19:56:14.760Z",
+        "sha256": "4e48a5a13fedde2e1766cb9da46c8f68d3fd8c9167f16826d531e92897f79a2b",
+        "headings": [
+          "Discussion"
         ]
       }
     },
@@ -535,113 +800,28 @@
       }
     },
     {
-      "id": "apple-swiftui-modal-presentations",
+      "id": "apple-swiftui-inset-grouped-list-style",
       "kind": "apple-swiftui",
-      "title": "Modal presentations",
-      "url": "https://developer.apple.com/documentation/swiftui/modal-presentations",
-      "markdownUrl": "https://developer.apple.com/documentation/swiftui/modal-presentations.md",
+      "title": "InsetGroupedListStyle",
+      "url": "https://developer.apple.com/documentation/swiftui/insetgroupedliststyle",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/insetgroupedliststyle.md",
       "status": "retrieved",
-      "retrievedAt": "2026-11-21T05:48:18.123476+00:00",
-      "sha256": "37bb368a242455515a9012f66bde5f2e72426f28d00fe60ce595ce49a08afcdd",
+      "retrievedAt": "2026-11-28T00:44:38.111Z",
       "headings": [
-        "Modal presentations",
+        "InsetGroupedListStyle",
         "Overview",
         "Topics",
-        "Configuring a dialog",
-        "Showing a sheet, cover, or popover",
-        "Adapting a presentation size",
-        "Configuring a sheet\u2019s height and placement",
-        "Styling a sheet and its background",
-        "Presenting an alert",
-        "Getting confirmation for an action",
-        "Showing a confirmation dialog with a message",
-        "Exporting to file",
-        "Importing from file",
-        "Moving a file",
-        "Configuring a file dialog",
-        "Presenting an inspector",
-        "Dismissing a presentation",
-        "Deprecated"
-      ],
-      "review": {
-        "reviewer": "Codex",
-        "reviewedAt": "2026-11-21T05:50:30.669061+00:00",
-        "sha256": "37bb368a242455515a9012f66bde5f2e72426f28d00fe60ce595ce49a08afcdd",
-        "headings": [
-          "Overview"
-        ]
-      }
-    },
-    {
-      "id": "apple-swiftui-table",
-      "kind": "apple-swiftui",
-      "title": "Table",
-      "url": "https://developer.apple.com/documentation/swiftui/table",
-      "markdownUrl": "https://developer.apple.com/documentation/swiftui/table.md",
-      "status": "retrieved",
-      "retrievedAt": "2026-11-28T16:19:35.341Z",
-      "headings": [
-        "Table",
-        "Overview",
-        "Supporting selection in tables",
-        "Supporting sorting in tables",
-        "Building tables with static rows",
-        "Styling tables",
-        "Using tables on different platforms",
-        "Topics",
-        "Creating a table from columns",
-        "Creating a sortable table from columns",
-        "Creating a table from columns and rows",
-        "Creating a sortable table from columns and rows",
-        "Creating a table with customizable columns",
-        "Creating a table with dynamically customizable columns",
-        "Creating a hierarchical table",
+        "Creating the list style",
         "Relationships",
         "Conforms To"
       ],
-      "sha256": "558acebb7eb7c1b14cc1d31b25d23df143c8a41c52a8ec4c6dbeb6e362194649",
+      "sha256": "1d281f1e06dc3b3d4a756abbee74740e424a3ee805f217e30fb8da9d68183716",
       "review": {
         "reviewer": "Codex",
-        "reviewedAt": "2026-11-28T16:22:09.728Z",
-        "sha256": "558acebb7eb7c1b14cc1d31b25d23df143c8a41c52a8ec4c6dbeb6e362194649",
+        "reviewedAt": "2026-11-28T00:45:55.394Z",
+        "sha256": "1d281f1e06dc3b3d4a756abbee74740e424a3ee805f217e30fb8da9d68183716",
         "headings": [
-          "Overview",
-          "Supporting selection in tables",
-          "Supporting sorting in tables"
-        ]
-      }
-    },
-    {
-      "id": "apple-swiftui-textfield",
-      "kind": "apple-swiftui",
-      "title": "TextField",
-      "url": "https://developer.apple.com/documentation/swiftui/textfield",
-      "markdownUrl": "https://developer.apple.com/documentation/swiftui/textfield.md",
-      "status": "retrieved",
-      "retrievedAt": "2026-11-21T05:48:17.201272+00:00",
-      "sha256": "566472bb63a9ba1e31f9812e0ae26a4c809f3da70f918f55e7f6287e1f47c0d2",
-      "headings": [
-        "TextField",
-        "Overview",
-        "Text field prompts",
-        "Styling text fields",
-        "Topics",
-        "Creating a text field with a string",
-        "Creating a scrollable text field",
-        "Creating a text field with a value",
-        "Deprecated initializers",
-        "Initializers",
-        "Relationships",
-        "Conforms To"
-      ],
-      "review": {
-        "reviewer": "Codex",
-        "reviewedAt": "2026-11-21T05:50:30.669050+00:00",
-        "sha256": "566472bb63a9ba1e31f9812e0ae26a4c809f3da70f918f55e7f6287e1f47c0d2",
-        "headings": [
-          "Overview",
-          "Text field prompts",
-          "Styling text fields"
+          "InsetGroupedListStyle"
         ]
       }
     },
@@ -668,172 +848,6 @@
         "sha256": "314d7c81537a3615abb4c5dcdcec5d6b479aa0e4fb16cb2352cf6875d8a0cf61",
         "headings": [
           "Overview"
-        ]
-      }
-    },
-    {
-      "id": "apple-hig-menus",
-      "kind": "apple-hig",
-      "title": "Menus",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/menus",
-      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/menus.md",
-      "status": "retrieved",
-      "retrievedAt": "2026-11-28T04:07:17.403Z",
-      "headings": [
-        "Menus",
-        "Discussion",
-        "Labels",
-        "Icons",
-        "Organization",
-        "Submenus",
-        "Toggled items",
-        "In-game menus",
-        "Platform considerations",
-        "iOS, iPadOS",
-        "visionOS",
-        "Resources",
-        "Related",
-        "Developer documentation",
-        "Change log"
-      ],
-      "sha256": "9c73373b7ba9f7573911e0e7a3037f8c74cff20ad94f1e7f1f85410ac9f6299e",
-      "review": {
-        "reviewer": "Codex Apple source reviewer",
-        "reviewedAt": "2026-11-28T04:07:55.155Z",
-        "sha256": "9c73373b7ba9f7573911e0e7a3037f8c74cff20ad94f1e7f1f85410ac9f6299e",
-        "headings": [
-          "Discussion",
-          "Labels",
-          "Icons",
-          "Organization",
-          "Submenus"
-        ]
-      }
-    },
-    {
-      "id": "apple-hig-pull-down-buttons",
-      "kind": "apple-hig",
-      "title": "Pull-down buttons",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/pull-down-buttons",
-      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/pull-down-buttons.md",
-      "status": "retrieved",
-      "retrievedAt": "2026-11-28T04:07:26.147Z",
-      "headings": [
-        "Pull-down buttons",
-        "Discussion",
-        "Best practices",
-        "Platform considerations",
-        "iOS, iPadOS",
-        "Resources",
-        "Related",
-        "Developer documentation",
-        "Change log"
-      ],
-      "sha256": "93a74c79f9eb36c463d5c3bfd13ab961834fb112f0f4fd8eb875df348dfe6251",
-      "review": {
-        "reviewer": "Codex Apple source reviewer",
-        "reviewedAt": "2026-11-28T04:07:55.584Z",
-        "sha256": "93a74c79f9eb36c463d5c3bfd13ab961834fb112f0f4fd8eb875df348dfe6251",
-        "headings": [
-          "Discussion",
-          "Best practices"
-        ]
-      }
-    },
-    {
-      "id": "apple-swiftui-menu",
-      "kind": "apple-swiftui",
-      "title": "Menu",
-      "url": "https://developer.apple.com/documentation/swiftui/menu",
-      "markdownUrl": "https://developer.apple.com/documentation/swiftui/menu.md",
-      "status": "retrieved",
-      "retrievedAt": "2026-11-28T04:07:33.587Z",
-      "headings": [
-        "Menu",
-        "Overview",
-        "Primary action",
-        "Styling menus",
-        "Topics",
-        "Creating a menu from content",
-        "Creating a menu with a primary action",
-        "Creating a menu from a configuration",
-        "Relationships",
-        "Conforms To"
-      ],
-      "sha256": "99e6d9f18eeaef470b3baf6871111cfcf7da61373a1b2467608485669bc0a0aa",
-      "review": {
-        "reviewer": "Codex Apple source reviewer",
-        "reviewedAt": "2026-11-28T04:07:56.066Z",
-        "sha256": "99e6d9f18eeaef470b3baf6871111cfcf7da61373a1b2467608485669bc0a0aa",
-        "headings": [
-          "Overview",
-          "Primary action",
-          "Styling menus"
-        ]
-      }
-    },
-    {
-      "id": "apple-hig-lists-and-tables",
-      "kind": "apple-hig",
-      "title": "Lists and tables",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/lists-and-tables",
-      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/lists-and-tables.md",
-      "status": "retrieved",
-      "retrievedAt": "2026-11-28T16:19:34.002Z",
-      "headings": [
-        "Lists and tables",
-        "Discussion",
-        "Best practices",
-        "Content",
-        "Style",
-        "Platform considerations",
-        "iOS, iPadOS, visionOS",
-        "macOS",
-        "tvOS",
-        "watchOS",
-        "Resources",
-        "Related",
-        "Developer documentation",
-        "Videos",
-        "Change log"
-      ],
-      "sha256": "10b86160a2375526ffb255bbcbf54ec7fedcf080fecf82d4f333ed5a20b76f93",
-      "review": {
-        "reviewer": "Codex",
-        "reviewedAt": "2026-11-28T16:22:09.339Z",
-        "sha256": "10b86160a2375526ffb255bbcbf54ec7fedcf080fecf82d4f333ed5a20b76f93",
-        "headings": [
-          "Best practices",
-          "Content",
-          "Style",
-          "iOS, iPadOS, visionOS",
-          "macOS"
-        ]
-      }
-    },
-    {
-      "id": "apple-swiftui-inset-grouped-list-style",
-      "kind": "apple-swiftui",
-      "title": "InsetGroupedListStyle",
-      "url": "https://developer.apple.com/documentation/swiftui/insetgroupedliststyle",
-      "markdownUrl": "https://developer.apple.com/documentation/swiftui/insetgroupedliststyle.md",
-      "status": "retrieved",
-      "retrievedAt": "2026-11-28T00:44:38.111Z",
-      "headings": [
-        "InsetGroupedListStyle",
-        "Overview",
-        "Topics",
-        "Creating the list style",
-        "Relationships",
-        "Conforms To"
-      ],
-      "sha256": "1d281f1e06dc3b3d4a756abbee74740e424a3ee805f217e30fb8da9d68183716",
-      "review": {
-        "reviewer": "Codex",
-        "reviewedAt": "2026-11-28T00:45:55.394Z",
-        "sha256": "1d281f1e06dc3b3d4a756abbee74740e424a3ee805f217e30fb8da9d68183716",
-        "headings": [
-          "InsetGroupedListStyle"
         ]
       }
     },
@@ -875,73 +889,72 @@
       }
     },
     {
-      "id": "apple-hig-toolbars",
-      "kind": "apple-hig",
-      "title": "Toolbars",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/toolbars",
-      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/toolbars.md",
+      "id": "apple-swiftui-menu",
+      "kind": "apple-swiftui",
+      "title": "Menu",
+      "url": "https://developer.apple.com/documentation/swiftui/menu",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/menu.md",
       "status": "retrieved",
-      "retrievedAt": "2026-11-28T06:24:49.621Z",
+      "retrievedAt": "2026-11-28T04:07:33.587Z",
       "headings": [
-        "Toolbars",
-        "Discussion",
-        "Best practices",
-        "Titles",
-        "Navigation",
-        "Actions",
-        "Item groupings",
-        "Platform considerations",
-        "iOS",
-        "iPadOS",
-        "macOS",
-        "visionOS",
-        "watchOS",
-        "Resources",
-        "Related",
-        "Developer documentation",
-        "Videos",
-        "Change log"
+        "Menu",
+        "Overview",
+        "Primary action",
+        "Styling menus",
+        "Topics",
+        "Creating a menu from content",
+        "Creating a menu with a primary action",
+        "Creating a menu from a configuration",
+        "Relationships",
+        "Conforms To"
       ],
-      "sha256": "d580816599cea411ccb2fa9b65723c5d9ae9ef2b020918216665b91c580bf937",
+      "sha256": "99e6d9f18eeaef470b3baf6871111cfcf7da61373a1b2467608485669bc0a0aa",
       "review": {
-        "reviewer": "Codex",
-        "reviewedAt": "2026-11-28T06:25:25.487Z",
-        "sha256": "d580816599cea411ccb2fa9b65723c5d9ae9ef2b020918216665b91c580bf937",
+        "reviewer": "Codex Apple source reviewer",
+        "reviewedAt": "2026-11-28T04:07:56.066Z",
+        "sha256": "99e6d9f18eeaef470b3baf6871111cfcf7da61373a1b2467608485669bc0a0aa",
         "headings": [
-          "Best practices"
+          "Overview",
+          "Primary action",
+          "Styling menus"
         ]
       }
     },
     {
-      "id": "apple-hig-right-to-left",
-      "kind": "apple-hig",
-      "title": "Right to left",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/right-to-left",
-      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/right-to-left.md",
+      "id": "apple-swiftui-modal-presentations",
+      "kind": "apple-swiftui",
+      "title": "Modal presentations",
+      "url": "https://developer.apple.com/documentation/swiftui/modal-presentations",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/modal-presentations.md",
       "status": "retrieved",
-      "retrievedAt": "2026-11-28T07:01:47.410Z",
+      "retrievedAt": "2026-11-21T05:48:18.123476+00:00",
+      "sha256": "37bb368a242455515a9012f66bde5f2e72426f28d00fe60ce595ce49a08afcdd",
       "headings": [
-        "Right to left",
-        "Discussion",
-        "Text alignment",
-        "Numbers and characters",
-        "Controls",
-        "Images",
-        "Interface icons",
-        "Platform considerations",
-        "Resources",
-        "Related",
-        "Developer documentation",
-        "Videos"
+        "Modal presentations",
+        "Overview",
+        "Topics",
+        "Configuring a dialog",
+        "Showing a sheet, cover, or popover",
+        "Adapting a presentation size",
+        "Configuring a sheet\u2019s height and placement",
+        "Styling a sheet and its background",
+        "Presenting an alert",
+        "Getting confirmation for an action",
+        "Showing a confirmation dialog with a message",
+        "Exporting to file",
+        "Importing from file",
+        "Moving a file",
+        "Configuring a file dialog",
+        "Presenting an inspector",
+        "Dismissing a presentation",
+        "Deprecated"
       ],
-      "sha256": "1856836029c70a19de55cf4f8c252949febfc3b67583754eed06a4d3af664f3d",
       "review": {
         "reviewer": "Codex",
-        "reviewedAt": "2026-11-28T07:02:09.798Z",
-        "sha256": "1856836029c70a19de55cf4f8c252949febfc3b67583754eed06a4d3af664f3d",
+        "reviewedAt": "2026-11-21T05:50:30.669061+00:00",
+        "sha256": "37bb368a242455515a9012f66bde5f2e72426f28d00fe60ce595ce49a08afcdd",
         "headings": [
-          "Controls",
-          "Interface icons"
+          "Overview"
         ]
       }
     },
@@ -1007,6 +1020,222 @@
       }
     },
     {
+      "id": "apple-swiftui-table",
+      "kind": "apple-swiftui",
+      "title": "Table",
+      "url": "https://developer.apple.com/documentation/swiftui/table",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/table.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-28T16:19:35.341Z",
+      "headings": [
+        "Table",
+        "Overview",
+        "Supporting selection in tables",
+        "Supporting sorting in tables",
+        "Building tables with static rows",
+        "Styling tables",
+        "Using tables on different platforms",
+        "Topics",
+        "Creating a table from columns",
+        "Creating a sortable table from columns",
+        "Creating a table from columns and rows",
+        "Creating a sortable table from columns and rows",
+        "Creating a table with customizable columns",
+        "Creating a table with dynamically customizable columns",
+        "Creating a hierarchical table",
+        "Relationships",
+        "Conforms To"
+      ],
+      "sha256": "558acebb7eb7c1b14cc1d31b25d23df143c8a41c52a8ec4c6dbeb6e362194649",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-28T16:22:09.728Z",
+        "sha256": "558acebb7eb7c1b14cc1d31b25d23df143c8a41c52a8ec4c6dbeb6e362194649",
+        "headings": [
+          "Overview",
+          "Supporting selection in tables",
+          "Supporting sorting in tables"
+        ]
+      }
+    },
+    {
+      "id": "apple-swiftui-texteditor",
+      "kind": "apple-swiftui",
+      "title": "TextEditor",
+      "url": "https://developer.apple.com/documentation/swiftui/texteditor",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/texteditor.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-28T19:32:19.550Z",
+      "headings": [
+        "TextEditor",
+        "Overview",
+        "Text formatting",
+        "Topics",
+        "Creating a text editor",
+        "Initializers",
+        "Relationships",
+        "Conforms To"
+      ],
+      "sha256": "418eebfea08b2b814bed963e774da258a04d424ea89518a765a742b6b30de52b",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-28T19:33:02.702Z",
+        "sha256": "418eebfea08b2b814bed963e774da258a04d424ea89518a765a742b6b30de52b",
+        "headings": [
+          "Overview"
+        ]
+      }
+    },
+    {
+      "id": "apple-swiftui-textfield",
+      "kind": "apple-swiftui",
+      "title": "TextField",
+      "url": "https://developer.apple.com/documentation/swiftui/textfield",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/textfield.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-21T05:48:17.201272+00:00",
+      "sha256": "566472bb63a9ba1e31f9812e0ae26a4c809f3da70f918f55e7f6287e1f47c0d2",
+      "headings": [
+        "TextField",
+        "Overview",
+        "Text field prompts",
+        "Styling text fields",
+        "Topics",
+        "Creating a text field with a string",
+        "Creating a scrollable text field",
+        "Creating a text field with a value",
+        "Deprecated initializers",
+        "Initializers",
+        "Relationships",
+        "Conforms To"
+      ],
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-21T05:50:30.669050+00:00",
+        "sha256": "566472bb63a9ba1e31f9812e0ae26a4c809f3da70f918f55e7f6287e1f47c0d2",
+        "headings": [
+          "Overview",
+          "Text field prompts",
+          "Styling text fields"
+        ]
+      }
+    },
+    {
+      "id": "figure-hig-layout",
+      "kind": "apple-hig",
+      "title": "Layout",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/layout",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/layout.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-28T04:22:24.433Z",
+      "headings": [
+        "Layout",
+        "Discussion",
+        "Visual hierarchy",
+        "Adaptability",
+        "Size classes",
+        "Guides and safe areas",
+        "Platform considerations",
+        "macOS",
+        "tvOS",
+        "Grids",
+        "Two-column grid",
+        "Three-column grid",
+        "Four-column grid",
+        "Five-column grid",
+        "Six-column grid",
+        "Seven-column grid",
+        "Eight-column grid",
+        "Nine-column grid",
+        "visionOS",
+        "watchOS",
+        "Resources",
+        "Related",
+        "Developer documentation",
+        "Videos",
+        "Change log"
+      ],
+      "sha256": "f879503cad6dfcf3890182b16f4528ad11789174ae6d2cf8f71b74daf7f3a67f",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-28T04:23:19.932Z",
+        "sha256": "f879503cad6dfcf3890182b16f4528ad11789174ae6d2cf8f71b74daf7f3a67f",
+        "headings": [
+          "Adaptability"
+        ]
+      }
+    },
+    {
+      "id": "figure-hig-typography",
+      "kind": "apple-hig",
+      "title": "Typography",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/typography",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/typography.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-28T04:23:20.320Z",
+      "headings": [
+        "Typography",
+        "Discussion",
+        "Ensuring legibility",
+        "Conveying hierarchy",
+        "Using system fonts",
+        "Using custom fonts",
+        "Supporting Dynamic Type",
+        "Platform considerations",
+        "iOS, iPadOS",
+        "macOS",
+        "tvOS",
+        "visionOS",
+        "watchOS",
+        "Specifications",
+        "iOS, iPadOS Dynamic Type sizes",
+        "xSmall",
+        "Small",
+        "Medium",
+        "Large (default)",
+        "xLarge",
+        "xxLarge",
+        "xxxLarge",
+        "iOS, iPadOS larger accessibility type sizes",
+        "AX1",
+        "AX2",
+        "AX3",
+        "AX4",
+        "AX5",
+        "macOS built-in text styles",
+        "tvOS built-in text styles",
+        "watchOS Dynamic Type sizes",
+        "Small (default 38mm)",
+        "Large (default 40mm/41mm/42mm)",
+        "xLarge (default 44mm/45mm/49mm)",
+        "watchOS larger accessibility type sizes",
+        "Tracking values",
+        "iOS, iPadOS, visionOS tracking values",
+        "SF Pro",
+        "SF Pro Rounded",
+        "New York",
+        "macOS tracking values",
+        "tvOS tracking values",
+        "watchOS tracking values",
+        "SF Compact",
+        "SF Compact Rounded",
+        "Resources",
+        "Related",
+        "Developer documentation",
+        "Videos",
+        "Change log"
+      ],
+      "sha256": "53e5383e159a513660aaee4ff9bd79a8da502f8ba50bb4f5d9c190e5d0a66a43",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-28T04:23:57.996Z",
+        "sha256": "53e5383e159a513660aaee4ff9bd79a8da502f8ba50bb4f5d9c190e5d0a66a43",
+        "headings": [
+          "Ensuring legibility"
+        ]
+      }
+    },
+    {
       "id": "picker-hig-segmented",
       "kind": "apple-hig",
       "title": "Segmented controls",
@@ -1068,165 +1297,6 @@
         "sha256": "84dabe36ebabcc8523387c6c3f886219cebb5098eaeac1d72da3b1c25647b365",
         "headings": [
           "Overview"
-        ]
-      }
-    },
-    {
-      "id": "apple-hig-text-views",
-      "kind": "apple-hig",
-      "title": "Text views",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/text-views",
-      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/text-views.md",
-      "status": "retrieved",
-      "retrievedAt": "2026-11-28T19:32:18.441Z",
-      "headings": [
-        "Text views",
-        "Discussion",
-        "Best practices",
-        "Platform considerations",
-        "iOS, iPadOS",
-        "tvOS",
-        "Resources",
-        "Related",
-        "Developer documentation",
-        "Change log"
-      ],
-      "sha256": "d8de2d418267473e5ccc7ebe13875e2df6735ac134bf8528755674506e316e45",
-      "review": {
-        "reviewer": "Codex",
-        "reviewedAt": "2026-11-28T19:33:02.555Z",
-        "sha256": "d8de2d418267473e5ccc7ebe13875e2df6735ac134bf8528755674506e316e45",
-        "headings": [
-          "Best practices"
-        ]
-      }
-    },
-    {
-      "id": "apple-swiftui-texteditor",
-      "kind": "apple-swiftui",
-      "title": "TextEditor",
-      "url": "https://developer.apple.com/documentation/swiftui/texteditor",
-      "markdownUrl": "https://developer.apple.com/documentation/swiftui/texteditor.md",
-      "status": "retrieved",
-      "retrievedAt": "2026-11-28T19:32:19.550Z",
-      "headings": [
-        "TextEditor",
-        "Overview",
-        "Text formatting",
-        "Topics",
-        "Creating a text editor",
-        "Initializers",
-        "Relationships",
-        "Conforms To"
-      ],
-      "sha256": "418eebfea08b2b814bed963e774da258a04d424ea89518a765a742b6b30de52b",
-      "review": {
-        "reviewer": "Codex",
-        "reviewedAt": "2026-11-28T19:33:02.702Z",
-        "sha256": "418eebfea08b2b814bed963e774da258a04d424ea89518a765a742b6b30de52b",
-        "headings": [
-          "Overview"
-        ]
-      }
-    },
-    {
-      "id": "apple-hig-dark-mode",
-      "kind": "apple-hig",
-      "title": "Dark Mode",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/dark-mode",
-      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/dark-mode.md",
-      "status": "retrieved",
-      "retrievedAt": "2026-11-28T19:55:13.627Z",
-      "headings": [
-        "Dark Mode",
-        "Discussion",
-        "Best practices",
-        "Dark Mode colors",
-        "Icons and images",
-        "Text",
-        "Platform considerations",
-        "iOS, iPadOS",
-        "macOS",
-        "Resources",
-        "Related",
-        "Videos",
-        "Change log"
-      ],
-      "sha256": "8ea0eaf7931a210516f661797c5496e0cda9109c763f087ad82e44e257f60e72",
-      "review": {
-        "reviewer": "Codex",
-        "reviewedAt": "2026-11-28T19:56:14.354Z",
-        "sha256": "8ea0eaf7931a210516f661797c5496e0cda9109c763f087ad82e44e257f60e72",
-        "headings": [
-          "Best practices",
-          "Dark Mode colors"
-        ]
-      }
-    },
-    {
-      "id": "apple-swiftui-color-scheme",
-      "kind": "apple-swiftui",
-      "title": "colorScheme",
-      "url": "https://developer.apple.com/documentation/swiftui/environmentvalues/colorscheme",
-      "markdownUrl": "https://developer.apple.com/documentation/swiftui/environmentvalues/colorscheme.md",
-      "status": "retrieved",
-      "retrievedAt": "2026-11-28T19:55:45.585Z",
-      "headings": [
-        "colorScheme",
-        "Discussion"
-      ],
-      "sha256": "4e48a5a13fedde2e1766cb9da46c8f68d3fd8c9167f16826d531e92897f79a2b",
-      "review": {
-        "reviewer": "Codex",
-        "reviewedAt": "2026-11-28T19:56:14.760Z",
-        "sha256": "4e48a5a13fedde2e1766cb9da46c8f68d3fd8c9167f16826d531e92897f79a2b",
-        "headings": [
-          "Discussion"
-        ]
-      }
-    },
-    {
-      "id": "figure-hig-layout",
-      "kind": "apple-hig",
-      "title": "Layout",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/layout",
-      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/layout.md",
-      "status": "retrieved",
-      "retrievedAt": "2026-11-28T04:22:24.433Z",
-      "headings": [
-        "Layout",
-        "Discussion",
-        "Visual hierarchy",
-        "Adaptability",
-        "Size classes",
-        "Guides and safe areas",
-        "Platform considerations",
-        "macOS",
-        "tvOS",
-        "Grids",
-        "Two-column grid",
-        "Three-column grid",
-        "Four-column grid",
-        "Five-column grid",
-        "Six-column grid",
-        "Seven-column grid",
-        "Eight-column grid",
-        "Nine-column grid",
-        "visionOS",
-        "watchOS",
-        "Resources",
-        "Related",
-        "Developer documentation",
-        "Videos",
-        "Change log"
-      ],
-      "sha256": "f879503cad6dfcf3890182b16f4528ad11789174ae6d2cf8f71b74daf7f3a67f",
-      "review": {
-        "reviewer": "Codex",
-        "reviewedAt": "2026-11-28T04:23:19.932Z",
-        "sha256": "f879503cad6dfcf3890182b16f4528ad11789174ae6d2cf8f71b74daf7f3a67f",
-        "headings": [
-          "Adaptability"
         ]
       }
     }
