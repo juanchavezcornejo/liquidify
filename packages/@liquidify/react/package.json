@@ -271,7 +271,7 @@
     "./documentation/table.json": "./dist/documentation/templates/table.json",
     "./documentation/tabs.json": "./dist/documentation/tabs.json",
     "./documentation/text.json": "./dist/documentation/text.json",
-    "./documentation/text-editor.json": "./dist/documentation/text-editor.json",
+    "./documentation/text-editor.json": "./dist/documentation/templates/text-editor.json",
     "./documentation/text-field.json": "./dist/documentation/templates/text-field.json",
     "./documentation/theme.json": "./dist/documentation/theme.json",
     "./documentation/toggle.json": "./dist/documentation/toggle.json",

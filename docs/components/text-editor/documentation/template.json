@@ -1,0 +1,577 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 3,
+  "slug": "text-editor",
+  "status": "draft",
+  "header": {
+    "description": "Give people room to write and revise longer plain text.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "Use TextEditor for notes, messages, and other writing that spans several paragraphs. It renders a native textarea inside a glass surface. For a name, search, or short description, use TextField."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Keep a visible label above the editor and connect it with "
+            },
+            {
+              "kind": "code",
+              "text": "htmlFor"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "id"
+            },
+            {
+              "kind": "text",
+              "text": ". Supply "
+            },
+            {
+              "kind": "code",
+              "text": "name"
+            },
+            {
+              "kind": "text",
+              "text": " when the text belongs in native form data."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "native-form"
+        }
+      ]
+    },
+    {
+      "id": "value-and-forms",
+      "title": "Own the draft and reset",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "defaultValue"
+            },
+            {
+              "kind": "text",
+              "text": " to seed an uncontrolled editor. Native form reset restores the original mount-time seed, even if the defaultValue prop later changes. Reset does not call "
+            },
+            {
+              "kind": "code",
+              "text": "onChange"
+            },
+            {
+              "kind": "text",
+              "text": ". Canceling the reset event leaves the current draft intact."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "value"
+            },
+            {
+              "kind": "text",
+              "text": " with "
+            },
+            {
+              "kind": "code",
+              "text": "onChange"
+            },
+            {
+              "kind": "text",
+              "text": " when the draft drives another part of the interface. The callback receives the next string. A controlled editor stays with its parent value during reset; update that value from the form’s "
+            },
+            {
+              "kind": "code",
+              "text": "onReset"
+            },
+            {
+              "kind": "text",
+              "text": " handler when reset should restore an earlier draft."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "controlled-reset"
+        },
+        {
+          "kind": "note",
+          "title": "Saving belongs to the application",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Reading FormData does not save a draft. Your application owns persistence, validation feedback, cancellation, and recovery from a failed save. A reset discards current edits only when the user or application explicitly requests it."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "height-and-resize",
+      "title": "Choose how the editor grows",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Choose "
+            },
+            {
+              "kind": "code",
+              "text": "fixed"
+            },
+            {
+              "kind": "text",
+              "text": " when the surrounding layout reserves a stable editing region, "
+            },
+            {
+              "kind": "code",
+              "text": "relative"
+            },
+            {
+              "kind": "text",
+              "text": " when the region may grow to a cap, and "
+            },
+            {
+              "kind": "code",
+              "text": "content"
+            },
+            {
+              "kind": "text",
+              "text": " when the full text should remain visible."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "sizing"
+        },
+        {
+          "kind": "figure",
+          "id": "sizing-comparison"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Set "
+            },
+            {
+              "kind": "code",
+              "text": "minLines"
+            },
+            {
+              "kind": "text",
+              "text": " for the initial row bound. Under relative sizing, "
+            },
+            {
+              "kind": "code",
+              "text": "maxLines"
+            },
+            {
+              "kind": "text",
+              "text": " caps growth and the remaining text scrolls. Content sizing stays uncapped. The default sizing is "
+            },
+            {
+              "kind": "fact",
+              "reference": {
+                "kind": "prop",
+                "name": "sizing",
+                "field": "default"
+              }
+            },
+            {
+              "kind": "text",
+              "text": ". Without explicit bounds, no maximum row limit is added."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Content growth uses the browser’s "
+            },
+            {
+              "kind": "code",
+              "text": "field-sizing: content"
+            },
+            {
+              "kind": "text",
+              "text": " support. Without it, the editor retains native height and scrolling. Opt into "
+            },
+            {
+              "kind": "code",
+              "text": "resizable=\"vertical\""
+            },
+            {
+              "kind": "text",
+              "text": " when people should drag the editor taller. The handle is most useful with fixed sizing; browser auto-sizing and a user-supplied height can compete with row caps."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "list",
+          "items": [
+            [
+              {
+                "kind": "text",
+                "text": "Keep a visible label; a placeholder disappears as soon as the user enters text. Use aria-describedby for persistent instructions or validation messages."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Enter inserts a newline. Tab moves to the next control. Preserve native selection, scrolling, copy and paste rather than adding editor-wide keyboard shortcuts."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Use readOnly when text should remain focusable, selectable and included in form data. Use disabled when editing and focus must be unavailable; disabled controls are omitted from form data."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Use required, minLength and maxLength for native constraints where appropriate. Connect explanatory error text using aria-describedby or aria-errormessage and set invalid or aria-invalid when the application determines that the value is invalid."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Test your actual background, text enlargement, contrast preferences and assistive-technology flow. Native textarea semantics do not establish accessibility compliance for the whole form."
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ]
+    },
+    {
+      "id": "customization-and-tokens",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The native textarea uses the body typography tokens. Scope "
+            },
+            {
+              "kind": "code",
+              "text": "LiquidTokenProvider"
+            },
+            {
+              "kind": "text",
+              "text": " overrides when the surrounding design needs different body text metrics. The "
+            },
+            {
+              "kind": "code",
+              "text": "tint"
+            },
+            {
+              "kind": "text",
+              "text": " prop affects caret, selection and focus accents; it does not recolor the editor text or shell. Keep the text and its background legible in both themes."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "disclosure",
+          "title": "Coming from SwiftUI",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "SwiftUI TextEditor’s plain String binding maps conceptually to "
+                },
+                {
+                  "kind": "code",
+                  "text": "value"
+                },
+                {
+                  "kind": "text",
+                  "text": " and "
+                },
+                {
+                  "kind": "code",
+                  "text": "onChange"
+                },
+                {
+                  "kind": "text",
+                  "text": ". Liquidify uses a browser textarea. Native attributed-text formatting, selection bindings and platform keyboard toolbars are not part of this plain-text API."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "native-form",
+      "title": "Read and reset meeting notes",
+      "description": "Read the current textarea value through FormData and restore its initial notes with a native reset button.",
+      "source": "template-examples/native-form.tsx"
+    },
+    {
+      "id": "controlled-reset",
+      "title": "Keep a draft preview in sync",
+      "description": "A parent owns the draft and explicitly restores its value when the form resets.",
+      "source": "template-examples/controlled-reset.tsx"
+    },
+    {
+      "id": "sizing",
+      "title": "Compare the same text at three heights",
+      "description": "Fixed, relative and content sizing show the same eight-line draft; fixed sizing also exposes the vertical resize handle.",
+      "source": "template-examples/sizing.tsx"
+    }
+  ],
+  "figures": [
+    {
+      "id": "sizing-comparison",
+      "title": "Reserve space or let the draft grow",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The fixed editor reserves three rows, the relative editor grows to five rows before scrolling, and the content editor shows all eight lines. The fixed editor also offers an optional vertical resize handle."
+        }
+      ],
+      "alt": "Three labeled editors show the same eight-line notes: fixed with a three-row viewport and resize handle, relative with a five-row viewport, and content with the full draft visible.",
+      "kind": "capture",
+      "example": "sizing",
+      "required": true,
+      "assets": {
+        "light": {
+          "source": "template-assets/sizing-comparison-light.png",
+          "width": 960,
+          "height": 320
+        },
+        "dark": {
+          "source": "template-assets/sizing-comparison-dark.png",
+          "width": 960,
+          "height": 320
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/sizing-comparison-mobile-light.png",
+          "width": 320,
+          "height": 740
+        },
+        "dark": {
+          "source": "template-assets/sizing-comparison-mobile-dark.png",
+          "width": 320,
+          "height": 740
+        }
+      },
+      "provenance": "template-assets/sizing-comparison.receipt.json"
+    }
+  ],
+  "props": [
+    {
+      "name": "value"
+    },
+    {
+      "name": "defaultValue"
+    },
+    {
+      "name": "onChange"
+    },
+    {
+      "name": "sizing"
+    },
+    {
+      "name": "minLines"
+    },
+    {
+      "name": "maxLines"
+    },
+    {
+      "name": "resizable"
+    },
+    {
+      "name": "name"
+    },
+    {
+      "name": "id"
+    },
+    {
+      "name": "placeholder"
+    },
+    {
+      "name": "required"
+    },
+    {
+      "name": "readOnly"
+    },
+    {
+      "name": "disabled"
+    },
+    {
+      "name": "invalid"
+    },
+    {
+      "name": "aria-invalid"
+    },
+    {
+      "name": "aria-describedby"
+    },
+    {
+      "name": "aria-errormessage"
+    },
+    {
+      "name": "minLength"
+    },
+    {
+      "name": "maxLength"
+    },
+    {
+      "name": "autoComplete"
+    },
+    {
+      "name": "inputMode"
+    },
+    {
+      "name": "tint"
+    },
+    {
+      "name": "ref"
+    },
+    {
+      "name": "onFocus"
+    },
+    {
+      "name": "onBlur"
+    }
+  ],
+  "tokens": [],
+  "related": [
+    {
+      "title": "Text input",
+      "href": "/docs/building-blocks/components/text-input",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for choosing between short fields and longer writing."
+        }
+      ]
+    },
+    {
+      "title": "Forms",
+      "href": "/docs/building-blocks/patterns/forms",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for labels, validation and application-owned submission."
+        }
+      ]
+    },
+    {
+      "sourceId": "apple-hig-text-views",
+      "relationship": "direct",
+      "rationale": "Explains when multiline editable text is appropriate and why text must remain legible and useful text selectable.",
+      "adaptation": "Use native HTML textarea naming, selection, scrolling and browser text enlargement. UIKit keyboard behavior and Dynamic Type are not implied web APIs.",
+      "headings": [
+        "Best practices"
+      ]
+    },
+    {
+      "sourceId": "apple-swiftui-texteditor",
+      "relationship": "direct",
+      "rationale": "Supplies the long-form plain String binding concept.",
+      "adaptation": "Map to React value/onChange and a native textarea. Attributed-text formatting and native selection bindings are outside this public contract.",
+      "headings": [
+        "Overview"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ]
+}

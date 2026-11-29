@@ -88,10 +88,9 @@ export interface TextEditorProps
     Omit<TintableControlProps, "ref">,
     Pick<AriaAttributes, "aria-label" | "aria-labelledby" | "aria-describedby" | "aria-invalid" | "aria-errormessage"> {
   /**
-   * Height behaviour of the region (**Q2 SUPERSEDED** — the editor adopts
-   * TextField's multiline height vocabulary rather than a bare `rows` count,
-   * so the two surfaces cannot disagree on what a row range means). Resolved
-   * via `data-sizing` in CSS.
+   * Height behavior: fixed retains the initial height, relative grows to the
+   * optional maxLines cap, and content grows without a cap. Overflow scrolls
+   * when growth is limited or the browser does not support content sizing.
    *
    * @defaultValue `"relative"`
    */
@@ -102,22 +101,13 @@ export interface TextEditorProps
    */
   readonly minLines?: number
 
-  /** Maximum row count under `sizing="relative"`. Omit for uncapped growth. */
+  /** Maximum row count with relative sizing. Omit for uncapped growth. */
   readonly maxLines?: number
 
   /**
-   * Whether the reader may drag the region taller. `"vertical"` exposes the
-   * native resize handle; the inline axis is never resizable, so the region can
-   * never break the enclosing layout's width.
-   *
-   * Precedence, deliberately documented rather than silently enforced: where
-   * the browser supports `field-sizing: content` the UA's auto-sizing wins
-   * under `sizing="relative"` / `"content"`, which makes the handle inert or
-   * puts it in tension with the `maxLines` cap; and a reader's drag writes
-   * an inline height that may exceed that cap. The handle is therefore most
-   * meaningful with `sizing="fixed"`. It is not gated on the sizing mode — a
-   * prop that silently no-ops under three of four values is worse than a
-   * documented precedence rule.
+   * Allow people to drag the editor taller using the native vertical resize
+   * handle. Most useful with fixed sizing. Browser content sizing can override
+   * the drag, and a manually chosen height may exceed the relative row cap.
    *
    * @defaultValue `"none"`
    */

@@ -39,6 +39,9 @@ test.describe("TextEditor", () => {
     await page.goto(STORY)
     const editor = page.getByRole("textbox", { name: "Editable", exact: true })
     await editor.click()
+    await editor.evaluate((element: HTMLTextAreaElement) =>
+      element.setSelectionRange(element.value.length, element.value.length),
+    )
     await editor.type(" More.")
     await expect(editor).toHaveValue(/More\.$/)
   })
@@ -59,7 +62,9 @@ test.describe("TextEditor", () => {
     await page.goto(STORY)
     const editor = page.getByRole("textbox", { name: "Editable", exact: true })
     await editor.click()
-    await editor.press("End")
+    await editor.evaluate((element: HTMLTextAreaElement) =>
+      element.setSelectionRange(element.value.length, element.value.length),
+    )
     await editor.press("Enter")
     await editor.type("next line")
     await expect(editor).toHaveValue(/next line$/)
@@ -81,7 +86,9 @@ test.describe("TextEditor", () => {
     const editor = page.getByRole("textbox", { name: "Content", exact: true })
     const before = await editor.evaluate((el) => el.getBoundingClientRect().height)
     await editor.click()
-    await editor.press("End")
+    await editor.evaluate((element: HTMLTextAreaElement) =>
+      element.setSelectionRange(element.value.length, element.value.length),
+    )
     for (let i = 0; i < 4; i += 1) {
       await editor.press("Enter")
       await editor.type(`grown line ${i}`)
@@ -109,7 +116,9 @@ test.describe("TextEditor", () => {
     const editor = page.getByRole("textbox", { name: "Fixed", exact: true })
     const before = await editor.evaluate((el) => el.getBoundingClientRect().height)
     await editor.click()
-    await editor.press("End")
+    await editor.evaluate((element: HTMLTextAreaElement) =>
+      element.setSelectionRange(element.value.length, element.value.length),
+    )
     for (let i = 0; i < 4; i += 1) {
       await editor.press("Enter")
       await editor.type(`grown line ${i}`)
@@ -196,6 +205,9 @@ test.describe("TextEditor", () => {
     await page.goto(STORY)
     const editor = page.getByRole("textbox", { name: "Editable", exact: true })
     await editor.click()
+    await editor.evaluate((element: HTMLTextAreaElement) =>
+      element.setSelectionRange(element.value.length, element.value.length),
+    )
     await editor.type(" More.")
     await expect(editor).toHaveValue(/More\.$/)
     await expect(editor).toHaveScreenshot("text-editor-browser-matrix-editable.png", {

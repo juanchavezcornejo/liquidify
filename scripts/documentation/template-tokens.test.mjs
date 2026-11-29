@@ -5,6 +5,40 @@ import { dirname, resolve } from "node:path"
 import { test } from "node:test"
 import { componentTokens, cssRules } from "./template/tokens.mjs"
 
+test("row-bound helper imports define private runtime counts without hiding unknown tokens", async () => {
+  const root = await mkdtemp(resolve(tmpdir(), "liquidify-row-token-usage-"))
+  const sourcePath = "packages/@liquidify/react/src/components/demo/demo.tsx"
+  const put = async (path, text) => {
+    await mkdir(dirname(resolve(root, path)), { recursive: true })
+    await writeFile(resolve(root, path), text)
+  }
+  try {
+    await put("packages/@liquidify/react/src/shared/use-row-bounds.ts", "export function useRowBounds() {}")
+    await put(
+      sourcePath,
+      'import {useRowBounds as rows} from "../../shared/use-row-bounds"; export const Demo=()=>{rows(null,"--lq-demo-rows",{});return <div className="lq-demo"/>}',
+    )
+    await put(
+      "packages/@liquidify/react/src/styles/components/demo.css",
+      ".lq-demo {min-height:var(--lq-demo-rows-min);max-height:var(--lq-demo-rows-max);gap:var(--lq-gap);color:var(--lq-unknown)}",
+    )
+    const tokens = new Map([["--lq-gap", { ":root": "1rem" }]])
+    const usage = await componentTokens(root, { sourcePath }, tokens)
+    assert.deepEqual(usage.names, ["--lq-gap"])
+    assert.equal(usage.diagnostics.length, 1)
+    assert.match(usage.diagnostics[0], /--lq-unknown/)
+    await put(
+      sourcePath,
+      'function useRowBounds(){};export const Demo=()=>{useRowBounds(null,"--lq-demo-rows",{});return <div className="lq-demo"/>}',
+    )
+    const unrelated = await componentTokens(root, { sourcePath }, tokens)
+    assert.ok(unrelated.diagnostics.some((d) => d.includes("--lq-demo-rows-min")))
+    assert.ok(unrelated.diagnostics.some((d) => d.includes("--lq-demo-rows-max")))
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
 test("token usage follows shared aliases, states and themes without importing unrelated catalog entries", async () => {
   const root = await mkdtemp(resolve(tmpdir(), "liquidify-token-usage-"))
   const component = { sourcePath: "packages/@liquidify/react/src/components/demo/demo.tsx" }
