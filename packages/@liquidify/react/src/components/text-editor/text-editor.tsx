@@ -40,11 +40,10 @@
  * ```
  */
 import { GlassPrimitive } from "@liquidify/glass"
-import { type AriaAttributes, type ReactElement, useRef } from "react"
+import type { AriaAttributes, CSSProperties, ReactElement } from "react"
 import type { TintableControlProps } from "../../liquid-component-props"
 import { normalizeRowBounds } from "../../shared/row-bounds"
 import { type TextInputMode, type TextSurfaceProps, useTextSurface } from "../../shared/text-surface"
-import { useRowBounds } from "../../shared/use-row-bounds"
 
 export type { LiquidColor, LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
 
@@ -168,13 +167,11 @@ export const TextEditor = ({
   // Row bounds are runtime numbers from props, not design tokens, so they reach
   // CSS as custom properties on the wrapper rather than static rules (ADR-0003).
   // Unlike TextField the editor is always multiline, so they are never removed.
-  const rootElRef = useRef<HTMLDivElement>(null)
   const bounds = normalizeRowBounds(minLines, maxLines, "TextEditor")
-  useRowBounds(rootElRef, "--lq-text-editor-rows", bounds)
 
   return (
     <div
-      ref={rootElRef}
+      style={{ "--lq-text-editor-rows-min": bounds.min, "--lq-text-editor-rows-max": bounds.max } as CSSProperties}
       data-component="text-editor"
       data-state="idle"
       data-sizing={sizing}

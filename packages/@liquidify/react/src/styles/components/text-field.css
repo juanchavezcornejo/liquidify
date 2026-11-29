@@ -116,7 +116,7 @@
   display: flex;
   align-items: stretch;
   box-sizing: border-box;
-  min-height: var(--lq-text-field-track-h, var(--lq-space-36));
+  min-height: var(--lq-text-field-track-h, calc(var(--lq-space-32) + var(--lq-space-4)));
   padding-block: var(--lq-text-field-pad, var(--lq-space-8));
   padding-inline: var(--lq-text-field-hpad, var(--lq-space-8));
   /* Row layout: leading icon → input → trailing clear. With no slots the gap

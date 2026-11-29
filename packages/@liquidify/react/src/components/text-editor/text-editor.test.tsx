@@ -505,9 +505,10 @@ describe("TextEditor — SSR smoke", () => {
     expect(html).toContain('aria-label="Notes"')
   })
 
-  it("renderToString does not throw for a growing editor — the row-bounds layout effect never runs server-side", () => {
+  it("renderToString includes normalized bounds for a growing editor", () => {
     const html = renderToString(<TextEditor aria-label="Notes" sizing="content" minLines={4} maxLines={20} />)
     expect(html).toContain('rows="4"')
+    expect(html).toContain("--lq-text-editor-rows-min:4;--lq-text-editor-rows-max:20")
   })
 })
 

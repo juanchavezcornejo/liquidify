@@ -51,6 +51,7 @@
       "types": "./dist/entries/text-field.d.ts",
       "import": "./dist/entries/text-field.js"
     },
+    "./text-field/styles.css": "./dist/entries/text-field.css",
     "./progress-indicator": {
       "types": "./dist/entries/progress-indicator.d.ts",
       "import": "./dist/entries/progress-indicator.js"

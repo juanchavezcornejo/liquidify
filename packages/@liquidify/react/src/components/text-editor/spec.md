@@ -67,7 +67,7 @@ own component with its own, smaller, purpose-built prop surface.
 DOM root is a wrapper `<div data-component="text-editor">` that carries the
 `data-state`, `data-disabled`, (the tint axis is adopted, **[RESOLVED Q4]**)
 `data-tint`, `data-sizing`, and `data-resizable` attribute axes. It also carries
-the runtime `--lq-text-editor-rows-min` / `-max` custom properties written from
+the runtime `--lq-text-editor-rows-min` / `-max` custom properties serialized on the initial server markup and updated by React from
 `minLines` / `maxLines`. It is not interactive itself; it provides the styling container
 and glass surface for the editor shell. **The public `ref` never targets the
 wrapper** — see below.
@@ -265,6 +265,10 @@ editor renders on the same `body` type-ramp token trio as `<Text variant="body">
   only via the native attribute — charter §3). The `controlled_props` checker is
   satisfied because the spec declares `controlled: yes` and the component exposes
   all three props.
+- **Native form reset:** an uncanceled reset silently restores the mount-time
+  uncontrolled seed, including while disabled or read-only. It emits no change,
+  clear, or submit notification. Controlled values remain caller-owned: reset
+  parent state in the form’s reset handler when the application wants to reset.
 - **Native form-participation props:** `readOnly`, `maxLength`, `minLength`,
   `autoComplete`, `inputMode`, `name`, `id`, `required` on the `<textarea>`.
   `readOnly` keeps the editor focusable and its value submits with the enclosing
@@ -416,10 +420,10 @@ the TextField foundation except the corner radius (which differs).
   the sanitised `minLines` / `maxLines` bounds, written onto the wrapper as custom
   properties at render time. These are the one documented ADR-0003 carve-out
   in this component: they are **runtime row counts read from props, not design
-  tokens**, so they cannot live in `styles.css`. They are written through the
-  DOM API (`element.style.setProperty`) rather than a JSX `style` prop, and CSS
-  resolves the actual `min-height` / `max-height` from them. Mirrors TextField's
-  `--lq-text-field-rows-*` pair via the shared `useRowBounds`.
+  tokens**, so they cannot live in `styles.css`. The narrowly scoped JSX `style` literal serializes them for the first server
+  paint; React updates or removes them as props change. CSS resolves the actual
+  `min-height` / `max-height` from them. Mirrors TextField's
+  `--lq-text-field-rows-*` pair through the same normalized server-rendered custom-property contract.
 - **Focus ring:** `--lq-color-bg-primary` (inner halo) + `--lq-color-accent`
   (outer ring, follows `tint`).
 - **Motion:** `--lq-duration-*` / `--lq-easing-*` for the focus-ring transition

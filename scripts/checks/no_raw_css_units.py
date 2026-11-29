@@ -318,6 +318,26 @@ def _zero_fallback_spans(line: str) -> list[tuple[int, int]]:
     return [(m.start(), m.end()) for m in VAR_ZERO_FALLBACK_RE.finditer(line)]
 
 
+def _text_row_style_lines(content: str, fpath: Path) -> set[int]:
+    """Exact SSR runtime-row literals, including the formatter's multiline form.
+
+    Only normalized min/max expressions in the two text controls qualify.
+    Raw units/colors are still checked on every line of the accepted literal.
+    """
+    for component, bounds in (("text-field", r"rowBounds\?\."), ("text-editor", r"bounds\.")):
+        owner = Path(f"packages/@liquidify/react/src/components/{component}/{component}.tsx")
+        if fpath.parts[-len(owner.parts):] != owner.parts:
+            continue
+        pattern = (
+            r'''(?<![\w-])style\s*=\s*\{\s*\{\s*["']--lq-'''
+            + component + r'''-rows-min["']\s*:\s*''' + bounds + r"min\s*,\s*"
+            + r'''["']--lq-''' + component + r'''-rows-max["']\s*:\s*'''
+            + bounds + r"max\s*,?\s*\}\s+as\s+CSSProperties\s*\}"
+        )
+        return {content.count("\n", 0, match.start()) + 1 for match in re.finditer(pattern, content)}
+    return set()
+
+
 def _theme_engine_line(line: str, fpath: Path | None, expected: str) -> bool:
     # Theme is an engine primitive: its DOM-free scope needs color-scheme on
     # first paint. Match only the existing owner and exact sanctioned line;
@@ -398,6 +418,7 @@ class NoRawCssUnits(Checker):
                 continue
 
             content = _strip_block_comments(content)
+            text_row_style_lines = _text_row_style_lines(content, fpath)
             # A3 multi-line: a mask declaration's luminance stops may wrap onto
             # continuation lines. Carry the "inside an open mask declaration"
             # state across lines — opened by a mask property, closed by the
@@ -407,7 +428,8 @@ class NoRawCssUnits(Checker):
             for lineno, line in enumerate(content.splitlines(), start=1):
                 starts_mask = bool(MASK_PROP_RE.search(line))
                 mask_context = in_mask or starts_mask
-                self._check_line(reports, fpath, lineno, line, mask_context)
+                self._check_line(reports, fpath, lineno, line, mask_context,
+                                 lineno in text_row_style_lines and len(list(INLINE_STYLE_RE.finditer(line))) == 1)
                 if starts_mask:
                     in_mask = True
                 if ';' in line:
@@ -416,7 +438,8 @@ class NoRawCssUnits(Checker):
         return reports
 
     def _check_line(self, reports: list[Report], fpath: Path,
-                    lineno: int, line: str, mask_context: bool = False):
+                    lineno: int, line: str, mask_context: bool = False,
+                    text_row_style_exempt: bool = False):
         zero_fallbacks = _zero_fallback_spans(line)
         for m in RAW_PX_RE.finditer(line):
             # A2: skip a ``0px`` that is a sanctioned ``var(--lq-*, 0px)`` default.
@@ -501,7 +524,7 @@ class NoRawCssUnits(Checker):
                 fix='Use var(--lq-*) tokens and CSS modules instead',
             ))
 
-        if INLINE_STYLE_RE.search(line) and not _inline_style_is_exempt(line, fpath):
+        if INLINE_STYLE_RE.search(line) and not text_row_style_exempt and not _inline_style_is_exempt(line, fpath):
             reports.append(Report(
                 checker=self.name,
                 severity='error',

@@ -75,6 +75,18 @@ The exception permits no other key, expression, file, or public `style` prop;
 the `no_raw_css_units` checker tests this exact seam. Design values remain
 token-based.
 
+**TextField/TextEditor row-bound exception.** Only the wrappers in
+`src/components/text-field/text-field.tsx` and
+`src/components/text-editor/text-editor.tsx` serialize their respective
+`--lq-text-field-rows-min/max` and `--lq-text-editor-rows-min/max` custom
+properties as `CSSProperties`. Values must be exactly the normalized
+`rowBounds?.min/max` and `bounds.min/max` expressions, respectively.
+`normalizeRowBounds` omits nonfinite/absent values and clamps supplied counts
+to positive integers. These are runtime content constraints so initial SSR
+layout must receive them before hydration. No other keys, expressions, files,
+or public `style` prop are allowed; the checker also tests the formatted
+multiline literal. All design values remain token-based.
+
 **Allow-list of paths** where raw values are permitted regardless:
 
 - `packages/@liquidify/tokens/src/raw/**` — the source.

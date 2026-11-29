@@ -19,6 +19,26 @@
       "role": "usage",
       "blocks": [
         {
+          "kind": "disclosure",
+          "title": "Import TextField and its styles",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "For a TextField-only surface, import the component and its scoped stylesheet. Applications already loading the aggregate stylesheet can keep that import."
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "language": "tsx",
+              "code": "import { TextField } from \"@liquidify/react/text-field\";\nimport \"@liquidify/react/text-field/styles.css\";"
+            }
+          ]
+        },
+        {
           "kind": "prose",
           "content": [
             {
@@ -447,6 +467,91 @@
             {
               "kind": "example",
               "id": "states"
+            }
+          ]
+        },
+        {
+          "kind": "subsection",
+          "id": "resetting-a-form",
+          "title": "Reset a form",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "A native form reset restores an uncontrolled field’s initial "
+                },
+                {
+                  "kind": "code",
+                  "text": "defaultValue"
+                },
+                {
+                  "kind": "text",
+                  "text": " without calling "
+                },
+                {
+                  "kind": "code",
+                  "text": "onChange"
+                },
+                {
+                  "kind": "text",
+                  "text": ", "
+                },
+                {
+                  "kind": "code",
+                  "text": "onClear"
+                },
+                {
+                  "kind": "text",
+                  "text": ", or "
+                },
+                {
+                  "kind": "code",
+                  "text": "onSubmit"
+                },
+                {
+                  "kind": "text",
+                  "text": ". Canceling the reset leaves the current text in place. This applies to single-line and multiline fields, including disabled and read-only fields."
+                }
+              ]
+            },
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "For a controlled field, reset the parent state in the form’s "
+                },
+                {
+                  "kind": "code",
+                  "text": "onReset"
+                },
+                {
+                  "kind": "text",
+                  "text": " handler. The supplied "
+                },
+                {
+                  "kind": "code",
+                  "text": "value"
+                },
+                {
+                  "kind": "text",
+                  "text": " remains authoritative; changing "
+                },
+                {
+                  "kind": "code",
+                  "text": "defaultValue"
+                },
+                {
+                  "kind": "text",
+                  "text": " after mount does not replace the reset seed."
+                }
+              ]
+            },
+            {
+              "kind": "example",
+              "id": "form-reset"
             }
           ]
         }
@@ -932,6 +1037,12 @@
       "title": "Keep the label visible during entry",
       "description": "Compare an empty field with an entered value, decorative leading icon, help, and clear action.",
       "source": "template-examples/anatomy.tsx"
+    },
+    {
+      "id": "form-reset",
+      "title": "Reset owned and uncontrolled text",
+      "description": "Edit either field, then reset the form. The controlled field resets through its parent handler; the uncontrolled field restores its initial value.",
+      "source": "template-examples/form-reset.tsx"
     }
   ],
   "figures": [

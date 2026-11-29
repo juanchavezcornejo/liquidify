@@ -35,4 +35,4 @@ function App() {
 
 Every component lives in `src/components/<name>/` as exactly five files: `spec.md`, `<name>.tsx`, `<name>.test.tsx`, `<name>.stories.tsx`, `<name>.e2e.spec.ts`.
 
-Adaptive application shells and independent bar interactions: [composition guide](../../../docs/adaptive-layout-api.md). BarLayout subpath users also import `@liquidify/react/bar-layout/styles.css`; JavaScript does not load CSS. Aggregate stylesheet users need no change. See the [scoped example](../../../docs/adaptive-layout-api.md).
+Adaptive application shells and independent bar interactions: [composition guide](../../../docs/adaptive-layout-api.md). BarLayout subpath users also import `@liquidify/react/bar-layout/styles.css`; JavaScript does not load CSS. Aggregate stylesheet users need no change. See the [scoped example](../../../docs/adaptive-layout-api.md). TextField-only consumers import `TextField` from `@liquidify/react/text-field` and load `@liquidify/react/text-field/styles.css`; aggregate CSS remains supported.
