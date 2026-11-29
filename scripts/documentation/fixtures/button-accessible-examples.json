@@ -1,0 +1,15 @@
+{
+  "ticket": "LQ-929",
+  "supersedes": "button-migration.json",
+  "reason": "Required accessible labels added to every Button example; the historical migration receipt remains unchanged.",
+  "examples": {
+    "styles": "0a5c204e9fc7b88ca754baf39c59b0ce5329cd1fb7a656b670e942fe5bcbbe13",
+    "sizes": "c6c3e6fc05479795836c656d97894992fe475c0bd799ad25d415844575f4ae89",
+    "roles": "f159a551767f97b1ed5e4b5b447e8c61413f9328d9dfe36a7ef86c36bae319a2",
+    "states-content": "57fbc4d07e7408d6ed4830996faa496d46e7fce5524fbfe7d8fae636479e4974",
+    "tint-palette": "07a9e6f1ef7a57ff7856a31a92c53776e445a4c57686a8414a5f2701c181d424",
+    "translucent": "feb09e4397cb538dac539e26e32523deef77e1c3cd279da29b2f6a00a16a186b",
+    "as-child": "da16b6853d643637159d45265d0695d5f3e6ab2bbeb3f78298586043b645056a",
+    "icons": "83d58a35d3196d6cac067ee8078767ebd494ff72c646031adf08ebd4f02e104e"
+  }
+}

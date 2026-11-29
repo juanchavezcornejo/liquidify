@@ -300,6 +300,21 @@ class StoryIdExists(Checker):
         for lineno, line in enumerate(spec_src.splitlines(), start=1):
             for m in STORY_ID_RE.finditer(line):
                 story_id = m.group(1)
+                # Resolve literal loop variants instead of treating the prefix
+                # of `...--conditional-${variant}` as a complete story ID.
+                dynamic = re.match(r"(-?)\$\{(\w+)\}", line[m.end():])
+                if dynamic:
+                    loop = re.search(
+                        rf"for\s*\(\s*const\s+{re.escape(dynamic[2])}\s+of\s*\[([^]]+)\]",
+                        _strip_comments(spec_src),
+                    )
+                    values = [value.group(0)[1:-1] for value in _STRING_RE.finditer(loop[1])] if loop else []
+                    if values:
+                        missing = [story_id + dynamic[1] + value for value in values
+                                   if story_id + dynamic[1] + value not in valid_ids]
+                        if not missing:
+                            continue
+                        story_id = ", ".join(missing)
                 if story_id in valid_ids:
                     continue
                 key = (story_id, lineno)

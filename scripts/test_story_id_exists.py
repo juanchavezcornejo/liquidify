@@ -457,3 +457,14 @@ def test_shared_spec_checks_full_inventory_even_with_a_same_named_story(tmp_path
     spec = shared / "contrast.e2e.spec.ts"
     spec.write_text('page.goto("/iframe.html?id=controls-slider--default")')
     assert _run(spec) == []
+
+
+def test_literal_loop_story_variants_are_all_verified(tmp_path):
+    stories, spec = _write_pair(tmp_path,
+        stories_body='const meta = {title:"Controls/Widget"};export default meta;\nexport const ConditionalBody = {};\nexport const ConditionalSection = {};',
+        spec_body='for (const variant of ["body", "section"] as const) { page.goto(`/iframe.html?id=controls-widget--conditional-${variant}`) }')
+    assert _run(spec) == []
+    spec.write_text('for (const variant of ["body", "missing"] as const) { page.goto(`/iframe.html?id=controls-widget--conditional-${variant}`) }')
+    reports = _run(spec)
+    assert len(reports) == 1
+    assert "controls-widget--conditional-missing" in reports[0].message

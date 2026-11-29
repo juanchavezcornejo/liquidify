@@ -27,14 +27,18 @@ before(async () => {
 })
 after(() => rm(fixtureRoot, { recursive: true, force: true }))
 
-test("approved template preserves migration example hashes and generated API selection", async () => {
+test("template preserves accepted accessible examples and generated API selection", async () => {
   const receipt = JSON.parse(
-    await readFile(resolve(root, "scripts/documentation/fixtures/button-migration.json"), "utf8"),
+    await readFile(resolve(root, "scripts/documentation/fixtures/button-accessible-examples.json"), "utf8"),
   )
+  const migration = JSON.parse(
+    await readFile(resolve(root, "scripts/documentation/fixtures", receipt.supersedes), "utf8"),
+  )
+  assert.deepEqual(Object.keys(receipt.examples).sort(), Object.keys(migration.examples).sort())
   const { bundle } = await resolveTemplate(ctx, component)
   for (const [id, digest] of Object.entries(receipt.examples))
     assert.equal(createHash("sha256").update(bundle.examples[id].code).digest("hex"), digest)
-  assert.equal(bundle.contract.props.find((p) => p.name === "aria-label").required, false)
+  assert.equal(bundle.contract.props.find((p) => p.name === "aria-label").required, true)
   assert.equal(bundle.contract.props.find((p) => p.name === "href").requirement, "conditional")
   assert.ok(!JSON.stringify(bundle.contract).includes("branches"))
   assert.ok(bundle.contract.props.find((p) => p.name === "ref").type.includes("HTMLAnchorElement"))
