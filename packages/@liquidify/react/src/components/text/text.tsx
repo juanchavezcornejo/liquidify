@@ -32,7 +32,7 @@
  * <Text variant="footnote" color="secondary">Last synced just now</Text>
  * ```
  */
-import { useGlass } from "@liquidify/glass"
+import { useGlass, useIncreaseContrastContext } from "@liquidify/glass"
 import type { ElementType, HTMLAttributes, ReactElement, ReactNode, Ref } from "react"
 import type { ControlProps, LiquidColor } from "../../liquid-component-props"
 import { nativeAttributes } from "../../shared/native-attributes"
@@ -323,12 +323,14 @@ export const Text = <As extends TextElement = "span">({
   // applied. material "clear" / perf "low" keep the seam cheap and inert.
   useGlass({ material: "clear", perf: "low" })
 
+  const contrast = useIncreaseContrastContext()
   const Tag = (as ?? "span") as ElementType
 
   return (
     <Tag
       {...nativeAttributes(nativeProps)}
       ref={forwardedRef}
+      data-lq-contrast={contrast?.level}
       data-variant={variant}
       data-responsive-style={responsiveStyle}
       data-font-design={fontDesign === "default" ? undefined : fontDesign}

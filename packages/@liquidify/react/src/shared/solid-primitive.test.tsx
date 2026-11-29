@@ -8,6 +8,8 @@
  * element. It carries no row-group semantics of its own — `Card` layers those
  * on top.
  */
+
+import { IncreaseContrast } from "@liquidify/glass"
 import { cleanup, render, screen } from "@testing-library/react"
 import { createRef } from "react"
 import { afterEach, describe, expect, it } from "vitest"
@@ -108,5 +110,49 @@ describe("SolidPrimitive", () => {
       </SolidPrimitive>,
     )
     expect(node).toBeInstanceOf(HTMLElement)
+  })
+})
+
+// Mutation-Probe: omit the provider-derived scope marker; nested/live scope tests fail.
+describe("SolidPrimitive contrast scopes", () => {
+  it("keeps the default surface unchanged and follows the nearest live provider", () => {
+    const view = (level: "auto" | "on" | "off") => (
+      <IncreaseContrast level={level}>
+        <SolidPrimitive data-testid="scope">content</SolidPrimitive>
+      </IncreaseContrast>
+    )
+    const { rerender } = render(view("on"))
+    const el = screen.getByTestId("scope")
+    expect(el).toHaveAttribute("data-lq-contrast", "on")
+    expect(el).not.toHaveClass("lq-glass")
+    expect(el).not.toHaveAttribute("data-glass-material")
+    expect(el).not.toHaveAttribute("style")
+    rerender(view("off"))
+    expect(screen.getByTestId("scope")).toBe(el)
+    expect(el).toHaveAttribute("data-lq-contrast", "off")
+    rerender(view("auto"))
+    expect(el).toHaveAttribute("data-lq-contrast", "auto")
+  })
+
+  it("isolates siblings and preserves nested off and auto scopes", () => {
+    render(
+      <>
+        <SolidPrimitive data-testid="outside" />
+        <IncreaseContrast level="on">
+          <SolidPrimitive data-testid="outer">
+            <IncreaseContrast level="off">
+              <SolidPrimitive data-testid="off" />
+            </IncreaseContrast>
+            <IncreaseContrast level="auto">
+              <SolidPrimitive data-testid="auto" />
+            </IncreaseContrast>
+          </SolidPrimitive>
+        </IncreaseContrast>
+      </>,
+    )
+    expect(screen.getByTestId("outside")).not.toHaveAttribute("data-lq-contrast")
+    expect(screen.getByTestId("outer")).toHaveAttribute("data-lq-contrast", "on")
+    expect(screen.getByTestId("off")).toHaveAttribute("data-lq-contrast", "off")
+    expect(screen.getByTestId("auto")).toHaveAttribute("data-lq-contrast", "auto")
   })
 })
