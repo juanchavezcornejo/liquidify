@@ -207,6 +207,75 @@ describe("Sidebar", () => {
     expect(link).toHaveAttribute("aria-current", "page")
   })
 
+  it.each(["_self", "_SELF", "_SeLf"])("selects native self-target links with target %s exactly once", (target) => {
+    const onChange = vi.fn()
+    render(
+      <Sidebar defaultValue="initial" onChange={onChange}>
+        <Sidebar.Item value="guide" href="#guide" target={target}>
+          Guide
+        </Sidebar.Item>
+      </Sidebar>,
+    )
+    const link = screen.getByRole("link", { name: "Guide" })
+    expect(link).toHaveAttribute("target", target)
+    for (const modifier of ["metaKey", "ctrlKey", "shiftKey", "altKey"]) fireEvent.click(link, { [modifier]: true })
+    fireEvent.click(link, { button: 1 })
+    expect(onChange).not.toHaveBeenCalled()
+    fireEvent.click(link)
+    expect(onChange).toHaveBeenCalledExactlyOnceWith("guide")
+    expect(link).toHaveAttribute("aria-current", "page")
+    fireEvent.click(link)
+    expect(onChange).toHaveBeenCalledTimes(1)
+  })
+
+  it.each(["_blank", "_BLANK", "_BlAnK"])("protects native blank-target links with target %s", (target) => {
+    const onChange = vi.fn()
+    render(
+      <Sidebar onChange={onChange}>
+        <Sidebar.Item value="guide" href="#guide" target={target} rel="external author">
+          Guide
+        </Sidebar.Item>
+      </Sidebar>,
+    )
+    const link = screen.getByRole("link", { name: "Guide" })
+    expect(link).toHaveAttribute("target", target)
+    expect(link).toHaveAttribute("rel", "external author noopener noreferrer")
+    fireEvent.click(link)
+    expect(onChange).not.toHaveBeenCalled()
+    expect(link).not.toHaveAttribute("aria-current")
+  })
+
+  it.each(["Reports", "reports", "_blanK", "_ſelf"])("preserves non-keyword target %s verbatim", (target) => {
+    const onChange = vi.fn()
+    render(
+      <Sidebar onChange={onChange}>
+        <Sidebar.Item value="guide" href="#guide" target={target} rel="author">
+          Guide
+        </Sidebar.Item>
+      </Sidebar>,
+    )
+    const link = screen.getByRole("link", { name: "Guide" })
+    expect(link).toHaveAttribute("target", target)
+    expect(link).toHaveAttribute("rel", "author")
+    fireEvent.click(link)
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it.each(["_SELF", "_BLANK"])("suppresses disabled native target %s activation", (target) => {
+    const onChange = vi.fn()
+    render(
+      <Sidebar onChange={onChange}>
+        <Sidebar.Item value="guide" href="#guide" target={target} disabled>
+          Guide
+        </Sidebar.Item>
+      </Sidebar>,
+    )
+    const link = screen.getByRole("link", { name: "Guide" })
+    expect(fireEvent.click(link)).toBe(false)
+    expect(fireEvent(link, new MouseEvent("auxclick", { bubbles: true, cancelable: true, button: 1 }))).toBe(false)
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
   it("blocks disabled auxiliary navigation but preserves enabled auxiliary navigation without selecting", () => {
     const onChange = vi.fn()
     render(

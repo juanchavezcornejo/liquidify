@@ -1,11 +1,14 @@
-// Mutation-Probe: removing the scoped CSS export or the JSDoc Item name breaks a real packed consumer.
+// Mutation-Probe: case-sensitive target checks or a missing children role break packed browser/metadata assertions.
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
+import { once } from "node:events"
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { createServer } from "node:http"
 import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import { after, before, test } from "node:test"
 import { fileURLToPath } from "node:url"
+import { chromium } from "@playwright/test"
 import { build } from "esbuild"
 import ts from "typescript-classic"
 
@@ -135,4 +138,115 @@ test("the real Sidebar JSDoc example compiles against packed declarations and un
   assert.equal(invalid.length, 1)
   assert.equal(invalid[0].code, 2322)
   assert.match(ts.flattenDiagnosticMessageText(invalid[0].messageText, "\n"), /aria-label/)
+})
+
+test("packed declarations and metadata retain the SidebarItem children role", () => {
+  const reactPackage = join(fixture, "node_modules/@liquidify/react")
+  const declaration = readFileSync(join(reactPackage, "dist/components/sidebar/sidebar.d.ts"), "utf8")
+  assert.match(declaration, /children role: label/)
+  const metadata = JSON.parse(readFileSync(join(reactPackage, "dist/metadata.json"), "utf8"))
+  const item = metadata.components.find((component) => component.name === "SidebarItem")
+  assert.ok(item, "SidebarItem must remain a public metadata component")
+  assert.match(item.props.find((prop) => prop.name === "children")?.description ?? "", /children role: label/)
+  const documentation = JSON.parse(readFileSync(join(reactPackage, "dist/documentation/sidebar-item.json"), "utf8"))
+  assert.match(
+    documentation.contract.props.find((prop) => prop.name === "children")?.description ?? "",
+    /children role: label/,
+  )
+})
+
+test("packed SidebarItem links preserve native target navigation, selection and relations", async () => {
+  const outputDirectory = join(fixture, "browser")
+  const targets = ["_self", "_SELF", "_SeLf", "_blank", "_BLANK", "_BlAnK", "Reports", "reports", "_blanK"]
+  await build({
+    stdin: {
+      contents: `
+        import {createElement as h,useState} from "react";
+        import {createRoot} from "react-dom/client";
+        import {Sidebar,SidebarItem} from "@liquidify/react";
+        import "@liquidify/react/sidebar/styles.css";
+        const targets=${JSON.stringify(targets)};
+        window.selectionRequests=[];
+        function App(){
+          const [value,setValue]=useState("initial");
+          return h(Sidebar,{"aria-label":"Packed navigation",value,onChange:next=>{window.selectionRequests.push(next);setValue(next)}},
+            ...targets.map((target,index)=>h(SidebarItem,{key:target,value:String(index),href:"#destination-"+index,target,rel:"external author","data-testid":"target-"+index},target)),
+            h(SidebarItem,{value:"disabled",href:"#disabled",target:"_SELF",disabled:true,"data-testid":"disabled"},"Disabled"));
+        }
+        createRoot(document.getElementById("root")).render(h(App));
+      `,
+      resolveDir: fixture,
+      sourcefile: "sidebar-targets.js",
+    },
+    bundle: true,
+    minify: true,
+    format: "esm",
+    outdir: outputDirectory,
+    entryNames: "consumer",
+    define: { "process.env.NODE_ENV": '"production"' },
+  })
+  const files = new Map([
+    [
+      "/",
+      [
+        "text/html",
+        Buffer.from(
+          '<!doctype html><html lang="en"><title>Sidebar targets</title><link rel="stylesheet" href="/consumer.css"><div id="root"></div><script type="module" src="/consumer.js"></script></html>',
+        ),
+      ],
+    ],
+    ["/consumer.js", ["text/javascript", readFileSync(join(outputDirectory, "consumer.js"))]],
+    ["/consumer.css", ["text/css", readFileSync(join(outputDirectory, "consumer.css"))]],
+  ])
+  const server = createServer((request, response) => {
+    const file = files.get(new URL(request.url, "http://localhost").pathname)
+    if (!file) return response.writeHead(404).end()
+    response.writeHead(200, { "Content-Type": file[0] }).end(file[1])
+  })
+  server.listen(0, "127.0.0.1")
+  await once(server, "listening")
+  let browser
+  try {
+    browser = await chromium.launch()
+    const page = await browser.newPage()
+    const errors = []
+    page.on("pageerror", (error) => errors.push(error.message))
+    const url = `http://127.0.0.1:${server.address().port}/`
+    for (const [index, target] of targets.entries()) {
+      await page.goto(url)
+      const link = page.getByTestId(`target-${index}`)
+      await link.waitFor()
+      assert.equal(await link.getAttribute("target"), target)
+      if (index < 3) {
+        await link.focus()
+        await page.keyboard.press("Enter")
+        await page.waitForURL(`${url}#destination-${index}`)
+        assert.deepEqual(await page.evaluate(() => window.selectionRequests), [String(index)])
+        assert.equal(await link.getAttribute("aria-current"), "page")
+        await link.click()
+        assert.deepEqual(await page.evaluate(() => window.selectionRequests), [String(index)])
+      } else if (index < 6) {
+        assert.equal(await link.getAttribute("rel"), "external author noopener noreferrer")
+        const [popup] = await Promise.all([page.waitForEvent("popup"), link.click()])
+        await popup.waitForLoadState("domcontentloaded")
+        assert.equal(new URL(popup.url()).hash, `#destination-${index}`)
+        assert.deepEqual(await page.evaluate(() => window.selectionRequests), [])
+        assert.equal(await link.getAttribute("aria-current"), null)
+        await popup.close()
+      } else {
+        assert.equal(await link.getAttribute("rel"), "external author")
+      }
+    }
+    await page.goto(url)
+    const disabled = page.getByTestId("disabled")
+    await disabled.focus()
+    await page.keyboard.press("Enter")
+    assert.equal(page.url(), url)
+    assert.deepEqual(await page.evaluate(() => window.selectionRequests), [])
+    assert.ok(await page.getByTestId("target-0").evaluate((node) => getComputedStyle(node).display !== "inline"))
+    assert.deepEqual(errors, [])
+  } finally {
+    await browser?.close()
+    await new Promise((resolve, reject) => server.close((error) => (error ? reject(error) : resolve())))
+  }
 })

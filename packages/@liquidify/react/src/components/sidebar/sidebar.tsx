@@ -96,7 +96,7 @@ export interface SidebarGroupProps extends ControlProps<HTMLDivElement> {
 interface SidebarItemContentProps {
   /** Stable selection identity independent of label or destination. */
   readonly value: string
-  /** Visible label and accessible-name source. */
+  /** Visible label and accessible-name source. children role: label */
   readonly children: ReactNode
   /** Optional decorative leading icon. @defaultValue undefined */
   readonly icon?: ReactNode
@@ -141,8 +141,8 @@ interface SelectionContext {
   readonly select: (value: string | null) => void
 }
 
-const SidebarContext = createContext<SelectionContext | null>(null)
-const DepthContext = createContext(0)
+const SidebarContext = /* @__PURE__ */ createContext<SelectionContext | null>(null)
+const DepthContext = /* @__PURE__ */ createContext(0)
 
 function useSidebar(): SelectionContext {
   const context = useContext(SidebarContext)
@@ -286,6 +286,7 @@ export function SidebarGroup({
 /** A native destination or selection row; modified link clicks remain native. */
 export function SidebarItem(props: SidebarItemProps): ReactElement {
   const { value, children, icon, labelProps, disabled = false, className, ...rest } = props
+  const targetKeyword = props.target?.replace(/[A-Z]/g, (letter) => letter.toLowerCase())
   const { value: selectedValue, select } = useSidebar()
   const depth = useContext(DepthContext)
   const selected = selectedValue === value
@@ -324,7 +325,7 @@ export function SidebarItem(props: SidebarItemProps): ReactElement {
       event.ctrlKey ||
       event.shiftKey ||
       event.altKey ||
-      (props.target && props.target !== "_self")
+      (targetKeyword && targetKeyword !== "_self")
     )
       return
     select(value)
@@ -338,7 +339,7 @@ export function SidebarItem(props: SidebarItemProps): ReactElement {
           ref={props.ref}
           href={props.href}
           target={props.target}
-          rel={props.target === "_blank" ? `${props.rel ?? ""} noopener noreferrer`.trim() : props.rel}
+          rel={targetKeyword === "_blank" ? `${props.rel ?? ""} noopener noreferrer`.trim() : props.rel}
           aria-current={selected ? "page" : undefined}
           aria-disabled={disabled || undefined}
           onClick={onLinkClick}
@@ -472,7 +473,7 @@ function SidebarRoot({
  * </Sidebar>
  * ```
  */
-export const Sidebar = Object.assign(SidebarRoot, {
+export const Sidebar = /* @__PURE__ */ Object.assign(SidebarRoot, {
   Header: SidebarHeader,
   Footer: SidebarFooter,
   Section: SidebarSection,
