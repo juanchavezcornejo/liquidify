@@ -61,8 +61,11 @@ export interface SegmentedControlItemProps {
  * </SegmentedControl>
  * ```
  */
-export const SegmentedControlItem = (_props: SegmentedControlItemProps): null => null
-SegmentedControlItem.displayName = "SegmentedControl.Item"
+export const SegmentedControlItem = /* @__PURE__ */ (() => {
+  const SegmentedControlItem = (_props: SegmentedControlItemProps): null => null
+  SegmentedControlItem.displayName = "SegmentedControl.Item"
+  return SegmentedControlItem
+})()
 
 export function resolveSegments(children: ReactNode): readonly Segment[] {
   const childArray = Children.toArray(children)

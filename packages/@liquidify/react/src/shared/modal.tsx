@@ -55,7 +55,7 @@ interface ModalSlotIds {
   readonly bodyId: string
 }
 
-const ModalSlotContext = createContext<ModalSlotIds | null>(null)
+const ModalSlotContext = /* @__PURE__ */ createContext<ModalSlotIds | null>(null)
 
 /**
  * Card sizing axis. Fixed widths (`small · medium · large`) clamp to the
@@ -84,47 +84,6 @@ export interface ModalProps extends PresentationalProps {
  * The dialog card. See {@link ModalProps}. Auto-labels from `Modal.Header` and
  * describes from `Modal.Body` when those slots are present.
  */
-export const Modal = ({
-  children,
-  material,
-  perf,
-  className,
-  ref,
-  size = "dynamic",
-  "aria-label": ariaLabel,
-}: ModalProps): ReactElement => {
-  const headerId = useId()
-  const bodyId = useId()
-
-  // Detect which slots the consumer actually rendered, so aria-* points only at
-  // present targets (no stale describedby on a title-only dialog). Scan direct
-  // children by element type — synchronous, no mount-time registration.
-  let hasHeader = false
-  let hasBody = false
-  for (const child of Children.toArray(children)) {
-    if (!isValidElement(child)) continue
-    if (child.type === ModalHeader) hasHeader = true
-    else if (child.type === ModalBody) hasBody = true
-  }
-
-  return (
-    <GlassPrimitive
-      ref={ref as Ref<HTMLDivElement> | undefined}
-      material={material}
-      perf={perf}
-      className={["lq-modal", className].filter(Boolean).join(" ")}
-      data-size={size}
-      role="dialog"
-      aria-modal="true"
-      aria-label={ariaLabel}
-      aria-labelledby={hasHeader ? headerId : undefined}
-      aria-describedby={hasBody ? bodyId : undefined}
-      tabIndex={-1}
-    >
-      <ModalSlotContext.Provider value={{ headerId, bodyId }}>{children}</ModalSlotContext.Provider>
-    </GlassPrimitive>
-  )
-}
 
 /** Props shared by the layout slots — a `<div>` with merged class + rest. */
 type ModalSlotProps = ComponentPropsWithoutRef<"div">
@@ -156,6 +115,50 @@ const ModalFooter = ({ className, children, ...rest }: ModalSlotProps): ReactEle
   </div>
 )
 
-Modal.Header = ModalHeader
-Modal.Body = ModalBody
-Modal.Footer = ModalFooter
+export const Modal = /* @__PURE__ */ (() => {
+  const Modal = ({
+    children,
+    material,
+    perf,
+    className,
+    ref,
+    size = "dynamic",
+    "aria-label": ariaLabel,
+  }: ModalProps): ReactElement => {
+    const headerId = useId()
+    const bodyId = useId()
+
+    // Detect which slots the consumer actually rendered, so aria-* points only at
+    // present targets (no stale describedby on a title-only dialog). Scan direct
+    // children by element type — synchronous, no mount-time registration.
+    let hasHeader = false
+    let hasBody = false
+    for (const child of Children.toArray(children)) {
+      if (!isValidElement(child)) continue
+      if (child.type === ModalHeader) hasHeader = true
+      else if (child.type === ModalBody) hasBody = true
+    }
+
+    return (
+      <GlassPrimitive
+        ref={ref as Ref<HTMLDivElement> | undefined}
+        material={material}
+        perf={perf}
+        className={["lq-modal", className].filter(Boolean).join(" ")}
+        data-size={size}
+        role="dialog"
+        aria-modal="true"
+        aria-label={ariaLabel}
+        aria-labelledby={hasHeader ? headerId : undefined}
+        aria-describedby={hasBody ? bodyId : undefined}
+        tabIndex={-1}
+      >
+        <ModalSlotContext.Provider value={{ headerId, bodyId }}>{children}</ModalSlotContext.Provider>
+      </GlassPrimitive>
+    )
+  }
+  Modal.Header = ModalHeader
+  Modal.Body = ModalBody
+  Modal.Footer = ModalFooter
+  return Modal
+})()

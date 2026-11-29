@@ -19,8 +19,9 @@ const contextKey = Symbol.for("@liquidify/react/control-group-context/v1")
 const contextRegistry = globalThis as typeof globalThis & {
   [contextKey]?: Context<ControlGroupContextValue | null>
 }
-contextRegistry[contextKey] ??= createContext<ControlGroupContextValue | null>(null)
-export const ControlGroupContext = contextRegistry[contextKey]
+// Unused controls need not initialize a private registry; retained entries still share it.
+export const ControlGroupContext = /* @__PURE__ */ (() =>
+  (contextRegistry[contextKey] ??= createContext<ControlGroupContextValue | null>(null)))()
 
 /** Read group defaults through arbitrary consumer component wrappers. */
 export const useControlGroup = (): ControlGroupContextValue | null => useContext(ControlGroupContext)

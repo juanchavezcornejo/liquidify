@@ -16,12 +16,14 @@ const registry = globalThis as typeof globalThis & {
     bar: Context<AdaptiveBarPlacement | null>
   }
 }
-registry[key] ??= {
-  layout: createContext<AdaptiveLayoutController | null>(null),
-  bar: createContext<AdaptiveBarPlacement | null>(null),
-}
-export const AdaptiveLayoutContext = registry[key].layout
-export const AdaptiveBarContext = registry[key].bar
+// Internal identity is initialized synchronously only when this module is retained.
+const contexts = /* @__PURE__ */ (() =>
+  (registry[key] ??= {
+    layout: createContext<AdaptiveLayoutController | null>(null),
+    bar: createContext<AdaptiveBarPlacement | null>(null),
+  }))()
+export const AdaptiveLayoutContext = /* @__PURE__ */ (() => contexts.layout)()
+export const AdaptiveBarContext = /* @__PURE__ */ (() => contexts.bar)()
 
 export interface AdaptiveLayoutProviderProps {
   controller: AdaptiveLayoutController

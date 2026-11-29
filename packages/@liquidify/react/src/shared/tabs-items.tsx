@@ -106,8 +106,11 @@ export type TabsItemProps = TabsItemTabProps | TabsItemNavProps
  * </Tabs.Item>
  * ```
  */
-export const TabsItem = (_props: TabsItemProps): null => null
-TabsItem.displayName = "Tabs.Item"
+export const TabsItem = /* @__PURE__ */ (() => {
+  const TabsItem = (_props: TabsItemProps): null => null
+  TabsItem.displayName = "Tabs.Item"
+  return TabsItem
+})()
 
 /**
  * Internal resolved tab model — one tab read off a {@link Tabs.Item} child (its

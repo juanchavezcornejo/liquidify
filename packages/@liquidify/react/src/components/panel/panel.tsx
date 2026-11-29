@@ -144,56 +144,49 @@ export interface PanelProps extends PresentationalProps<HTMLDivElement> {
  * </Panel>
  * ```
  */
-export const Panel = ({
-  label,
-  labelProps,
-  children,
-  className,
-  material,
-  perf,
-  id,
-  ref,
-}: PanelProps): ReactElement => {
-  const morphRef = useGlassMorphSurface(ref)
-  // Engine seam (D3 / glass_required), called every render. Unlike GroupBox,
-  // the returned props ARE applied below — Panel's root is the Liquid Glass
-  // surface itself, with the consumer's material/perf flowing straight into
-  // the engine's resolution chain (prop ?? <Material default> ?? "regular").
-  const {
-    props: { className: glassClassName, ...glassAttrs },
-  } = useGlass({ material, perf })
+export const Panel = /* @__PURE__ */ (() => {
+  const Panel = ({ label, labelProps, children, className, material, perf, id, ref }: PanelProps): ReactElement => {
+    const morphRef = useGlassMorphSurface(ref)
+    // Engine seam (D3 / glass_required), called every render. Unlike GroupBox,
+    // the returned props ARE applied below — Panel's root is the Liquid Glass
+    // surface itself, with the consumer's material/perf flowing straight into
+    // the engine's resolution chain (prop ?? <Material default> ?? "regular").
+    const {
+      props: { className: glassClassName, ...glassAttrs },
+    } = useGlass({ material, perf })
 
-  const labelId = useId()
-  // Renderable-node presence guard (audit §7): `false`, `null`, `true`, and
-  // `""` are all non-rendering per React's own child-elision rules (mirrored
-  // by TextLabel), so none of them may produce a label region or a dangling
-  // `aria-labelledby` — only an actually-rendering `label` does.
-  const hasLabel = label != null && label !== false && label !== true && label !== ""
+    const labelId = useId()
+    // Renderable-node presence guard (audit §7): `false`, `null`, `true`, and
+    // `""` are all non-rendering per React's own child-elision rules (mirrored
+    // by TextLabel), so none of them may produce a label region or a dangling
+    // `aria-labelledby` — only an actually-rendering `label` does.
+    const hasLabel = label != null && label !== false && label !== true && label !== ""
 
-  return (
-    // `lq-panel` leads the class list — Button's idiom — so the surface stays
-    // targetable and the SSR marker (`class="lq-panel…`) is truthful.
-    // biome-ignore lint/a11y/useSemanticElements: role="group" is the correct WAI-ARIA primitive for a static titled container with no form-association semantics — never a native <fieldset> (the same reasoning shared/card.tsx records for GroupBox). The root must stay a <div> because it IS the glass surface: the engine's class/data-glass-*/--lq-glass-* land here, and <fieldset>'s UA-rendered border and legend layout would fight the material.
-    <div
-      ref={morphRef}
-      {...glassAttrs}
-      id={id}
-      role="group"
-      aria-labelledby={hasLabel ? labelId : undefined}
-      className={["lq-panel", glassClassName, className].filter(Boolean).join(" ")}
-    >
-      <GlassMorphBoundary>
-        {hasLabel ? (
-          <div id={labelId} className="lq-panel-label">
-            <TextLabel variant="headline" weight="semibold" color="secondary" {...labelProps}>
-              {label}
-            </TextLabel>
-          </div>
-        ) : null}
-        <div className="lq-panel-content">{children}</div>
-      </GlassMorphBoundary>
-    </div>
-  )
-}
-
-Panel.displayName = "Panel"
+    return (
+      // `lq-panel` leads the class list — Button's idiom — so the surface stays
+      // targetable and the SSR marker (`class="lq-panel…`) is truthful.
+      // biome-ignore lint/a11y/useSemanticElements: role="group" is the correct WAI-ARIA primitive for a static titled container with no form-association semantics — never a native <fieldset> (the same reasoning shared/card.tsx records for GroupBox). The root must stay a <div> because it IS the glass surface: the engine's class/data-glass-*/--lq-glass-* land here, and <fieldset>'s UA-rendered border and legend layout would fight the material.
+      <div
+        ref={morphRef}
+        {...glassAttrs}
+        id={id}
+        role="group"
+        aria-labelledby={hasLabel ? labelId : undefined}
+        className={["lq-panel", glassClassName, className].filter(Boolean).join(" ")}
+      >
+        <GlassMorphBoundary>
+          {hasLabel ? (
+            <div id={labelId} className="lq-panel-label">
+              <TextLabel variant="headline" weight="semibold" color="secondary" {...labelProps}>
+                {label}
+              </TextLabel>
+            </div>
+          ) : null}
+          <div className="lq-panel-content">{children}</div>
+        </GlassMorphBoundary>
+      </div>
+    )
+  }
+  Panel.displayName = "Panel"
+  return Panel
+})()

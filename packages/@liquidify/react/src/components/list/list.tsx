@@ -120,7 +120,7 @@ interface SelectionContext {
   readonly select: (value: string) => void
 }
 
-const Selection = createContext<SelectionContext | null>(null)
+const Selection = /* @__PURE__ */ createContext<SelectionContext | null>(null)
 
 function validateItems(children: ReactNode, component: unknown, owner: string) {
   if (
@@ -136,230 +136,239 @@ function validateItems(children: ReactNode, component: unknown, owner: string) {
 
 const hasContent = (node: ReactNode) => node != null && node !== false && node !== true && node !== ""
 
-function Item(props: ListNavigationItemProps): ReactElement
-function Item(props: ListActionItemProps): ReactElement
-function Item(props: ListSelectionItemProps): ReactElement
-function Item(props: ListStaticItemProps): ReactElement
-function Item(props: ListItemProps): ReactElement {
-  const selection = useContext(Selection)
-  const {
-    label,
-    detail,
-    leadingIcon,
-    labelProps,
-    detailProps,
-    className,
-    ref,
-    id,
-    lang,
-    href,
-    target,
-    value,
-    onClick,
-    disabled = false,
-    disclosure = false,
-    ...aria
-  } = props
-  const selectable = value !== undefined
-  const selected = selectable && selection?.value === value
-  if (selectable && !selection) throw new Error('List.Item with a value requires List selectionMode="single".')
-  const content = (
-    <>
-      {hasContent(leadingIcon) && (
-        <span className="lq-list-leading" aria-hidden="true">
-          {leadingIcon}
-        </span>
-      )}
-      <span className="lq-list-label">
-        <TextLabel variant="body" color="primary" wrap="breakWord" {...labelProps}>
-          {label}
-        </TextLabel>
-      </span>
-      {hasContent(detail) && (
-        <span className="lq-list-detail">
-          <TextLabel variant="body" color="secondary" wrap="breakWord" {...detailProps}>
-            {detail}
+const Item = /* @__PURE__ */ (() => {
+  function ListItem(props: ListNavigationItemProps): ReactElement
+  function ListItem(props: ListActionItemProps): ReactElement
+  function ListItem(props: ListSelectionItemProps): ReactElement
+  function ListItem(props: ListStaticItemProps): ReactElement
+  function ListItem(props: ListItemProps): ReactElement {
+    const selection = useContext(Selection)
+    const {
+      label,
+      detail,
+      leadingIcon,
+      labelProps,
+      detailProps,
+      className,
+      ref,
+      id,
+      lang,
+      href,
+      target,
+      value,
+      onClick,
+      disabled = false,
+      disclosure = false,
+      ...aria
+    } = props
+    const selectable = value !== undefined
+    const selected = selectable && selection?.value === value
+    if (selectable && !selection) throw new Error('List.Item with a value requires List selectionMode="single".')
+    const content = (
+      <>
+        {hasContent(leadingIcon) && (
+          <span className="lq-list-leading" aria-hidden="true">
+            {leadingIcon}
+          </span>
+        )}
+        <span className="lq-list-label">
+          <TextLabel variant="body" color="primary" wrap="breakWord" {...labelProps}>
+            {label}
           </TextLabel>
         </span>
-      )}
-      {selectable ? (
-        <span className="lq-list-checkmark" data-selected={selected || undefined} aria-hidden="true">
-          <Icon name="checkmark" tint="accent" />
-        </span>
-      ) : (
-        disclosure && (
-          <span className="lq-list-disclosure" aria-hidden="true">
-            <Icon name="chevron-right" size="small" />
+        {hasContent(detail) && (
+          <span className="lq-list-detail">
+            <TextLabel variant="body" color="secondary" wrap="breakWord" {...detailProps}>
+              {detail}
+            </TextLabel>
           </span>
-        )
-      )}
-    </>
-  )
-  const rowClass = ["lq-list-item", className].filter(Boolean).join(" ")
-  if (href !== undefined) {
-    return (
-      <li className={rowClass} data-disabled={disabled || undefined}>
-        <a
-          {...aria}
-          id={id}
-          lang={lang}
-          ref={ref as ListNavigationItemProps["ref"]}
-          className="lq-list-control"
-          href={href}
-          target={target}
-          rel={target === "_blank" ? "noopener noreferrer" : undefined}
-          aria-disabled={disabled || undefined}
-          onAuxClick={(event) => {
-            if (disabled) event.preventDefault()
-          }}
-          onClick={(event) => {
-            if (disabled) {
-              event.preventDefault()
-              return
-            }
-            ;(onClick as ListNavigationItemProps["onClick"])?.(event)
-          }}
-        >
-          {content}
-        </a>
-      </li>
+        )}
+        {selectable ? (
+          <span className="lq-list-checkmark" data-selected={selected || undefined} aria-hidden="true">
+            <Icon name="checkmark" tint="accent" />
+          </span>
+        ) : (
+          disclosure && (
+            <span className="lq-list-disclosure" aria-hidden="true">
+              <Icon name="chevron-right" size="small" />
+            </span>
+          )
+        )}
+      </>
     )
-  }
-  if (onClick !== undefined) {
-    return (
-      <li className={rowClass} data-disabled={disabled || undefined}>
-        <button
-          {...aria}
-          id={id}
-          lang={lang}
-          ref={ref as ListActionItemProps["ref"]}
-          type="button"
-          className="lq-list-control"
-          disabled={disabled}
-          onClick={(event) => {
-            if (disabled) return
-            ;(onClick as ListActionItemProps["onClick"])?.(event)
-          }}
-        >
-          {content}
-        </button>
-      </li>
-    )
-  }
-  if (selectable && selection) {
-    return (
-      <li className={rowClass} data-disabled={disabled || undefined} data-selectable="true">
-        <label className="lq-list-control" lang={lang}>
-          <input
+    const rowClass = ["lq-list-item", className].filter(Boolean).join(" ")
+    if (href !== undefined) {
+      return (
+        <li className={rowClass} data-disabled={disabled || undefined}>
+          <a
             {...aria}
             id={id}
-            ref={ref as ListSelectionItemProps["ref"]}
-            className="lq-list-radio"
-            type="radio"
-            name={selection.name}
-            value={value}
-            checked={selected}
-            disabled={disabled}
-            onChange={() => {
-              if (!disabled) selection.select(value)
+            lang={lang}
+            ref={ref as ListNavigationItemProps["ref"]}
+            className="lq-list-control"
+            href={href}
+            target={target}
+            rel={target === "_blank" ? "noopener noreferrer" : undefined}
+            aria-disabled={disabled || undefined}
+            onAuxClick={(event) => {
+              if (disabled) event.preventDefault()
             }}
-          />
-          {content}
-        </label>
+            onClick={(event) => {
+              if (disabled) {
+                event.preventDefault()
+                return
+              }
+              ;(onClick as ListNavigationItemProps["onClick"])?.(event)
+            }}
+          >
+            {content}
+          </a>
+        </li>
+      )
+    }
+    if (onClick !== undefined) {
+      return (
+        <li className={rowClass} data-disabled={disabled || undefined}>
+          <button
+            {...aria}
+            id={id}
+            lang={lang}
+            ref={ref as ListActionItemProps["ref"]}
+            type="button"
+            className="lq-list-control"
+            disabled={disabled}
+            onClick={(event) => {
+              if (disabled) return
+              ;(onClick as ListActionItemProps["onClick"])?.(event)
+            }}
+          >
+            {content}
+          </button>
+        </li>
+      )
+    }
+    if (selectable && selection) {
+      return (
+        <li className={rowClass} data-disabled={disabled || undefined} data-selectable="true">
+          <label className="lq-list-control" lang={lang}>
+            <input
+              {...aria}
+              id={id}
+              ref={ref as ListSelectionItemProps["ref"]}
+              className="lq-list-radio"
+              type="radio"
+              name={selection.name}
+              value={value}
+              checked={selected}
+              disabled={disabled}
+              onChange={() => {
+                if (!disabled) selection.select(value)
+              }}
+            />
+            {content}
+          </label>
+        </li>
+      )
+    }
+    return (
+      <li {...aria} id={id} lang={lang} ref={ref as ListStaticItemProps["ref"]} className={rowClass}>
+        <div className="lq-list-control">{content}</div>
       </li>
     )
   }
-  return (
-    <li {...aria} id={id} lang={lang} ref={ref as ListStaticItemProps["ref"]} className={rowClass}>
-      <div className="lq-list-control">{content}</div>
-    </li>
-  )
-}
-Item.displayName = "List.Item"
+  ListItem.displayName = "List.Item"
+  return ListItem
+})()
 
-const Section = ({
-  header,
-  footer,
-  labelProps,
-  footerProps,
-  children,
-  className,
-  ref,
-  ...aria
-}: ListSectionProps): ReactElement => {
-  const id = useId()
-  const hasHeader = hasContent(header)
-  const hasFooter = hasContent(footer)
-  validateItems(children, Item, "List.Section")
-  return (
-    <div ref={ref} className={["lq-list-section", className].filter(Boolean).join(" ")}>
-      {hasHeader && (
-        <div id={`${id}-header`} className="lq-list-header">
-          <TextLabel variant="headline" weight="semibold" color="secondary" {...labelProps}>
-            {header}
-          </TextLabel>
-        </div>
-      )}
-      <SolidPrimitive
-        as="ul"
-        role="list"
-        className="lq-list-rows"
-        aria-labelledby={hasHeader ? `${id}-header` : undefined}
-        aria-describedby={hasFooter ? `${id}-footer` : undefined}
-        {...aria}
-      >
-        {children}
-      </SolidPrimitive>
-      {hasFooter && (
-        <div id={`${id}-footer`} className="lq-list-footer">
-          <TextLabel variant="footnote" color="secondary" {...footerProps}>
-            {footer}
-          </TextLabel>
-        </div>
-      )}
-    </div>
-  )
-}
-Section.displayName = "List.Section"
-
-const ListRoot = ({
-  children,
-  selectionMode = "none",
-  value,
-  defaultValue,
-  onChange,
-  className,
-  ref,
-  ...aria
-}: ListProps): ReactElement => {
-  // Match GroupBox's engine seam; the surface stays opaque and applies no glass props.
-  useGlass({ material: "clear", perf: "low" })
-  const name = useId()
-  const [selected, setSelected] = useControllableState<string | null>({
-    value,
-    defaultValue: defaultValue ?? null,
-    onChange: (next) => {
-      if (next !== null) onChange?.(next)
-    },
-    componentName: "List",
-    propName: "value",
-  })
-  validateItems(children, Section, "List")
-  return (
-    <Selection.Provider value={selectionMode === "single" ? { name, value: selected, select: setSelected } : null}>
-      {/* A mixed navigation list is a group of semantic lists; single selection names the shared radio group. */}
-      <div
-        {...aria}
-        ref={ref}
-        role={selectionMode === "single" ? "radiogroup" : "group"}
-        className={["lq-list", className].filter(Boolean).join(" ")}
-      >
-        {children}
+const Section = /* @__PURE__ */ (() => {
+  const Section = ({
+    header,
+    footer,
+    labelProps,
+    footerProps,
+    children,
+    className,
+    ref,
+    ...aria
+  }: ListSectionProps): ReactElement => {
+    const id = useId()
+    const hasHeader = hasContent(header)
+    const hasFooter = hasContent(footer)
+    validateItems(children, Item, "List.Section")
+    return (
+      <div ref={ref} className={["lq-list-section", className].filter(Boolean).join(" ")}>
+        {hasHeader && (
+          <div id={`${id}-header`} className="lq-list-header">
+            <TextLabel variant="headline" weight="semibold" color="secondary" {...labelProps}>
+              {header}
+            </TextLabel>
+          </div>
+        )}
+        <SolidPrimitive
+          as="ul"
+          role="list"
+          className="lq-list-rows"
+          aria-labelledby={hasHeader ? `${id}-header` : undefined}
+          aria-describedby={hasFooter ? `${id}-footer` : undefined}
+          {...aria}
+        >
+          {children}
+        </SolidPrimitive>
+        {hasFooter && (
+          <div id={`${id}-footer`} className="lq-list-footer">
+            <TextLabel variant="footnote" color="secondary" {...footerProps}>
+              {footer}
+            </TextLabel>
+          </div>
+        )}
       </div>
-    </Selection.Provider>
-  )
-}
-ListRoot.displayName = "List"
+    )
+  }
+  Section.displayName = "List.Section"
+  return Section
+})()
+
+const ListRoot = /* @__PURE__ */ (() => {
+  const ListRoot = ({
+    children,
+    selectionMode = "none",
+    value,
+    defaultValue,
+    onChange,
+    className,
+    ref,
+    ...aria
+  }: ListProps): ReactElement => {
+    // Match GroupBox's engine seam; the surface stays opaque and applies no glass props.
+    useGlass({ material: "clear", perf: "low" })
+    const name = useId()
+    const [selected, setSelected] = useControllableState<string | null>({
+      value,
+      defaultValue: defaultValue ?? null,
+      onChange: (next) => {
+        if (next !== null) onChange?.(next)
+      },
+      componentName: "List",
+      propName: "value",
+    })
+    validateItems(children, Section, "List")
+    return (
+      <Selection.Provider value={selectionMode === "single" ? { name, value: selected, select: setSelected } : null}>
+        {/* A mixed navigation list is a group of semantic lists; single selection names the shared radio group. */}
+        <div
+          {...aria}
+          ref={ref}
+          role={selectionMode === "single" ? "radiogroup" : "group"}
+          className={["lq-list", className].filter(Boolean).join(" ")}
+        >
+          {children}
+        </div>
+      </Selection.Provider>
+    )
+  }
+  ListRoot.displayName = "List"
+  return ListRoot
+})()
 
 /** Apple-style inset grouped lists. Screen navigation and scrolling belong to the host. */
-export const List = Object.assign(ListRoot, { Section, Item })
+export const List = /* @__PURE__ */ Object.assign(ListRoot, { Section, Item })

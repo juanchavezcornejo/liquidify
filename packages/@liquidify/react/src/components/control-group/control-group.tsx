@@ -71,82 +71,84 @@ export interface ControlGroupProps
  * </ControlGroup>
  * ```
  */
-export const ControlGroup = ({
-  children,
-  label,
-  labelProps,
-  size: sizeProp,
-  tint: tintProp,
-  disabled: disabledProp = false,
-  separators = true,
-  prominent = false,
-  className,
-  ref,
-  "aria-label": ariaLabel,
-  "aria-labelledby": ariaLabelledby,
-  "aria-describedby": ariaDescribedby,
-}: ControlGroupProps): ReactElement => {
-  const parent = useControlGroup()
-  const size = sizeProp ?? parent?.size ?? "regular"
-  const tint = tintProp ?? parent?.tint
-  const disabled = disabledProp || (parent?.disabled ?? false)
-  const environment = useMemo(() => ({ size, tint, disabled }), [size, tint, disabled])
-  const labelId = useId()
-  const hasLabel = label != null && label !== false && label !== true && label !== ""
-  const { props: glassProps } = useGlass({ shape: "pill" })
-  const morphRef = useGlassMorphSurface<HTMLDivElement>(undefined, prominent)
+export const ControlGroup = /* @__PURE__ */ (() => {
+  const ControlGroup = ({
+    children,
+    label,
+    labelProps,
+    size: sizeProp,
+    tint: tintProp,
+    disabled: disabledProp = false,
+    separators = true,
+    prominent = false,
+    className,
+    ref,
+    "aria-label": ariaLabel,
+    "aria-labelledby": ariaLabelledby,
+    "aria-describedby": ariaDescribedby,
+  }: ControlGroupProps): ReactElement => {
+    const parent = useControlGroup()
+    const size = sizeProp ?? parent?.size ?? "regular"
+    const tint = tintProp ?? parent?.tint
+    const disabled = disabledProp || (parent?.disabled ?? false)
+    const environment = useMemo(() => ({ size, tint, disabled }), [size, tint, disabled])
+    const labelId = useId()
+    const hasLabel = label != null && label !== false && label !== true && label !== ""
+    const { props: glassProps } = useGlass({ shape: "pill" })
+    const morphRef = useGlassMorphSurface<HTMLDivElement>(undefined, prominent)
 
-  const handleActivation = (event: MouseEvent<HTMLDivElement>) => {
-    if (!prominent || disabled || event.defaultPrevented) return
-    const action = (event.target as Element).closest(".lq-button")
-    const surface = event.currentTarget
-    if (
-      !action ||
-      action.closest(".lq-control-group-surface") !== surface ||
-      action.matches(':disabled, [data-disabled], [aria-busy="true"]')
-    )
-      return
-    surface.removeAttribute("data-pop")
-    surface.getBoundingClientRect()
-    surface.setAttribute("data-pop", "")
-  }
+    const handleActivation = (event: MouseEvent<HTMLDivElement>) => {
+      if (!prominent || disabled || event.defaultPrevented) return
+      const action = (event.target as Element).closest(".lq-button")
+      const surface = event.currentTarget
+      if (
+        !action ||
+        action.closest(".lq-control-group-surface") !== surface ||
+        action.matches(':disabled, [data-disabled], [aria-busy="true"]')
+      )
+        return
+      surface.removeAttribute("data-pop")
+      surface.getBoundingClientRect()
+      surface.setAttribute("data-pop", "")
+    }
 
-  return (
-    <ControlGroupContext.Provider value={environment}>
-      <fieldset
-        ref={ref}
-        className={["lq-control-group", className].filter(Boolean).join(" ")}
-        disabled={disabled}
-        data-disabled={disabled || undefined}
-        data-size={size}
-        data-tint={tint}
-        data-prominent={prominent || undefined}
-        data-separators={separators}
-        aria-label={ariaLabel}
-        aria-labelledby={ariaLabelledby ?? (hasLabel && ariaLabel === undefined ? labelId : undefined)}
-        aria-describedby={ariaDescribedby}
-      >
-        {hasLabel ? (
-          <div id={labelId} className="lq-control-group-label">
-            <TextLabel variant="subheadline" color="secondary" {...labelProps}>
-              {label}
-            </TextLabel>
-          </div>
-        ) : null}
-        {/* Descendant Buttons own activation; bubbling only adds shared visual feedback. */}
-        {/* biome-ignore lint/a11y/useKeyWithClickEvents: Native Button keyboard clicks bubble through this surface. */}
-        {/* biome-ignore lint/a11y/noStaticElementInteractions: Visual feedback only; this is not an extra action or focus target. */}
-        <div
-          {...glassProps}
-          ref={morphRef}
-          onClick={handleActivation}
-          className={["lq-control-group-surface", glassProps.className].filter(Boolean).join(" ")}
+    return (
+      <ControlGroupContext.Provider value={environment}>
+        <fieldset
+          ref={ref}
+          className={["lq-control-group", className].filter(Boolean).join(" ")}
+          disabled={disabled}
+          data-disabled={disabled || undefined}
+          data-size={size}
+          data-tint={tint}
+          data-prominent={prominent || undefined}
+          data-separators={separators}
+          aria-label={ariaLabel}
+          aria-labelledby={ariaLabelledby ?? (hasLabel && ariaLabel === undefined ? labelId : undefined)}
+          aria-describedby={ariaDescribedby}
         >
-          <GlassMorphBoundary>{children}</GlassMorphBoundary>
-        </div>
-      </fieldset>
-    </ControlGroupContext.Provider>
-  )
-}
-
-ControlGroup.displayName = "ControlGroup"
+          {hasLabel ? (
+            <div id={labelId} className="lq-control-group-label">
+              <TextLabel variant="subheadline" color="secondary" {...labelProps}>
+                {label}
+              </TextLabel>
+            </div>
+          ) : null}
+          {/* Descendant Buttons own activation; bubbling only adds shared visual feedback. */}
+          {/* biome-ignore lint/a11y/useKeyWithClickEvents: Native Button keyboard clicks bubble through this surface. */}
+          {/* biome-ignore lint/a11y/noStaticElementInteractions: Visual feedback only; this is not an extra action or focus target. */}
+          <div
+            {...glassProps}
+            ref={morphRef}
+            onClick={handleActivation}
+            className={["lq-control-group-surface", glassProps.className].filter(Boolean).join(" ")}
+          >
+            <GlassMorphBoundary>{children}</GlassMorphBoundary>
+          </div>
+        </fieldset>
+      </ControlGroupContext.Provider>
+    )
+  }
+  ControlGroup.displayName = "ControlGroup"
+  return ControlGroup
+})()

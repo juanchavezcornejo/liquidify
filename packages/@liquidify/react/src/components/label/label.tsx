@@ -125,45 +125,47 @@ export interface LabelProps extends ControlProps<HTMLSpanElement> {
  * - The {@link useGlass} call is the obligatory-glass engine seam (ADR-0012
  *   D3), called every render but never applied — Label renders no glass.
  */
-export const Label = ({
-  title,
-  icon,
-  variant = "titleAndIcon",
-  as = "span",
-  labelProps,
-  className,
-  ref: forwardedRef,
-}: LabelProps): ReactElement => {
-  // Engine seam (D3 / glass_required): called every render to satisfy the
-  // obligatory-glass contract, but its props are never applied — Label renders
-  // no glass surface, exactly like Text/LabeledContent.
-  useGlass({ material: "clear", perf: "low" })
+export const Label = /* @__PURE__ */ (() => {
+  const Label = ({
+    title,
+    icon,
+    variant = "titleAndIcon",
+    as = "span",
+    labelProps,
+    className,
+    ref: forwardedRef,
+  }: LabelProps): ReactElement => {
+    // Engine seam (D3 / glass_required): called every render to satisfy the
+    // obligatory-glass contract, but its props are never applied — Label renders
+    // no glass surface, exactly like Text/LabeledContent.
+    useGlass({ material: "clear", perf: "low" })
 
-  const [, setRef] = useForwardedRef<HTMLSpanElement>(forwardedRef)
+    const [, setRef] = useForwardedRef<HTMLSpanElement>(forwardedRef)
 
-  const rootClassName = ["lq-label", className].filter(Boolean).join(" ")
+    const rootClassName = ["lq-label", className].filter(Boolean).join(" ")
 
-  // The icon is decorative; drop it entirely in the title-only style.
-  const showIcon = variant !== "titleOnly" && icon != null
+    // The icon is decorative; drop it entirely in the title-only style.
+    const showIcon = variant !== "titleOnly" && icon != null
 
-  // iconOnly keeps the title as the accessible name — visually hidden, still in
-  // the DOM (SwiftUI mandates a title on every Label initialiser).
-  const titleClassName = variant === "iconOnly" ? "lq-label-visually-hidden" : "lq-label-title"
+    // iconOnly keeps the title as the accessible name — visually hidden, still in
+    // the DOM (SwiftUI mandates a title on every Label initialiser).
+    const titleClassName = variant === "iconOnly" ? "lq-label-visually-hidden" : "lq-label-title"
 
-  return (
-    <span ref={setRef} data-variant={variant} className={rootClassName}>
-      {showIcon ? (
-        <span aria-hidden="true" className="lq-label-icon">
-          {icon}
+    return (
+      <span ref={setRef} data-variant={variant} className={rootClassName}>
+        {showIcon ? (
+          <span aria-hidden="true" className="lq-label-icon">
+            {icon}
+          </span>
+        ) : null}
+        <span className={titleClassName}>
+          <TextLabel as={as} variant="body" color="primary" {...labelProps}>
+            {title}
+          </TextLabel>
         </span>
-      ) : null}
-      <span className={titleClassName}>
-        <TextLabel as={as} variant="body" color="primary" {...labelProps}>
-          {title}
-        </TextLabel>
       </span>
-    </span>
-  )
-}
-
-Label.displayName = "Label"
+    )
+  }
+  Label.displayName = "Label"
+  return Label
+})()

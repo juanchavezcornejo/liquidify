@@ -1472,7 +1472,7 @@ export type IconName = keyof typeof ICON_GLYPHS
  * the enumeration a consumer builds the strict-`name` path from, not just a
  * demo/introspection aid.
  */
-export const ICON_NAMES = Object.keys(ICON_GLYPHS) as IconName[]
+export const ICON_NAMES = /* @__PURE__ */ Object.keys(ICON_GLYPHS) as IconName[]
 
 /**
  * Shared axes across both {@link IconProps} arms — a glyph, not a glass

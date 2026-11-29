@@ -21,17 +21,18 @@ interface LayerRegistry {
 }
 const registryKey = Symbol.for("@liquidify/react/presentation-layers/v1")
 const globalRegistry = globalThis as typeof globalThis & { [registryKey]?: LayerRegistry }
-globalRegistry[registryKey] ??= {
-  context: createContext<PresentationLayer | null>(null),
-  activityContext: createContext(true),
-  layers: new Set(),
-  listeners: new Set(),
-  stackSnapshots: new WeakMap(),
-  order: 0,
-}
-const registry = globalRegistry[registryKey]
-export const PresentationLayerContext = registry.context
-export const PresentationActivityContext = registry.activityContext
+// Dropping unused overlay code may also drop its private registry initialization.
+const registry = /* @__PURE__ */ ((): LayerRegistry =>
+  (globalRegistry[registryKey] ??= {
+    context: createContext<PresentationLayer | null>(null),
+    activityContext: createContext(true),
+    layers: new Set(),
+    listeners: new Set(),
+    stackSnapshots: new WeakMap(),
+    order: 0,
+  }))()
+export const PresentationLayerContext = /* @__PURE__ */ (() => registry.context)()
+export const PresentationActivityContext = /* @__PURE__ */ (() => registry.activityContext)()
 
 const notify = (): void => {
   reconcileStacking()

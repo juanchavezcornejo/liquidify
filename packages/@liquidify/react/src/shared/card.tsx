@@ -68,58 +68,60 @@ export interface CardProps {
  *
  * @param props - See {@link CardProps}.
  */
-export const Card = ({
-  children,
-  className,
-  separators = true,
-  "aria-labelledby": labelledBy,
-  "aria-describedby": describedBy,
-  ref: forwardedRef,
-}: CardProps): ReactElement => {
-  // Auto-inserted hairline separators (spec ## Anatomy): every nonempty
-  // direct child but the first is preceded by the shared {@link Divider}.
-  // React normalizes boolean children to null. Ignore these empty slots and
-  // empty strings without changing the keys assigned by `Children.map`.
-  // It assigns a stable key derived from each child. Every row keeps the same
-  // Fragment/child position when it crosses index zero; only the separator
-  // changes, so keyed row state and DOM identity survive insertion/reordering.
-  // Suppressed (`separators={false}`) for the GroupBox surface posture, which
-  // hosts arbitrary content with no row rules.
-  let hasPreviousRow = false
-  const rows = separators
-    ? Children.map(children, (row) => {
-        if (row == null || row === "") return null
-        const showSeparator = hasPreviousRow
-        hasPreviousRow = true
-        return (
-          <>
-            {showSeparator ? <Divider /> : null}
-            {row}
-          </>
-        )
-      })
-    : children
+export const Card = /* @__PURE__ */ (() => {
+  const Card = ({
+    children,
+    className,
+    separators = true,
+    "aria-labelledby": labelledBy,
+    "aria-describedby": describedBy,
+    ref: forwardedRef,
+  }: CardProps): ReactElement => {
+    // Auto-inserted hairline separators (spec ## Anatomy): every nonempty
+    // direct child but the first is preceded by the shared {@link Divider}.
+    // React normalizes boolean children to null. Ignore these empty slots and
+    // empty strings without changing the keys assigned by `Children.map`.
+    // It assigns a stable key derived from each child. Every row keeps the same
+    // Fragment/child position when it crosses index zero; only the separator
+    // changes, so keyed row state and DOM identity survive insertion/reordering.
+    // Suppressed (`separators={false}`) for the GroupBox surface posture, which
+    // hosts arbitrary content with no row rules.
+    let hasPreviousRow = false
+    const rows = separators
+      ? Children.map(children, (row) => {
+          if (row == null || row === "") return null
+          const showSeparator = hasPreviousRow
+          hasPreviousRow = true
+          return (
+            <>
+              {showSeparator ? <Divider /> : null}
+              {row}
+            </>
+          )
+        })
+      : children
 
-  return (
-    // The fill + radius come from SolidPrimitive's `.lq-solid` base surface;
-    // Card rides the `.lq-card` scoping class alongside it for the inset +
-    // separators, and forwards ref/aria/role through as native props.
-    // role="group" is the correct WAI-ARIA primitive for a static row-group
-    // card with no form-association semantics (mirrors GroupBox), never a
-    // native <fieldset>. It rides a component here, so no a11y lint fires.
-    <SolidPrimitive
-      // SolidPrimitive defaults to `as="div"`, so its ref is typed to the
-      // concrete HTMLDivElement; CardProps widens to HTMLElement for callers,
-      // and the rendered node is always a div, so the narrowing is sound.
-      ref={forwardedRef as React.Ref<HTMLDivElement>}
-      role="group"
-      aria-labelledby={labelledBy}
-      aria-describedby={describedBy}
-      className={["lq-card", className].filter(Boolean).join(" ")}
-    >
-      {rows}
-    </SolidPrimitive>
-  )
-}
-
-Card.displayName = "Card"
+    return (
+      // The fill + radius come from SolidPrimitive's `.lq-solid` base surface;
+      // Card rides the `.lq-card` scoping class alongside it for the inset +
+      // separators, and forwards ref/aria/role through as native props.
+      // role="group" is the correct WAI-ARIA primitive for a static row-group
+      // card with no form-association semantics (mirrors GroupBox), never a
+      // native <fieldset>. It rides a component here, so no a11y lint fires.
+      <SolidPrimitive
+        // SolidPrimitive defaults to `as="div"`, so its ref is typed to the
+        // concrete HTMLDivElement; CardProps widens to HTMLElement for callers,
+        // and the rendered node is always a div, so the narrowing is sound.
+        ref={forwardedRef as React.Ref<HTMLDivElement>}
+        role="group"
+        aria-labelledby={labelledBy}
+        aria-describedby={describedBy}
+        className={["lq-card", className].filter(Boolean).join(" ")}
+      >
+        {rows}
+      </SolidPrimitive>
+    )
+  }
+  Card.displayName = "Card"
+  return Card
+})()

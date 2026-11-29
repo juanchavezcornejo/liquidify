@@ -169,57 +169,59 @@ export interface LabeledContentProps extends ControlProps<HTMLDivElement> {
  * <LabeledContent label="Version" value="2.6.0" />
  * ```
  */
-export const LabeledContent = ({
-  label,
-  value,
-  children,
-  align = "baseline",
-  className,
-  labelProps,
-  valueProps,
-  ref: forwardedRef,
-}: LabeledContentProps): ReactElement => {
-  // Engine seam (D3 / glass_required): called every render to satisfy the
-  // obligatory-glass contract, but its props are never applied — LabeledContent
-  // renders no glass surface, exactly like Gauge/EmptyState.
-  useGlass({ material: "clear", perf: "low" })
+export const LabeledContent = /* @__PURE__ */ (() => {
+  const LabeledContent = ({
+    label,
+    value,
+    children,
+    align = "baseline",
+    className,
+    labelProps,
+    valueProps,
+    ref: forwardedRef,
+  }: LabeledContentProps): ReactElement => {
+    // Engine seam (D3 / glass_required): called every render to satisfy the
+    // obligatory-glass contract, but its props are never applied — LabeledContent
+    // renders no glass surface, exactly like Gauge/EmptyState.
+    useGlass({ material: "clear", perf: "low" })
 
-  const [, setRef] = useForwardedRef<HTMLDivElement>(forwardedRef)
+    const [, setRef] = useForwardedRef<HTMLDivElement>(forwardedRef)
 
-  const labelId = useId()
+    const labelId = useId()
 
-  const rootClassName = ["lq-labeled-content", className].filter(Boolean).join(" ")
+    const rootClassName = ["lq-labeled-content", className].filter(Boolean).join(" ")
 
-  // Exactly one of value/children is the contract (spec ## Anatomy); value
-  // wins when a caller supplies both (value !== undefined gate retained, so
-  // a legitimate empty-string value still wins) — a dev build additionally
-  // warns, since supplying both is a misuse (charter §8, audit §7 P2).
-  if (process.env.NODE_ENV !== "production" && value !== undefined && children !== undefined) {
-    // Read `console.error` at call time so test spies stay observable; this
-    // intentional dev warning is not a `no_debug_statements` call site.
-    const { error: reportBothValueAndChildren } = console
-    reportBothValueAndChildren(
-      "[LabeledContent] both `value` and `children` were supplied — they are mutually exclusive. " +
-        "`value` wins; remove one of the two props.",
+    // Exactly one of value/children is the contract (spec ## Anatomy); value
+    // wins when a caller supplies both (value !== undefined gate retained, so
+    // a legitimate empty-string value still wins) — a dev build additionally
+    // warns, since supplying both is a misuse (charter §8, audit §7 P2).
+    if (process.env.NODE_ENV !== "production" && value !== undefined && children !== undefined) {
+      // Read `console.error` at call time so test spies stay observable; this
+      // intentional dev warning is not a `no_debug_statements` call site.
+      const { error: reportBothValueAndChildren } = console
+      reportBothValueAndChildren(
+        "[LabeledContent] both `value` and `children` were supplied — they are mutually exclusive. " +
+          "`value` wins; remove one of the two props.",
+      )
+    }
+    const trailingContent = value !== undefined ? value : children
+
+    return (
+      // biome-ignore lint/a11y/useSemanticElements: a native <fieldset> carries form-association semantics (a <legend>-named group of form controls) that have nothing to do with a static label/value display row (spec ## Accessibility) — role="group" on a plain <div> is the correct WAI-ARIA primitive here, mirroring Gauge's role="meter" <div> rationale.
+      <div ref={setRef} role="group" aria-labelledby={labelId} data-align={align} className={rootClassName}>
+        <span id={labelId} className="lq-labeled-content-label">
+          <TextLabel color="primary" {...labelProps}>
+            {label}
+          </TextLabel>
+        </span>
+        <span className="lq-labeled-content-value">
+          <TextLabel color="secondary" {...valueProps}>
+            {trailingContent}
+          </TextLabel>
+        </span>
+      </div>
     )
   }
-  const trailingContent = value !== undefined ? value : children
-
-  return (
-    // biome-ignore lint/a11y/useSemanticElements: a native <fieldset> carries form-association semantics (a <legend>-named group of form controls) that have nothing to do with a static label/value display row (spec ## Accessibility) — role="group" on a plain <div> is the correct WAI-ARIA primitive here, mirroring Gauge's role="meter" <div> rationale.
-    <div ref={setRef} role="group" aria-labelledby={labelId} data-align={align} className={rootClassName}>
-      <span id={labelId} className="lq-labeled-content-label">
-        <TextLabel color="primary" {...labelProps}>
-          {label}
-        </TextLabel>
-      </span>
-      <span className="lq-labeled-content-value">
-        <TextLabel color="secondary" {...valueProps}>
-          {trailingContent}
-        </TextLabel>
-      </span>
-    </div>
-  )
-}
-
-LabeledContent.displayName = "LabeledContent"
+  LabeledContent.displayName = "LabeledContent"
+  return LabeledContent
+})()

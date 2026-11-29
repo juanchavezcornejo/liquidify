@@ -121,53 +121,55 @@ export interface EmptyStateProps extends ControlProps {
  * <EmptyState title="No Results" icon={<Icon name="magnifyingglass" />} />
  * ```
  */
-export const EmptyState = ({
-  className,
-  title,
-  headingAs: Title = "h2",
-  description,
-  icon,
-  children,
-  ref: forwardedRef,
-}: EmptyStateProps): ReactElement => {
-  const titleId = useId()
-  const descriptionId = useId()
+export const EmptyState = /* @__PURE__ */ (() => {
+  const EmptyState = ({
+    className,
+    title,
+    headingAs: Title = "h2",
+    description,
+    icon,
+    children,
+    ref: forwardedRef,
+  }: EmptyStateProps): ReactElement => {
+    const titleId = useId()
+    const descriptionId = useId()
 
-  const rootClassName = ["lq-empty-state", className].filter(Boolean).join(" ")
-  // Shared presence idiom: `null` and `undefined` both mean "absent" — fixes
-  // the GroupBox-class bug where `description={null}` rendered an empty
-  // labelled node and a dangling `aria-describedby` (audit §7).
-  const hasDescription = description != null
+    const rootClassName = ["lq-empty-state", className].filter(Boolean).join(" ")
+    // Shared presence idiom: `null` and `undefined` both mean "absent" — fixes
+    // the GroupBox-class bug where `description={null}` rendered an empty
+    // labelled node and a dangling `aria-describedby` (audit §7).
+    const hasDescription = description != null
 
-  return (
-    // A <section> with an accessible name maps natively to role="region" (no
-    // explicit `role` attribute needed — and biome's useSemanticElements
-    // rejects one) whenever it carries aria-labelledby, which it always does
-    // here since `title` is required.
-    <section
-      ref={forwardedRef}
-      aria-labelledby={titleId}
-      aria-describedby={hasDescription ? descriptionId : undefined}
-      className={rootClassName}
-    >
-      {icon != null ? (
-        <span className="lq-empty-state-icon" aria-hidden="true">
-          {icon}
-        </span>
-      ) : null}
-      <div className="lq-empty-state-body">
-        <Title id={titleId} className="lq-empty-state-title">
-          {title}
-        </Title>
-        {hasDescription ? (
-          <div id={descriptionId} className="lq-empty-state-description">
-            {description}
-          </div>
+    return (
+      // A <section> with an accessible name maps natively to role="region" (no
+      // explicit `role` attribute needed — and biome's useSemanticElements
+      // rejects one) whenever it carries aria-labelledby, which it always does
+      // here since `title` is required.
+      <section
+        ref={forwardedRef}
+        aria-labelledby={titleId}
+        aria-describedby={hasDescription ? descriptionId : undefined}
+        className={rootClassName}
+      >
+        {icon != null ? (
+          <span className="lq-empty-state-icon" aria-hidden="true">
+            {icon}
+          </span>
         ) : null}
-      </div>
-      {children != null ? <div className="lq-empty-state-actions">{children}</div> : null}
-    </section>
-  )
-}
-
-EmptyState.displayName = "EmptyState"
+        <div className="lq-empty-state-body">
+          <Title id={titleId} className="lq-empty-state-title">
+            {title}
+          </Title>
+          {hasDescription ? (
+            <div id={descriptionId} className="lq-empty-state-description">
+              {description}
+            </div>
+          ) : null}
+        </div>
+        {children != null ? <div className="lq-empty-state-actions">{children}</div> : null}
+      </section>
+    )
+  }
+  EmptyState.displayName = "EmptyState"
+  return EmptyState
+})()
