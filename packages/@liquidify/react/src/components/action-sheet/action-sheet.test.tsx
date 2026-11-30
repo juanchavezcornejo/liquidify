@@ -1228,60 +1228,39 @@ describe("ActionSheet — explicit menu name", () => {
     void missingLabel
   })
 
-  it.each([undefined, null, 42, "", "   "])(
-    "diagnoses invalid label %s after render, deduplicates and rearms",
-    (label) => {
-      const diagnostic = vi.spyOn(console, "error").mockImplementation(() => {})
-      try {
-        const props = { trigger, actions: [], "aria-label": label as string }
-        const { rerender } = render(
-          <StrictMode>
-            <ActionSheet {...props} />
-          </StrictMode>,
-        )
-        expect(diagnostic).toHaveBeenCalledTimes(1)
-        expect(diagnostic).toHaveBeenCalledWith(expect.stringContaining("nonblank `aria-label`"))
-        rerender(
-          <StrictMode>
-            <ActionSheet {...props} title="Changed title" />
-          </StrictMode>,
-        )
-        expect(diagnostic).toHaveBeenCalledTimes(1)
-        rerender(
-          <StrictMode>
-            <ActionSheet {...props} aria-label="Actions photo" />
-          </StrictMode>,
-        )
-        rerender(
-          <StrictMode>
-            <ActionSheet {...props} />
-          </StrictMode>,
-        )
-        expect(diagnostic).toHaveBeenCalledTimes(2)
-      } finally {
-        diagnostic.mockRestore()
-      }
-    },
-  )
+  it.each([undefined, null, 42, "", "   "])("rejects invalid required name %s in every build", (label) => {
+    expect(() =>
+      render(
+        <StrictMode>
+          <ActionSheet trigger={trigger} actions={[]} aria-label={label as string} />
+        </StrictMode>,
+      ),
+    ).toThrow(/ActionSheet.aria-label/)
+  })
 
   it("does not diagnose during server rendering", () => {
     const diagnostic = vi.spyOn(console, "error").mockImplementation(() => {})
     try {
       const invalidName = ""
-      renderToString(<ActionSheet aria-label={invalidName} trigger={trigger} actions={[]} />)
+      expect(() => renderToString(<ActionSheet aria-label={invalidName} trigger={trigger} actions={[]} />)).toThrow(
+        /ActionSheet.aria-label/,
+      )
       expect(diagnostic).not.toHaveBeenCalled()
     } finally {
       diagnostic.mockRestore()
     }
   })
 
-  it("does not throw, diagnose or manufacture a fallback in production", () => {
+  it("rejects a missing name in production without manufacturing fallback text", () => {
     const diagnostic = vi.spyOn(console, "error").mockImplementation(() => {})
     vi.stubEnv("NODE_ENV", "production")
     try {
       const invalidName = ""
-      render(<ActionSheet aria-label={invalidName} title="Not a fallback" trigger={trigger} actions={[]} defaultOpen />)
-      expect(screen.getByRole("menu")).toHaveAttribute("aria-label", "")
+      expect(() =>
+        render(
+          <ActionSheet aria-label={invalidName} title="Not a fallback" trigger={trigger} actions={[]} defaultOpen />,
+        ),
+      ).toThrow(/ActionSheet.aria-label/)
       expect(diagnostic).not.toHaveBeenCalled()
     } finally {
       vi.unstubAllEnvs()

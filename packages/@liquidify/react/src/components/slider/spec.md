@@ -296,6 +296,12 @@ pointer editing, not keyboard edits. Slider does not support asChild.
 
 ## Accessibility
 
+
+### Consumer-owned text contract
+The custom control root requires aria-label or aria-labelledby.
+
+Required strings and callback results are checked for nonblank text in every build and preserved verbatim. Missing required inputs throw TypeError; no user text or localization fallback is supplied. Technical strings, developer diagnostics and example content remain permitted.
+
 - **WAI-ARIA slider pattern:** the interactive root is a focusable
   `<div role="slider" tabindex>` (ADR-0017). A native control's semantics
   are too weak for the glass magnifier, so this is the sanctioned

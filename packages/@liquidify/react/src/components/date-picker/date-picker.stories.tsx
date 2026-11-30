@@ -5,6 +5,23 @@ import { type ReactElement, useEffect, useRef, useState } from "react"
 import { Caption, Row, Stack, StoryBlock } from "../../story-kit"
 import { DatePicker } from "./date-picker"
 
+const consumerDateFormatters = (locale?: string) => ({
+  monthYearLabel: (year: number, month: number) =>
+    new Intl.DateTimeFormat(locale ?? "en-US", { month: "long", year: "numeric" }).format(new Date(year, month, 1)),
+  monthName: (month: number, year: number) =>
+    new Intl.DateTimeFormat(locale ?? "en-US", { month: "long" }).format(new Date(year, month, 1)),
+  weekdayAbbr: (day: number) =>
+    new Intl.DateTimeFormat(locale ?? "en-US", { weekday: "short" })
+      .format(new Date(2021, 0, 3 + day))
+      .toLocaleUpperCase(locale ?? "en-US"),
+  weekdayLong: (day: number) =>
+    new Intl.DateTimeFormat(locale ?? "en-US", { weekday: "long" }).format(new Date(2021, 0, 3 + day)),
+  dayLabel: (date: Date) => new Intl.NumberFormat(locale ?? "en-US", { useGrouping: false }).format(date.getDate()),
+  yearLabel: (year: number) => new Intl.NumberFormat(locale ?? "en-US", { useGrouping: false }).format(year),
+  fullDateLabel: (date: Date) =>
+    new Intl.DateTimeFormat(locale ?? "en-GB", { day: "numeric", month: "long", year: "numeric" }).format(date),
+})
+
 // Deterministic reference date — the reference screenshot's month + selection
 // (September 23, 2021). Never `new Date()` in a story: visual-parity grading
 // (`/check-component`) needs a fixed render, not today's real date.
@@ -18,7 +35,21 @@ const FocusedDatePicker = (): ReactElement => {
   useEffect(() => {
     ref.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus()
   }, [])
-  return <DatePicker aria-label="Focused example" defaultValue={SEP_23_2021} ref={ref} />
+  return (
+    <DatePicker
+      labels={{
+        previousMonth: "Previous month",
+        nextMonth: "Next month",
+        monthAndYear: "Month and year",
+        month: "Month",
+        year: "Year",
+      }}
+      formatters={consumerDateFormatters()}
+      aria-label="Focused example"
+      defaultValue={SEP_23_2021}
+      ref={ref}
+    />
+  )
 }
 
 // Demo-only wrapper: clicks the header's month/year DisclosureGroup open on
@@ -29,7 +60,21 @@ const ExpandedDatePicker = (): ReactElement => {
   useEffect(() => {
     ref.current?.querySelector<HTMLButtonElement>(".lq-disclosure-group-header")?.click()
   }, [])
-  return <DatePicker aria-label="Expanded example" defaultValue={SEP_23_2021} ref={ref} />
+  return (
+    <DatePicker
+      labels={{
+        previousMonth: "Previous month",
+        nextMonth: "Next month",
+        monthAndYear: "Month and year",
+        month: "Month",
+        year: "Year",
+      }}
+      formatters={consumerDateFormatters()}
+      aria-label="Expanded example"
+      defaultValue={SEP_23_2021}
+      ref={ref}
+    />
+  )
 }
 
 // A controlled, live example — owns its own selected-date state so `value` +
@@ -39,7 +84,19 @@ const LiveDatePicker = (): ReactElement => {
   const [date, setDate] = useState(SEP_23_2021)
   return (
     <Stack gap="var(--lq-space-8)" align="center">
-      <DatePicker aria-label="Controlled example" value={date} onChange={setDate} />
+      <DatePicker
+        labels={{
+          previousMonth: "Previous month",
+          nextMonth: "Next month",
+          monthAndYear: "Month and year",
+          month: "Month",
+          year: "Year",
+        }}
+        formatters={consumerDateFormatters()}
+        aria-label="Controlled example"
+        value={date}
+        onChange={setDate}
+      />
       <Caption>{date.toDateString()}</Caption>
     </Stack>
   )
@@ -48,7 +105,18 @@ const LiveDatePicker = (): ReactElement => {
 const meta = {
   title: "Controls/DatePicker",
   component: DatePicker,
-  args: { "aria-label": "Due date", defaultValue: SEP_23_2021 },
+  args: {
+    labels: {
+      previousMonth: "Previous month",
+      nextMonth: "Next month",
+      monthAndYear: "Month and year",
+      month: "Month",
+      year: "Year",
+    },
+    formatters: consumerDateFormatters(),
+    "aria-label": "Due date",
+    defaultValue: SEP_23_2021,
+  },
   argTypes: {
     disabled: { control: "boolean" },
   },
@@ -68,7 +136,18 @@ export const Default: Story = {
         title="Styles"
         details="The .graphical month-grid calendar pinned to the reference screenshot's month — September 2021, day 23 selected."
       >
-        <DatePicker aria-label="Due date" defaultValue={SEP_23_2021} />
+        <DatePicker
+          labels={{
+            previousMonth: "Previous month",
+            nextMonth: "Next month",
+            monthAndYear: "Month and year",
+            month: "Month",
+            year: "Year",
+          }}
+          formatters={consumerDateFormatters()}
+          aria-label="Due date"
+          defaultValue={SEP_23_2021}
+        />
       </StoryBlock>
 
       <StoryBlock
@@ -77,7 +156,18 @@ export const Default: Story = {
       >
         <Row gap="var(--lq-space-24)">
           <Stack gap="var(--lq-space-8)" align="center">
-            <DatePicker aria-label="Default example" defaultValue={SEP_23_2021} />
+            <DatePicker
+              labels={{
+                previousMonth: "Previous month",
+                nextMonth: "Next month",
+                monthAndYear: "Month and year",
+                month: "Month",
+                year: "Year",
+              }}
+              formatters={consumerDateFormatters()}
+              aria-label="Default example"
+              defaultValue={SEP_23_2021}
+            />
             <Caption>default</Caption>
           </Stack>
           <Stack gap="var(--lq-space-8)" align="center">
@@ -89,7 +179,19 @@ export const Default: Story = {
             <Caption>expanded</Caption>
           </Stack>
           <Stack gap="var(--lq-space-8)" align="center">
-            <DatePicker aria-label="Disabled example" defaultValue={SEP_23_2021} disabled />
+            <DatePicker
+              labels={{
+                previousMonth: "Previous month",
+                nextMonth: "Next month",
+                monthAndYear: "Month and year",
+                month: "Month",
+                year: "Year",
+              }}
+              formatters={consumerDateFormatters()}
+              aria-label="Disabled example"
+              defaultValue={SEP_23_2021}
+              disabled
+            />
             <Caption>disabled</Caption>
           </Stack>
         </Row>

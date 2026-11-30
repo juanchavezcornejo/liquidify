@@ -55,7 +55,11 @@ const open = (): void => {
 // ---------------------------------------------------------------------------
 describe("Popover — curated trigger forwards Slot-merged ARIA/data", () => {
   it("stamps aria-haspopup / aria-expanded / data-state on a Button trigger while closed", () => {
-    render(<Popover trigger={<Button aria-label="Details">Details</Button>}>Body</Popover>)
+    render(
+      <Popover aria-label="Popover" trigger={<Button aria-label="Details">Details</Button>}>
+        Body
+      </Popover>,
+    )
     const btn = screen.getByRole("button", { name: "Details" })
     expect(btn).toHaveAttribute("aria-haspopup", "dialog")
     expect(btn).toHaveAttribute("aria-expanded", "false")
@@ -64,7 +68,11 @@ describe("Popover — curated trigger forwards Slot-merged ARIA/data", () => {
   })
 
   it("flips aria-expanded / aria-controls / data-state when a Button trigger opens the popover", () => {
-    render(<Popover trigger={<Button aria-label="Details">Details</Button>}>Body</Popover>)
+    render(
+      <Popover aria-label="Popover" trigger={<Button aria-label="Details">Details</Button>}>
+        Body
+      </Popover>,
+    )
     const btn = screen.getByRole("button", { name: "Details" })
     fireEvent.click(btn)
     const dialog = screen.getByRole("dialog")
@@ -74,7 +82,11 @@ describe("Popover — curated trigger forwards Slot-merged ARIA/data", () => {
   })
 
   it("stamps the disclosure ARIA/data on a Link trigger too (sibling curated component)", () => {
-    render(<Popover trigger={<Link aria-label="Details">Details</Link>}>Body</Popover>)
+    render(
+      <Popover aria-label="Popover" trigger={<Link aria-label="Details">Details</Link>}>
+        Body
+      </Popover>,
+    )
     const link = screen.getByText("Details")
     expect(link).toHaveAttribute("aria-haspopup", "dialog")
     expect(link).toHaveAttribute("aria-expanded", "false")
@@ -90,14 +102,18 @@ describe("Popover — curated trigger forwards Slot-merged ARIA/data", () => {
 // ---------------------------------------------------------------------------
 describe("Popover — trigger + open/close", () => {
   it("renders the trigger and no panel while closed", () => {
-    render(<Popover trigger={trigger}>Body</Popover>)
+    render(
+      <Popover aria-label="Popover" trigger={trigger}>
+        Body
+      </Popover>,
+    )
     expect(screen.getByRole("button", { name: "Show popover" })).toBeInTheDocument()
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
   })
 
   it("opens the anchored bubble on trigger click, rendering free-form children", () => {
     render(
-      <Popover trigger={trigger}>
+      <Popover aria-label="Popover" trigger={trigger}>
         <p>Free-form body</p>
       </Popover>,
     )
@@ -107,7 +123,11 @@ describe("Popover — trigger + open/close", () => {
   })
 
   it("toggles closed on a second trigger click", () => {
-    render(<Popover trigger={trigger}>Body</Popover>)
+    render(
+      <Popover aria-label="Popover" trigger={trigger}>
+        Body
+      </Popover>,
+    )
     open()
     expect(screen.getByRole("dialog")).toBeInTheDocument()
     open()
@@ -116,7 +136,7 @@ describe("Popover — trigger + open/close", () => {
 
   it("renders the panel as a glass Popup surface", () => {
     render(
-      <Popover trigger={trigger} defaultOpen>
+      <Popover aria-label="Popover" trigger={trigger} defaultOpen>
         Body
       </Popover>,
     )
@@ -126,7 +146,7 @@ describe("Popover — trigger + open/close", () => {
 
   it("defaults the panel glass material to frosted (matching Alert / ActionSheet)", () => {
     render(
-      <Popover trigger={trigger} defaultOpen>
+      <Popover aria-label="Popover" trigger={trigger} defaultOpen>
         Body
       </Popover>,
     )
@@ -136,7 +156,7 @@ describe("Popover — trigger + open/close", () => {
 
   it("renders no scrim (non-modal disclosure, contrast Alert)", () => {
     render(
-      <Popover trigger={trigger} defaultOpen>
+      <Popover aria-label="Popover" trigger={trigger} defaultOpen>
         Body
       </Popover>,
     )
@@ -150,7 +170,7 @@ describe("Popover — trigger + open/close", () => {
 describe("Popover — accessible name", () => {
   it("labels the panel 'Popover' by default", () => {
     render(
-      <Popover trigger={trigger} defaultOpen>
+      <Popover aria-label="Popover" trigger={trigger} defaultOpen>
         Body
       </Popover>,
     )
@@ -185,7 +205,7 @@ describe("Popover — accessible name", () => {
 describe("Popover — placement + align", () => {
   it("defaults placement to bottom", () => {
     render(
-      <Popover trigger={trigger} defaultOpen>
+      <Popover aria-label="Popover" trigger={trigger} defaultOpen>
         Body
       </Popover>,
     )
@@ -194,7 +214,7 @@ describe("Popover — placement + align", () => {
 
   it("forwards a custom placement", () => {
     render(
-      <Popover trigger={trigger} placement="top" defaultOpen>
+      <Popover aria-label="Popover" trigger={trigger} placement="top" defaultOpen>
         Body
       </Popover>,
     )
@@ -203,7 +223,7 @@ describe("Popover — placement + align", () => {
 
   it("forwards a custom align", () => {
     render(
-      <Popover trigger={trigger} align="start" defaultOpen>
+      <Popover aria-label="Popover" trigger={trigger} align="start" defaultOpen>
         Body
       </Popover>,
     )
@@ -212,7 +232,7 @@ describe("Popover — placement + align", () => {
 
   it("defaults align to center", () => {
     render(
-      <Popover trigger={trigger} defaultOpen>
+      <Popover aria-label="Popover" trigger={trigger} defaultOpen>
         Body
       </Popover>,
     )
@@ -226,7 +246,7 @@ describe("Popover — placement + align", () => {
 describe("Popover — controlled / dismissal", () => {
   it("seeds the uncontrolled open state from defaultOpen", () => {
     render(
-      <Popover trigger={trigger} defaultOpen>
+      <Popover aria-label="Popover" trigger={trigger} defaultOpen>
         Body
       </Popover>,
     )
@@ -236,7 +256,7 @@ describe("Popover — controlled / dismissal", () => {
   it("controlled open prop drives visibility; trigger click only notifies", () => {
     const onOpenChange = vi.fn()
     render(
-      <Popover trigger={trigger} open onOpenChange={onOpenChange}>
+      <Popover aria-label="Popover" trigger={trigger} open onOpenChange={onOpenChange}>
         Body
       </Popover>,
     )
@@ -249,13 +269,13 @@ describe("Popover — controlled / dismissal", () => {
   it("a parent-driven controlled open toggle updates visibility without calling onOpenChange", () => {
     const onOpenChange = vi.fn()
     const { rerender } = render(
-      <Popover trigger={trigger} open={false} onOpenChange={onOpenChange}>
+      <Popover aria-label="Popover" trigger={trigger} open={false} onOpenChange={onOpenChange}>
         Body
       </Popover>,
     )
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
     rerender(
-      <Popover trigger={trigger} open onOpenChange={onOpenChange}>
+      <Popover aria-label="Popover" trigger={trigger} open onOpenChange={onOpenChange}>
         Body
       </Popover>,
     )
@@ -265,12 +285,12 @@ describe("Popover — controlled / dismissal", () => {
 
   it("ignores a later defaultOpen change once mounted (uncontrolled seed read once)", () => {
     const { rerender } = render(
-      <Popover trigger={trigger} defaultOpen={false}>
+      <Popover aria-label="Popover" trigger={trigger} defaultOpen={false}>
         Body
       </Popover>,
     )
     rerender(
-      <Popover trigger={trigger} defaultOpen>
+      <Popover aria-label="Popover" trigger={trigger} defaultOpen>
         Body
       </Popover>,
     )
@@ -280,12 +300,12 @@ describe("Popover — controlled / dismissal", () => {
   it("does not fire onOpenChange when re-rendered with the same controlled open value", () => {
     const onOpenChange = vi.fn()
     const { rerender } = render(
-      <Popover trigger={trigger} open onOpenChange={onOpenChange}>
+      <Popover aria-label="Popover" trigger={trigger} open onOpenChange={onOpenChange}>
         Body
       </Popover>,
     )
     rerender(
-      <Popover trigger={trigger} open onOpenChange={onOpenChange}>
+      <Popover aria-label="Popover" trigger={trigger} open onOpenChange={onOpenChange}>
         Body
       </Popover>,
     )
@@ -294,9 +314,13 @@ describe("Popover — controlled / dismissal", () => {
 
   it("warns in dev when the open prop switches from uncontrolled to controlled", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {})
-    const { rerender } = render(<Popover trigger={trigger}>Body</Popover>)
+    const { rerender } = render(
+      <Popover aria-label="Popover" trigger={trigger}>
+        Body
+      </Popover>,
+    )
     rerender(
-      <Popover trigger={trigger} open>
+      <Popover aria-label="Popover" trigger={trigger} open>
         Body
       </Popover>,
     )
@@ -305,14 +329,18 @@ describe("Popover — controlled / dismissal", () => {
   })
 
   it("server-renders the trigger and no panel", () => {
-    const html = renderToString(<Popover trigger={<button type="button">Show popover</button>}>Body</Popover>)
+    const html = renderToString(
+      <Popover aria-label="Popover" trigger={<button type="button">Show popover</button>}>
+        Body
+      </Popover>,
+    )
     expect(html).toContain("Show popover")
     expect(html).not.toContain("Body")
   })
 
   it("Escape closes and restores focus to the trigger", () => {
     render(
-      <Popover trigger={trigger} defaultOpen>
+      <Popover aria-label="Popover" trigger={trigger} defaultOpen>
         Body
       </Popover>,
     )
@@ -323,7 +351,7 @@ describe("Popover — controlled / dismissal", () => {
 
   it("an outside pointer-down closes", () => {
     render(
-      <Popover trigger={trigger} defaultOpen>
+      <Popover aria-label="Popover" trigger={trigger} defaultOpen>
         Body
       </Popover>,
     )
@@ -333,7 +361,7 @@ describe("Popover — controlled / dismissal", () => {
 
   it("has no axe-detectable violations when open", async () => {
     render(
-      <Popover trigger={trigger} defaultOpen>
+      <Popover aria-label="Popover" trigger={trigger} defaultOpen>
         <p>Free-form body</p>
       </Popover>,
     )
@@ -342,7 +370,7 @@ describe("Popover — controlled / dismissal", () => {
 
   it("forwards placement, material, and className to the Popup panel", () => {
     render(
-      <Popover trigger={trigger} placement="top" material="frosted" className="extra" defaultOpen>
+      <Popover aria-label="Popover" trigger={trigger} placement="top" material="frosted" className="extra" defaultOpen>
         Body
       </Popover>,
     )
@@ -366,7 +394,7 @@ describe("Popover — focus-loss dismissal", () => {
 
   it("moves focus onto the panel's first focusable child on open", () => {
     render(
-      <Popover trigger={trigger}>
+      <Popover aria-label="Popover" trigger={trigger}>
         <button type="button">Inside</button>
       </Popover>,
     )
@@ -375,7 +403,11 @@ describe("Popover — focus-loss dismissal", () => {
   })
 
   it("falls back to focusing the panel itself when it has no focusable children", () => {
-    render(<Popover trigger={trigger}>Plain text body</Popover>)
+    render(
+      <Popover aria-label="Popover" trigger={trigger}>
+        Plain text body
+      </Popover>,
+    )
     open()
     expect(document.activeElement).toBe(screen.getByRole("dialog"))
   })
@@ -384,7 +416,7 @@ describe("Popover — focus-loss dismissal", () => {
     const onOpenChange = vi.fn()
     render(
       <div>
-        <Popover trigger={trigger} defaultOpen onOpenChange={onOpenChange}>
+        <Popover aria-label="Popover" trigger={trigger} defaultOpen onOpenChange={onOpenChange}>
           <button type="button">Inside</button>
         </Popover>
         <Outside />
@@ -400,7 +432,7 @@ describe("Popover — focus-loss dismissal", () => {
   it("preserves outside focus through the next frame on focus-loss", async () => {
     render(
       <div>
-        <Popover trigger={trigger} defaultOpen>
+        <Popover aria-label="Popover" trigger={trigger} defaultOpen>
           <button type="button">Inside</button>
         </Popover>
         <Outside />
@@ -416,7 +448,7 @@ describe("Popover — focus-loss dismissal", () => {
 
   it("does not close when focus moves between two nodes inside the panel (no focus trap needed)", () => {
     render(
-      <Popover trigger={trigger} defaultOpen>
+      <Popover aria-label="Popover" trigger={trigger} defaultOpen>
         <button type="button">A</button>
         <button type="button">B</button>
       </Popover>,
@@ -430,7 +462,7 @@ describe("Popover — focus-loss dismissal", () => {
   it("ignores a focusout with no relatedTarget (incidental blur)", () => {
     const onOpenChange = vi.fn()
     render(
-      <Popover trigger={trigger} defaultOpen onOpenChange={onOpenChange}>
+      <Popover aria-label="Popover" trigger={trigger} defaultOpen onOpenChange={onOpenChange}>
         <button type="button">Inside</button>
       </Popover>,
     )
@@ -447,7 +479,7 @@ describe("Popover — ref forwarding + narrowing (charter §4)", () => {
   it("forwards ref to the role=dialog panel and null while closed", () => {
     const ref = createRef<HTMLDivElement>()
     render(
-      <Popover trigger={trigger} ref={ref} defaultOpen>
+      <Popover aria-label="Popover" trigger={trigger} ref={ref} defaultOpen>
         Body
       </Popover>,
     )
@@ -462,7 +494,7 @@ describe("Popover — ref forwarding + narrowing (charter §4)", () => {
     const wrong = createRef<HTMLSpanElement>()
     render(
       // @ts-expect-error — ref is Ref<HTMLDivElement>; a span ref must not typecheck.
-      <Popover trigger={trigger} ref={wrong} defaultOpen>
+      <Popover aria-label="Popover" trigger={trigger} ref={wrong} defaultOpen>
         Body
       </Popover>,
     )
@@ -477,7 +509,7 @@ describe("Popover — tint / size are not on the public surface (P0.B6)", () => 
   it("type-rejects tint: the visual contract has no tint axis", () => {
     render(
       // @ts-expect-error — Popover does not support `tint`; it must not accept-and-ignore it.
-      <Popover trigger={trigger} tint="red">
+      <Popover aria-label="Popover" trigger={trigger} tint="red">
         Body
       </Popover>,
     )
@@ -487,7 +519,7 @@ describe("Popover — tint / size are not on the public surface (P0.B6)", () => 
   it("type-rejects size: Popover is not sizable", () => {
     render(
       // @ts-expect-error — Popover does not support `size`; there is no size axis.
-      <Popover trigger={trigger} size="large">
+      <Popover aria-label="Popover" trigger={trigger} size="large">
         Body
       </Popover>,
     )
@@ -509,7 +541,7 @@ describeControlledStateContract<boolean>({
   other: true,
   expectedRequest: true,
   element: ({ value, defaultValue, onChange }) => (
-    <Popover trigger={trigger} open={value} defaultOpen={defaultValue} onOpenChange={onChange}>
+    <Popover aria-label="Popover" trigger={trigger} open={value} defaultOpen={defaultValue} onOpenChange={onChange}>
       Body
     </Popover>
   ),
@@ -520,7 +552,7 @@ describeControlledStateContract<boolean>({
     {
       name: "a pointer-down inside the panel (only OUTSIDE dismisses)",
       element: (onChange) => (
-        <Popover trigger={trigger} defaultOpen onOpenChange={onChange}>
+        <Popover aria-label="Popover" trigger={trigger} defaultOpen onOpenChange={onChange}>
           <button type="button">Inside</button>
         </Popover>
       ),
@@ -583,7 +615,7 @@ describe("Popover — bounded overflow ownership", () => {
 
   it("makes truly overflowing default-open content keyboard scrollable on attachment", () => {
     render(
-      <Popover trigger={trigger} defaultOpen>
+      <Popover aria-label="Popover" trigger={trigger} defaultOpen>
         Read-only details
       </Popover>,
     )
@@ -595,7 +627,7 @@ describe("Popover — bounded overflow ownership", () => {
   it("retains visible-overflow mode for fitting content and one-pixel rounding", () => {
     scrollHeight = 101
     render(
-      <Popover trigger={trigger} defaultOpen>
+      <Popover aria-label="Popover" trigger={trigger} defaultOpen>
         One line
       </Popover>,
     )
@@ -613,7 +645,7 @@ describe("Popover — bounded overflow ownership", () => {
   it("observes mutation-driven growth, new slots, and shrinkage without a parent render", async () => {
     scrollHeight = 100
     render(
-      <Popover trigger={trigger} defaultOpen>
+      <Popover aria-label="Popover" trigger={trigger} defaultOpen>
         <p>Initial</p>
       </Popover>,
     )
@@ -638,7 +670,7 @@ describe("Popover — bounded overflow ownership", () => {
     const remove = vi.spyOn(fonts, "removeEventListener")
     scrollHeight = 100
     const { unmount } = render(
-      <Popover trigger={trigger} defaultOpen>
+      <Popover aria-label="Popover" trigger={trigger} defaultOpen>
         Text
       </Popover>,
     )
@@ -656,7 +688,7 @@ describe("Popover — bounded overflow ownership", () => {
     vi.stubGlobal("ResizeObserver", undefined)
     Reflect.deleteProperty(document, "fonts")
     const { unmount } = render(
-      <Popover trigger={trigger} defaultOpen>
+      <Popover aria-label="Popover" trigger={trigger} defaultOpen>
         Text
       </Popover>,
     )
@@ -675,7 +707,7 @@ describe("Popover — bounded overflow ownership", () => {
     const forwarded = vi.fn((_node: HTMLDivElement | null) => detach)
     const { unmount } = render(
       <StrictMode>
-        <Popover trigger={trigger} defaultOpen ref={forwarded}>
+        <Popover aria-label="Popover" trigger={trigger} defaultOpen ref={forwarded}>
           Text
         </Popover>
       </StrictMode>,
@@ -690,7 +722,7 @@ describe("Popover — bounded overflow ownership", () => {
 
   it("hydrates defaultOpen and starts observation when its client-only portal attaches late", async () => {
     const element = (
-      <Popover trigger={trigger} defaultOpen>
+      <Popover aria-label="Popover" trigger={trigger} defaultOpen>
         Server details
       </Popover>
     )
@@ -726,14 +758,14 @@ describe("Popover — bounded overflow ownership", () => {
     const firstRef = vi.fn((_node: HTMLDivElement | null) => cleanupRef)
     const secondRef = createRef<HTMLDivElement>()
     const { rerender, unmount } = render(
-      <Popover trigger={trigger} open ref={firstRef}>
+      <Popover aria-label="Popover" trigger={trigger} open ref={firstRef}>
         Details
       </Popover>,
     )
     const panel = screen.getByRole("dialog")
     const body = inner()
     rerender(
-      <Popover trigger={trigger} open={false} ref={firstRef}>
+      <Popover aria-label="Popover" trigger={trigger} open={false} ref={firstRef}>
         Details
       </Popover>,
     )
@@ -742,7 +774,7 @@ describe("Popover — bounded overflow ownership", () => {
     expect(body).toHaveAttribute("data-scrollable")
     expect(observers.every((observer) => !observer.targets.has(body))).toBe(true)
     rerender(
-      <Popover trigger={trigger} open={false} ref={secondRef}>
+      <Popover aria-label="Popover" trigger={trigger} open={false} ref={secondRef}>
         Details
       </Popover>,
     )
@@ -751,7 +783,7 @@ describe("Popover — bounded overflow ownership", () => {
     expect(observers.every((observer) => !observer.targets.has(body))).toBe(true)
     scrollHeight = 100
     rerender(
-      <Popover trigger={trigger} open ref={secondRef}>
+      <Popover aria-label="Popover" trigger={trigger} open ref={secondRef}>
         Details
       </Popover>,
     )
@@ -760,7 +792,7 @@ describe("Popover — bounded overflow ownership", () => {
     expect(body).not.toHaveAttribute("data-scrollable")
     expect(observation()).toBeDefined()
     rerender(
-      <Popover trigger={trigger} open={false} ref={secondRef}>
+      <Popover aria-label="Popover" trigger={trigger} open={false} ref={secondRef}>
         Details
       </Popover>,
     )
@@ -772,20 +804,20 @@ describe("Popover — bounded overflow ownership", () => {
 
   it("disconnects on close and establishes fresh observation on reopen", () => {
     const { rerender } = render(
-      <Popover trigger={trigger} open>
+      <Popover aria-label="Popover" trigger={trigger} open>
         Details
       </Popover>,
     )
     const old = inner()
     rerender(
-      <Popover trigger={trigger} open={false}>
+      <Popover aria-label="Popover" trigger={trigger} open={false}>
         Details
       </Popover>,
     )
     expect(observers.every((observer) => !observer.targets.has(old))).toBe(true)
     scrollHeight = 100
     rerender(
-      <Popover trigger={trigger} open>
+      <Popover aria-label="Popover" trigger={trigger} open>
         Details
       </Popover>,
     )

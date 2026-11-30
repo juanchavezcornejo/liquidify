@@ -21,6 +21,7 @@ describe.each([false, true])("placement identity with StrictMode=%s", (strict) =
     const element = (side: "top" | "bottom", open = true) => {
       const region = (
         <ExpandableBarRegion
+          actionLabels={{ expand: "Expand actions", close: "Close actions" }}
           label="Actions"
           animated={false}
           items={items}
@@ -92,6 +93,7 @@ it.each(["default", "cancel", "destination", "destination-without-cancel"] as co
       <>
         <button type="button">Outside</button>
         <ExpandableBarRegion
+          actionLabels={{ expand: "Expand actions", close: "Close actions" }}
           label="Actions"
           open
           animated={false}
@@ -107,6 +109,7 @@ it.each(["default", "cancel", "destination", "destination-without-cancel"] as co
       <>
         <button type="button">Outside</button>
         <ExpandableBarRegion
+          actionLabels={{ expand: "Expand actions", close: "Close actions" }}
           label="Actions"
           open={false}
           animated={false}
@@ -128,6 +131,7 @@ it("does not reclaim outside focus on a parent-controlled close", () => {
     <>
       <button type="button">Outside</button>
       <ExpandableBarRegion
+        actionLabels={{ expand: "Expand actions", close: "Close actions" }}
         label="Actions"
         open={open}
         animated={false}
@@ -146,7 +150,10 @@ it("does not reclaim outside focus on a parent-controlled close", () => {
 
 it("filters raw JavaScript style while retaining native root props", () => {
   const click = vi.fn()
-  const unsafe = { style: { backgroundColor: "red" } } as unknown as ExpandableBarRegionProps
+  const unsafe = {
+    actionLabels: { expand: "Expand actions", close: "Close actions" },
+    style: { backgroundColor: "red" },
+  } as unknown as ExpandableBarRegionProps
   render(
     <ExpandableBarRegion
       {...unsafe}

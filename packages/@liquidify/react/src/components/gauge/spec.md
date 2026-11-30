@@ -235,6 +235,12 @@ apply to it directly.
 
 ## Accessibility
 
+
+### Consumer-owned text contract
+A string currentValueLabel or explicit aria-valuetext is required. Rich/numeric value labels need aria-valuetext. The forced-colors fallback displays that consumer text without formatting a numeric range.
+
+Required strings and callback results are checked for nonblank text in every build and preserved verbatim. Missing required inputs throw TypeError; no user text or localization fallback is supplied. Technical strings, developer diagnostics and example content remain permitted.
+
 - **WAI-ARIA meter pattern** (WAI-ARIA 1.2 §6.6.16): `role="meter"` — "a
   graphical display of a numeric value within a defined range." Meter is
   correct over `progressbar`/`slider` because Gauge represents a *steady-state*

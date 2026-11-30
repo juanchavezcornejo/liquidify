@@ -22,6 +22,7 @@ const RegressionFixture = (): React.ReactElement => {
     `}</style>
       <section>
         <PageControl
+          getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
           aria-label="Touch continuous"
           count={4}
           onChange={(value) => setContinuous((values) => [...values, value])}
@@ -30,6 +31,7 @@ const RegressionFixture = (): React.ReactElement => {
       </section>
       <section>
         <PageControl
+          getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
           aria-label="Touch discrete"
           count={4}
           allowsContinuousInteraction={false}
@@ -39,6 +41,7 @@ const RegressionFixture = (): React.ReactElement => {
       </section>
       <section>
         <PageControl
+          getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
           aria-label="Touch large"
           count={4}
           size="large"
@@ -47,14 +50,25 @@ const RegressionFixture = (): React.ReactElement => {
         <output data-testid="large-events">{JSON.stringify(large)}</output>
       </section>
       <section dir="rtl">
-        <PageControl aria-label="RTL pages" count={4} defaultValue={1} />
+        <PageControl
+          getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+          aria-label="RTL pages"
+          count={4}
+          defaultValue={1}
+        />
         <div dir="ltr">
-          <PageControl aria-label="LTR override" count={4} defaultValue={1} />
+          <PageControl
+            getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+            aria-label="LTR override"
+            count={4}
+            defaultValue={1}
+          />
         </div>
       </section>
       <section className="page-control-regression-window" data-testid="window-container">
         {mounted && (
           <PageControl
+            getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
             id="windowed"
             aria-label="Windowed pages"
             count={count}
@@ -98,10 +112,16 @@ const RegressionFixture = (): React.ReactElement => {
         />
       </section>
       <section>
-        <PageControl aria-label="Backed pages" count={4} backgroundDisplay="always" />
+        <PageControl
+          getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+          aria-label="Backed pages"
+          count={4}
+          backgroundDisplay="always"
+        />
       </section>
       <section>
         <PageControl
+          getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
           aria-label="Customized pages"
           count={40}
           defaultValue={19}

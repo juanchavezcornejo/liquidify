@@ -5,7 +5,7 @@ import "./examples.css"
 export default function BatteryLevel() {
   const [level, setLevel] = useState(68)
   return <div data-doc-example className="gauge-example-stack gauge-example-scope">
-    <Gauge label="Battery level" value={level} min={0} max={100} currentValueLabel={`${level}%`} />
+    <Gauge aria-valuetext={String(level)} label="Battery level" value={level} min={0} max={100} currentValueLabel={`${level}%`} />
     <label>Simulated battery level
       <input type="range" min={0} max={100} value={level} onChange={event => setLevel(Number(event.target.value))} />
     </label>

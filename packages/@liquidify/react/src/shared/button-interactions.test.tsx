@@ -116,7 +116,7 @@ describe("Button interaction observations", () => {
       const button = screen.getByRole("button")
       down(button)
       view.rerender(
-        <Button {...{ [flag]: true }} aria-label="Save" onPress={press} onClick={click}>
+        <Button loadingLabel="Loading" {...{ [flag]: true }} aria-label="Save" onPress={press} onClick={click}>
           Save
         </Button>,
       )
@@ -176,7 +176,7 @@ describe("Button interaction observations", () => {
     fireEvent.pointerEnter(button, { pointerType: "mouse" })
     fireEvent.pointerEnter(button, { pointerType: "mouse" })
     view.rerender(
-      <Button aria-label="Save" loading onHover={hover}>
+      <Button loadingLabel={"Loading"} aria-label="Save" loading onHover={hover}>
         Save
       </Button>,
     )
@@ -322,7 +322,7 @@ describe("Button interaction cancellation and composition", () => {
       fireEvent.keyUp(button, { key: "Escape" })
       expect(press.mock.calls).toEqual([[true]])
       view.rerender(
-        <Button aria-label="Save" loading onPress={press} onClick={click}>
+        <Button loadingLabel={"Loading"} aria-label="Save" loading onPress={press} onClick={click}>
           Save
         </Button>,
       )

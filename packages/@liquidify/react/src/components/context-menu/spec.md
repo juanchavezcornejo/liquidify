@@ -89,7 +89,7 @@ inherited glass `material`.
 | `isPresented`-equivalent (implicit) | `open` / `defaultOpen` / `onOpenChange` | presentation triad (ADR-0015), forwarded to `Popup` |
 | (menu anchor side) | `placement?: PopupPlacement` | default `"bottom"`; forwarded to `Popup` — the panel sits on that source edge |
 | (presentation chrome) | `material?` / `perf?` / `className?` | `PresentationalProps` (ADR-0023) — the panel's glass surface (default `frosted`); the base is tint-free (P0.B6 — **no `tint` prop**; `tint=` type-rejects; items take the role palette) |
-| (menu accessible name) | `aria-label?: string` | the panel's `role="menu"` accessible name; default `"Context menu"`, forwarded to `Popup.Content` |
+| (menu accessible name) | `aria-label?: string` | the panel's `role="menu"` accessible name; consumer-supplied name, forwarded to `Popup.Content` |
 | (per-instance typography) | `labelProps?: LabelProps` | charter §2 seam — `Pick<TextProps, "variant"\|"weight"\|"color"\|"tint"\|"tracking"\|"transform"\|"italic"\|"lineHeight"\|"wrap">` spread last into every item's `TextLabel` (ADR-0028), applied uniformly over all rows (rule 4) |
 | (no SwiftUI analogue) | `ref?` | forwarded to the **source host** `.lq-context-menu-source` (the invisible wrapper), typed `Ref<HTMLDivElement>`, always attached (open or closed) — charter §4 (concrete element, semantic-root policy) |
 
@@ -165,6 +165,12 @@ are not awaited. Disabled actions invoke no callback.
   press-arm scale, no bloom, no cross-fade — to an instant show/hide.
 
 ## Accessibility
+
+
+### Consumer-owned text contract
+The source and menu require consumer aria-label or aria-labelledby. There is no default name.
+
+Required strings and callback results are checked for nonblank text in every build and preserved verbatim. Missing required inputs throw TypeError; no user text or localization fallback is supplied. Technical strings, developer diagnostics and example content remain permitted.
 
 - **WAI-ARIA menu / menu-button** (via Popup): the source advertises
   a named `role="group"` with an open-panel `aria-controls` relationship; the panel is `role="menu"` and each
@@ -294,7 +300,7 @@ follow-up, consistent with Toggle.
     dev-mode error (first occurrence wins in every build); duplicate labels are
     permitted. The active-row cursor reconciles by `id` on removal / disable /
     reorder to a valid enabled row.
-12. `aria-label` names both the focusable source group and the menu (default `"Context menu"`). The group references the open panel with `aria-controls` and carries no disclosure-only `aria-expanded` or `aria-haspopup`.
+12. `aria-label` names both the focusable source group and the menu (consumer-supplied name). The group references the open panel with `aria-controls` and carries no disclosure-only `aria-expanded` or `aria-haspopup`.
 13. The source host renders **no `disabled` attribute** (invalid on a `<div>`;
     the shared Slot repair, P0.B4).
 14. `--lq-context-menu-min-width` (the panel content floor) is defined and

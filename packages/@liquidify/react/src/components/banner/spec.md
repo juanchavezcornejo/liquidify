@@ -195,6 +195,12 @@ are not awaited. Disabled actions invoke no callback.
 
 ## Accessibility
 
+
+### Consumer-owned text contract
+The built-in dismiss control requires dismissLabel unless dismissible is false.
+
+Required strings and callback results are checked for nonblank text in every build and preserved verbatim. Missing required inputs throw TypeError; no user text or localization fallback is supplied. Technical strings, developer diagnostics and example content remain permitted.
+
 Design intent from the WAI-ARIA APG **Alert** pattern (fetched) + HIG-standard
 notification guidance (HIG *Notifications* page JS-shelled, marked inferred).
 This was the key open-design surface — resolved Q1 (iOS-faithful-first: the
@@ -230,7 +236,7 @@ split below; adopted as specified, no further confirmation gate).
   alone. A visually-hidden severity prefix ("Error: …") in the accessible name
   is proposed so screen-reader users get severity without the glyph (resolved
   Q1 — deferred to a future release; v1 relies on glyph + title text only).
-- **Dismiss button** carries an accessible name (default `aria-label="Dismiss"`,
+- **Dismiss button** carries an accessible name (consumer `dismissLabel`,
   consumer-overridable), not just the `xmark` glyph.
 - **Color-only** (ADR-0019): severity is conveyed by glyph shape + text, not
   colour alone — satisfied by construction. The `-ic` increased-contrast palette

@@ -3,6 +3,29 @@ import type { Meta, StoryObj } from "@storybook/react"
 import { useState } from "react"
 import { Table, type TableColumn } from "../components/table/table"
 
+const consumerTableLabels = {
+  selection: "Selection",
+  selectAll: "Select all visible rows",
+  columns: "Columns",
+  actions: "Actions",
+  showColumn: (label: string) => `Show ${label}`,
+  moveColumn: (label: string, direction: string) => `Move ${label} ${direction}`,
+  resizeColumn: (label: string) => `Width of ${label}`,
+  columnWidthValueText: (width: string) =>
+    ({ narrow: "Narrow", regular: "Regular", medium: "Medium", wide: "Wide", extraWide: "Extra wide" })[
+      width as "narrow" | "regular" | "medium" | "wide" | "extraWide"
+    ],
+  selectRow: (label: string) => `Select ${label}`,
+  expandRow: (label: string) => `Expand ${label}`,
+  collapseRow: (label: string) => `Collapse ${label}`,
+  moveRow: (label: string) => `Move ${label}`,
+  dropRow: (label: string, position: string) => `Drop ${position} ${label}`,
+  cancelMove: "Cancel move",
+  moving: "Choose a destination for the selected rows.",
+  dropSucceeded: "Drop completed.",
+  dropRejected: "Drop could not be completed.",
+}
+
 const meta = { title: "Tests/Table regressions", component: Table } satisfies Meta<typeof Table>
 export default meta
 const columns: readonly TableColumn<{ id: string; name: string; count: number }>[] = [
@@ -26,6 +49,7 @@ function DynamicMoveTable() {
       </button>
       <output aria-label="Drop count">{drops}</output>
       <Table
+        labels={consumerTableLabels}
         caption="Dynamic moves"
         items={items}
         columns={columns}

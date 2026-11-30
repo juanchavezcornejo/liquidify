@@ -35,8 +35,13 @@ describe("asChild typed rejection (A15)", () => {
     expect(() => render(<Toggle aria-label="t" asChild />)).not.toThrow()
     // @ts-expect-error — Slider does not offer asChild
     expect(() => render(<Slider aria-label="s" asChild />)).not.toThrow()
-    // @ts-expect-error — Stepper does not offer asChild
-    expect(() => render(<Stepper aria-label="q" asChild />)).not.toThrow()
+
+    expect(() =>
+      render(
+        // @ts-expect-error — Stepper does not offer asChild
+        <Stepper incrementLabel={"q, Increment"} decrementLabel={"q, Decrement"} aria-label="q" asChild />,
+      ),
+    ).not.toThrow()
     // @ts-expect-error — ProgressIndicator does not offer asChild
     expect(() => render(<ProgressIndicator aria-label="p" asChild />)).not.toThrow()
     // @ts-expect-error — TextField does not offer asChild

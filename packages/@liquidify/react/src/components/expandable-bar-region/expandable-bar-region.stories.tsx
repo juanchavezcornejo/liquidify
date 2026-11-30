@@ -6,7 +6,11 @@ import { ExpandableBarRegion } from "./expandable-bar-region"
 const meta = {
   title: "Controls/ExpandableBarRegion",
   component: ExpandableBarRegion,
-  args: { label: "Actions", items: [{ id: "action", content: <Button aria-label="Action">Action</Button> }] },
+  args: {
+    actionLabels: { expand: "Expand actions", close: "Close actions" },
+    label: "Actions",
+    items: [{ id: "action", content: <Button aria-label="Action">Action</Button> }],
+  },
 } satisfies Meta<typeof ExpandableBarRegion>
 export default meta
 export const Default: StoryObj<typeof meta> = {
@@ -20,7 +24,7 @@ export const Default: StoryObj<typeof meta> = {
 /** The application owns whether its controls are disabled. */
 export const DisabledControls: StoryObj<typeof meta> = {
   ...Default,
-  args: { trigger: (props) => <Button {...props} disabled /> },
+  args: { trigger: (props) => <Button loadingLabel="Loading" {...props} disabled /> },
 }
 
 export const LocalizedActions: StoryObj<typeof meta> = {

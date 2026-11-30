@@ -29,7 +29,7 @@ const LiveContextMenu = (): React.ReactElement => {
   const [open, setOpen] = useState(false)
   return (
     <Stack gap="var(--lq-space-8)" align="center">
-      <ContextMenu items={BASIC_ITEMS} open={open} onOpenChange={setOpen}>
+      <ContextMenu aria-label={"Context menu"} items={BASIC_ITEMS} open={open} onOpenChange={setOpen}>
         <Text color="inherit">Right-click, or use the button</Text>
       </ContextMenu>
       <Button aria-label="Open externally" variant="bordered" onClick={() => setOpen(true)}>
@@ -47,10 +47,10 @@ const ContextMenuGallery = (): React.ReactElement => (
       details="A basic action list, and the same source with an optional preview render-prop that swaps in while the menu is open. Long-press, right-click, or focus + Enter/Space."
     >
       <Row gap="var(--lq-space-32)">
-        <ContextMenu items={BASIC_ITEMS}>
+        <ContextMenu aria-label={"Context menu"} items={BASIC_ITEMS}>
           <Text color="inherit">Basic menu</Text>
         </ContextMenu>
-        <ContextMenu items={BASIC_ITEMS} preview={() => <Icon name="image" />}>
+        <ContextMenu aria-label={"Context menu"} items={BASIC_ITEMS} preview={() => <Icon name="image" />}>
           <Text color="inherit">With preview</Text>
         </ContextMenu>
       </Row>
@@ -62,6 +62,7 @@ const ContextMenuGallery = (): React.ReactElement => (
     >
       <Row gap="var(--lq-space-32)">
         <ContextMenu
+          aria-label={"Context menu"}
           items={[
             { id: "duplicate", label: "Duplicate", icon: <Icon name="copy" /> },
             { id: "delete", label: "Delete", role: "destructive", icon: <Icon name="trash" /> },
@@ -70,6 +71,7 @@ const ContextMenuGallery = (): React.ReactElement => (
           <Text color="inherit">Destructive item</Text>
         </ContextMenu>
         <ContextMenu
+          aria-label={"Context menu"}
           items={[
             { id: "duplicate", label: "Duplicate", icon: <Icon name="copy" /> },
             { id: "move", label: "Move to Album", disabled: true, icon: <Icon name="folder" /> },
@@ -107,7 +109,7 @@ const NativeControlsContextMenu = (): React.ReactElement => {
   const [activations, setActivations] = useState(0)
   return (
     <Stack>
-      <ContextMenu items={BASIC_ITEMS}>
+      <ContextMenu aria-label={"Context menu"} items={BASIC_ITEMS}>
         <Stack>
           <input aria-label="Message" />
           <textarea aria-label="Long message" />

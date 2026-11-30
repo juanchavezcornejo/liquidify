@@ -84,6 +84,12 @@ export const BothBarsActionComparison: Story = {
   render: (args) => (
     <div className="lq-adaptive-action-comparisons">
       <NavigationSplitView
+        skipLinkLabel={"Skip to content"}
+        backLabel={"Back"}
+        compactSidebarLabel={"Navigation"}
+        compactSidebarCloseLabel={"Close navigation"}
+        sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+        compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
         appName="Action comparisons"
         title="Actions in both bars"
         navigation={null}
@@ -151,6 +157,12 @@ export const MinimizeCustomRegions: Story = {
     return (
       <>
         <NavigationSplitView
+          skipLinkLabel={"Skip to content"}
+          backLabel={"Back"}
+          compactSidebarLabel={"Navigation"}
+          compactSidebarCloseLabel={"Close navigation"}
+          sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+          compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
           appName="Example"
           title="Custom regions"
           showSidebar={false}

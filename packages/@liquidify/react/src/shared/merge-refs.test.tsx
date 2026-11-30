@@ -230,13 +230,19 @@ describe("P2 React 19 composed callback cleanup", () => {
         component === "slider" ? (
           <Slider aria-label="Volume" ref={callback} disabled={disabled} />
         ) : component === "stepper" ? (
-          <Stepper aria-label="Count" ref={callback} disabled={disabled} />
+          <Stepper
+            incrementLabel={"Count, Increment"}
+            decrementLabel={"Count, Decrement"}
+            aria-label="Count"
+            ref={callback}
+            disabled={disabled}
+          />
         ) : component === "toggle" ? (
           <Toggle aria-label="Power" ref={callback} disabled={disabled} />
         ) : component === "picker" ? (
           <Picker aria-label="Choice" ref={callback} disabled={disabled} items={[{ value: "one", label: "One" }]} />
         ) : component === "segmented" ? (
-          <SegmentedControl ref={callback} disabled={disabled}>
+          <SegmentedControl aria-label={"SegmentedControl"} ref={callback} disabled={disabled}>
             <SegmentedControl.Item value="one">One</SegmentedControl.Item>
           </SegmentedControl>
         ) : (
@@ -303,13 +309,18 @@ describe("P3 migrated controls preserve actual ref replacement", () => {
         name === "picker" ? (
           <Picker aria-label="Choice" items={[{ value: "one", label: "One" }]} ref={ref} />
         ) : name === "segmented" ? (
-          <SegmentedControl ref={ref}>
+          <SegmentedControl aria-label={"SegmentedControl"} ref={ref}>
             <SegmentedControl.Item value="one">One</SegmentedControl.Item>
           </SegmentedControl>
         ) : name === "slider" ? (
           <Slider aria-label="Volume" ref={ref} />
         ) : name === "stepper" ? (
-          <Stepper aria-label="Quantity" ref={ref} />
+          <Stepper
+            incrementLabel={"Quantity, Increment"}
+            decrementLabel={"Quantity, Decrement"}
+            aria-label="Quantity"
+            ref={ref}
+          />
         ) : (
           <Toggle aria-label="Power" ref={ref} />
         )

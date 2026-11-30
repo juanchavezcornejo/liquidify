@@ -73,6 +73,7 @@ import { Children, type MouseEvent, type ReactElement, type ReactNode, type Ref,
 import { Icon } from "../../icon"
 import type { PresentationalProps } from "../../liquid-component-props"
 import { resolveCollection } from "../../shared/collection/collection"
+import { requireText } from "../../shared/consumer-text"
 import { type LabelProps, TextLabel } from "../../shared/text-label"
 import { useControllableState } from "../../shared/use-controllable-state"
 import { Button } from "../button/button"
@@ -178,7 +179,7 @@ export interface BannerAction {
 }
 
 /** Props for {@link Banner}. */
-export interface BannerProps extends PresentationalProps<HTMLDivElement> {
+interface BannerBaseProps extends PresentationalProps<HTMLDivElement> {
   /** The bar's primary content — required, the `aria-labelledby` target. */
   readonly title: ReactNode
 
@@ -276,6 +277,15 @@ export interface BannerProps extends PresentationalProps<HTMLDivElement> {
   readonly ref?: Ref<HTMLDivElement>
 }
 
+interface BannerPersistentProps extends BannerBaseProps {
+  readonly dismissible: false
+}
+interface BannerDismissibleProps extends BannerBaseProps {
+  readonly dismissible?: boolean
+  readonly dismissLabel: string
+}
+export type BannerProps = BannerPersistentProps | BannerDismissibleProps
+
 /**
  * Banner — the glass inline status bar. See {@link BannerProps}.
  *
@@ -299,7 +309,7 @@ export const Banner = ({
   onOpenChange,
   labelProps,
   messageProps,
-  dismissLabel = "Dismiss",
+  dismissLabel,
   dismissIcon,
   id,
   className,
@@ -314,6 +324,7 @@ export const Banner = ({
     componentName: "Banner",
     propName: "open",
   })
+  if (dismissible) requireText(dismissLabel, "Banner.dismissLabel")
   const titleId = useId()
   const messageId = useId()
 
@@ -422,7 +433,12 @@ export const Banner = ({
       </div>
 
       {dismissible ? (
-        <Button variant="plain" className="lq-banner-dismiss" aria-label={dismissLabel} onClick={() => setOpen(false)}>
+        <Button
+          variant="plain"
+          className="lq-banner-dismiss"
+          aria-label={requireText(dismissLabel, "Banner.dismissLabel")}
+          onClick={() => setOpen(false)}
+        >
           {dismissGlyph}
         </Button>
       ) : null}

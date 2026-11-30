@@ -56,6 +56,12 @@ function HiddenAttributeExample() {
   const [actions, setActions] = useState(0)
   return (
     <NavigationSplitView
+      skipLinkLabel={"Skip to content"}
+      backLabel={"Back"}
+      compactSidebarLabel={"Navigation"}
+      compactSidebarCloseLabel={"Close navigation"}
+      sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+      compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
       title="Hidden bars"
       showSidebar={false}
       topBar={{

@@ -36,7 +36,7 @@ the default control. Callers still own a way to navigate back in that case.
 | `navigationBarBackButtonHidden` | `backButton` | Undefined supplies default; null hides; node/controller function customizes. Caller supplies another back affordance when hidden. |
 | `navigationTitle` / `toolbar` | `header` | Optional caller content/controller function; native toolbar placement/title display modes are not reproduced. |
 | Legacy NavigationView link activation/tag/selection APIs; `isDetailLink` | No compatibility API | Deliberately outside this NavigationStack model; use explicit paths or NavigationSplitView columns. |
-| *(web-only)* | `backLabel`, native div attributes, `className`, `ref` | Back label defaults to Back; root div integration and native event forwarding. |
+| *(web-only)* | `backLabel`, native div attributes, `className`, `ref` | The built-in back control requires backLabel; root div integration and native event forwarding. |
 
 Reviewed 2026-11-07 using the linked official symbol families, including the Boolean, item, and direct-view destination forms. Durable receipts and bounded coverage classifications: liquidify-page `content/research/reactify-api-research-2026-11-07.json`. Ignored retrieval excerpts: `tmp/refs/navigation-stack.md`. These mappings classify deliberate limits; they do not promise implementation of every inherited SwiftUI View modifier.
 
@@ -69,6 +69,12 @@ controlled updates support router history/restoration. The controller exposes
 push, back, replace, popToRoot, depth and the current readonly path.
 
 ## Accessibility
+
+
+### Consumer-owned text contract
+The standard back control requires backLabel. A custom or explicitly hidden backButton owns its own naming and content.
+
+Required strings and callback results are checked for nonblank text in every build and preserved verbatim. Missing required inputs throw TypeError; no user text or localization fallback is supplied. Technical strings, developer diagnostics and example content remain permitted.
 
 Native Buttons handle keyboard activation. Push/replacement focuses a supplied
 focusable heading or screen. Back restores a retained invoking control or falls

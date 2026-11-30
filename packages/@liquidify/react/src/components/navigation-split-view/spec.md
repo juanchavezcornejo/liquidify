@@ -42,7 +42,7 @@ The TwoColumns and ThreeColumns stories demonstrate this caller-owned recipe.
 | --- | --- |
 | ref, className, root native props | Outer div. Root id/ARIA/events stay on that container; children are the detail slot rather than a replacement root. |
 | contentProps | The owned detail main/scroll element. className is merged; native scroll/focus handlers and ref compose through the controller getter. The shell owns its generated id and tabIndex=-1, title-based default naming, effective inert and compact aria-hidden. Supply main content, not a nested main. |
-| sidebarProps | Outer aside landmark; className is merged and aria-label defaults to App sidebar. |
+| sidebarProps | Outer aside landmark; className is merged and aria-label and aria-labelledby are consumer-owned. |
 | sidebarContentProps | Inner primary sidebar div; className is merged and its ref/events compose with the sidebar getter. The shell owns generated id/tabIndex and combines caller inert with presentation concealment. |
 | contentColumnLabel | Accessible name of the optional middle section. Its ID/focus/inert policy is shell-owned; it is not contentProps. |
 | topBar.props / bottomBar.props | Corresponding header/footer AppBar, with native controller event/ref composition. The shell retains its bar classes/state and explicit navigation ID; owned children/raw HTML are discarded before slot composition. |
@@ -124,6 +124,12 @@ column count and the same state channels. Generic AdaptiveLayoutProvider and
 bar interaction helpers remain reusable across navigation and standalone bars.
 
 ## Accessibility
+
+
+### Consumer-owned text contract
+skipLinkLabel is required. Standard sidebar toggles, compact stack back controls, compact modal navigation and its close control, and minimized navigation require consumer text when configured. Column and bar names have no default.
+
+Required strings and callback results are checked for nonblank text in every build and preserved verbatim. Missing required inputs throw TypeError; no user text or localization fallback is supplied. Technical strings, developer diagnostics and example content remain permitted.
 
 Preserve native landmarks, labels, refs and controls. Inactive compact columns
 are inert and aria-hidden. Forward navigation focuses a supplied focusable

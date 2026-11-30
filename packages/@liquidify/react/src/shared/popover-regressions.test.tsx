@@ -62,7 +62,7 @@ describe("Popover — eligible focus entry", () => {
   for (const [name, child] of ineligible) {
     it(`skips a ${name} before the visible input`, () => {
       render(
-        <Popover trigger={trigger} defaultOpen>
+        <Popover aria-label="Popover" trigger={trigger} defaultOpen>
           {child}
           <input aria-label="Draft" />
         </Popover>,
@@ -73,7 +73,7 @@ describe("Popover — eligible focus entry", () => {
 
   it("uses keyboard order for positive tabindex candidates", () => {
     render(
-      <Popover trigger={trigger} defaultOpen>
+      <Popover aria-label="Popover" trigger={trigger} defaultOpen>
         {/* biome-ignore lint/a11y/noPositiveTabindex: Adversarial fixture verifies native keyboard ordering. */}
         <button type="button" tabIndex={2}>
           Second
@@ -90,7 +90,7 @@ describe("Popover — eligible focus entry", () => {
   // Mutation-Probe: return after candidate.focus() without checking activeElement.
   it("continues when an eligible candidate does not accept focus", () => {
     render(
-      <Popover trigger={trigger} defaultOpen>
+      <Popover aria-label="Popover" trigger={trigger} defaultOpen>
         <button
           type="button"
           ref={(node) => {
@@ -107,7 +107,7 @@ describe("Popover — eligible focus entry", () => {
 
   it("focuses the panel when all candidates are ineligible", () => {
     render(
-      <Popover trigger={trigger} defaultOpen>
+      <Popover aria-label="Popover" trigger={trigger} defaultOpen>
         <button type="button" hidden>
           Hidden
         </button>
@@ -122,7 +122,7 @@ describe("Popover — eligible focus entry", () => {
   // Mutation-Probe: remove the panel.focus() fallback.
   it("focuses the panel when every eligible candidate rejects focus", () => {
     render(
-      <Popover trigger={trigger} defaultOpen>
+      <Popover aria-label="Popover" trigger={trigger} defaultOpen>
         <button
           type="button"
           ref={(node) => {
@@ -138,7 +138,7 @@ describe("Popover — eligible focus entry", () => {
 
   it("focuses a panel with no interactive children", () => {
     render(
-      <Popover trigger={trigger} defaultOpen>
+      <Popover aria-label="Popover" trigger={trigger} defaultOpen>
         Read-only details
       </Popover>,
     )
@@ -161,7 +161,7 @@ describe("Popover — eligible focus entry", () => {
       )
     }
     render(
-      <Popover trigger={trigger} defaultOpen>
+      <Popover aria-label="Popover" trigger={trigger} defaultOpen>
         <Body />
       </Popover>,
     )
@@ -180,6 +180,7 @@ describe("Popover — composing Escape preserves editable children", () => {
           const [open, setOpen] = useState(true)
           return (
             <Popover
+              aria-label="Popover"
               trigger={trigger}
               open={controlled ? open : undefined}
               defaultOpen

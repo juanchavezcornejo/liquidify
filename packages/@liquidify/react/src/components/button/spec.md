@@ -176,6 +176,12 @@ holds on touch.
 
 ## Accessibility
 
+
+### Consumer-owned text contract
+The built-in loading status requires consumer loadingLabel whenever it can render. The existing explicit aria-label contract is retained.
+
+Required strings and callback results are checked for nonblank text in every build and preserved verbatim. Missing required inputs throw TypeError; no user text or localization fallback is supplied. Technical strings, developer diagnostics and example content remain permitted.
+
 ### Required accessible names
 
 Every public Button requires `aria-label: string`, including native, anchor and `asChild` forms and controls with visible text. Include the visible action text in the accessible name. `aria-labelledby` retains native naming precedence but does not replace the required prop. This is a breaking TypeScript contract; no new runtime exception is introduced. The loading status remains unfocusable and retains its existing label.

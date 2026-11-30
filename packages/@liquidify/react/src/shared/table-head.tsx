@@ -3,6 +3,7 @@
 import { Children, type ComponentPropsWithRef, cloneElement, isValidElement, type ReactNode } from "react"
 import { Button } from "../components/button/button"
 import type { TableColumn, TableColumnWidth, TableRenderRow, TableSortDescriptor } from "../components/table/table"
+import { Icon } from "../icon"
 import type { TableLabels } from "./table-labels"
 import { TextLabel } from "./text-label"
 
@@ -77,21 +78,30 @@ export function TableHead<T>({
           >
             {column.sortable && columnHeaders !== "hidden" ? (
               <Button
-                aria-label={`${column.label}${sort.find((entry) => entry.columnId === column.id)?.direction === "ascending" ? " ↑" : sort.find((entry) => entry.columnId === column.id)?.direction === "descending" ? " ↓" : ""}`}
+                aria-label={column.label}
                 className="lq-table-sort"
                 variant="plain"
                 onClick={(event) => sortColumn(column, event.shiftKey)}
               >
                 <TextLabel color="inherit" weight="semibold">
                   {column.header}
-                </TextLabel>{" "}
-                <TextLabel color="inherit" weight="semibold">
-                  {sort.find((s) => s.columnId === column.id)?.direction === "ascending"
-                    ? " ↑"
-                    : sort.find((s) => s.columnId === column.id)?.direction === "descending"
-                      ? " ↓"
-                      : null}
                 </TextLabel>
+                {sort.some((entry) => entry.columnId === column.id) && (
+                  <Icon
+                    glyph={
+                      <path
+                        d={
+                          sort.find((entry) => entry.columnId === column.id)?.direction === "ascending"
+                            ? "m6 15 6-6 6 6"
+                            : "m6 9 6 6 6-6"
+                        }
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      />
+                    }
+                  />
+                )}
               </Button>
             ) : (
               <TextLabel color="inherit" weight="semibold">

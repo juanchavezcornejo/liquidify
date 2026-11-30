@@ -28,7 +28,7 @@ it("preserves root state, inertness and pointer-invoker focus across back", () =
   render(
     <>
       <button type="button">Previous control</button>
-      <NavigationStack getDestinationKey={key} renderDestination={destination}>
+      <NavigationStack backLabel={"Back"} getDestinationKey={key} renderDestination={destination}>
         {root}
       </NavigationStack>
     </>,
@@ -47,7 +47,13 @@ it("preserves root state, inertness and pointer-invoker focus across back", () =
 it("supports controlled rejection and external history changes without writing its own path", () => {
   const onChange = vi.fn()
   const { rerender } = render(
-    <NavigationStack value={[]} onChange={onChange} getDestinationKey={key} renderDestination={destination}>
+    <NavigationStack
+      backLabel={"Back"}
+      value={[]}
+      onChange={onChange}
+      getDestinationKey={key}
+      renderDestination={destination}
+    >
       {root}
     </NavigationStack>,
   )
@@ -55,7 +61,13 @@ it("supports controlled rejection and external history changes without writing i
   expect(onChange).toHaveBeenCalledExactlyOnceWith(["Child"])
   expect(screen.queryByRole("heading")).toBeNull()
   rerender(
-    <NavigationStack value={["Restored"]} onChange={onChange} getDestinationKey={key} renderDestination={destination}>
+    <NavigationStack
+      backLabel={"Back"}
+      value={["Restored"]}
+      onChange={onChange}
+      getDestinationKey={key}
+      renderDestination={destination}
+    >
       {root}
     </NavigationStack>,
   )
@@ -64,7 +76,13 @@ it("supports controlled rejection and external history changes without writing i
   expect(onChange).toHaveBeenLastCalledWith([])
   expect(screen.getByRole("heading", { name: "Restored" })).toBeVisible()
   rerender(
-    <NavigationStack value={[]} onChange={onChange} getDestinationKey={key} renderDestination={destination}>
+    <NavigationStack
+      backLabel={"Back"}
+      value={[]}
+      onChange={onChange}
+      getDestinationKey={key}
+      renderDestination={destination}
+    >
       {root}
     </NavigationStack>,
   )
@@ -74,6 +92,7 @@ it("supports replace, pop to root and ignores changed uncontrolled defaults", ()
   const onChange = vi.fn()
   const { rerender } = render(
     <NavigationStack
+      backLabel={"Back"}
       defaultValue={["Initial"]}
       onChange={onChange}
       getDestinationKey={key}
@@ -87,6 +106,7 @@ it("supports replace, pop to root and ignores changed uncontrolled defaults", ()
   expect(screen.getByRole("heading", { name: "Replacement" })).toHaveFocus()
   rerender(
     <NavigationStack
+      backLabel={"Back"}
       defaultValue={["Ignored"]}
       onChange={onChange}
       getDestinationKey={key}
@@ -113,6 +133,7 @@ it("preserves stable destination identity when the parent rebuilds value objects
   }
   const { rerender } = render(
     <NavigationStack
+      backLabel={"Back"}
       value={[{ id: "same" }]}
       getDestinationKey={(item) => item.id}
       renderDestination={() => <Stateful />}
@@ -123,6 +144,7 @@ it("preserves stable destination identity when the parent rebuilds value objects
   fireEvent.click(screen.getByRole("button", { name: "Count 0" }))
   rerender(
     <NavigationStack
+      backLabel={"Back"}
       value={[{ id: "same" }]}
       getDestinationKey={(item) => item.id}
       renderDestination={() => <Stateful />}
@@ -137,6 +159,7 @@ it("forwards native root attributes, events and ref", () => {
   const onClickCapture = vi.fn()
   const { unmount } = render(
     <NavigationStack
+      backLabel={"Back"}
       ref={ref}
       aria-label="Hierarchy"
       onClickCapture={onClickCapture}
@@ -172,7 +195,7 @@ it("unmounts popped screens after their exit and never revives them on a repeate
     )
   }
   render(
-    <NavigationStack<string> getDestinationKey={key} renderDestination={() => <Destination />}>
+    <NavigationStack<string> backLabel={"Back"} getDestinationKey={key} renderDestination={() => <Destination />}>
       {root}
     </NavigationStack>,
   )
@@ -228,6 +251,7 @@ it("forwards keyboard capture without navigating before the native control activ
   const onChange = vi.fn()
   render(
     <NavigationStack
+      backLabel={"Back"}
       getDestinationKey={key}
       renderDestination={destination}
       onKeyDownCapture={onKeyDownCapture}
@@ -249,6 +273,7 @@ it("forwards keyboard capture without navigating before the native control activ
 it("exposes accessible root and destination navigation controls", async () => {
   const { container } = render(
     <NavigationStack<string>
+      backLabel={"Back"}
       getDestinationKey={(value) => value}
       renderDestination={(value) => <h2 tabIndex={-1}>{value}</h2>}
     >
@@ -273,12 +298,13 @@ afterEach(() => vi.useRealTimers())
 
 it("focuses an owned heading after a nested current screen and skips nested headings", () => {
   const inner = (
-    <NavigationStack getDestinationKey={String} renderDestination={String}>
+    <NavigationStack backLabel={"Back"} getDestinationKey={String} renderDestination={String}>
       <h3 tabIndex={-1}>Inner heading</h3>
     </NavigationStack>
   )
   render(
     <NavigationStack<string>
+      backLabel={"Back"}
       getDestinationKey={String}
       renderDestination={() => (
         <>
@@ -304,9 +330,10 @@ it("focuses an owned heading after a nested current screen and skips nested head
 it("falls back to the owned screen when only nested headings exist", () => {
   render(
     <NavigationStack<string>
+      backLabel={"Back"}
       getDestinationKey={String}
       renderDestination={() => (
-        <NavigationStack getDestinationKey={String} renderDestination={String}>
+        <NavigationStack backLabel={"Back"} getDestinationKey={String} renderDestination={String}>
           <h3 tabIndex={-1}>Nested only</h3>
         </NavigationStack>
       )}

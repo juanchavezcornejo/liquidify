@@ -90,6 +90,12 @@ Each axis independently supports controlled and uncontrolled state. Callbacks no
 
 ## Accessibility
 
+
+### Consumer-owned text contract
+Labels have no defaults. Selection and customization require their feature-specific fields statically; hierarchy and transfer callbacks are checked when configured. Row controls require getRowLabel; IDs are not names. columnWidthValueText supplies spoken width values. See docs/consumer-owned-text.md for the complete feature matrix.
+
+Required strings and callback results are checked for nonblank text in every build and preserved verbatim. Missing required inputs throw TypeError; no user text or localization fallback is supplied. Technical strings, developer diagnostics and example content remain permitted.
+
 Native caption, th scope, table ref and ARIA attributes are preserved. Explicit aria-labelledby/aria-label wins; otherwise the region uses the caption then the visible title, and an otherwise unnamed table uses the title. The title is not an arbitrary heading. Static rows gain no tab stop, pointer cursor, or activation handler; embedded controls retain native operation. The region is named when a caption, title, or caller-provided accessible name exists. Native radio/checkbox selection and disclosure buttons support standard keyboard operation. Sort headers expose aria-sort on the primary sorted column. Width range inputs expose token names as value text. Customization controls have explicit names. Drag/drop status is polite and localized; inaccessible drag-only interactions are never required. No unsupported treegrid claim is made.
 
 ### Typography convention

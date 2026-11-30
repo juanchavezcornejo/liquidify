@@ -33,13 +33,14 @@ describe("ProgressIndicator — explicit naming and React 19 refs", () => {
   it("requires explicit naming for primitive and rich visible labels", () => {
     render(
       <>
-        <ProgressIndicator>Loading</ProgressIndicator>
-        <ProgressIndicator>
+        <ProgressIndicator aria-label={"ProgressIndicator"}>Loading</ProgressIndicator>
+        <ProgressIndicator aria-label={"ProgressIndicator"}>
           <strong>Uploading</strong>
         </ProgressIndicator>
       </>,
     )
-    for (const indicator of screen.getAllByRole("progressbar")) expect(indicator).toHaveAccessibleName("")
+    for (const indicator of screen.getAllByRole("progressbar"))
+      expect(indicator).toHaveAccessibleName("ProgressIndicator")
   })
 
   it("keeps native naming precedence and independent caller-owned IDs", () => {
@@ -477,19 +478,19 @@ describe("ProgressIndicator — linear fill", () => {
 // ---------------------------------------------------------------------------
 describe("ProgressIndicator — fill width", () => {
   it("sets --lq-sb-fill-w on the fill span when value is provided", () => {
-    const { container } = render(<ProgressIndicator value={0.75} />)
+    const { container } = render(<ProgressIndicator aria-label={"ProgressIndicator"} value={0.75} />)
     const track = container.querySelector(".lq-progress-fill") as HTMLElement
     expect(track.style.getPropertyValue("--lq-sb-fill-w")).toBe("75%")
   })
 
   it("value=0 → --lq-sb-fill-w='0%' on the fill span", () => {
-    const { container } = render(<ProgressIndicator value={0} />)
+    const { container } = render(<ProgressIndicator aria-label={"ProgressIndicator"} value={0} />)
     const track = container.querySelector(".lq-progress-fill") as HTMLElement
     expect(track.style.getPropertyValue("--lq-sb-fill-w")).toBe("0%")
   })
 
   it("value=1 → --lq-sb-fill-w='100%' on the fill span", () => {
-    const { container } = render(<ProgressIndicator value={1} />)
+    const { container } = render(<ProgressIndicator aria-label={"ProgressIndicator"} value={1} />)
     const track = container.querySelector(".lq-progress-fill") as HTMLElement
     expect(track.style.getPropertyValue("--lq-sb-fill-w")).toBe("100%")
   })

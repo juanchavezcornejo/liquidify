@@ -3,6 +3,29 @@ import { StrictMode } from "react"
 import { expect, it, vi } from "vitest"
 import { Table, type TableColumn } from "../components/table/table"
 
+const consumerTableLabels = {
+  selection: "Selection",
+  selectAll: "Select all visible rows",
+  columns: "Columns",
+  actions: "Actions",
+  showColumn: (label: string) => `Show ${label}`,
+  moveColumn: (label: string, direction: string) => `Move ${label} ${direction}`,
+  resizeColumn: (label: string) => `Width of ${label}`,
+  columnWidthValueText: (width: string) =>
+    ({ narrow: "Narrow", regular: "Regular", medium: "Medium", wide: "Wide", extraWide: "Extra wide" })[
+      width as "narrow" | "regular" | "medium" | "wide" | "extraWide"
+    ],
+  selectRow: (label: string) => `Select ${label}`,
+  expandRow: (label: string) => `Expand ${label}`,
+  collapseRow: (label: string) => `Collapse ${label}`,
+  moveRow: (label: string) => `Move ${label}`,
+  dropRow: (label: string, position: string) => `Drop ${position} ${label}`,
+  cancelMove: "Cancel move",
+  moving: "Choose a destination for the selected rows.",
+  dropSucceeded: "Drop completed.",
+  dropRejected: "Drop could not be completed.",
+}
+
 type Row = { id: string; name: string; children?: readonly Row[] }
 const rows: readonly Row[] = [
   { id: "a", name: "Ada" },
@@ -27,15 +50,38 @@ for (const selection of [["a"], ["a", "b"]]) {
     ])
     const onDrop = vi.fn().mockResolvedValue(true)
     const dragDrop = { getDragItems: serialize, onDrop }
-    const view = render(<Table {...base} selectionMode="multiple" defaultValue={selection} dragDrop={dragDrop} />)
+    const view = render(
+      <Table
+        labels={consumerTableLabels}
+        {...base}
+        selectionMode="multiple"
+        defaultValue={selection}
+        dragDrop={dragDrop}
+      />,
+    )
     fireEvent.click(screen.getByRole("button", { name: "Move Ada" }))
     view.rerender(
-      <Table {...base} items={rows.slice(1)} selectionMode="multiple" defaultValue={selection} dragDrop={dragDrop} />,
+      <Table
+        labels={consumerTableLabels}
+        {...base}
+        items={rows.slice(1)}
+        selectionMode="multiple"
+        defaultValue={selection}
+        dragDrop={dragDrop}
+      />,
     )
     expect(screen.queryByRole("button", { name: "Drop before Cy" })).toBeNull()
     expect(screen.queryByRole("button", { name: "Cancel move" })).toBeNull()
     expect(screen.getByRole("status")).toHaveTextContent("Drop could not be completed.")
-    view.rerender(<Table {...base} selectionMode="multiple" defaultValue={selection} dragDrop={dragDrop} />)
+    view.rerender(
+      <Table
+        labels={consumerTableLabels}
+        {...base}
+        selectionMode="multiple"
+        defaultValue={selection}
+        dragDrop={dragDrop}
+      />,
+    )
     expect(screen.queryByRole("button", { name: "Drop before Cy" })).toBeNull()
     expect(serialize).not.toHaveBeenCalled()
     expect(onDrop).not.toHaveBeenCalled()
@@ -49,11 +95,11 @@ it("does not reinterpret a cancelled internal native drag as an external copy", 
   ])
   const dragDrop = { getDragItems, onDrop }
   const transfer = { types: ["text/plain"], setData: vi.fn(), getData: () => "a", files: [] }
-  const view = render(<Table {...base} dragDrop={dragDrop} />)
+  const view = render(<Table labels={consumerTableLabels} {...base} dragDrop={dragDrop} />)
   const source = required(document.querySelector('tr[data-row-id="a"]'))
   fireEvent.dragStart(source, { dataTransfer: transfer })
-  view.rerender(<Table {...base} items={rows.slice(1)} dragDrop={dragDrop} />)
-  view.rerender(<Table {...base} dragDrop={dragDrop} />)
+  view.rerender(<Table labels={consumerTableLabels} {...base} items={rows.slice(1)} dragDrop={dragDrop} />)
+  view.rerender(<Table labels={consumerTableLabels} {...base} dragDrop={dragDrop} />)
   const target = required(document.querySelector('tr[data-row-id="c"]'))
   fireEvent.drop(target, { dataTransfer: transfer })
   expect(onDrop).not.toHaveBeenCalled()
@@ -78,10 +124,12 @@ it("preserves a move across reorder and collapse, but not removal of a selected 
       onDrop,
     },
   }
-  const view = render(<Table {...props} defaultExpandedRows={["a"]} />)
+  const view = render(<Table labels={consumerTableLabels} {...props} defaultExpandedRows={["a"]} />)
   fireEvent.click(screen.getByRole("button", { name: "Move Draft" }))
   fireEvent.click(screen.getByRole("button", { name: "Collapse Ada" }))
-  view.rerender(<Table {...props} items={[required(rows[1]), parent]} defaultExpandedRows={["a"]} />)
+  view.rerender(
+    <Table labels={consumerTableLabels} {...props} items={[required(rows[1]), parent]} defaultExpandedRows={["a"]} />,
+  )
   fireEvent.click(screen.getByRole("button", { name: "Drop before Bo" }))
   await waitFor(() =>
     expect(onDrop).toHaveBeenCalledWith(expect.objectContaining({ sourceIds: ["d"], target: rows[1] })),
@@ -97,10 +145,10 @@ it("lets an already submitted move settle after caller-owned source removal", as
       }),
   )
   const dragDrop = { getDragItems: () => [{ type: "text/plain", data: "a" }], onDrop }
-  const view = render(<Table {...base} dragDrop={dragDrop} />)
+  const view = render(<Table labels={consumerTableLabels} {...base} dragDrop={dragDrop} />)
   fireEvent.click(screen.getByRole("button", { name: "Move Ada" }))
   fireEvent.click(screen.getByRole("button", { name: "Drop before Bo" }))
-  view.rerender(<Table {...base} items={rows.slice(1)} dragDrop={dragDrop} />)
+  view.rerender(<Table labels={consumerTableLabels} {...base} items={rows.slice(1)} dragDrop={dragDrop} />)
   finish(true)
   await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Drop completed."))
   expect(onDrop).toHaveBeenCalledTimes(1)
@@ -115,11 +163,16 @@ it("cancels a move when a collapsed selected descendant is actually removed", ()
     getChildren: (row: Row) => row.children,
     dragDrop: { getDragItems: () => [{ type: "text/plain", data: "d" }], onDrop },
   }
-  const view = render(<Table {...props} defaultExpandedRows={["a"]} />)
+  const view = render(<Table labels={consumerTableLabels} {...props} defaultExpandedRows={["a"]} />)
   fireEvent.click(screen.getByRole("button", { name: "Move Draft" }))
   fireEvent.click(screen.getByRole("button", { name: "Collapse Ada" }))
   view.rerender(
-    <Table {...props} items={[{ ...parent, children: [] }, required(rows[1])]} defaultExpandedRows={["a"]} />,
+    <Table
+      labels={consumerTableLabels}
+      {...props}
+      items={[{ ...parent, children: [] }, required(rows[1])]}
+      defaultExpandedRows={["a"]}
+    />,
   )
   expect(screen.queryByRole("button", { name: "Drop before Bo" })).toBeNull()
   expect(screen.getByRole("status")).toHaveTextContent("Drop could not be completed.")
@@ -132,7 +185,7 @@ it("balances native drag-session cleanup under StrictMode replay and unmount", (
   try {
     const view = render(
       <StrictMode>
-        <Table {...base} />
+        <Table labels={consumerTableLabels} {...base} />
       </StrictMode>,
     )
     view.unmount()
@@ -154,7 +207,7 @@ function required<T>(value: T | null | undefined): T {
 it("cancels an armed pointer move when its source is removed before dragging", () => {
   const onDrop = vi.fn()
   const dragDrop = { getDragItems: () => [{ type: "text/plain", data: "a" }], onDrop }
-  const view = render(<Table {...base} dragDrop={dragDrop} />)
+  const view = render(<Table labels={consumerTableLabels} {...base} dragDrop={dragDrop} />)
   const handle = screen.getByRole("button", { name: "Move Ada" })
   Object.defineProperties(handle, {
     setPointerCapture: { value: vi.fn() },
@@ -162,7 +215,7 @@ it("cancels an armed pointer move when its source is removed before dragging", (
     releasePointerCapture: { value: vi.fn() },
   })
   fireEvent.pointerDown(handle, { pointerId: 1, button: 0, isPrimary: true })
-  view.rerender(<Table {...base} items={rows.slice(1)} dragDrop={dragDrop} />)
+  view.rerender(<Table labels={consumerTableLabels} {...base} items={rows.slice(1)} dragDrop={dragDrop} />)
   expect(screen.getByRole("status")).toHaveTextContent("Drop could not be completed.")
   expect(handle.releasePointerCapture).toHaveBeenCalled()
   expect(onDrop).not.toHaveBeenCalled()

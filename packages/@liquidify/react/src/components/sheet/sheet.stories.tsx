@@ -40,6 +40,8 @@ const SheetGallery = (): React.ReactElement => {
       </StoryBlock>
 
       <Sheet
+        resizeLabel={"Resize sheet"}
+        getResizeValueText={(vh) => `${Math.round(vh * 100) / 100}%`}
         open={open === "detents"}
         onOpenChange={close}
         detents={["medium", "large"]}
@@ -53,6 +55,8 @@ const SheetGallery = (): React.ReactElement => {
         </Text>
       </Sheet>
       <Sheet
+        resizeLabel={"Resize sheet"}
+        getResizeValueText={(vh) => `${Math.round(vh * 100) / 100}%`}
         open={open === "fraction"}
         onOpenChange={close}
         detents={[{ fraction: 0.6 }]}
@@ -66,7 +70,14 @@ const SheetGallery = (): React.ReactElement => {
           A fractional detent (0.6 of the viewport) with a tighter top corner radius.
         </Text>
       </Sheet>
-      <Sheet open={open === "full"} onOpenChange={close} detents={["full"]} aria-label="Plain full sheet">
+      <Sheet
+        resizeLabel={"Resize sheet"}
+        getResizeValueText={(vh) => `${Math.round(vh * 100) / 100}%`}
+        open={open === "full"}
+        onOpenChange={close}
+        detents={["full"]}
+        aria-label="Plain full sheet"
+      >
         <Text variant="title3" weight="bold" color="primary">
           Plain full sheet
         </Text>
@@ -75,6 +86,8 @@ const SheetGallery = (): React.ReactElement => {
         </Text>
       </Sheet>
       <Sheet
+        resizeLabel={"Resize sheet"}
+        getResizeValueText={(vh) => `${Math.round(vh * 100) / 100}%`}
         open={open === "hidden"}
         onOpenChange={close}
         detents={["medium", "large"]}
@@ -106,7 +119,13 @@ export const Default: Story = {}
 /** A tall, interactive body for checking native scrolling beside the drag area. */
 export const ScrollableContent: Story = {
   render: () => (
-    <Sheet aria-label="Scrollable details" height="content" defaultOpen>
+    <Sheet
+      resizeLabel={"Resize sheet"}
+      getResizeValueText={(vh) => `${Math.round(vh * 100) / 100}%`}
+      aria-label="Scrollable details"
+      height="content"
+      defaultOpen
+    >
       Scrollable details
       <TextField aria-label="Name" placeholder="Enter a name" />
       {Array.from({ length: 30 }, (_, index) => `Detail ${index + 1}`).map((detail) => (
@@ -122,6 +141,7 @@ const MutableSheetTask = (): React.ReactElement => {
   const [open, setOpen] = useState(true)
   return (
     <Sheet
+      getResizeValueText={(vh) => `${Math.round(vh * 100) / 100}%`}
       aria-label="Resizable task"
       resizeLabel="Change sheet height"
       open={open}
@@ -155,7 +175,13 @@ export const MutableDetents: Story = { render: () => <MutableSheetTask /> }
 /** Long content must scroll within a fixed detent, including to the final action. */
 export const TallDetents: Story = {
   render: () => (
-    <Sheet aria-label="Tall task" detents={["medium", "large"]} defaultOpen>
+    <Sheet
+      resizeLabel={"Resize sheet"}
+      getResizeValueText={(vh) => `${Math.round(vh * 100) / 100}%`}
+      aria-label="Tall task"
+      detents={["medium", "large"]}
+      defaultOpen
+    >
       <Text as="h2" variant="title3">
         Tall task
       </Text>

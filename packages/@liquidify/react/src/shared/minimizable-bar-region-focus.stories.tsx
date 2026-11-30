@@ -25,7 +25,7 @@ function FocusIntent({ layout = false, custom = false }: { layout?: boolean; cus
       trigger={
         custom
           ? (props) => (
-              <Button {...props} key={triggerKey}>
+              <Button loadingLabel="Loading" {...props} key={triggerKey}>
                 Custom restore
               </Button>
             )
@@ -88,6 +88,12 @@ function FocusIntent({ layout = false, custom = false }: { layout?: boolean; cus
       <output data-testid="focus-handoffs">{autofocus}</output>
       {layout ? (
         <NavigationSplitView
+          skipLinkLabel={"Skip to content"}
+          backLabel={"Back"}
+          compactSidebarLabel={"Navigation"}
+          compactSidebarCloseLabel={"Close navigation"}
+          sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+          compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
           topBar={null}
           bottomBar={{ state: minimized ? "minimized" : "expanded", onStateChange: request, center: region }}
         >

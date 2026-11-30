@@ -52,18 +52,30 @@ const sourceHost = (): HTMLElement => document.querySelector(".lq-context-menu-s
 // ---------------------------------------------------------------------------
 describe("ContextMenu — closed", () => {
   it("renders the source and no menu while closed", () => {
-    render(<ContextMenu items={ITEMS}>{source}</ContextMenu>)
+    render(
+      <ContextMenu aria-label={"Context menu"} items={ITEMS}>
+        {source}
+      </ContextMenu>,
+    )
     expect(screen.getByRole("button", { name: "Message bubble" })).toBeInTheDocument()
     expect(screen.queryByRole("menu")).not.toBeInTheDocument()
   })
 
   it("the closed source carries no data-state", () => {
-    render(<ContextMenu items={ITEMS}>{source}</ContextMenu>)
+    render(
+      <ContextMenu aria-label={"Context menu"} items={ITEMS}>
+        {source}
+      </ContextMenu>,
+    )
     expect(sourceHost()).not.toHaveAttribute("data-state")
   })
 
   it("exposes a named context-action group without unsupported disclosure attributes", () => {
-    render(<ContextMenu items={ITEMS}>{source}</ContextMenu>)
+    render(
+      <ContextMenu aria-label={"Context menu"} items={ITEMS}>
+        {source}
+      </ContextMenu>,
+    )
     expect(sourceHost()).toHaveAttribute("role", "group")
     expect(sourceHost()).toHaveAccessibleName("Context menu")
     expect(sourceHost()).not.toHaveAttribute("aria-haspopup")
@@ -83,7 +95,11 @@ describe("ContextMenu — open gestures", () => {
   })
 
   it("a long-press hold arms then opens the menu", () => {
-    render(<ContextMenu items={ITEMS}>{source}</ContextMenu>)
+    render(
+      <ContextMenu aria-label={"Context menu"} items={ITEMS}>
+        {source}
+      </ContextMenu>,
+    )
     const wrapper = sourceHost()
     firePointer(wrapper, "pointerDown", { clientX: 0, clientY: 0 })
     expect(wrapper).toHaveAttribute("data-state", "armed")
@@ -94,7 +110,11 @@ describe("ContextMenu — open gestures", () => {
   })
 
   it("a hold cancelled by movement past the deadzone does not open the menu", () => {
-    render(<ContextMenu items={ITEMS}>{source}</ContextMenu>)
+    render(
+      <ContextMenu aria-label={"Context menu"} items={ITEMS}>
+        {source}
+      </ContextMenu>,
+    )
     const wrapper = sourceHost()
     firePointer(wrapper, "pointerDown", { clientX: 0, clientY: 0 })
     firePointer(wrapper, "pointerMove", { clientX: 50, clientY: 0 })
@@ -104,7 +124,11 @@ describe("ContextMenu — open gestures", () => {
   })
 
   it("contextmenu (right-click) opens the menu immediately, preventing the native menu", () => {
-    render(<ContextMenu items={ITEMS}>{source}</ContextMenu>)
+    render(
+      <ContextMenu aria-label={"Context menu"} items={ITEMS}>
+        {source}
+      </ContextMenu>,
+    )
     const wrapper = sourceHost()
     const event = new MouseEvent("contextmenu", { bubbles: true, cancelable: true })
     const preventDefault = vi.spyOn(event, "preventDefault")
@@ -114,13 +138,21 @@ describe("ContextMenu — open gestures", () => {
   })
 
   it.each(["Enter", " ", "ContextMenu"])("keyboard '%s' opens the menu immediately", (key) => {
-    render(<ContextMenu items={ITEMS}>{source}</ContextMenu>)
+    render(
+      <ContextMenu aria-label={"Context menu"} items={ITEMS}>
+        {source}
+      </ContextMenu>,
+    )
     fireEvent.keyDown(sourceHost(), { key })
     expect(screen.getByRole("menu")).toBeInTheDocument()
   })
 
   it("a plain click on the source does not open the menu", () => {
-    render(<ContextMenu items={ITEMS}>{source}</ContextMenu>)
+    render(
+      <ContextMenu aria-label={"Context menu"} items={ITEMS}>
+        {source}
+      </ContextMenu>,
+    )
     fireEvent.click(screen.getByRole("button", { name: "Message bubble" }))
     expect(screen.queryByRole("menu")).not.toBeInTheDocument()
   })
@@ -128,7 +160,7 @@ describe("ContextMenu — open gestures", () => {
   it("an unmount during an in-flight long-press clears the pending open (no onOpenChange after unmount)", () => {
     const onOpenChange = vi.fn()
     const { unmount } = render(
-      <ContextMenu items={ITEMS} onOpenChange={onOpenChange}>
+      <ContextMenu aria-label={"Context menu"} items={ITEMS} onOpenChange={onOpenChange}>
         {source}
       </ContextMenu>,
     )
@@ -145,7 +177,7 @@ describe("ContextMenu — open gestures", () => {
 describe("ContextMenu — outside dismissal", () => {
   it("renders no scrim while open (the page stays visible)", () => {
     render(
-      <ContextMenu items={ITEMS} defaultOpen>
+      <ContextMenu aria-label={"Context menu"} items={ITEMS} defaultOpen>
         {source}
       </ContextMenu>,
     )
@@ -156,7 +188,7 @@ describe("ContextMenu — outside dismissal", () => {
   it("a pointer-down outside the panel dismisses and fires onOpenChange(false)", () => {
     const onOpenChange = vi.fn()
     render(
-      <ContextMenu items={ITEMS} defaultOpen onOpenChange={onOpenChange}>
+      <ContextMenu aria-label={"Context menu"} items={ITEMS} defaultOpen onOpenChange={onOpenChange}>
         {source}
       </ContextMenu>,
     )
@@ -170,7 +202,7 @@ describe("ContextMenu — outside dismissal", () => {
     sibling.setAttribute("data-testid", "page-sibling")
     document.body.appendChild(sibling)
     render(
-      <ContextMenu items={ITEMS} defaultOpen>
+      <ContextMenu aria-label={"Context menu"} items={ITEMS} defaultOpen>
         {source}
       </ContextMenu>,
     )
@@ -187,7 +219,12 @@ describe("ContextMenu — outside dismissal", () => {
 describe("ContextMenu — preview", () => {
   it("swaps the source for preview() while open, and reverts on close", () => {
     const { rerender } = render(
-      <ContextMenu items={ITEMS} preview={() => <div data-testid="preview">Big preview</div>} defaultOpen>
+      <ContextMenu
+        aria-label={"Context menu"}
+        items={ITEMS}
+        preview={() => <div data-testid="preview">Big preview</div>}
+        defaultOpen
+      >
         {source}
       </ContextMenu>,
     )
@@ -195,7 +232,12 @@ describe("ContextMenu — preview", () => {
     expect(screen.queryByRole("button", { name: "Message bubble" })).not.toBeInTheDocument()
 
     rerender(
-      <ContextMenu items={ITEMS} preview={() => <div data-testid="preview">Big preview</div>} open={false}>
+      <ContextMenu
+        aria-label={"Context menu"}
+        items={ITEMS}
+        preview={() => <div data-testid="preview">Big preview</div>}
+        open={false}
+      >
         {source}
       </ContextMenu>,
     )
@@ -205,7 +247,7 @@ describe("ContextMenu — preview", () => {
 
   it("without preview, the (scaled) source itself remains visible while open", () => {
     render(
-      <ContextMenu items={ITEMS} defaultOpen>
+      <ContextMenu aria-label={"Context menu"} items={ITEMS} defaultOpen>
         {source}
       </ContextMenu>,
     )
@@ -219,7 +261,7 @@ describe("ContextMenu — preview", () => {
 describe("ContextMenu — items", () => {
   it("renders one menuitem per item with its label", () => {
     render(
-      <ContextMenu items={ITEMS} defaultOpen>
+      <ContextMenu aria-label={"Context menu"} items={ITEMS} defaultOpen>
         {source}
       </ContextMenu>,
     )
@@ -230,7 +272,11 @@ describe("ContextMenu — items", () => {
 
   it("renders a leading icon when an item supplies one", () => {
     render(
-      <ContextMenu items={[{ id: "copy", label: "Copy", icon: <svg data-testid="icon-glyph" /> }]} defaultOpen>
+      <ContextMenu
+        aria-label={"Context menu"}
+        items={[{ id: "copy", label: "Copy", icon: <svg data-testid="icon-glyph" /> }]}
+        defaultOpen
+      >
         {source}
       </ContextMenu>,
     )
@@ -239,7 +285,7 @@ describe("ContextMenu — items", () => {
 
   it("stamps data-role='destructive' on a destructive item", () => {
     render(
-      <ContextMenu items={ITEMS} defaultOpen>
+      <ContextMenu aria-label={"Context menu"} items={ITEMS} defaultOpen>
         {source}
       </ContextMenu>,
     )
@@ -251,6 +297,7 @@ describe("ContextMenu — items", () => {
     const onOpenChange = vi.fn()
     render(
       <ContextMenu
+        aria-label={"Context menu"}
         items={[{ id: "copy", label: "Copy", onClick: actionClick }]}
         defaultOpen
         onOpenChange={onOpenChange}
@@ -269,6 +316,7 @@ describe("ContextMenu — items", () => {
     const onOpenChange = vi.fn(() => calls.push("close"))
     render(
       <ContextMenu
+        aria-label={"Context menu"}
         items={[{ id: "copy", label: "Copy", onClick: () => calls.push("press") }]}
         defaultOpen
         onOpenChange={onOpenChange}
@@ -282,7 +330,7 @@ describe("ContextMenu — items", () => {
 
   it("an item without onClick still closes on item-press", () => {
     render(
-      <ContextMenu items={[{ id: "copy", label: "Copy" }]} defaultOpen>
+      <ContextMenu aria-label={"Context menu"} items={[{ id: "copy", label: "Copy" }]} defaultOpen>
         {source}
       </ContextMenu>,
     )
@@ -295,6 +343,7 @@ describe("ContextMenu — items", () => {
     const onOpenChange = vi.fn()
     render(
       <ContextMenu
+        aria-label={"Context menu"}
         items={[
           { id: "copy", label: "Copy" },
           { id: "delete", label: "Delete", disabled: true, onClick: actionClick },
@@ -317,6 +366,7 @@ describe("ContextMenu — items", () => {
   it("seeds roving focus to the first ENABLED item, skipping a leading item-disabled row", () => {
     render(
       <ContextMenu
+        aria-label={"Context menu"}
         items={[
           { id: "unavailable", label: "Unavailable", disabled: true },
           { id: "copy", label: "Copy" },
@@ -332,6 +382,7 @@ describe("ContextMenu — items", () => {
   it("with a leading disabled item + defaultOpen, the disabled row is never the roving cursor (no transient index-0 frame)", () => {
     render(
       <ContextMenu
+        aria-label={"Context menu"}
         items={[
           { id: "unavailable", label: "Unavailable", disabled: true },
           { id: "copy", label: "Copy" },
@@ -355,7 +406,7 @@ describe("ContextMenu — items", () => {
 describe("ContextMenu — keyboard roving + Escape", () => {
   it("moves focus to the first item on open (APG menu)", () => {
     render(
-      <ContextMenu items={ITEMS} defaultOpen>
+      <ContextMenu aria-label={"Context menu"} items={ITEMS} defaultOpen>
         {source}
       </ContextMenu>,
     )
@@ -364,12 +415,12 @@ describe("ContextMenu — keyboard roving + Escape", () => {
 
   it("moves focus to the first enabled item on programmatic controlled open", () => {
     const { rerender } = render(
-      <ContextMenu items={ITEMS} open={false}>
+      <ContextMenu aria-label={"Context menu"} items={ITEMS} open={false}>
         {source}
       </ContextMenu>,
     )
     rerender(
-      <ContextMenu items={ITEMS} open>
+      <ContextMenu aria-label={"Context menu"} items={ITEMS} open>
         {source}
       </ContextMenu>,
     )
@@ -378,7 +429,7 @@ describe("ContextMenu — keyboard roving + Escape", () => {
 
   it("rolls focus with ArrowDown / ArrowUp (clamped at the ends)", () => {
     render(
-      <ContextMenu items={ITEMS} defaultOpen>
+      <ContextMenu aria-label={"Context menu"} items={ITEMS} defaultOpen>
         {source}
       </ContextMenu>,
     )
@@ -394,7 +445,7 @@ describe("ContextMenu — keyboard roving + Escape", () => {
 
   it("Home and End jump to the first and last item", () => {
     render(
-      <ContextMenu items={ITEMS} defaultOpen>
+      <ContextMenu aria-label={"Context menu"} items={ITEMS} defaultOpen>
         {source}
       </ContextMenu>,
     )
@@ -409,6 +460,7 @@ describe("ContextMenu — keyboard roving + Escape", () => {
   it("ArrowDown skips an item-disabled row; ArrowDown at the last enabled clamps", () => {
     render(
       <ContextMenu
+        aria-label={"Context menu"}
         items={[
           { id: "a", label: "A" },
           { id: "b", label: "B", disabled: true },
@@ -429,7 +481,7 @@ describe("ContextMenu — keyboard roving + Escape", () => {
 
   it("gives the active item a roving tabindex (active 0, rest -1)", () => {
     render(
-      <ContextMenu items={ITEMS} defaultOpen>
+      <ContextMenu aria-label={"Context menu"} items={ITEMS} defaultOpen>
         {source}
       </ContextMenu>,
     )
@@ -439,7 +491,7 @@ describe("ContextMenu — keyboard roving + Escape", () => {
 
   it("ignores a non-navigation key on an item", () => {
     render(
-      <ContextMenu items={ITEMS} defaultOpen>
+      <ContextMenu aria-label={"Context menu"} items={ITEMS} defaultOpen>
         {source}
       </ContextMenu>,
     )
@@ -449,7 +501,7 @@ describe("ContextMenu — keyboard roving + Escape", () => {
 
   it("dismissed: Escape closes via Popup and restores focus to the source", () => {
     render(
-      <ContextMenu items={ITEMS} defaultOpen>
+      <ContextMenu aria-label={"Context menu"} items={ITEMS} defaultOpen>
         {source}
       </ContextMenu>,
     )
@@ -460,7 +512,7 @@ describe("ContextMenu — keyboard roving + Escape", () => {
 
   it("dismissed: an outside pointer-down closes", () => {
     render(
-      <ContextMenu items={ITEMS} defaultOpen>
+      <ContextMenu aria-label={"Context menu"} items={ITEMS} defaultOpen>
         {source}
       </ContextMenu>,
     )
@@ -476,7 +528,7 @@ describe("ContextMenu — controlled / glass / placement", () => {
   it("controlled open prop drives visibility; an item press only notifies", () => {
     const onOpenChange = vi.fn()
     render(
-      <ContextMenu items={ITEMS} open onOpenChange={onOpenChange}>
+      <ContextMenu aria-label={"Context menu"} items={ITEMS} open onOpenChange={onOpenChange}>
         {source}
       </ContextMenu>,
     )
@@ -489,7 +541,7 @@ describe("ContextMenu — controlled / glass / placement", () => {
   it("a controlled request re-emitting the current open value fires no extra onOpenChange", () => {
     const onOpenChange = vi.fn()
     render(
-      <ContextMenu items={ITEMS} open={false} onOpenChange={onOpenChange}>
+      <ContextMenu aria-label={"Context menu"} items={ITEMS} open={false} onOpenChange={onOpenChange}>
         {source}
       </ContextMenu>,
     )
@@ -500,12 +552,12 @@ describe("ContextMenu — controlled / glass / placement", () => {
 
   it("a later defaultOpen change is ignored once mounted (uncontrolled seed reads once)", () => {
     const { rerender } = render(
-      <ContextMenu items={ITEMS} defaultOpen={false}>
+      <ContextMenu aria-label={"Context menu"} items={ITEMS} defaultOpen={false}>
         {source}
       </ContextMenu>,
     )
     rerender(
-      <ContextMenu items={ITEMS} defaultOpen>
+      <ContextMenu aria-label={"Context menu"} items={ITEMS} defaultOpen>
         {source}
       </ContextMenu>,
     )
@@ -515,11 +567,15 @@ describe("ContextMenu — controlled / glass / placement", () => {
   it("warns in dev when the open mode switches controlled ↔ uncontrolled", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {})
     const { rerender } = render(
-      <ContextMenu items={ITEMS} open={false}>
+      <ContextMenu aria-label={"Context menu"} items={ITEMS} open={false}>
         {source}
       </ContextMenu>,
     )
-    rerender(<ContextMenu items={ITEMS}>{source}</ContextMenu>)
+    rerender(
+      <ContextMenu aria-label={"Context menu"} items={ITEMS}>
+        {source}
+      </ContextMenu>,
+    )
     expect(spy).toHaveBeenCalledWith(expect.stringContaining("ContextMenu"))
     spy.mockRestore()
   })
@@ -527,7 +583,7 @@ describe("ContextMenu — controlled / glass / placement", () => {
   it("onOpenChange receives a boolean, never a DOM event", () => {
     const onOpenChange = vi.fn()
     render(
-      <ContextMenu items={ITEMS} defaultOpen onOpenChange={onOpenChange}>
+      <ContextMenu aria-label={"Context menu"} items={ITEMS} defaultOpen onOpenChange={onOpenChange}>
         {source}
       </ContextMenu>,
     )
@@ -539,7 +595,7 @@ describe("ContextMenu — controlled / glass / placement", () => {
 
   it("renders the panel as a glass Popup surface", () => {
     render(
-      <ContextMenu items={ITEMS} defaultOpen>
+      <ContextMenu aria-label={"Context menu"} items={ITEMS} defaultOpen>
         {source}
       </ContextMenu>,
     )
@@ -549,7 +605,7 @@ describe("ContextMenu — controlled / glass / placement", () => {
 
   it("defaults the panel glass material to frosted (matching Alert/ActionSheet)", () => {
     render(
-      <ContextMenu items={ITEMS} defaultOpen>
+      <ContextMenu aria-label={"Context menu"} items={ITEMS} defaultOpen>
         {source}
       </ContextMenu>,
     )
@@ -558,7 +614,14 @@ describe("ContextMenu — controlled / glass / placement", () => {
 
   it("forwards placement, material, and className to the panel", () => {
     render(
-      <ContextMenu items={ITEMS} placement="top" material="clear" className="extra" defaultOpen>
+      <ContextMenu
+        aria-label={"Context menu"}
+        items={ITEMS}
+        placement="top"
+        material="clear"
+        className="extra"
+        defaultOpen
+      >
         {source}
       </ContextMenu>,
     )
@@ -570,7 +633,7 @@ describe("ContextMenu — controlled / glass / placement", () => {
 
   it("labels the panel 'Context menu' by default", () => {
     render(
-      <ContextMenu items={ITEMS} defaultOpen>
+      <ContextMenu aria-label={"Context menu"} items={ITEMS} defaultOpen>
         {source}
       </ContextMenu>,
     )
@@ -588,7 +651,7 @@ describe("ContextMenu — controlled / glass / placement", () => {
 
   it("has no axe-detectable violations when open", async () => {
     render(
-      <ContextMenu items={ITEMS} defaultOpen>
+      <ContextMenu aria-label={"Context menu"} items={ITEMS} defaultOpen>
         {source}
       </ContextMenu>,
     )
@@ -598,7 +661,7 @@ describe("ContextMenu — controlled / glass / placement", () => {
   it("opens correctly under StrictMode double-mount with no duplicate menus", () => {
     render(
       <StrictMode>
-        <ContextMenu items={ITEMS} defaultOpen>
+        <ContextMenu aria-label={"Context menu"} items={ITEMS} defaultOpen>
           {source}
         </ContextMenu>
       </StrictMode>,
@@ -615,7 +678,7 @@ describe("ContextMenu — ref forwarding to the source host (charter §4)", () =
   it("forwards ref to the always-attached source host while the menu is CLOSED", () => {
     const ref = createRef<HTMLDivElement>()
     render(
-      <ContextMenu items={ITEMS} ref={ref}>
+      <ContextMenu aria-label={"Context menu"} items={ITEMS} ref={ref}>
         {source}
       </ContextMenu>,
     )
@@ -629,7 +692,7 @@ describe("ContextMenu — ref forwarding to the source host (charter §4)", () =
   it("targets the source host, NOT the portalled panel (ref.current holds no menu items)", () => {
     const ref = createRef<HTMLDivElement>()
     render(
-      <ContextMenu items={ITEMS} defaultOpen ref={ref}>
+      <ContextMenu aria-label={"Context menu"} items={ITEMS} defaultOpen ref={ref}>
         {source}
       </ContextMenu>,
     )
@@ -640,19 +703,19 @@ describe("ContextMenu — ref forwarding to the source host (charter §4)", () =
   it("keeps the same node across an open → close → open cycle", () => {
     const ref = createRef<HTMLDivElement>()
     const { rerender } = render(
-      <ContextMenu items={ITEMS} open={false} ref={ref}>
+      <ContextMenu aria-label={"Context menu"} items={ITEMS} open={false} ref={ref}>
         {source}
       </ContextMenu>,
     )
     const closed = ref.current
     rerender(
-      <ContextMenu items={ITEMS} open ref={ref}>
+      <ContextMenu aria-label={"Context menu"} items={ITEMS} open ref={ref}>
         {source}
       </ContextMenu>,
     )
     const opened = ref.current
     rerender(
-      <ContextMenu items={ITEMS} open={false} ref={ref}>
+      <ContextMenu aria-label={"Context menu"} items={ITEMS} open={false} ref={ref}>
         {source}
       </ContextMenu>,
     )
@@ -666,7 +729,7 @@ describe("ContextMenu — tint is not on the public surface (P0.B6)", () => {
   it("type-rejects tint: the visual contract has no tint axis (no accept-and-ignore)", () => {
     render(
       // @ts-expect-error — ContextMenu does not support `tint`; it must not accept-and-ignore it
-      <ContextMenu items={ITEMS} tint="red">
+      <ContextMenu aria-label={"Context menu"} items={ITEMS} tint="red">
         {source}
       </ContextMenu>,
     )
@@ -682,6 +745,7 @@ describe("ContextMenu — collection identity (§16.6)", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {})
     render(
       <ContextMenu
+        aria-label={"Context menu"}
         items={[
           { id: "copy-a", label: "Copy" },
           { id: "copy-b", label: "Copy" },
@@ -700,6 +764,7 @@ describe("ContextMenu — collection identity (§16.6)", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {})
     render(
       <ContextMenu
+        aria-label={"Context menu"}
         items={[
           { id: "dup", label: "First" },
           { id: "dup", label: "Second" },
@@ -717,7 +782,7 @@ describe("ContextMenu — collection identity (§16.6)", () => {
 
   it("opens an empty items list as an empty role=menu (no rows, no crash)", () => {
     render(
-      <ContextMenu items={[]} defaultOpen>
+      <ContextMenu aria-label={"Context menu"} items={[]} defaultOpen>
         {source}
       </ContextMenu>,
     )
@@ -728,7 +793,7 @@ describe("ContextMenu — collection identity (§16.6)", () => {
 
   it("renders a single item", () => {
     render(
-      <ContextMenu items={[{ id: "only", label: "Only" }]} defaultOpen>
+      <ContextMenu aria-label={"Context menu"} items={[{ id: "only", label: "Only" }]} defaultOpen>
         {source}
       </ContextMenu>,
     )
@@ -738,6 +803,7 @@ describe("ContextMenu — collection identity (§16.6)", () => {
   it("with every item disabled, nothing is focused and there is no crash", () => {
     render(
       <ContextMenu
+        aria-label={"Context menu"}
         items={[
           { id: "a", label: "A", disabled: true },
           { id: "b", label: "B", disabled: true },
@@ -766,7 +832,7 @@ describe("ContextMenu — active-item reconciliation (§7 B)", () => {
 
   it("re-resolves focus to a valid enabled row when the active item is REMOVED while open", () => {
     const { rerender } = render(
-      <ContextMenu items={three} defaultOpen>
+      <ContextMenu aria-label={"Context menu"} items={three} defaultOpen>
         {source}
       </ContextMenu>,
     )
@@ -775,6 +841,7 @@ describe("ContextMenu — active-item reconciliation (§7 B)", () => {
     expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "B" }))
     rerender(
       <ContextMenu
+        aria-label={"Context menu"}
         items={[
           { id: "a", label: "A" },
           { id: "c", label: "C" },
@@ -792,7 +859,7 @@ describe("ContextMenu — active-item reconciliation (§7 B)", () => {
 
   it("re-resolves focus to the next enabled row when the active item is DISABLED while open", () => {
     const { rerender } = render(
-      <ContextMenu items={three} defaultOpen>
+      <ContextMenu aria-label={"Context menu"} items={three} defaultOpen>
         {source}
       </ContextMenu>,
     )
@@ -800,6 +867,7 @@ describe("ContextMenu — active-item reconciliation (§7 B)", () => {
     expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "B" }))
     rerender(
       <ContextMenu
+        aria-label={"Context menu"}
         items={[
           { id: "a", label: "A" },
           { id: "b", label: "B", disabled: true },
@@ -815,7 +883,7 @@ describe("ContextMenu — active-item reconciliation (§7 B)", () => {
 
   it("preserves the id-based cursor when items are REORDERED (does not reset to index 0)", () => {
     const { rerender } = render(
-      <ContextMenu items={three} defaultOpen>
+      <ContextMenu aria-label={"Context menu"} items={three} defaultOpen>
         {source}
       </ContextMenu>,
     )
@@ -824,6 +892,7 @@ describe("ContextMenu — active-item reconciliation (§7 B)", () => {
     // New array identity, reordered contents (C, B, A).
     rerender(
       <ContextMenu
+        aria-label={"Context menu"}
         items={[
           { id: "c", label: "C" },
           { id: "b", label: "B" },
@@ -840,19 +909,19 @@ describe("ContextMenu — active-item reconciliation (§7 B)", () => {
 
   it("re-seeds to the first enabled row on reopen (cursor resets on close)", () => {
     const { rerender } = render(
-      <ContextMenu items={three} open>
+      <ContextMenu aria-label={"Context menu"} items={three} open>
         {source}
       </ContextMenu>,
     )
     fireEvent.keyDown(screen.getByRole("menuitem", { name: "A" }), { key: "End" })
     expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "C" }))
     rerender(
-      <ContextMenu items={three} open={false}>
+      <ContextMenu aria-label={"Context menu"} items={three} open={false}>
         {source}
       </ContextMenu>,
     )
     rerender(
-      <ContextMenu items={three} open>
+      <ContextMenu aria-label={"Context menu"} items={three} open>
         {source}
       </ContextMenu>,
     )
@@ -866,7 +935,7 @@ describe("ContextMenu — active-item reconciliation (§7 B)", () => {
 describe("ContextMenu — labelProps typography seam (charter §2)", () => {
   it("spreads component-level labelProps uniformly into every item label", () => {
     render(
-      <ContextMenu items={ITEMS} defaultOpen labelProps={{ weight: "bold" }}>
+      <ContextMenu aria-label={"Context menu"} items={ITEMS} defaultOpen labelProps={{ weight: "bold" }}>
         {source}
       </ContextMenu>,
     )
@@ -882,14 +951,18 @@ describe("ContextMenu — labelProps typography seam (charter §2)", () => {
 // ---------------------------------------------------------------------------
 describe("ContextMenu — source host (P0.B4)", () => {
   it("renders no `disabled` attribute on the non-form source <div>", () => {
-    render(<ContextMenu items={ITEMS}>{source}</ContextMenu>)
+    render(
+      <ContextMenu aria-label={"Context menu"} items={ITEMS}>
+        {source}
+      </ContextMenu>,
+    )
     expect(sourceHost()).not.toHaveAttribute("disabled")
   })
 
   it("preserves the source child's own handlers (Slot does not disabled-suppress them)", () => {
     const onClick = vi.fn()
     render(
-      <ContextMenu items={ITEMS}>
+      <ContextMenu aria-label={"Context menu"} items={ITEMS}>
         <button type="button" onClick={onClick}>
           Message bubble
         </button>
@@ -904,7 +977,7 @@ describe("ContextMenu — source host (P0.B4)", () => {
 describe("ContextMenu — nested keyboard ownership", () => {
   it.each([" ", "Enter"])("preserves %s on a nested input", (key) => {
     render(
-      <ContextMenu items={ITEMS}>
+      <ContextMenu aria-label={"Context menu"} items={ITEMS}>
         <input aria-label="Message" />
       </ContextMenu>,
     )
@@ -915,7 +988,7 @@ describe("ContextMenu — nested keyboard ownership", () => {
     const user = (await import("@testing-library/user-event")).default.setup()
     const actionClick = vi.fn()
     render(
-      <ContextMenu items={ITEMS}>
+      <ContextMenu aria-label={"Context menu"} items={ITEMS}>
         <button type="button" onClick={actionClick}>
           Action
         </button>
@@ -928,7 +1001,7 @@ describe("ContextMenu — nested keyboard ownership", () => {
   })
   it("respects a descendant's cancellation of the context-menu key", () => {
     render(
-      <ContextMenu items={ITEMS}>
+      <ContextMenu aria-label={"Context menu"} items={ITEMS}>
         <input aria-label="Message" onKeyDown={(event) => event.preventDefault()} />
       </ContextMenu>,
     )
@@ -937,7 +1010,7 @@ describe("ContextMenu — nested keyboard ownership", () => {
   })
   it("still opens for a descendant's explicit context-menu key", () => {
     render(
-      <ContextMenu items={ITEMS}>
+      <ContextMenu aria-label={"Context menu"} items={ITEMS}>
         <input aria-label="Message" />
       </ContextMenu>,
     )
@@ -945,7 +1018,11 @@ describe("ContextMenu — nested keyboard ownership", () => {
     expect(screen.getByRole("menu")).toBeInTheDocument()
   })
   it("ignores host activation keys during IME composition", () => {
-    render(<ContextMenu items={ITEMS}>{source}</ContextMenu>)
+    render(
+      <ContextMenu aria-label={"Context menu"} items={ITEMS}>
+        {source}
+      </ContextMenu>,
+    )
     fireEvent.keyDown(sourceHost(), { key: "Enter", isComposing: true, keyCode: 229 })
     expect(screen.queryByRole("menu")).not.toBeInTheDocument()
   })

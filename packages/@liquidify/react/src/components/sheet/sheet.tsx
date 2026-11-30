@@ -14,6 +14,7 @@ import {
   useState,
 } from "react"
 import type { ControlProps } from "../../liquid-component-props"
+import { requireAccessibleName, requireText, requireTextCallback } from "../../shared/consumer-text"
 /**
  * Modal bottom sheet with an opaque, theme-aware surface. Composes Overlay's
  * scrim, focus trap, and dismissal with detent heights, a draggable surround,
@@ -72,9 +73,7 @@ const settleHeight = (card: HTMLDivElement, vh: number): void => {
  * `ref` is narrowed to `Ref<HTMLDivElement>` (charter §4) — the concrete
  * `role="dialog"` solid `<div>` the sheet forwards it to.
  */
-export interface SheetProps
-  extends ControlProps<HTMLDivElement>,
-    Pick<AriaAttributes, "aria-label" | "aria-labelledby"> {
+interface SheetBaseProps extends ControlProps<HTMLDivElement>, Pick<AriaAttributes, "aria-label" | "aria-labelledby"> {
   /** The sheet content — rendered inside the solid card (charter §8 slot role: content). */
   readonly children?: ReactNode
 
@@ -97,8 +96,10 @@ export interface SheetProps
    */
   readonly dragIndicator?: SheetDragIndicator
 
-  /** Accessible name of the keyboard-only detent resize button. Defaults to `"Resize sheet"`. */
+  /** Consumer-owned name, required when multiple effective detents expose the resize control. */
   readonly resizeLabel?: string
+  /** Complete consumer-owned announcement for a resting height in viewport percent. */
+  readonly getResizeValueText?: (vh: number) => string
 
   /**
    * Top corner radius of the card, as a `--lq-radius-*` token key — SwiftUI `.presentationCornerRadius`.
@@ -123,6 +124,45 @@ export interface SheetProps
   readonly dismissible?: boolean
 }
 
+interface SheetContentProps extends SheetBaseProps {
+  readonly height: "content"
+}
+interface SheetSingleDetentProps extends SheetBaseProps {
+  readonly height?: "detents"
+  readonly detents?: readonly [] | readonly [SheetDetent]
+}
+interface SheetResizableProps extends SheetBaseProps {
+  readonly height?: "content" | "detents"
+  readonly detents: readonly SheetDetent[]
+  readonly resizeLabel: string
+  readonly getResizeValueText: (vh: number) => string
+}
+interface SheetContentLabelProps extends SheetContentProps {
+  readonly "aria-label": string
+}
+interface SheetContentReferenceProps extends SheetContentProps {
+  readonly "aria-labelledby": string
+}
+interface SheetSingleDetentLabelProps extends SheetSingleDetentProps {
+  readonly "aria-label": string
+}
+interface SheetSingleDetentReferenceProps extends SheetSingleDetentProps {
+  readonly "aria-labelledby": string
+}
+interface SheetResizableLabelProps extends SheetResizableProps {
+  readonly "aria-label": string
+}
+interface SheetResizableReferenceProps extends SheetResizableProps {
+  readonly "aria-labelledby": string
+}
+export type SheetProps =
+  | SheetContentLabelProps
+  | SheetContentReferenceProps
+  | SheetSingleDetentLabelProps
+  | SheetSingleDetentReferenceProps
+  | SheetResizableLabelProps
+  | SheetResizableReferenceProps
+
 /**
  * The modal sheet. See {@link SheetProps}.
  */
@@ -131,7 +171,8 @@ export const Sheet = ({
   height = "detents",
   detents = ["large"],
   dragIndicator = "visible",
-  resizeLabel = "Resize sheet",
+  resizeLabel,
+  getResizeValueText,
   cornerRadius = "22",
   open,
   defaultOpen = false,
@@ -154,7 +195,11 @@ export const Sheet = ({
   // selection by normalized height so reordering/removing stops cannot leave
   // an index pointing outside the current list.
   const stops = (detents.length > 0 ? detents : (["large"] as const)).map(detentVh)
+  requireAccessibleName(ariaLabel, ariaLabelledby, "Sheet")
   const orderedStops = [...new Set(stops)].sort((a, b) => a - b)
+  const resizable = height === "detents" && orderedStops.length > 1
+  if (resizable) requireText(resizeLabel, "Sheet.resizeLabel")
+  const resizeValueText = resizable ? requireTextCallback(getResizeValueText, "Sheet.getResizeValueText") : undefined
   const firstVh = stops[0] ?? DETENT_VH.large
   const stopsKey = stops.join(",")
   const [activeVh, setActiveVh] = useState(firstVh)
@@ -409,7 +454,7 @@ export const Sheet = ({
               onClick={() => resizeTo(orderedStops.find((stop) => stop > restingVh) ?? orderedStops[0] ?? firstVh)}
             />
             <span id={resizeStatusId} className="lq-sheet-resize-status" aria-live="polite">
-              {Math.round(restingVh * 100) / 100}%
+              {resizeValueText?.(restingVh)}
             </span>
           </>
         ) : null}

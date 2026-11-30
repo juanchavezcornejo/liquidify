@@ -313,6 +313,10 @@ and pending reset work is canceled on unmount or native-element replacement.
 
 ## Accessibility
 
+### Consumer-owned text contract
+
+When clearable can be true, clearLabel is required. Missing or blank JavaScript values throw in every build; the field does not silently hide an unnamed clear feature.
+
 - **Role / element:** the native `<input type="text">` (or `<input type="password">`
   for `secure`, or `<textarea>` for `multiline`) carries the implicit ARIA
   `textbox` role. No `role` override is needed — using native elements is the

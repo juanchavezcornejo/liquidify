@@ -48,7 +48,14 @@ const OverlayInteractions = (): ReactElement => {
         Remove active child
       </Button>
       <button type="button">Outside drag origin</button>
-      <PageControl count={4} value={page} onChange={setPage} aria-label="Scrub pages" backgroundDisplay="interacting" />
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={4}
+        value={page}
+        onChange={setPage}
+        aria-label="Scrub pages"
+        backgroundDisplay="interacting"
+      />
       <output data-testid="p2-page-value">{page}</output>
       <Button aria-label="Open isolation modal" onClick={() => setHost(true)}>
         Open isolation modal
@@ -96,6 +103,8 @@ const ControlledSheet = ({ mode, contentHeight, fractional }: ControlledSheetPro
       </Button>
       <output data-testid="p2-sheet-requests">{requests}</output>
       <Sheet
+        resizeLabel={"Resize sheet"}
+        getResizeValueText={(vh) => `${Math.round(vh * 100) / 100}%`}
         aria-label="Controlled details"
         open={open}
         onOpenChange={(next) => {

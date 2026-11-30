@@ -7,7 +7,7 @@ import {
 import type { ReactNode } from "react"
 
 export interface BarMinimizeOptions {
-  navigation?: { label: string; icon?: ReactNode }
+  navigation?: { label: string; expandLabel?: string; icon?: ReactNode }
   disabled?: boolean
   wide?: boolean
   resetKey?: string | number
@@ -38,8 +38,17 @@ export function NavigationSplitView({
       {...props}
       compactPresentation="modal"
       showSidebar={showSidebar}
+      sidebarToggleLabels={props.sidebarToggleLabels ?? { show: "Show sidebar", hide: "Hide sidebar" }}
       scrollBehavior={scrollBehavior}
-      compactNavigation={minimize?.navigation}
+      compactNavigation={
+        minimize?.navigation
+          ? {
+              ...minimize.navigation,
+              expandLabel:
+                minimize.navigation.expandLabel ?? props.compactNavigation?.expandLabel ?? "Expand navigation",
+            }
+          : (props.compactNavigation ?? { label: "Navigation", expandLabel: "Expand navigation" })
+      }
       topBar={topBar === null ? null : { ...defaults, ...topBar }}
       bottomBar={bottomBar === null ? null : { ...defaults, ...bottomBar }}
       onPresentationChange={(change) => {

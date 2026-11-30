@@ -14,7 +14,16 @@ afterEach(() => {
 describe("PageControl audit regressions", () => {
   it("bounds a large collection and labels visible pages with their original positions", () => {
     const changed = vi.fn()
-    render(<PageControl id="many" count={40} defaultValue={19} onChange={changed} aria-label="Many pages" />)
+    render(
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        id="many"
+        count={40}
+        defaultValue={19}
+        onChange={changed}
+        aria-label="Many pages"
+      />,
+    )
     expect(screen.getAllByRole("tab")).toHaveLength(7)
     expect(screen.getByRole("tab", { name: "Page 20 of 40" })).toHaveAttribute("aria-selected", "true")
     expect(screen.getByRole("tab", { name: "Page 17 of 40" })).toHaveAttribute("id", "many-tab-16")
@@ -23,7 +32,14 @@ describe("PageControl audit regressions", () => {
   })
 
   it("keeps keyboard focus when Home/End replace the focused window", () => {
-    render(<PageControl count={40} defaultValue={19} aria-label="Many pages" />)
+    render(
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={40}
+        defaultValue={19}
+        aria-label="Many pages"
+      />,
+    )
     const middle = screen.getByRole("tab", { selected: true })
     act(() => middle.focus())
     fireEvent.keyDown(middle, { key: "End" })
@@ -39,16 +55,40 @@ describe("PageControl audit regressions", () => {
 
   it("does not move a rejected controlled window, and follows an accepted external update", () => {
     const changed = vi.fn()
-    const { rerender } = render(<PageControl count={40} value={19} onChange={changed} aria-label="Pages" />)
+    const { rerender } = render(
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={40}
+        value={19}
+        onChange={changed}
+        aria-label="Pages"
+      />,
+    )
     const active = screen.getByRole("tab", { selected: true })
     act(() => active.focus())
     fireEvent.keyDown(active, { key: "End" })
     expect(changed).toHaveBeenCalledExactlyOnceWith(39)
     expect(screen.queryByRole("tab", { name: "Page 40 of 40" })).toBeNull()
     expect(active).toHaveFocus()
-    rerender(<PageControl count={40} value={39} onChange={changed} aria-label="Pages" />)
+    rerender(
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={40}
+        value={39}
+        onChange={changed}
+        aria-label="Pages"
+      />,
+    )
     expect(screen.getByRole("tab", { name: "Page 40 of 40" })).toHaveFocus()
-    rerender(<PageControl count={2} value={1} onChange={changed} aria-label="Pages" />)
+    rerender(
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={2}
+        value={1}
+        onChange={changed}
+        aria-label="Pages"
+      />,
+    )
     expect(screen.getAllByRole("tab")).toHaveLength(2)
     expect(screen.getByRole("tab", { name: "Page 2 of 2" })).toHaveFocus()
   })
@@ -57,14 +97,26 @@ describe("PageControl audit regressions", () => {
     const { rerender } = render(
       <>
         <button type="button">Outside</button>
-        <PageControl count={40} value={0} onChange={() => {}} />
+        <PageControl
+          aria-label={"PageControl"}
+          getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+          count={40}
+          value={0}
+          onChange={() => {}}
+        />
       </>,
     )
     act(() => screen.getByRole("button", { name: "Outside" }).focus())
     rerender(
       <>
         <button type="button">Outside</button>
-        <PageControl count={40} value={39} onChange={() => {}} />
+        <PageControl
+          aria-label={"PageControl"}
+          getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+          count={40}
+          value={39}
+          onChange={() => {}}
+        />
       </>,
     )
     expect(screen.getByRole("button", { name: "Outside" })).toHaveFocus()
@@ -73,7 +125,12 @@ describe("PageControl audit regressions", () => {
   it("reverses horizontal keys in RTL and honors a nested LTR override", () => {
     const { rerender } = render(
       <div dir="rtl">
-        <PageControl count={4} defaultValue={1} />
+        <PageControl
+          aria-label={"PageControl"}
+          getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+          count={4}
+          defaultValue={1}
+        />
       </div>,
     )
     fireEvent.keyDown(screen.getByRole("tab", { selected: true }), { key: "ArrowRight" })
@@ -83,7 +140,12 @@ describe("PageControl audit regressions", () => {
     rerender(
       <div dir="rtl">
         <div dir="ltr">
-          <PageControl count={4} defaultValue={1} />
+          <PageControl
+            aria-label={"PageControl"}
+            getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+            count={4}
+            defaultValue={1}
+          />
         </div>
       </div>,
     )
@@ -93,7 +155,12 @@ describe("PageControl audit regressions", () => {
 
   it("formats original zero-based positions and total count in a window", () => {
     render(
-      <PageControl count={40} defaultValue={19} getPageLabel={(index, count) => `Página ${index + 1} de ${count}`} />,
+      <PageControl
+        aria-label={"PageControl"}
+        count={40}
+        defaultValue={19}
+        getPageLabel={(index, count) => `Página ${index + 1} de ${count}`}
+      />,
     )
     expect(screen.getByRole("tab", { name: "Página 20 de 40" })).toHaveAttribute("aria-selected", "true")
     expect(screen.getAllByRole("tab")).toHaveLength(7)
@@ -108,13 +175,27 @@ describe("PageControl audit regressions", () => {
         disconnect = disconnect
       },
     )
-    const { unmount } = render(<PageControl count={40} />)
+    const { unmount } = render(
+      <PageControl
+        aria-label={"PageControl"}
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={40}
+      />,
+    )
     unmount()
     expect(disconnect).toHaveBeenCalled()
   })
 
   it("server-renders only the bounded initial window with deterministic IDs", () => {
-    const markup = renderToString(<PageControl id="server-pages" count={100000} defaultValue={99999} />)
+    const markup = renderToString(
+      <PageControl
+        aria-label={"PageControl"}
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        id="server-pages"
+        count={100000}
+        defaultValue={99999}
+      />,
+    )
     expect(markup.match(/role="tab"/g)).toHaveLength(7)
     expect(markup).toContain('id="server-pages-tab-99999" aria-selected="true"')
   })

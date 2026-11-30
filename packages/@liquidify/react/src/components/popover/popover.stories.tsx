@@ -22,6 +22,7 @@ const LivePopover = (): React.ReactElement => {
   return (
     <Stack gap="var(--lq-space-8)" align="center">
       <Popover
+        aria-label="Popover"
         trigger={
           <Button aria-label="Controlled popover" variant="bordered">
             Controlled popover
@@ -92,6 +93,7 @@ const PopoverGallery = (): React.ReactElement => (
     >
       <Row gap="var(--lq-space-16)">
         <Popover
+          aria-label="Popover"
           trigger={
             <Button aria-label="Show popover" variant="bordered">
               Show popover
@@ -107,6 +109,7 @@ const PopoverGallery = (): React.ReactElement => (
       <Block pad="calc(var(--lq-space-56) * 2)">
         <Grid cols={2} gap="calc(var(--lq-space-56) * 3)">
           <Popover
+            aria-label="Popover"
             trigger={
               <Button aria-label="Bottom" variant="bordered">
                 Bottom
@@ -117,6 +120,7 @@ const PopoverGallery = (): React.ReactElement => (
             <Text>Bottom</Text>
           </Popover>
           <Popover
+            aria-label="Popover"
             trigger={
               <Button aria-label="Top" variant="bordered">
                 Top
@@ -127,6 +131,7 @@ const PopoverGallery = (): React.ReactElement => (
             <Text>Top</Text>
           </Popover>
           <Popover
+            aria-label="Popover"
             trigger={
               <Button aria-label="Right" variant="bordered">
                 Right
@@ -137,6 +142,7 @@ const PopoverGallery = (): React.ReactElement => (
             <Text>Right</Text>
           </Popover>
           <Popover
+            aria-label="Popover"
             trigger={
               <Button aria-label="Left" variant="bordered">
                 Left
@@ -153,6 +159,7 @@ const PopoverGallery = (): React.ReactElement => (
     <StoryBlock title="Styles" details="the bubble across the frosted (default) / regular / clear glass materials.">
       <Row gap="var(--lq-space-16)">
         <Popover
+          aria-label="Popover"
           trigger={
             <Button aria-label="Frosted" variant="bordered">
               Frosted
@@ -163,6 +170,7 @@ const PopoverGallery = (): React.ReactElement => (
           <Text>Frosted</Text>
         </Popover>
         <Popover
+          aria-label="Popover"
           trigger={
             <Button aria-label="Regular" variant="bordered">
               Regular
@@ -173,6 +181,7 @@ const PopoverGallery = (): React.ReactElement => (
           <Text>Regular</Text>
         </Popover>
         <Popover
+          aria-label="Popover"
           trigger={
             <Button aria-label="Clear" variant="bordered">
               Clear
@@ -195,6 +204,7 @@ const PopoverGallery = (): React.ReactElement => (
     <StoryBlock title="Disabled" details="A disabled trigger — the bubble can never be presented.">
       <Row gap="var(--lq-space-16)">
         <Popover
+          aria-label="Popover"
           trigger={
             <Button aria-label="Show popover" variant="bordered" disabled>
               Show popover

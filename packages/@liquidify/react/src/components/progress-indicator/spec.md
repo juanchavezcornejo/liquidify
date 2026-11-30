@@ -233,6 +233,12 @@ hover, drag, or keyboard activation does anything. There is no controlled triad
 
 ## Accessibility
 
+
+### Consumer-owned text contract
+The progressbar requires aria-label or aria-labelledby; visible children do not replace that explicit naming contract.
+
+Required strings and callback results are checked for nonblank text in every build and preserved verbatim. Missing required inputs throw TypeError; no user text or localization fallback is supplied. Technical strings, developer diagnostics and example content remain permitted.
+
 - **WAI-ARIA `progressbar` role** (W3C WAI-ARIA 1.2 §6.6.17). Both variants
   share one DOM root shape: `<div role="progressbar">` with hand-wired
   `aria-*`. A native `<progress>` element was evaluated and rejected — it

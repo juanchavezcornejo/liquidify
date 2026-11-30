@@ -49,6 +49,7 @@
  */
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, MouseEvent, ReactElement, ReactNode, Ref } from "react"
 import type { SizedControlProps, TintableControlProps } from "../../liquid-component-props"
+import { requireText } from "../../shared/consumer-text"
 import { useControlGroup } from "../../shared/control-group-context"
 import { nativeAttributes } from "../../shared/native-attributes"
 import { hasPressableLabel, PressableContent } from "../../shared/pressable-surface"
@@ -177,8 +178,7 @@ export interface LinkNavigationProps
 
   /**
    * Caller-localized new-tab notice, used only with `target="_blank"`. Trimmed
-   * text is appended to a nonempty `aria-label` unless already present, or
-   * rendered as a visually hidden suffix for content-based naming. Supply any
+   * text is appended to the required nonblank `aria-label` unless already present. Supply any
    * punctuation as part of the string. `aria-labelledby` keeps native precedence.
    * Omitted, empty, and whitespace-only values add no automatic announcement.
    * @defaultValue undefined
@@ -348,40 +348,20 @@ export const Link = ({
   onClick,
   ...rest
 }: LinkProps): ReactElement => {
+  requireText(ariaLabel, "Link.aria-label")
   // Forward native attributes before component-owned semantics and handlers.
   const passthrough = withoutButtonObservations(nativeAttributes(rest))
   const isNewTab = target === "_blank"
   const newTabAnnouncement = newTabLabel?.trim()
-  // aria-label owns explicit naming; hidden content is reserved for content-based naming.
-  // Keep caller-owned aria-labelledby precedence, and do not duplicate a notice
-  // already supplied by the caller. Empty labels retain content-based naming.
+  // The consumer owns both strings; native aria-labelledby keeps precedence.
+  // Do not duplicate a notice already supplied in the complete name.
   const navigationLabel =
-    isNewTab &&
-    newTabAnnouncement &&
-    ariaLabel !== undefined &&
-    ariaLabel.trim() !== "" &&
-    !ariaLabel.includes(newTabAnnouncement)
+    isNewTab && newTabAnnouncement && !ariaLabel.includes(newTabAnnouncement)
       ? `${ariaLabel} ${newTabAnnouncement}`
       : ariaLabel
   // rel is never independently settable (security-critical, ADR-0017) — a pure
   // function of target, always co-occurring with target="_blank".
   const rel = isNewTab ? "noopener noreferrer" : undefined
-
-  const newTabSuffix =
-    isNewTab && newTabAnnouncement && !ariaLabel?.trim() ? (
-      // External-link semantics (WAI-ARIA APG): a visually-hidden suffix folds
-      // into the computed accessible name without a visible change. The separating
-      // space is a text node BEFORE the span, not the span's leading character:
-      // the accessible-name algorithm trims each element's own leading/trailing
-      // whitespace, so a space inside the span is dropped from the flattened name
-      // ("Apple Developer(opens in new tab)"). As a sibling text node it survives
-      // the concatenation, and because the span is `position:absolute` (out of
-      // flow) the space collapses as trailing whitespace — no visible change.
-      <>
-        {" "}
-        <span className="lq-link-visually-hidden">{newTabAnnouncement}</span>
-      </>
-    ) : null
 
   // Inline surface — the default. A Text-like anchor: no glass, no PressableSurface,
   // no size/icons. Inherits the surrounding typography via `.lq-link`. Checked
@@ -424,7 +404,6 @@ export const Link = ({
         onClick={handleClick}
       >
         {children}
-        {newTabSuffix}
       </a>
     )
   }
@@ -499,7 +478,6 @@ export const Link = ({
         <PressableContent className="lq-button-content" leadingIcon={leadingIcon} trailingIcon={trailingIcon}>
           {children}
         </PressableContent>
-        {newTabSuffix}
       </a>
     </Button>
   )

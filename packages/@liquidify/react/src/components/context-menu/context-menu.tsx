@@ -75,6 +75,7 @@ import {
 } from "react"
 import type { PresentationalProps } from "../../liquid-component-props"
 import { resolveActiveId, resolveCollection } from "../../shared/collection/collection"
+import { requireAccessibleName } from "../../shared/consumer-text"
 import { edgeIndex, stepIndex } from "../../shared/list-navigation"
 import { useLongPress } from "../../shared/long-press"
 import { MenuRow } from "../../shared/menu-row"
@@ -112,7 +113,7 @@ export interface ContextMenuItem {
 }
 
 /** Props for {@link ContextMenu}. */
-export interface ContextMenuProps extends PresentationalProps<HTMLDivElement> {
+interface ContextMenuBaseProps extends PresentationalProps<HTMLDivElement> {
   /** The source (`children` role: `trigger`) — wrapped invisibly, wired with the three `useLongPress` open gestures. */
   readonly children: ReactNode
 
@@ -141,12 +142,21 @@ export interface ContextMenuProps extends PresentationalProps<HTMLDivElement> {
   /** Fires with the next open state on every open/close path. */
   readonly onOpenChange?: (open: boolean) => void
 
-  /** Accessible name of the source group and menu. Defaults to `"Context menu"`. */
+  /** Consumer-owned source/menu name; required unless aria-labelledby is supplied. */
   readonly "aria-label"?: string
+  readonly "aria-labelledby"?: string
 
   /** Per-instance typography override spread last into every item's label (ADR-0028), applied uniformly over all rows. */
   readonly labelProps?: LabelProps
 }
+
+interface ContextMenuLabelProps extends ContextMenuBaseProps {
+  readonly "aria-label": string
+}
+interface ContextMenuReferenceProps extends ContextMenuBaseProps {
+  readonly "aria-labelledby": string
+}
+export type ContextMenuProps = ContextMenuLabelProps | ContextMenuReferenceProps
 
 /** The id of the first enabled row, or `undefined` when the list is empty / all-disabled. */
 const firstEnabledId = (rows: readonly ContextMenuItem[]): string | undefined =>
@@ -167,7 +177,8 @@ export const ContextMenu = ({
   perf,
   className,
   labelProps,
-  "aria-label": ariaLabel = "Context menu",
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledby,
   ref,
 }: ContextMenuProps): ReactElement => {
   // The open-state presentation triad, owned by the shared controllable-state
@@ -175,6 +186,7 @@ export const ContextMenu = ({
   // notifying `onOpenChange` once per accepted change. Forwarded to Popup as
   // controlled — the component owns the state so the source lift / preview swap
   // and the roving cursor read the same resolved value Popup renders against.
+  requireAccessibleName(ariaLabel, ariaLabelledby, "ContextMenu")
   const [resolvedOpen, setOpen] = useControllableState<boolean>({
     value: open,
     defaultValue: defaultOpen,
@@ -263,6 +275,7 @@ export const ContextMenu = ({
         <div
           role="group"
           aria-label={ariaLabel}
+          aria-labelledby={ariaLabelledby}
           className="lq-context-menu-source"
           data-state={sourceState}
           // biome-ignore lint/a11y/noNoninteractiveTabindex: the named context-action group owns Enter, Space and ContextMenu keyboard gestures.
@@ -281,6 +294,7 @@ export const ContextMenu = ({
         perf={perf}
         className={["lq-context-menu-panel", className].filter(Boolean).join(" ")}
         aria-label={ariaLabel}
+        aria-labelledby={ariaLabelledby}
       >
         <div
           className="lq-context-menu-items"

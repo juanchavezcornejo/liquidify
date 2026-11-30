@@ -52,17 +52,17 @@ afterEach(() => {
 // ---------------------------------------------------------------------------
 describe("ShareLink — default label", () => {
   it("renders a button named 'Share'", () => {
-    render(<ShareLink item="https://liquidify.dev" />)
+    render(<ShareLink aria-label={"Share"} item="https://liquidify.dev" />)
     expect(screen.getByRole("button", { name: "Share" })).toBeInTheDocument()
   })
 
   it("renders the decorative share glyph", () => {
-    const { container } = render(<ShareLink item="https://liquidify.dev" />)
+    const { container } = render(<ShareLink aria-label={"Share"} item="https://liquidify.dev" />)
     expect(container.querySelector('svg[data-icon="share"]')).toBeInTheDocument()
   })
 
   it("defaults to variant='automatic'", () => {
-    render(<ShareLink item="https://liquidify.dev" />)
+    render(<ShareLink aria-label={"Share"} item="https://liquidify.dev" />)
     expect(screen.getByRole("button")).toHaveAttribute("data-variant", "automatic")
   })
 })
@@ -114,36 +114,36 @@ describe("ShareLink — custom label", () => {
 // ---------------------------------------------------------------------------
 describe("ShareLink — Button prop forwarding", () => {
   it.each(["glass", "glassProminent", "translucent", "bordered"] as const)("forwards variant='%s'", (variant) => {
-    render(<ShareLink item="x" variant={variant} />)
+    render(<ShareLink aria-label={"Share"} item="x" variant={variant} />)
     expect(screen.getByRole("button")).toHaveAttribute("data-variant", variant)
   })
 
   it("forwards size", () => {
-    render(<ShareLink item="x" size="large" />)
+    render(<ShareLink aria-label={"Share"} item="x" size="large" />)
     expect(screen.getByRole("button")).toHaveAttribute("data-size", "large")
   })
 
   it("forwards tint", () => {
-    render(<ShareLink item="x" variant="translucent" tint="red" />)
+    render(<ShareLink aria-label={"Share"} item="x" variant="translucent" tint="red" />)
     expect(screen.getByRole("button")).toHaveAttribute("data-tint", "red")
   })
 
   it("forwards disabled as the native button disabled attribute", () => {
     // ShareLink composes a glass Link with no href — an ACTION — so the root is a
     // native <button>, carrying the native `disabled` attribute.
-    render(<ShareLink item="x" disabled />)
+    render(<ShareLink aria-label={"Share"} item="x" disabled />)
     expect(screen.getByRole("button")).toBeDisabled()
   })
 
   it("forwards the ref to the rendered <button>", () => {
     // A share is an action (no href), so Link renders a native <button>.
     const ref = createRef<HTMLButtonElement>()
-    render(<ShareLink item="x" ref={ref} />)
+    render(<ShareLink aria-label={"Share"} item="x" ref={ref} />)
     expect(ref.current).toBeInstanceOf(HTMLButtonElement)
   })
 
   it("merges className onto the Button surface", () => {
-    render(<ShareLink item="x" className="extra" />)
+    render(<ShareLink aria-label={"Share"} item="x" className="extra" />)
     expect(screen.getByRole("button")).toHaveClass("extra")
   })
 })
@@ -154,21 +154,21 @@ describe("ShareLink — Button prop forwarding", () => {
 describe("ShareLink — Web Share", () => {
   it("shares an absolute-URL item as { url }", () => {
     const share = stubShare(() => Promise.resolve())
-    render(<ShareLink item="https://liquidify.dev" />)
+    render(<ShareLink aria-label={"Share"} item="https://liquidify.dev" />)
     fireEvent.click(screen.getByRole("button"))
     expect(share).toHaveBeenCalledWith({ url: "https://liquidify.dev" })
   })
 
   it("shares a non-URL item as { text }", () => {
     const share = stubShare(() => Promise.resolve())
-    render(<ShareLink item="hello world" />)
+    render(<ShareLink aria-label={"Share"} item="hello world" />)
     fireEvent.click(screen.getByRole("button"))
     expect(share).toHaveBeenCalledWith({ text: "hello world" })
   })
 
   it("maps subject → title and message → text", () => {
     const share = stubShare(() => Promise.resolve())
-    render(<ShareLink item="https://liquidify.dev" subject="Liquidify" message="look" />)
+    render(<ShareLink aria-label={"Share"} item="https://liquidify.dev" subject="Liquidify" message="look" />)
     fireEvent.click(screen.getByRole("button"))
     expect(share).toHaveBeenCalledWith({ url: "https://liquidify.dev", title: "Liquidify", text: "look" })
   })
@@ -177,7 +177,7 @@ describe("ShareLink — Web Share", () => {
     // item is required and has no `url` field to fall back to when it isn't a
     // URL — message must not overwrite item's content in the `text` field.
     const share = stubShare(() => Promise.resolve())
-    render(<ShareLink item="hello world" message="look at this" />)
+    render(<ShareLink aria-label={"Share"} item="hello world" message="look at this" />)
     fireEvent.click(screen.getByRole("button"))
     expect(share).toHaveBeenCalledWith({ text: "look at this\n\nhello world" })
   })
@@ -185,7 +185,7 @@ describe("ShareLink — Web Share", () => {
   it("fires onShare(item) after a successful native share", async () => {
     stubShare(() => Promise.resolve())
     const onShare = vi.fn()
-    render(<ShareLink item="https://liquidify.dev" onShare={onShare} />)
+    render(<ShareLink aria-label={"Share"} item="https://liquidify.dev" onShare={onShare} />)
     fireEvent.click(screen.getByRole("button"))
     await vi.waitFor(() => expect(onShare).toHaveBeenCalledWith("https://liquidify.dev"))
   })
@@ -193,7 +193,7 @@ describe("ShareLink — Web Share", () => {
   it("swallows a cancelled share (AbortError) without calling onShare", async () => {
     stubShare(() => Promise.reject(new DOMException("cancelled", "AbortError")))
     const onShare = vi.fn()
-    render(<ShareLink item="https://liquidify.dev" onShare={onShare} />)
+    render(<ShareLink aria-label={"Share"} item="https://liquidify.dev" onShare={onShare} />)
     fireEvent.click(screen.getByRole("button"))
     // Let the rejected promise settle; onShare must NOT fire.
     await Promise.resolve()
@@ -206,7 +206,7 @@ describe("ShareLink — Web Share", () => {
     stubShare(() => Promise.reject(failure))
     const onShare = vi.fn()
     const onError = vi.fn()
-    render(<ShareLink item="https://liquidify.dev" onShare={onShare} onError={onError} />)
+    render(<ShareLink aria-label={"Share"} item="https://liquidify.dev" onShare={onShare} onError={onError} />)
     fireEvent.click(screen.getByRole("button"))
     await vi.waitFor(() => expect(onError).toHaveBeenCalledWith(failure))
     expect(onShare).not.toHaveBeenCalled()
@@ -221,7 +221,7 @@ describe("ShareLink — Web Share", () => {
     // promise rejection (which would non-deterministically fail the runner).
     const reportError = vi.spyOn(globalThis, "reportError").mockImplementation(() => {})
     try {
-      render(<ShareLink item="https://liquidify.dev" onShare={onShare} />)
+      render(<ShareLink aria-label={"Share"} item="https://liquidify.dev" onShare={onShare} />)
       fireEvent.click(screen.getByRole("button"))
       await vi.waitFor(() => expect(reportError).toHaveBeenCalledWith(failure))
       expect(onShare).not.toHaveBeenCalled()
@@ -233,14 +233,14 @@ describe("ShareLink — Web Share", () => {
   it("falls back to onShare(item) when navigator.share is unavailable", () => {
     clearShare()
     const onShare = vi.fn()
-    render(<ShareLink item="https://liquidify.dev" onShare={onShare} />)
+    render(<ShareLink aria-label={"Share"} item="https://liquidify.dev" onShare={onShare} />)
     fireEvent.click(screen.getByRole("button"))
     expect(onShare).toHaveBeenCalledWith("https://liquidify.dev")
   })
 
   it("no-op (no throw) when navigator.share is unavailable and no onShare given", () => {
     clearShare()
-    render(<ShareLink item="https://liquidify.dev" />)
+    render(<ShareLink aria-label={"Share"} item="https://liquidify.dev" />)
     expect(() => fireEvent.click(screen.getByRole("button"))).not.toThrow()
   })
 
@@ -249,7 +249,7 @@ describe("ShareLink — Web Share", () => {
     // `typeof navigator === "undefined"` guard must resolve `nav` to undefined
     // and take the consumer-fallback path rather than throwing.
     const onShare = vi.fn()
-    render(<ShareLink item="https://liquidify.dev" onShare={onShare} />)
+    render(<ShareLink aria-label={"Share"} item="https://liquidify.dev" onShare={onShare} />)
     vi.stubGlobal("navigator", undefined)
     try {
       fireEvent.click(screen.getByRole("button"))
@@ -265,7 +265,7 @@ describe("ShareLink — Web Share", () => {
 // ---------------------------------------------------------------------------
 describe("ShareLink — a11y", () => {
   it("has no axe violations", async () => {
-    const { container } = render(<ShareLink item="https://liquidify.dev" />)
+    const { container } = render(<ShareLink aria-label={"Share"} item="https://liquidify.dev" />)
     expect(await runAxeUnit(container)).toEqual([])
   })
 })
@@ -279,7 +279,7 @@ describe("ShareLink — onClick activation (charter §1)", () => {
   it("onClick fires (event-bearing) on click", () => {
     const share = stubShare(() => Promise.resolve())
     const actionClick = vi.fn()
-    render(<ShareLink item="https://liquidify.dev" onClick={actionClick} />)
+    render(<ShareLink aria-label={"Share"} item="https://liquidify.dev" onClick={actionClick} />)
     fireEvent.click(screen.getByRole("button"))
     expect(actionClick).toHaveBeenCalledTimes(1)
     expect(actionClick).toHaveBeenCalledWith(expect.objectContaining({ type: "click" }))
@@ -289,7 +289,7 @@ describe("ShareLink — onClick activation (charter §1)", () => {
   it("onClick fires exactly once per interaction (single click ⇒ one call)", () => {
     stubShare(() => Promise.resolve())
     const actionClick = vi.fn()
-    render(<ShareLink item="https://liquidify.dev" onClick={actionClick} />)
+    render(<ShareLink aria-label={"Share"} item="https://liquidify.dev" onClick={actionClick} />)
     fireEvent.click(screen.getByRole("button"))
     expect(actionClick).toHaveBeenCalledTimes(1)
   })
@@ -305,6 +305,7 @@ describe("ShareLink — onClick activation (charter §1)", () => {
     const actionClick = vi.fn(() => order.push("onClick"))
     render(
       <ShareLink
+        aria-label={"Share"}
         item="https://liquidify.dev"
         onClick={(event) => {
           onClick(event)
@@ -323,6 +324,7 @@ describe("ShareLink — onClick activation (charter §1)", () => {
     const onShare = vi.fn()
     render(
       <ShareLink
+        aria-label={"Share"}
         item="https://liquidify.dev"
         onClick={(event) => {
           event.preventDefault()
@@ -348,6 +350,7 @@ describe("ShareLink — onClick activation (charter §1)", () => {
     const onShare = vi.fn(() => order.push("onShare"))
     render(
       <ShareLink
+        aria-label={"Share"}
         item="https://liquidify.dev"
         onClick={(event) => {
           onClick(event)
@@ -365,7 +368,7 @@ describe("ShareLink — onClick activation (charter §1)", () => {
     stubShare(() => Promise.resolve())
     const onShare = vi.fn()
     // No onClick supplied at all — onShare (completion) must still fire.
-    render(<ShareLink item="https://liquidify.dev" onShare={onShare} />)
+    render(<ShareLink aria-label={"Share"} item="https://liquidify.dev" onShare={onShare} />)
     fireEvent.click(screen.getByRole("button"))
     await vi.waitFor(() => expect(onShare).toHaveBeenCalledWith("https://liquidify.dev"))
   })
@@ -382,6 +385,7 @@ describe("ShareLink — disabled emits nothing (charter §8)", () => {
     const onShare = vi.fn()
     render(
       <ShareLink
+        aria-label={"Share"}
         item="https://liquidify.dev"
         disabled
         onClick={(event) => {
@@ -406,7 +410,7 @@ describe("ShareLink — ref / native (charter §4)", () => {
   it("ref REJECTS a ref typed to an unrelated element (compile-time)", () => {
     const divRef = createRef<HTMLDivElement>()
     // @ts-expect-error — ShareLink's ref targets HTMLButtonElement (charter §4), not HTMLDivElement.
-    render(<ShareLink item="x" ref={divRef} />)
+    render(<ShareLink aria-label={"Share"} item="x" ref={divRef} />)
   })
 
   it("Enter/Space activate the composed <button>, and it never submits an enclosing <form>", async () => {
@@ -416,7 +420,7 @@ describe("ShareLink — ref / native (charter §4)", () => {
     stubShare(() => Promise.resolve())
     render(
       <form onSubmit={onSubmit}>
-        <ShareLink item="https://liquidify.dev" onClick={actionClick} />
+        <ShareLink aria-label={"Share"} item="https://liquidify.dev" onClick={actionClick} />
       </form>,
     )
     const button = screen.getByRole("button")
@@ -433,7 +437,7 @@ describe("ShareLink — ref / native (charter §4)", () => {
 // ---------------------------------------------------------------------------
 describe("ShareLink — decorative glyph aria-hidden (spec lock)", () => {
   it("the default share glyph carries aria-hidden='true', so the accessible name is exactly 'Share'", () => {
-    const { container } = render(<ShareLink item="https://liquidify.dev" />)
+    const { container } = render(<ShareLink aria-label={"Share"} item="https://liquidify.dev" />)
     const glyph = container.querySelector('svg[data-icon="share"]')
     expect(glyph).toHaveAttribute("aria-hidden", "true")
     expect(screen.getByRole("button", { name: "Share" })).toBeInTheDocument()
@@ -454,7 +458,9 @@ describe("ShareLink — teardown / async completion", () => {
     )
     const onShare = vi.fn()
     const onError = vi.fn()
-    const { unmount } = render(<ShareLink item="https://liquidify.dev" onShare={onShare} onError={onError} />)
+    const { unmount } = render(
+      <ShareLink aria-label={"Share"} item="https://liquidify.dev" onShare={onShare} onError={onError} />,
+    )
     fireEvent.click(screen.getByRole("button"))
     expect(() => unmount()).not.toThrow()
     resolveShare()
@@ -469,7 +475,7 @@ describe("ShareLink — teardown / async completion", () => {
     const onShare = vi.fn()
     render(
       <StrictMode>
-        <ShareLink item="https://liquidify.dev" onShare={onShare} />
+        <ShareLink aria-label={"Share"} item="https://liquidify.dev" onShare={onShare} />
       </StrictMode>,
     )
     fireEvent.click(screen.getByRole("button"))
@@ -479,7 +485,7 @@ describe("ShareLink — teardown / async completion", () => {
 })
 
 it("requires an explicit accessible name for every custom share surface", () => {
-  const defaultSurface = <ShareLink item="file.txt" />
+  const defaultSurface = <ShareLink aria-label={"Share"} item="file.txt" />
   const customSurface = (
     <ShareLink item="file.txt" aria-label="Send file">
       Send file

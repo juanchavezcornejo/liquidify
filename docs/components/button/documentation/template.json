@@ -1388,6 +1388,15 @@
           "text": "Reference an existing element that names the action. Native naming precedence is preserved; the aria-label prop remains required."
         }
       ]
+    },
+    {
+      "name": "loadingLabel",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Required when the built-in loading spinner can render. Complete consumer-owned status name; no default text."
+        }
+      ]
     }
   ],
   "tokens": [

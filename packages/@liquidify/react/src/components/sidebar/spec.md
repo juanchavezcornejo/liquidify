@@ -89,6 +89,12 @@ Programmatic group collapse restores descendant focus to its disclosure.
 
 ## Accessibility
 
+
+### Consumer-owned text contract
+Optional consumer aria-label and aria-labelledby are forwarded. No generic navigation name is supplied.
+
+Required strings and callback results are checked for nonblank text in every build and preserved verbatim. Missing required inputs throw TypeError; no user text or localization fallback is supplied. Technical strings, developer diagnostics and example content remain permitted.
+
 ### Required accessible names
 
 Sidebar.Group requires `aria-label: string` for its disclosure Button, separately from its ReactNode visible label. Selection-mode Sidebar.Item also requires `aria-label: string`; native navigation rows retain their existing content-based naming support. Pass meaningful localized action text rather than serializing arbitrary React content.

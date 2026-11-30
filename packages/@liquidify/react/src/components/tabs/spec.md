@@ -326,6 +326,12 @@ forwarded `ref` to the concrete wrapper root.
 
 ## Accessibility
 
+
+### Consumer-owned text contract
+Tablist mode requires aria-label or aria-labelledby. Naming is checked after resolving the consumer children; navigation-mode landmarks preserve optional consumer names.
+
+Required strings and callback results are checked for nonblank text in every build and preserved verbatim. Missing required inputs throw TypeError; no user text or localization fallback is supplied. Technical strings, developer diagnostics and example content remain permitted.
+
 - **WAI-ARIA APG Tabs pattern:** the bar is `role="tablist"` with an
   `aria-label` (e.g. `"Main"`, required — the tablist renders no group text of
   its own). Each tab is a `<button role="tab" type="button">` with

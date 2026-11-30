@@ -28,6 +28,7 @@ export function ExpandableBarActions({
   useAdaptiveLayoutInteraction({ active: open, target: "both" })
   return (
     <ExpandableBarRegion
+      actionLabels={{ expand: "Expand actions", close: "Close actions" }}
       label={label}
       side={side}
       open={open}
@@ -35,6 +36,7 @@ export function ExpandableBarActions({
       className="lq-expandable-bar-actions"
       trigger={(props) => (
         <Button
+          loadingLabel="Loading"
           {...props}
           ref={(node) => {
             trigger.current = node

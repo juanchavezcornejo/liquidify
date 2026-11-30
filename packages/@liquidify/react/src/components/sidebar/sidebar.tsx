@@ -451,7 +451,7 @@ function SidebarRoot({
           className={classes("lq-sidebar", glassClassName, className)}
           data-tint={tint}
           data-scroll-area={scrollArea}
-          aria-label={ariaLabel ?? (ariaLabelledby ? undefined : "Navigation")}
+          aria-label={ariaLabel}
           aria-labelledby={ariaLabelledby}
         >
           {slots.header}

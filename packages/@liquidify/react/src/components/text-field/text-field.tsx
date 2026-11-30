@@ -1,5 +1,8 @@
 "use client"
 
+import { GlassPrimitive } from "@liquidify/glass"
+import type { AriaAttributes, CSSProperties, KeyboardEvent, ReactElement, ReactNode } from "react"
+import type { TintableControlProps } from "../../liquid-component-props"
 /**
  * TextField — the glass text-input control of the `@liquidify/react` package.
  *
@@ -65,9 +68,7 @@
  * />
  * ```
  */
-import { GlassPrimitive } from "@liquidify/glass"
-import type { AriaAttributes, CSSProperties, KeyboardEvent, ReactElement, ReactNode } from "react"
-import type { TintableControlProps } from "../../liquid-component-props"
+import { requireText } from "../../shared/consumer-text"
 import { normalizeRowBounds } from "../../shared/row-bounds"
 import { type TextSurfaceElement, type TextSurfaceProps, useTextSurface } from "../../shared/text-surface"
 
@@ -408,12 +409,8 @@ export const TextField = ({
 
   // The clear button renders only where pressing it would be truthful: a
   // non-empty value the field is actually allowed to mutate (spec ## States).
-  const validClearLabel = typeof clearLabel === "string" && clearLabel.trim() !== ""
-  if (process.env.NODE_ENV !== "production" && clearable && !validClearLabel) {
-    const { warn } = console
-    warn("TextField: clearLabel must be a nonempty string when clearable is true.")
-  }
-  const clearVisible = clearable && validClearLabel && resolvedValue !== "" && !disabled && !readOnly
+  if (clearable) requireText(clearLabel, "TextField.clearLabel")
+  const clearVisible = clearable && resolvedValue !== "" && !disabled && !readOnly
 
   const handleKeyDown = (event: KeyboardEvent<TextSurfaceElement>): void => {
     // The caller's raw passthrough runs FIRST and may veto everything below by

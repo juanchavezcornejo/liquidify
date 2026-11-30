@@ -8,7 +8,11 @@ import { PageControl } from "./page-control"
 const meta = {
   title: "Controls/PageControl",
   component: PageControl,
-  args: { "aria-label": "Pages", count: 3 },
+  args: {
+    getPageLabel: (index: number, count: number) => `Page ${index + 1} of ${count}`,
+    "aria-label": "Pages",
+    count: 3,
+  },
   argTypes: {
     count: { control: "number" },
     value: { control: "number" },
@@ -32,7 +36,13 @@ const LivePageControl = () => {
   const [page, setPage] = useState(0)
   return (
     <Stack gap="var(--lq-space-8)" align="center">
-      <PageControl aria-label="Controlled pages" count={4} value={page} onChange={setPage} />
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        aria-label="Controlled pages"
+        count={4}
+        value={page}
+        onChange={setPage}
+      />
       <Caption>page {page + 1} of 4</Caption>
     </Stack>
   )
@@ -49,6 +59,7 @@ const WindowedPageControl = () => {
         <Block>
           <Stack align="center" gap="var(--lq-space-8)">
             <PageControl
+              getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
               aria-label="Forty pages"
               count={40}
               value={page}
@@ -93,17 +104,34 @@ export const Default: Story = {
       >
         <Row gap="var(--lq-space-16)">
           <Stack gap="var(--lq-space-8)" align="center">
-            <PageControl aria-label="Plain dots" count={3} defaultValue={1} />
+            <PageControl
+              getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+              aria-label="Plain dots"
+              count={3}
+              defaultValue={1}
+            />
             <Caption>plain dots</Caption>
           </Stack>
           <Stack gap="var(--lq-space-8)" align="center">
-            <PageControl aria-label="Dots with backing" count={3} defaultValue={1} backgroundDisplay="always" />
+            <PageControl
+              getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+              aria-label="Dots with backing"
+              count={3}
+              defaultValue={1}
+              backgroundDisplay="always"
+            />
             <Caption>dots with backing</Caption>
           </Stack>
           <Stack gap="var(--lq-space-8)" align="center">
             {/* The plate is scrub-gated: press AND drag across the row to reveal
                 it — a plain dot tap deliberately leaves it hidden. */}
-            <PageControl aria-label="Interactive backing" count={4} defaultValue={1} backgroundDisplay="interacting" />
+            <PageControl
+              getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+              aria-label="Interactive backing"
+              count={4}
+              defaultValue={1}
+              backgroundDisplay="interacting"
+            />
             <Caption>interactive backing</Caption>
           </Stack>
         </Row>
@@ -115,19 +143,37 @@ export const Default: Story = {
       >
         <Row gap="var(--lq-space-16)">
           <Stack gap="var(--lq-space-8)" align="center">
-            <PageControl aria-label="Regular dots" count={4} defaultValue={1} />
+            <PageControl
+              getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+              aria-label="Regular dots"
+              count={4}
+              defaultValue={1}
+            />
             <Caption>regular</Caption>
           </Stack>
           <Stack gap="var(--lq-space-8)" align="center">
-            <PageControl aria-label="Large dots" count={4} defaultValue={1} size="large" />
+            <PageControl
+              getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+              aria-label="Large dots"
+              count={4}
+              defaultValue={1}
+              size="large"
+            />
             <Caption>large</Caption>
           </Stack>
           <Stack gap="var(--lq-space-8)" align="center">
-            <PageControl aria-label="Regular dots with backing" count={4} defaultValue={1} backgroundDisplay="always" />
+            <PageControl
+              getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+              aria-label="Regular dots with backing"
+              count={4}
+              defaultValue={1}
+              backgroundDisplay="always"
+            />
             <Caption>regular · backing</Caption>
           </Stack>
           <Stack gap="var(--lq-space-8)" align="center">
             <PageControl
+              getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
               aria-label="Large dots with backing"
               count={4}
               defaultValue={1}
@@ -142,15 +188,30 @@ export const Default: Story = {
       <StoryBlock title="States" details="Rest, focused, disabled, and the single-page/hidden automatic case.">
         <Row gap="var(--lq-space-16)">
           <Stack gap="var(--lq-space-8)" align="center">
-            <PageControl aria-label="Rest" count={4} defaultValue={0} />
+            <PageControl
+              getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+              aria-label="Rest"
+              count={4}
+              defaultValue={0}
+            />
             <Caption>rest</Caption>
           </Stack>
           <Stack gap="var(--lq-space-8)" align="center">
-            <PageControl aria-label="Disabled" count={4} defaultValue={1} disabled />
+            <PageControl
+              getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+              aria-label="Disabled"
+              count={4}
+              defaultValue={1}
+              disabled
+            />
             <Caption>disabled</Caption>
           </Stack>
           <Stack gap="var(--lq-space-8)" align="center">
-            <PageControl aria-label="Single page" count={1} />
+            <PageControl
+              getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+              aria-label="Single page"
+              count={1}
+            />
             <Caption>single page (hidden)</Caption>
           </Stack>
         </Row>

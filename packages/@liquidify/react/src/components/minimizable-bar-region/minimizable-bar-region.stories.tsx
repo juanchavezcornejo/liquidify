@@ -30,7 +30,7 @@ export const Default: StoryObj<typeof meta> = {
 /** The application owns whether its controls are disabled. */
 export const DisabledControls: StoryObj<typeof meta> = {
   ...Default,
-  args: { trigger: (props) => <Button {...props} disabled /> },
+  args: { trigger: (props) => <Button loadingLabel="Loading" {...props} disabled /> },
 }
 
 /** Controlled commits can originate from application commands while a field has focus. */
@@ -63,7 +63,7 @@ function FocusRegression({
       {...(layout ? {} : ({ mode: "independent", minimized, onMinimizedChange: setMinimized } as const))}
       expandLabel="Restore actions"
       trigger={(props) => (
-        <Button {...props} aria-label="Restore actions">
+        <Button loadingLabel="Loading" {...props} aria-label="Restore actions">
           Restore actions
         </Button>
       )}
@@ -91,6 +91,12 @@ function FocusRegression({
   if (layout)
     return (
       <NavigationSplitView
+        skipLinkLabel={"Skip to content"}
+        backLabel={"Back"}
+        compactSidebarLabel={"Navigation"}
+        compactSidebarCloseLabel={"Close navigation"}
+        sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+        compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
         topBar={null}
         bottomBar={{
           state: minimized ? "minimized" : "expanded",

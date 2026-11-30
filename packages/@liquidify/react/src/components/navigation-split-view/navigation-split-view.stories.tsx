@@ -16,13 +16,24 @@ import { NavigationSplitView } from "./navigation-split-view"
 const meta = {
   title: "Controls/NavigationSplitView",
   component: NavigationSplitView,
-  args: { children: <p>Application content</p> },
+  args: {
+    skipLinkLabel: "Skip to content",
+    sidebarToggleLabels: { show: "Show sidebar", hide: "Hide sidebar" },
+    children: <p>Application content</p>,
+  },
 } satisfies Meta<typeof NavigationSplitView>
 export default meta
 export const Default: StoryObj<typeof meta> = {
   render: (args) => (
     <StoryBlock title="Content" details="Compose caller-owned controls using the public layout API.">
-      <NavigationSplitView {...args} />
+      <NavigationSplitView
+        backLabel={"Back"}
+        compactSidebarLabel={"Navigation"}
+        compactSidebarCloseLabel={"Close navigation"}
+        sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+        compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
+        {...args}
+      />
     </StoryBlock>
   ),
 }
@@ -30,6 +41,12 @@ export const Default: StoryObj<typeof meta> = {
 function controls(disabled: boolean) {
   return (
     <NavigationSplitView
+      skipLinkLabel={"Skip to content"}
+      backLabel={"Back"}
+      compactSidebarLabel={"Navigation"}
+      compactSidebarCloseLabel={"Close navigation"}
+      sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+      compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
       compactPresentation="modal"
       title="Workspace"
       sidebar={<p>Projects</p>}
@@ -66,6 +83,11 @@ export const DisabledControls: StoryObj<typeof meta> = { render: () => controls(
 function InteriorExample() {
   return (
     <NavigationSplitView
+      skipLinkLabel={"Skip to content"}
+      backLabel={"Back"}
+      compactSidebarCloseLabel={"Close navigation"}
+      sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+      compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
       compactPresentation="modal"
       title="Field Notes"
       sidebar={<Text>Library navigation</Text>}
@@ -79,6 +101,7 @@ function InteriorExample() {
       compactSidebarLabel="Navigation"
       compactSidebar={
         <NavigationStack<string>
+          backLabel={"Back"}
           getDestinationKey={(value) => value}
           renderDestination={(value) => (
             <Text as="h2" variant="title2" tabIndex={-1}>
@@ -122,7 +145,12 @@ function InteriorExample() {
             </tr>
           </tbody>
         </Table>
-        <CodeBlock source={'const shell = "supplied content";\n'} language="typescript" filename="example.ts" />
+        <CodeBlock
+          labels={{ copy: "Copy", copied: "Copied", copyFailed: "Copy failed", code: "Code" }}
+          source={'const shell = "supplied content";\n'}
+          language="typescript"
+          filename="example.ts"
+        />
         <Figure caption="A supplied illustration">
           <svg role="img" aria-label="A simple landscape" viewBox="0 0 640 180">
             <title>A simple landscape</title>
@@ -152,6 +180,12 @@ function SidebarExampleContent({ children }: { children: ReactNode }) {
 export const TwoColumns: StoryObj<typeof meta> = {
   render: () => (
     <NavigationSplitView
+      skipLinkLabel={"Skip to content"}
+      backLabel={"Back"}
+      compactSidebarLabel={"Navigation"}
+      compactSidebarCloseLabel={"Close navigation"}
+      sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+      compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
       topBar={null}
       bottomBar={null}
       sidebar={(navigation) => (
@@ -174,6 +208,12 @@ export const TwoColumns: StoryObj<typeof meta> = {
 export const ThreeColumns: StoryObj<typeof meta> = {
   render: () => (
     <NavigationSplitView
+      skipLinkLabel={"Skip to content"}
+      backLabel={"Back"}
+      compactSidebarLabel={"Navigation"}
+      compactSidebarCloseLabel={"Close navigation"}
+      sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+      compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
       topBar={null}
       bottomBar={null}
       sidebar={(navigation) => (
@@ -223,6 +263,12 @@ function HiddenAttributeExample() {
         <input aria-label="Native split draft" defaultValue="native seed" />
       </div>
       <NavigationSplitView
+        skipLinkLabel={"Skip to content"}
+        backLabel={"Back"}
+        compactSidebarLabel={"Navigation"}
+        compactSidebarCloseLabel={"Close navigation"}
+        sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+        compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
         id="hidden-split-view"
         hidden={hidden}
         title="Native hidden"
@@ -247,6 +293,12 @@ function VisibilityExample({ columns }: { columns: 2 | 3 }) {
   const [bottom, setBottom] = useState(false)
   return (
     <NavigationSplitView
+      skipLinkLabel={"Skip to content"}
+      backLabel={"Back"}
+      compactSidebarLabel={"Navigation"}
+      compactSidebarCloseLabel={"Close navigation"}
+      sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+      compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
       value={value}
       onChange={setValue}
       defaultPreferredCompactColumn="detail"
@@ -309,7 +361,16 @@ export const Geometry: StoryObj<typeof meta> = {
     bottomBar: { start: <Button aria-label="Bottom action">Bottom action</Button> },
     preferredCompactColumn: "sidebar",
   },
-  render: (args) => <NavigationSplitView {...args} />,
+  render: (args) => (
+    <NavigationSplitView
+      backLabel={"Back"}
+      compactSidebarLabel={"Navigation"}
+      compactSidebarCloseLabel={"Close navigation"}
+      sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+      compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
+      {...args}
+    />
+  ),
 }
 export const CallerInert: StoryObj<typeof meta> = {
   ...Geometry,
@@ -319,6 +380,11 @@ export const CallerInert: StoryObj<typeof meta> = {
 export const LocalizedNavigation: StoryObj<typeof meta> = {
   render: () => (
     <NavigationSplitView
+      skipLinkLabel={"Skip to content"}
+      backLabel={"Back"}
+      compactSidebarLabel={"Navigation"}
+      compactSidebarCloseLabel={"Close navigation"}
+      sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
       compactPresentation="modal"
       navigation={<Button aria-label="Inicio">Inicio</Button>}
       bottomBar={{ defaultState: "minimized" }}
@@ -333,6 +399,12 @@ function NestedShellExample() {
   const [hidden, setHidden] = useState(false)
   return (
     <NavigationSplitView
+      skipLinkLabel={"Skip to content"}
+      backLabel={"Back"}
+      compactSidebarLabel={"Navigation"}
+      compactSidebarCloseLabel={"Close navigation"}
+      sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+      compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
       data-testid="outer-shell"
       value={hidden ? "detailOnly" : "all"}
       sidebar={<Button aria-label="Outer navigation">Outer navigation</Button>}
@@ -343,6 +415,12 @@ function NestedShellExample() {
         Toggle outer sidebar
       </Button>
       <NavigationSplitView
+        skipLinkLabel={"Skip to content"}
+        backLabel={"Back"}
+        compactSidebarLabel={"Navigation"}
+        compactSidebarCloseLabel={"Close navigation"}
+        sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+        compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
         data-testid="inner-shell"
         sidebar={<Button aria-label="Inner navigation">Inner navigation</Button>}
       >

@@ -41,6 +41,23 @@ import {
   startOfMonth,
 } from "./date-picker"
 
+const consumerDateFormatters = (locale?: string) => ({
+  monthYearLabel: (year: number, month: number) =>
+    new Intl.DateTimeFormat(locale ?? "en-US", { month: "long", year: "numeric" }).format(new Date(year, month, 1)),
+  monthName: (month: number, year: number) =>
+    new Intl.DateTimeFormat(locale ?? "en-US", { month: "long" }).format(new Date(year, month, 1)),
+  weekdayAbbr: (day: number) =>
+    new Intl.DateTimeFormat(locale ?? "en-US", { weekday: "short" })
+      .format(new Date(2021, 0, 3 + day))
+      .toLocaleUpperCase(locale ?? "en-US"),
+  weekdayLong: (day: number) =>
+    new Intl.DateTimeFormat(locale ?? "en-US", { weekday: "long" }).format(new Date(2021, 0, 3 + day)),
+  dayLabel: (date: Date) => new Intl.NumberFormat(locale ?? "en-US", { useGrouping: false }).format(date.getDate()),
+  yearLabel: (year: number) => new Intl.NumberFormat(locale ?? "en-US", { useGrouping: false }).format(year),
+  fullDateLabel: (date: Date) =>
+    new Intl.DateTimeFormat(locale ?? "en-GB", { day: "numeric", month: "long", year: "numeric" }).format(date),
+})
+
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
@@ -50,7 +67,20 @@ const SEP_1_2021 = new Date(2021, 8, 1)
 const SEP_23_2021 = new Date(2021, 8, 23)
 
 const NAME = { name: "Due date" }
-const labelled = (extra?: Record<string, unknown>) => <DatePicker {...extra} aria-label="Due date" />
+const labelled = (extra?: Record<string, unknown>) => (
+  <DatePicker
+    labels={{
+      previousMonth: "Previous month",
+      nextMonth: "Next month",
+      monthAndYear: "Month and year",
+      month: "Month",
+      year: "Year",
+    }}
+    formatters={consumerDateFormatters()}
+    {...extra}
+    aria-label="Due date"
+  />
+)
 
 const dayCell = (label: string) => screen.getByRole("gridcell", { name: label })
 
@@ -165,7 +195,18 @@ describe("DatePicker — ARIA group + grid contract", () => {
     render(
       <>
         <span id="lbl">Anniversary</span>
-        <DatePicker aria-labelledby="lbl" defaultValue={SEP_23_2021} />
+        <DatePicker
+          labels={{
+            previousMonth: "Previous month",
+            nextMonth: "Next month",
+            monthAndYear: "Month and year",
+            month: "Month",
+            year: "Year",
+          }}
+          formatters={consumerDateFormatters()}
+          aria-labelledby="lbl"
+          defaultValue={SEP_23_2021}
+        />
       </>,
     )
     expect(screen.getByRole("group", { name: "Anniversary" })).toBeInTheDocument()
@@ -365,7 +406,21 @@ describe("DatePicker — uncontrolled", () => {
 describe("DatePicker — controlled", () => {
   it("ignores internal state: a click fires onChange but aria-selected stays put", () => {
     const onChange = vi.fn()
-    render(<DatePicker aria-label="Due date" value={SEP_1_2021} onChange={onChange} />)
+    render(
+      <DatePicker
+        labels={{
+          previousMonth: "Previous month",
+          nextMonth: "Next month",
+          monthAndYear: "Month and year",
+          month: "Month",
+          year: "Year",
+        }}
+        formatters={consumerDateFormatters()}
+        aria-label="Due date"
+        value={SEP_1_2021}
+        onChange={onChange}
+      />,
+    )
     fireEvent.click(dayCell("23 September 2021"))
     expect(onChange).toHaveBeenCalledTimes(1)
     expect(dayCell("1 September 2021")).toHaveAttribute("aria-selected", "true")
@@ -373,16 +428,68 @@ describe("DatePicker — controlled", () => {
   })
 
   it("reflects a parent-driven value change", () => {
-    const { rerender } = render(<DatePicker aria-label="Due date" value={SEP_1_2021} />)
+    const { rerender } = render(
+      <DatePicker
+        labels={{
+          previousMonth: "Previous month",
+          nextMonth: "Next month",
+          monthAndYear: "Month and year",
+          month: "Month",
+          year: "Year",
+        }}
+        formatters={consumerDateFormatters()}
+        aria-label="Due date"
+        value={SEP_1_2021}
+      />,
+    )
     expect(dayCell("1 September 2021")).toHaveAttribute("aria-selected", "true")
-    rerender(<DatePicker aria-label="Due date" value={SEP_23_2021} />)
+    rerender(
+      <DatePicker
+        labels={{
+          previousMonth: "Previous month",
+          nextMonth: "Next month",
+          monthAndYear: "Month and year",
+          month: "Month",
+          year: "Year",
+        }}
+        formatters={consumerDateFormatters()}
+        aria-label="Due date"
+        value={SEP_23_2021}
+      />,
+    )
     expect(dayCell("23 September 2021")).toHaveAttribute("aria-selected", "true")
   })
 
   it("syncs visibleMonth when a parent-driven value moves to a different month", () => {
-    const { rerender } = render(<DatePicker aria-label="Due date" value={SEP_23_2021} />)
+    const { rerender } = render(
+      <DatePicker
+        labels={{
+          previousMonth: "Previous month",
+          nextMonth: "Next month",
+          monthAndYear: "Month and year",
+          month: "Month",
+          year: "Year",
+        }}
+        formatters={consumerDateFormatters()}
+        aria-label="Due date"
+        value={SEP_23_2021}
+      />,
+    )
     expect(screen.getByRole("grid", { name: "September 2021" })).toBeInTheDocument()
-    rerender(<DatePicker aria-label="Due date" value={new Date(2021, 9, 5)} />)
+    rerender(
+      <DatePicker
+        labels={{
+          previousMonth: "Previous month",
+          nextMonth: "Next month",
+          monthAndYear: "Month and year",
+          month: "Month",
+          year: "Year",
+        }}
+        formatters={consumerDateFormatters()}
+        aria-label="Due date"
+        value={new Date(2021, 9, 5)}
+      />,
+    )
     expect(screen.getByRole("grid", { name: "October 2021" })).toBeInTheDocument()
     expect(dayCell("5 October 2021")).toHaveAttribute("aria-selected", "true")
   })
@@ -668,7 +775,21 @@ describe("DatePicker — glass surface + className", () => {
 describe("DatePicker — ref", () => {
   it("forwards a ref to the rendered <div>", () => {
     const ref = createRef<HTMLDivElement>()
-    render(<DatePicker aria-label="Due date" defaultValue={SEP_23_2021} ref={ref} />)
+    render(
+      <DatePicker
+        labels={{
+          previousMonth: "Previous month",
+          nextMonth: "Next month",
+          monthAndYear: "Month and year",
+          month: "Month",
+          year: "Year",
+        }}
+        formatters={consumerDateFormatters()}
+        aria-label="Due date"
+        defaultValue={SEP_23_2021}
+        ref={ref}
+      />,
+    )
     expect(ref.current).toBeInstanceOf(HTMLDivElement)
     expect(ref.current).toHaveAttribute("role", "group")
   })
@@ -677,6 +798,14 @@ describe("DatePicker — ref", () => {
     let node: HTMLElement | null = null
     render(
       <DatePicker
+        labels={{
+          previousMonth: "Previous month",
+          nextMonth: "Next month",
+          monthAndYear: "Month and year",
+          month: "Month",
+          year: "Year",
+        }}
+        formatters={consumerDateFormatters()}
         aria-label="Due date"
         defaultValue={SEP_23_2021}
         ref={(n) => {
@@ -689,7 +818,21 @@ describe("DatePicker — ref", () => {
 
   it("attaches the ref to the role='group' root (charter §4)", () => {
     const ref = createRef<HTMLDivElement>()
-    render(<DatePicker aria-label="Due date" defaultValue={SEP_23_2021} ref={ref} />)
+    render(
+      <DatePicker
+        labels={{
+          previousMonth: "Previous month",
+          nextMonth: "Next month",
+          monthAndYear: "Month and year",
+          month: "Month",
+          year: "Year",
+        }}
+        formatters={consumerDateFormatters()}
+        aria-label="Due date"
+        defaultValue={SEP_23_2021}
+        ref={ref}
+      />,
+    )
     expect(ref.current).toBeInstanceOf(HTMLDivElement)
     expect(ref.current).toHaveAttribute("role", "group")
   })
@@ -711,19 +854,71 @@ describe("DatePicker — ref", () => {
 // ---------------------------------------------------------------------------
 describe("DatePicker — controlled value sync (roving stop)", () => {
   it("a same-month controlled value A→B moves the roving tabindex to B (APG grid)", () => {
-    const { rerender } = render(<DatePicker aria-label="Due date" value={SEP_1_2021} />)
+    const { rerender } = render(
+      <DatePicker
+        labels={{
+          previousMonth: "Previous month",
+          nextMonth: "Next month",
+          monthAndYear: "Month and year",
+          month: "Month",
+          year: "Year",
+        }}
+        formatters={consumerDateFormatters()}
+        aria-label="Due date"
+        value={SEP_1_2021}
+      />,
+    )
     expect(dayCell("1 September 2021")).toHaveAttribute("tabindex", "0")
-    rerender(<DatePicker aria-label="Due date" value={SEP_23_2021} />)
+    rerender(
+      <DatePicker
+        labels={{
+          previousMonth: "Previous month",
+          nextMonth: "Next month",
+          monthAndYear: "Month and year",
+          month: "Month",
+          year: "Year",
+        }}
+        formatters={consumerDateFormatters()}
+        aria-label="Due date"
+        value={SEP_23_2021}
+      />,
+    )
     expect(dayCell("23 September 2021")).toHaveAttribute("tabindex", "0")
     expect(dayCell("1 September 2021")).toHaveAttribute("tabindex", "-1")
     expect(dayCell("1 September 2021")).toHaveAttribute("aria-selected", "false")
   })
 
   it("keeps exactly one tabbable stop across a controlled value change and a chevron nav", () => {
-    const { container, rerender } = render(<DatePicker aria-label="Due date" value={SEP_1_2021} />)
+    const { container, rerender } = render(
+      <DatePicker
+        labels={{
+          previousMonth: "Previous month",
+          nextMonth: "Next month",
+          monthAndYear: "Month and year",
+          month: "Month",
+          year: "Year",
+        }}
+        formatters={consumerDateFormatters()}
+        aria-label="Due date"
+        value={SEP_1_2021}
+      />,
+    )
     const count = (): number => container.querySelectorAll('.lq-date-picker-day[tabindex="0"]').length
     expect(count()).toBe(1)
-    rerender(<DatePicker aria-label="Due date" value={SEP_23_2021} />)
+    rerender(
+      <DatePicker
+        labels={{
+          previousMonth: "Previous month",
+          nextMonth: "Next month",
+          monthAndYear: "Month and year",
+          month: "Month",
+          year: "Year",
+        }}
+        formatters={consumerDateFormatters()}
+        aria-label="Due date"
+        value={SEP_23_2021}
+      />,
+    )
     expect(count()).toBe(1)
     fireEvent.click(screen.getByRole("button", { name: "Next month" }))
     expect(count()).toBe(1)
@@ -749,7 +944,18 @@ describe("DatePicker — labelProps", () => {
   })
 
   it("type: labelProps is on DatePickerProps", () => {
-    const props: DatePickerProps = { "aria-label": "x", labelProps: { color: "secondary" } }
+    const props: DatePickerProps = {
+      labels: {
+        previousMonth: "Previous month",
+        nextMonth: "Next month",
+        monthAndYear: "Month and year",
+        month: "Month",
+        year: "Year",
+      },
+      formatters: consumerDateFormatters(),
+      "aria-label": "x",
+      labelProps: { color: "secondary" },
+    }
     expect(props.labelProps?.color).toBe("secondary")
   })
 })
@@ -766,16 +972,53 @@ describe("DatePicker — deterministic default", () => {
   it("resolves 'today' once at mount — a later clock tick does not move data-today", () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date(2021, 8, 15, 12))
-    const { rerender } = render(<DatePicker aria-label="Due date" />)
+    const { rerender } = render(
+      <DatePicker
+        labels={{
+          previousMonth: "Previous month",
+          nextMonth: "Next month",
+          monthAndYear: "Month and year",
+          month: "Month",
+          year: "Year",
+        }}
+        formatters={consumerDateFormatters()}
+        aria-label="Due date"
+      />,
+    )
     expect(dayCell("15 September 2021")).toHaveAttribute("data-today")
     vi.setSystemTime(new Date(2021, 8, 20, 12))
-    rerender(<DatePicker aria-label="Due date" />)
+    rerender(
+      <DatePicker
+        labels={{
+          previousMonth: "Previous month",
+          nextMonth: "Next month",
+          monthAndYear: "Month and year",
+          month: "Month",
+          year: "Year",
+        }}
+        formatters={consumerDateFormatters()}
+        aria-label="Due date"
+      />,
+    )
     expect(dayCell("15 September 2021")).toHaveAttribute("data-today")
     expect(dayCell("20 September 2021")).not.toHaveAttribute("data-today")
   })
 
   it("SSR: renderToString is deterministic and selects the supplied defaultValue", () => {
-    const markup = <DatePicker aria-label="Due date" defaultValue={SEP_23_2021} />
+    const markup = (
+      <DatePicker
+        labels={{
+          previousMonth: "Previous month",
+          nextMonth: "Next month",
+          monthAndYear: "Month and year",
+          month: "Month",
+          year: "Year",
+        }}
+        formatters={consumerDateFormatters()}
+        aria-label="Due date"
+        defaultValue={SEP_23_2021}
+      />
+    )
     const a = renderToString(markup)
     const b = renderToString(markup)
     expect(a).toBe(b)
@@ -790,7 +1033,20 @@ describe("DatePicker — deterministic default", () => {
 describe("DatePicker — invalid Date sanitization", () => {
   it("rejects an invalid value: renders a valid default grid and dev-warns", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {})
-    render(<DatePicker aria-label="Due date" value={new Date("nonsense")} />)
+    render(
+      <DatePicker
+        labels={{
+          previousMonth: "Previous month",
+          nextMonth: "Next month",
+          monthAndYear: "Month and year",
+          month: "Month",
+          year: "Year",
+        }}
+        formatters={consumerDateFormatters()}
+        aria-label="Due date"
+        value={new Date("nonsense")}
+      />,
+    )
     for (const cell of screen.getAllByRole("gridcell")) {
       expect(cell.getAttribute("aria-label") ?? "").not.toMatch(/NaN|Invalid/)
     }
@@ -799,7 +1055,20 @@ describe("DatePicker — invalid Date sanitization", () => {
 
   it("rejects an invalid defaultValue and dev-warns", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {})
-    render(<DatePicker aria-label="Due date" defaultValue={new Date("bad")} />)
+    render(
+      <DatePicker
+        labels={{
+          previousMonth: "Previous month",
+          nextMonth: "Next month",
+          monthAndYear: "Month and year",
+          month: "Month",
+          year: "Year",
+        }}
+        formatters={consumerDateFormatters()}
+        aria-label="Due date"
+        defaultValue={new Date("bad")}
+      />,
+    )
     expect(spy).toHaveBeenCalledWith(expect.stringContaining("`defaultValue`"))
   })
 
@@ -809,7 +1078,20 @@ describe("DatePicker — invalid Date sanitization", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {})
     vi.stubEnv("NODE_ENV", "production")
     try {
-      render(<DatePicker aria-label="Due date" value={new Date("nonsense")} />)
+      render(
+        <DatePicker
+          labels={{
+            previousMonth: "Previous month",
+            nextMonth: "Next month",
+            monthAndYear: "Month and year",
+            month: "Month",
+            year: "Year",
+          }}
+          formatters={consumerDateFormatters()}
+          aria-label="Due date"
+          value={new Date("nonsense")}
+        />,
+      )
       expect(spy).not.toHaveBeenCalled()
     } finally {
       vi.unstubAllEnvs()
@@ -879,8 +1161,8 @@ describe("DatePicker — min/max bounded range", { timeout: 15_000 }, () => {
 //     default (all omitted) reproducing the historic English/Sunday-first grid.
 // ---------------------------------------------------------------------------
 describe("DatePicker — localization", () => {
-  it("locale='fr-FR' renders French month/weekday names and a Monday-first header", () => {
-    render(labelled({ defaultValue: SEP_23_2021, locale: "fr-FR" }))
+  it("consumer formatting and explicit week order render French month/weekday names and a Monday-first header", () => {
+    render(labelled({ defaultValue: SEP_23_2021, firstDayOfWeek: 1, formatters: consumerDateFormatters("fr-FR") }))
     expect(screen.getByRole("grid", { name: "septembre 2021" })).toBeInTheDocument()
     expect(screen.getByRole("gridcell", { name: "23 septembre 2021" })).toBeInTheDocument()
     const headers = screen.getAllByRole("columnheader")
@@ -896,8 +1178,8 @@ describe("DatePicker — localization", () => {
     expect(firstWeek?.querySelectorAll(".lq-date-picker-pad")).toHaveLength(2)
   })
 
-  it("calendar='gregory' is accepted; default output stays English/Sunday-first (regression guard)", () => {
-    render(labelled({ defaultValue: SEP_23_2021, calendar: "gregory" }))
+  it("uses caller English text and the default Sunday-first order", () => {
+    render(labelled({ defaultValue: SEP_23_2021 }))
     expect(screen.getByRole("grid", { name: "September 2021" })).toBeInTheDocument()
     const headers = screen.getAllByRole("columnheader")
     expect(headers[0]).toHaveAccessibleName("Sunday")
@@ -912,22 +1194,102 @@ describe("DatePicker — localization", () => {
 // ---------------------------------------------------------------------------
 describe("DatePicker — §8 controlled contracts", () => {
   it("ignores a later defaultValue once controlled", () => {
-    const { rerender } = render(<DatePicker aria-label="Due date" value={SEP_1_2021} />)
-    rerender(<DatePicker aria-label="Due date" value={SEP_1_2021} defaultValue={SEP_23_2021} />)
+    const { rerender } = render(
+      <DatePicker
+        labels={{
+          previousMonth: "Previous month",
+          nextMonth: "Next month",
+          monthAndYear: "Month and year",
+          month: "Month",
+          year: "Year",
+        }}
+        formatters={consumerDateFormatters()}
+        aria-label="Due date"
+        value={SEP_1_2021}
+      />,
+    )
+    rerender(
+      <DatePicker
+        labels={{
+          previousMonth: "Previous month",
+          nextMonth: "Next month",
+          monthAndYear: "Month and year",
+          month: "Month",
+          year: "Year",
+        }}
+        formatters={consumerDateFormatters()}
+        aria-label="Due date"
+        value={SEP_1_2021}
+        defaultValue={SEP_23_2021}
+      />,
+    )
     expect(dayCell("1 September 2021")).toHaveAttribute("aria-selected", "true")
   })
 
   it("a parent re-render with an equal value emits no onChange", () => {
     const onChange = vi.fn()
-    const { rerender } = render(<DatePicker aria-label="Due date" value={SEP_23_2021} onChange={onChange} />)
-    rerender(<DatePicker aria-label="Due date" value={new Date(2021, 8, 23)} onChange={onChange} />)
+    const { rerender } = render(
+      <DatePicker
+        labels={{
+          previousMonth: "Previous month",
+          nextMonth: "Next month",
+          monthAndYear: "Month and year",
+          month: "Month",
+          year: "Year",
+        }}
+        formatters={consumerDateFormatters()}
+        aria-label="Due date"
+        value={SEP_23_2021}
+        onChange={onChange}
+      />,
+    )
+    rerender(
+      <DatePicker
+        labels={{
+          previousMonth: "Previous month",
+          nextMonth: "Next month",
+          monthAndYear: "Month and year",
+          month: "Month",
+          year: "Year",
+        }}
+        formatters={consumerDateFormatters()}
+        aria-label="Due date"
+        value={new Date(2021, 8, 23)}
+        onChange={onChange}
+      />,
+    )
     expect(onChange).not.toHaveBeenCalled()
   })
 
   it("dev-warns on a controlled↔uncontrolled mode switch", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {})
-    const { rerender } = render(<DatePicker aria-label="Due date" value={SEP_1_2021} />)
-    rerender(<DatePicker aria-label="Due date" />)
+    const { rerender } = render(
+      <DatePicker
+        labels={{
+          previousMonth: "Previous month",
+          nextMonth: "Next month",
+          monthAndYear: "Month and year",
+          month: "Month",
+          year: "Year",
+        }}
+        formatters={consumerDateFormatters()}
+        aria-label="Due date"
+        value={SEP_1_2021}
+      />,
+    )
+    rerender(
+      <DatePicker
+        labels={{
+          previousMonth: "Previous month",
+          nextMonth: "Next month",
+          monthAndYear: "Month and year",
+          month: "Month",
+          year: "Year",
+        }}
+        formatters={consumerDateFormatters()}
+        aria-label="Due date"
+      />,
+    )
     expect(spy).toHaveBeenCalledWith(expect.stringContaining("controlled"))
   })
 
@@ -942,7 +1304,18 @@ describe("DatePicker — §8 controlled contracts", () => {
   it("mounts cleanly under StrictMode with exactly one tabbable stop", () => {
     const { container } = render(
       <StrictMode>
-        <DatePicker aria-label="Due date" defaultValue={SEP_23_2021} />
+        <DatePicker
+          labels={{
+            previousMonth: "Previous month",
+            nextMonth: "Next month",
+            monthAndYear: "Month and year",
+            month: "Month",
+            year: "Year",
+          }}
+          formatters={consumerDateFormatters()}
+          aria-label="Due date"
+          defaultValue={SEP_23_2021}
+        />
       </StrictMode>,
     )
     expect(container.querySelectorAll('.lq-date-picker-day[tabindex="0"]')).toHaveLength(1)
@@ -956,22 +1329,92 @@ describe("P2 DatePicker dynamic bounds", () => {
       const selected = new Date(2021, 8, 15)
       const change = vi.fn()
       const binding = controlled ? { value: selected } : { defaultValue: selected }
-      const view = render(<DatePicker {...binding} onChange={change} />)
-      view.rerender(<DatePicker {...binding} min={new Date(2021, 8, 20)} onChange={change} />)
+      const view = render(
+        <DatePicker
+          aria-label={"DatePicker"}
+          labels={{
+            previousMonth: "Previous month",
+            nextMonth: "Next month",
+            monthAndYear: "Month and year",
+            month: "Month",
+            year: "Year",
+          }}
+          formatters={consumerDateFormatters()}
+          {...binding}
+          onChange={change}
+        />,
+      )
+      view.rerender(
+        <DatePicker
+          aria-label={"DatePicker"}
+          labels={{
+            previousMonth: "Previous month",
+            nextMonth: "Next month",
+            monthAndYear: "Month and year",
+            month: "Month",
+            year: "Year",
+          }}
+          formatters={consumerDateFormatters()}
+          {...binding}
+          min={new Date(2021, 8, 20)}
+          onChange={change}
+        />,
+      )
       expect(document.querySelectorAll('[role="gridcell"][tabindex="0"]')).toHaveLength(1)
       expect(document.querySelector('[role="gridcell"][tabindex="0"]')).toHaveAttribute("data-date", "2021-09-20")
       expect(change).not.toHaveBeenCalled()
-      view.rerender(<DatePicker {...binding} onChange={change} />)
+      view.rerender(
+        <DatePicker
+          aria-label={"DatePicker"}
+          labels={{
+            previousMonth: "Previous month",
+            nextMonth: "Next month",
+            monthAndYear: "Month and year",
+            month: "Month",
+            year: "Year",
+          }}
+          formatters={consumerDateFormatters()}
+          {...binding}
+          onChange={change}
+        />,
+      )
       expect(document.querySelectorAll('[role="gridcell"][tabindex="0"]')).toHaveLength(1)
       expect(change).not.toHaveBeenCalled()
     },
   )
   it("hands focus from a newly disabled day to an enabled fallback only while the grid owns focus", () => {
-    const view = render(<DatePicker defaultValue={new Date(2021, 8, 15)} />)
+    const view = render(
+      <DatePicker
+        aria-label={"DatePicker"}
+        labels={{
+          previousMonth: "Previous month",
+          nextMonth: "Next month",
+          monthAndYear: "Month and year",
+          month: "Month",
+          year: "Year",
+        }}
+        formatters={consumerDateFormatters()}
+        defaultValue={new Date(2021, 8, 15)}
+      />,
+    )
     const current = document.querySelector<HTMLElement>('[data-date="2021-09-15"]')
     if (current === null) throw new Error("Selected day is missing")
     current.focus()
-    view.rerender(<DatePicker defaultValue={new Date(2021, 8, 15)} max={new Date(2021, 8, 10)} />)
+    view.rerender(
+      <DatePicker
+        aria-label={"DatePicker"}
+        labels={{
+          previousMonth: "Previous month",
+          nextMonth: "Next month",
+          monthAndYear: "Month and year",
+          month: "Month",
+          year: "Year",
+        }}
+        formatters={consumerDateFormatters()}
+        defaultValue={new Date(2021, 8, 15)}
+        max={new Date(2021, 8, 10)}
+      />,
+    )
     expect(document.activeElement).toHaveAttribute("data-date", "2021-09-01")
   })
   it("leaves external focus and selection alone when the whole visible month is disabled", () => {
@@ -979,14 +1422,39 @@ describe("P2 DatePicker dynamic bounds", () => {
     const view = render(
       <>
         <button type="button">Outside</button>
-        <DatePicker value={new Date(2021, 8, 15)} onChange={change} />
+        <DatePicker
+          aria-label={"DatePicker"}
+          labels={{
+            previousMonth: "Previous month",
+            nextMonth: "Next month",
+            monthAndYear: "Month and year",
+            month: "Month",
+            year: "Year",
+          }}
+          formatters={consumerDateFormatters()}
+          value={new Date(2021, 8, 15)}
+          onChange={change}
+        />
       </>,
     )
     screen.getByRole("button", { name: "Outside" }).focus()
     view.rerender(
       <>
         <button type="button">Outside</button>
-        <DatePicker value={new Date(2021, 8, 15)} min={new Date(2021, 9, 1)} onChange={change} />
+        <DatePicker
+          aria-label={"DatePicker"}
+          labels={{
+            previousMonth: "Previous month",
+            nextMonth: "Next month",
+            monthAndYear: "Month and year",
+            month: "Month",
+            year: "Year",
+          }}
+          formatters={consumerDateFormatters()}
+          value={new Date(2021, 8, 15)}
+          min={new Date(2021, 9, 1)}
+          onChange={change}
+        />
       </>,
     )
     expect(document.querySelectorAll('[role="gridcell"][tabindex="0"]')).toHaveLength(0)
@@ -1001,7 +1469,28 @@ it.each(["buddhist", "islamic"])(
   "P2 complete %s spoken date preserves Gregorian cells and visible header formatting",
   (calendar) => {
     const date = new Date(2021, 8, 23)
-    render(<DatePicker defaultValue={date} calendar={calendar} locale="en-US" />)
+    render(
+      <DatePicker
+        aria-label={"DatePicker"}
+        labels={{
+          previousMonth: "Previous month",
+          nextMonth: "Next month",
+          monthAndYear: "Month and year",
+          month: "Month",
+          year: "Year",
+        }}
+        formatters={{
+          ...consumerDateFormatters("en-US"),
+          fullDateLabel: (day) =>
+            new Intl.DateTimeFormat("en-US", { day: "numeric", month: "long", year: "numeric", calendar }).format(day),
+          monthYearLabel: (year, month) =>
+            new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", calendar }).format(
+              new Date(year, month, 1),
+            ),
+        }}
+        defaultValue={date}
+      />,
+    )
     const cell = document.querySelector('[data-date="2021-09-23"]')
     if (cell === null) throw new Error("Selected day is missing")
     expect(cell).toHaveAttribute(
@@ -1020,13 +1509,17 @@ describe("P3 DatePicker caller-owned action labels", () => {
   it("uses caller labels for every navigation and month/year control", () => {
     render(
       <DatePicker
+        aria-label={"DatePicker"}
+        formatters={consumerDateFormatters()}
         defaultValue={new Date(2021, 8, 23)}
         labels={{
-          previousMonth: "Mois précédent",
-          nextMonth: "Mois suivant",
-          monthAndYear: "Mois et année",
-          month: "Mois",
-          year: "Année",
+          ...{
+            previousMonth: "Mois précédent",
+            nextMonth: "Mois suivant",
+            monthAndYear: "Mois et année",
+            month: "Mois",
+            year: "Année",
+          },
         }}
       />,
     )
@@ -1037,8 +1530,21 @@ describe("P3 DatePicker caller-owned action labels", () => {
     expect(screen.getByRole("listbox", { name: /^Mois$/ })).toBeInTheDocument()
     expect(screen.getByRole("listbox", { name: /^Année$/ })).toBeInTheDocument()
   })
-  it("preserves English defaults for a partial labels object", () => {
-    render(<DatePicker defaultValue={new Date(2021, 8, 23)} labels={{ nextMonth: "Suivant" }} />)
+  it("allows the consumer to compose action text before passing complete labels", () => {
+    render(
+      <DatePicker
+        aria-label={"DatePicker"}
+        formatters={consumerDateFormatters()}
+        defaultValue={new Date(2021, 8, 23)}
+        labels={{
+          previousMonth: "Previous month",
+          monthAndYear: "Month and year",
+          month: "Month",
+          year: "Year",
+          ...{ nextMonth: "Suivant" },
+        }}
+      />,
+    )
     expect(screen.getByRole("button", { name: "Previous month" })).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Suivant" })).toBeInTheDocument()
   })

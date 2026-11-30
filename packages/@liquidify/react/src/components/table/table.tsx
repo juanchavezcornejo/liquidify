@@ -9,8 +9,10 @@ import {
   useState,
 } from "react"
 import type { ControlProps } from "../../liquid-component-props"
+import { requireText } from "../../shared/consumer-text"
 import type { ExclusiveState } from "../../shared/exclusive-state"
-import { defaultLabels, type TableLabels } from "../../shared/table-labels"
+import { tableConsumerText } from "../../shared/table-consumer-text"
+import type { TableLabels } from "../../shared/table-labels"
 import { TextLabel } from "../../shared/text-label"
 import { useControllableState } from "../../shared/use-controllable-state"
 import { Button } from "../button/button"
@@ -29,6 +31,7 @@ import { TableBar, TableHead, tableCaption } from "../../shared/table-head"
 import { tableColumns, tableColumnWidth, tableRows, tableSortOrder } from "../../shared/table-model"
 import { useTableMoveSession } from "../../shared/table-move-session"
 import { TableRows } from "../../shared/table-rows"
+import { tableSelection } from "../../shared/table-selection"
 /** Token steps for fixed widths and pointer/keyboard resizing. */
 export const TABLE_COLUMN_WIDTHS = ["narrow", "regular", "medium", "wide", "extraWide"] as const
 export type TableColumnWidth = (typeof TABLE_COLUMN_WIDTHS)[number]
@@ -176,7 +179,7 @@ export interface TableDataBaseProps<T> extends TableBaseProps {
   readonly renderRowActions?: (item: T) => ReactNode
   /** Payload transfer and accessible move actions. @defaultValue undefined */
   readonly dragDrop?: TableDragDropOptions<T>
-  /** Localized feedback. @defaultValue English */
+  /** Consumer-owned text for enabled selection, hierarchy, customization and transfer features. */
   readonly labels?: Partial<TableLabels>
 }
 interface TableDisplayProps<T> extends TableDataBaseProps<T> {
@@ -190,6 +193,8 @@ interface TableDisplayProps<T> extends TableDataBaseProps<T> {
   readonly onChange?: never
 }
 interface TableSingleBaseProps<T> extends TableDataBaseProps<T> {
+  readonly getRowLabel: (item: T) => string
+  readonly labels: Pick<TableLabels, "selection" | "selectRow">
   readonly selectionMode: "single"
   /** Controlled selection. @defaultValue undefined */
   readonly value?: string | null
@@ -199,6 +204,8 @@ interface TableSingleBaseProps<T> extends TableDataBaseProps<T> {
   readonly onChange?: (next: string | null) => void
 }
 interface TableMultipleBaseProps<T> extends TableDataBaseProps<T> {
+  readonly getRowLabel: (item: T) => string
+  readonly labels: Pick<TableLabels, "selection" | "selectRow" | "selectAll">
   readonly selectionMode: "multiple"
   /** Controlled selection. @defaultValue undefined */
   readonly value?: readonly string[]
@@ -210,16 +217,25 @@ interface TableMultipleBaseProps<T> extends TableDataBaseProps<T> {
 type TableSingleProps<T> = ExclusiveState<TableSingleBaseProps<T>, "value", "defaultValue">
 type TableMultipleProps<T> = ExclusiveState<TableMultipleBaseProps<T>, "value", "defaultValue">
 type TableDataPropsBase<T> = TableDisplayProps<T> | TableSingleProps<T> | TableMultipleProps<T>
-type TableDataProps<T> = ExclusiveState<
+type TableDataProps<T> = TableCustomizationProps<T> &
   ExclusiveState<
-    ExclusiveState<TableDataPropsBase<T>, "sortOrder", "defaultSortOrder">,
-    "expandedRows",
-    "defaultExpandedRows"
-  >,
-  "columnCustomization",
-  "defaultColumnCustomization"
->
+    ExclusiveState<
+      ExclusiveState<TableDataPropsBase<T>, "sortOrder", "defaultSortOrder">,
+      "expandedRows",
+      "defaultExpandedRows"
+    >,
+    "columnCustomization",
+    "defaultColumnCustomization"
+  >
 /** Selection and each independent data-state axis accept either a value or a seed. */
+interface TableWithoutCustomizationProps<T> extends TableDataBaseProps<T> {
+  readonly customizable?: false
+}
+interface TableWithCustomizationProps<T> extends TableDataBaseProps<T> {
+  readonly customizable: boolean
+  readonly labels: Pick<TableLabels, "columns" | "showColumn" | "moveColumn" | "resizeColumn" | "columnWidthValueText">
+}
+type TableCustomizationProps<T> = TableWithoutCustomizationProps<T> | TableWithCustomizationProps<T>
 export type TableProps<T = unknown> = TableSemanticProps | TableDataProps<T>
 export type TableRenderRow<T> = { item: T; id: string; parent: string | null; children: readonly T[]; visible: boolean }
 const equal = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
@@ -288,7 +304,6 @@ export function Table<T = unknown>({ ref, className = "", ...props }: TableProps
     onChange?: unknown
   }
   const id = useId(),
-    labels = { ...defaultLabels, ...data?.labels },
     mode = data?.selectionMode ?? "none"
   const [selection, setSelection] = useControllableState<string | null | readonly string[]>({
     value: data?.value,
@@ -307,6 +322,11 @@ export function Table<T = unknown>({ ref, className = "", ...props }: TableProps
     [pending, setPending] = useState(false)
   const anchor = useRef<string | null>(null)
   const rows = tableRows(data, expanded)
+  const labels = tableConsumerText(
+    data,
+    mode,
+    rows.some((row) => row.children.length > 0),
+  )
   const { sourceIds, sourceInvalidated, mounted, operation, dropping } = useTableMoveSession(
     rows,
     moving,
@@ -321,28 +341,9 @@ export function Table<T = unknown>({ ref, className = "", ...props }: TableProps
   const eligible = visibleRows.filter((row) => data?.isRowSelectable?.(row.item) !== false),
     columns = data?.columns ?? []
   const { order, ordered, visibleColumns } = tableColumns(columns, custom)
-  const getLabel = (row: TableRenderRow<T>) => data?.getRowLabel?.(row.item) ?? row.id
-  function select(row: TableRenderRow<T>, checked: boolean, range = false) {
-    if (data?.isRowSelectable?.(row.item) === false || mode === "none") return
-    if (mode === "single") {
-      setSelection(checked ? row.id : null)
-      return
-    }
-    let targets = [row]
-    if (range && anchor.current) {
-      const start = visibleRows.findIndex((r) => r.id === anchor.current),
-        end = visibleRows.indexOf(row)
-      if (start >= 0) targets = visibleRows.slice(Math.min(start, end), Math.max(start, end) + 1)
-    }
-    const next = new Set(selected)
-    for (const target of targets)
-      if (data?.isRowSelectable?.(target.item) !== false) {
-        if (checked) next.add(target.id)
-        else next.delete(target.id)
-      }
-    setSelection([...next])
-    anchor.current = row.id
-  }
+  const getLabel = (row: TableRenderRow<T>) =>
+    data?.getRowLabel ? requireText(data.getRowLabel(row.item), "Table.getRowLabel") : ""
+  const select = tableSelection({ data, mode, visibleRows, selected, anchor, setSelection })
   const sortColumn = (column: TableColumn<T>, additive: boolean) => setSort(tableSortOrder(sort, column.id, additive))
   function moveColumn(column: TableColumn<T>, delta: number) {
     const next = [...order],

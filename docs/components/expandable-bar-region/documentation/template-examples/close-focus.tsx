@@ -15,7 +15,7 @@ export default function CloseFocus() {
         Choose the next focus destination
       </label>
       <div className="disclosure-stage">
-        <ExpandableBarRegion
+        <ExpandableBarRegion actionLabels={{expand:"Expand actions",close:"Close actions"}}
           label="Editor"
           onCloseAutoFocus={(event) => {
             if (redirect) {

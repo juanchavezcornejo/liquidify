@@ -619,7 +619,7 @@ export function FlagshipMotion({ material }: FlagshipMotionProps = {}): ReactEle
           <Toggle />
         </DemoRow>
         <DemoRow caption="Size" height={56}>
-          <Slider />
+          <Slider aria-label={"Slider"} />
         </DemoRow>
         <DemoRow caption="Mode" height={64}>
           <Segmented />

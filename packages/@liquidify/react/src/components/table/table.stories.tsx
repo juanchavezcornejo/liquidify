@@ -7,6 +7,29 @@ import { Button } from "../button/button"
 import { Text } from "../text/text"
 import { Table, type TableColumn, type TableHoverEffect, type TableSortDescriptor } from "./table"
 
+const consumerTableLabels = {
+  selection: "Selection",
+  selectAll: "Select all visible rows",
+  columns: "Columns",
+  actions: "Actions",
+  showColumn: (label: string) => `Show ${label}`,
+  moveColumn: (label: string, direction: string) => `Move ${label} ${direction}`,
+  resizeColumn: (label: string) => `Width of ${label}`,
+  columnWidthValueText: (width: string) =>
+    ({ narrow: "Narrow", regular: "Regular", medium: "Medium", wide: "Wide", extraWide: "Extra wide" })[
+      width as "narrow" | "regular" | "medium" | "wide" | "extraWide"
+    ],
+  selectRow: (label: string) => `Select ${label}`,
+  expandRow: (label: string) => `Expand ${label}`,
+  collapseRow: (label: string) => `Collapse ${label}`,
+  moveRow: (label: string) => `Move ${label}`,
+  dropRow: (label: string, position: string) => `Drop ${position} ${label}`,
+  cancelMove: "Cancel move",
+  moving: "Choose a destination for the selected rows.",
+  dropSucceeded: "Drop completed.",
+  dropRejected: "Drop could not be completed.",
+}
+
 const meta = { title: "Controls/Table", component: Table } satisfies Meta<typeof Table>
 export default meta
 type Row = { id: string; name: string; count: number; children?: Row[] }
@@ -35,7 +58,14 @@ const columns: TableColumn<Row>[] = [
 export const Default: StoryObj<typeof meta> = {
   render: () => (
     <StoryBlock title="Content" details="Semantic table cells and contained overflow.">
-      <Table<Row> caption="Results" items={rows} columns={columns} getRowId={(row) => row.id} />
+      <Table<Row>
+        labels={consumerTableLabels}
+        getRowLabel={(row) => row.id}
+        caption="Results"
+        items={rows}
+        columns={columns}
+        getRowId={(row) => row.id}
+      />
     </StoryBlock>
   ),
 }
@@ -50,6 +80,7 @@ function InteractiveTable() {
   })
   return (
     <Table<Row>
+      labels={consumerTableLabels}
       caption="Projects"
       items={sorted}
       columns={columns}
@@ -107,6 +138,7 @@ export const DisabledRows: StoryObj<typeof meta> = {
   render: () => (
     <StoryBlock title="States" details="Rows that cannot participate in selection keep native disabled controls.">
       <Table<Row>
+        labels={consumerTableLabels}
         caption="Selection eligibility"
         items={rows}
         columns={columns}
@@ -195,6 +227,8 @@ function WorldTable({
   return (
     <Block>
       <Table
+        labels={consumerTableLabels}
+        getRowLabel={(row) => row.name}
         title={title}
         dir={dir}
         variant={variant}
@@ -287,6 +321,7 @@ function RowLifecycleExample() {
         External collapse
       </Button>
       <Table<Row>
+        labels={consumerTableLabels}
         caption="Lifecycle"
         items={rows}
         getRowId={(row) => row.id}

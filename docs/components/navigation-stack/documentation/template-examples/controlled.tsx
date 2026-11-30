@@ -20,7 +20,7 @@ export default function ControlledPath() {
       <Button aria-label="Reset application path" onClick={() => setPath([])}>Reset application path</Button>
     </div>
     <Text as="p">Committed path: {path.length ? path.map((item) => item.title).join(" / ") : "Root"}. {request}</Text>
-    <NavigationStack<Destination> className="navigation-example-stack" value={path}
+    <NavigationStack<Destination> backLabel={"Back"} className="navigation-example-stack" value={path}
       onChange={(next) => { setRequest(`Requested ${next.length} destinations`); if (accept) setPath(next) }}
       getDestinationKey={(item) => item.id}
       renderDestination={(item, navigation) => <>

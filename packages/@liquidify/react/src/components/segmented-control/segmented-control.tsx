@@ -1,5 +1,23 @@
 "use client"
 
+import { LENS_PRESETS, useGlass, useLiquidLens } from "@liquidify/glass"
+import {
+  type AriaAttributes,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactElement,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react"
+import type { SizedControlProps } from "../../liquid-component-props"
+import { resolveActiveId } from "../../shared/collection/collection"
+import { requireAccessibleName } from "../../shared/consumer-text"
+import { isRtl } from "../../shared/direction"
+import { edgeIndex as sharedEdgeIndex, indexOf as sharedIndexOf, stepIndex } from "../../shared/list-navigation"
 /**
  * SegmentedControl — the single-select segmented control of the `\@liquidify/react`
  * package.
@@ -48,23 +66,7 @@
  * </SegmentedControl>
  * ```
  */
-import { LENS_PRESETS, useGlass, useLiquidLens } from "@liquidify/glass"
-import {
-  type AriaAttributes,
-  type KeyboardEvent,
-  type PointerEvent,
-  type ReactElement,
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-} from "react"
-import type { SizedControlProps } from "../../liquid-component-props"
-import { resolveActiveId } from "../../shared/collection/collection"
-import { isRtl } from "../../shared/direction"
-import { edgeIndex as sharedEdgeIndex, indexOf as sharedIndexOf, stepIndex } from "../../shared/list-navigation"
+import { segmentedIndexAtX, segmentedIndicatorX, segmentedWidth } from "../../shared/segmented-control-geometry"
 import { observeSegmentPointer, useSegmentedControlFormReset } from "../../shared/segmented-control-interaction"
 import { resolveSegments, SegmentedControlItem } from "../../shared/segmented-control-items"
 
@@ -117,7 +119,7 @@ export type SegmentedControlSize = Extract<Size, "mini" | "small" | "regular" | 
  * does not mix in, so `asChild=` is a type error (out of scope per spec — the
  * control is fixed internal elements with engine-driven motion, ADR-0016).
  */
-export interface SegmentedControlProps
+interface SegmentedControlBaseProps
   extends SizedControlProps<HTMLDivElement>,
     Pick<AriaAttributes, "aria-label" | "aria-labelledby"> {
   /**
@@ -205,6 +207,14 @@ export interface SegmentedControlProps
   readonly size?: SegmentedControlSize
 }
 
+interface SegmentedControlLabelProps extends SegmentedControlBaseProps {
+  readonly "aria-label": string
+}
+interface SegmentedControlReferenceProps extends SegmentedControlBaseProps {
+  readonly "aria-labelledby": string
+}
+export type SegmentedControlProps = SegmentedControlLabelProps | SegmentedControlReferenceProps
+
 /** Deadzone (px) below which a pointer move is a tap, not a drag. */
 const DRAG_DEADZONE = 4
 /**
@@ -270,6 +280,7 @@ const SegmentedControlRoot = /* @__PURE__ */ (() => {
     "aria-label": ariaLabel,
     "aria-labelledby": ariaLabelledby,
   }: SegmentedControlProps): ReactElement => {
+    requireAccessibleName(ariaLabel, ariaLabelledby, "SegmentedControl")
     // Read the segments off the SegmentedControl.Item children (each marker's props
     // ARE its segment). Only `.Item` children count; any other node is a dev-mode
     // error (charter §8 `items` role) and is filtered in production.
@@ -339,16 +350,7 @@ const SegmentedControlRoot = /* @__PURE__ */ (() => {
       props: { className: glassClassName, ...glassAttrs },
     } = useGlass({ className })
 
-    // One segment's width off the live track box — so geometry follows
-    // [data-size] / container width without re-encoding px in JS. Falls back to a
-    // unit width when the rect is unmeasurable (jsdom 0×0) so the lens still
-    // receives a finite value under test.
-    const segWidth = useCallback((): number => {
-      const rect = trackRef.current?.getBoundingClientRect()
-      /* v8 ignore next -- jsdom getBoundingClientRect is mocked non-zero in the unit suite, so the 0-width fallback is the unreachable browser-only guard; real browsers always measure a non-zero track post-mount */
-      if (rect === undefined || rect.width === 0 || items.length === 0) return 1
-      return rect.width / items.length
-    }, [items.length, trackRef])
+    const segWidth = useCallback(() => segmentedWidth(trackRef.current, items.length), [items.length, trackRef])
 
     // Logical item order stays stable; only physical horizontal geometry mirrors.
     const physicalIndex = useCallback(
@@ -356,15 +358,8 @@ const SegmentedControlRoot = /* @__PURE__ */ (() => {
       [items.length, trackRef],
     )
 
-    // The indicator-left px for a pointer x: clamp to [0, (N-1)*segW] so the pill
-    // never leaves the rail; the lens reads this as `translateX(--lq-lens-x)`.
-    const indicatorX = (clientX: number): number => {
-      const rect = trackRef.current?.getBoundingClientRect()
-      const w = segWidth()
-      /* v8 ignore next -- the rect resolves post-mount in browsers and is mocked non-zero under test; the undefined guard is unreachable in both */
-      if (rect === undefined) return drag.current.x
-      return Math.max(0, Math.min((items.length - 1) * w, clientX - rect.left - w / 2))
-    }
+    const indicatorX = (clientX: number): number =>
+      segmentedIndicatorX(trackRef.current, clientX, segWidth, items.length, drag.current.x)
 
     // Selection changes retain the existing glide. Layout/direction changes only
     // retarget the resting indicator; they never request a new application value.
@@ -397,14 +392,8 @@ const SegmentedControlRoot = /* @__PURE__ */ (() => {
       }
     }, [lens, lensIndex, segWidth, physicalIndex, trackRef])
 
-    // Resolve the segment index under a pointer x (clamped to a valid segment).
-    const indexAtX = (clientX: number): number => {
-      const rect = trackRef.current?.getBoundingClientRect()
-      /* v8 ignore next -- rect is mocked non-zero under test and resolves post-mount in browsers */
-      if (rect === undefined || rect.width === 0) return lensIndex
-      const i = Math.floor((clientX - rect.left) / (rect.width / items.length))
-      return physicalIndex(Math.max(0, Math.min(items.length - 1, i)))
-    }
+    const indexAtX = (clientX: number): number =>
+      segmentedIndexAtX(trackRef.current, clientX, items.length, lensIndex, physicalIndex)
 
     const settle = useCallback((): void => {
       const index = latestIndex.current

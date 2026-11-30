@@ -453,7 +453,13 @@
       "name": "onOpenChange"
     },
     {
-      "name": "aria-label"
+      "name": "aria-label",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Provide aria-label or aria-labelledby for both the source and menu; no default name."
+        }
+      ]
     },
     {
       "name": "preview"
@@ -475,6 +481,15 @@
     },
     {
       "name": "ref"
+    },
+    {
+      "name": "aria-labelledby",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Alternative naming reference for both source and menu."
+        }
+      ]
     }
   ],
   "tokens": [],

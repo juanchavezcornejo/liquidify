@@ -1,5 +1,8 @@
 "use client"
 
+import { type KeyboardEvent, type MouseEvent, type ReactElement, useEffect, useRef, useState } from "react"
+import type { PresentationalProps } from "../../liquid-component-props"
+import { resolveActiveId, resolveCollection } from "../../shared/collection/collection"
 /**
  * ActionSheet — the anchored action menu of the `@liquidify/react` package
  * (LQ-729).
@@ -62,9 +65,7 @@
  * />
  * ```
  */
-import { type KeyboardEvent, type MouseEvent, type ReactElement, useEffect, useRef, useState } from "react"
-import type { PresentationalProps } from "../../liquid-component-props"
-import { resolveActiveId, resolveCollection } from "../../shared/collection/collection"
+import { requireText } from "../../shared/consumer-text"
 import { edgeIndex, indexOf, type NavItem, stepIndex } from "../../shared/list-navigation"
 import { Popup, type PopupPlacement } from "../../shared/popup"
 import { type LabelProps, TextLabel } from "../../shared/text-label"
@@ -167,20 +168,7 @@ export const ActionSheet = ({
   className,
   ref,
 }: ActionSheetProps): ReactElement => {
-  const invalidLabel = useRef<unknown>(undefined)
-  const reportedInvalidLabel = useRef(false)
-  useEffect(() => {
-    if (process.env.NODE_ENV === "production") return
-    if (typeof ariaLabel === "string" && ariaLabel.trim() !== "") {
-      reportedInvalidLabel.current = false
-      return
-    }
-    if (reportedInvalidLabel.current && Object.is(invalidLabel.current, ariaLabel)) return
-    invalidLabel.current = ariaLabel
-    reportedInvalidLabel.current = true
-    const { error: reportInvalidLabel } = console
-    reportInvalidLabel("ActionSheet: supply a nonblank `aria-label` for the menu, independently of its visible title.")
-  }, [ariaLabel])
+  requireText(ariaLabel, "ActionSheet.aria-label")
 
   // The open-state presentation triad, owned by the shared controllable-state
   // machine (§6.1) rather than a hand-rolled copy: mode resolves from `open`,

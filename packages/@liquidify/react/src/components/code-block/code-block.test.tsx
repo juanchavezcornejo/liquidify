@@ -6,6 +6,7 @@ import { CodeBlock } from "./code-block"
 it("preserves the CodeBlock public semantic contract", () => {
   const { container } = render(
     <CodeBlock
+      labels={{ copy: "Copy", copied: "Copied", copyFailed: "Copy failed", code: "Code" }}
       source={"  unchanged\n"}
       tokens={[{ content: "incorrect" }]}
       filename="x.ts"
@@ -24,6 +25,7 @@ import { renderSsrAndHydrate } from "../../test-utils/ssr-harness"
 it("composes semantic source and metadata through Text and hydrates without replacement", () => {
   const result = renderSsrAndHydrate(
     <CodeBlock
+      labels={{ copy: "Copy", copied: "Copied", copyFailed: "Copy failed", code: "Code" }}
       source={"  <tag>\n"}
       filename="example.ts"
       languageLabel="TypeScript"
@@ -40,13 +42,25 @@ describe("source fidelity and clipboard", () => {
   const source = '\tconst value = "Hola"\r\n\r\n'
   it("preserves all source bytes through highlighting and rendering", () => {
     const tokens = highlightCode(source, "ts")
-    const { container } = render(<CodeBlock source={source} tokens={tokens} />)
+    const { container } = render(
+      <CodeBlock
+        labels={{ copy: "Copy", copied: "Copied", copyFailed: "Copy failed", code: "Code" }}
+        source={source}
+        tokens={tokens}
+      />,
+    )
     expect(container.querySelector("pre")?.textContent).toBe(source)
     expect(tokens.map((token) => token.content).join("")).toBe(source)
   })
   it("falls back for unknown languages and mismatching precomputed tokens", () => {
     expect(highlightCode(source, "unknown")).toEqual([{ content: source }])
-    const { container } = render(<CodeBlock source={source} tokens={[{ content: "wrong" }]} />)
+    const { container } = render(
+      <CodeBlock
+        labels={{ copy: "Copy", copied: "Copied", copyFailed: "Copy failed", code: "Code" }}
+        source={source}
+        tokens={[{ content: "wrong" }]}
+      />,
+    )
     expect(container.querySelector("pre")?.textContent).toBe(source)
   })
   it("copies exact source and reports localized success", async () => {
@@ -64,15 +78,28 @@ describe("source fidelity and clipboard", () => {
       configurable: true,
       value: { writeText: vi.fn().mockRejectedValue(new Error("denied")) },
     })
-    const { rerender } = render(<CodeBlock source={source} />)
+    const { rerender } = render(
+      <CodeBlock
+        labels={{ copy: "Copy", copied: "Copied", copyFailed: "Copy failed", code: "Code" }}
+        source={source}
+      />,
+    )
     fireEvent.click(screen.getByRole("button", { name: "Copy" }))
     await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Copy failed"))
-    rerender(<CodeBlock source="next" />)
+    rerender(
+      <CodeBlock labels={{ copy: "Copy", copied: "Copied", copyFailed: "Copy failed", code: "Code" }} source="next" />,
+    )
     expect(screen.getByRole("status")).toBeEmptyDOMElement()
   })
 })
 
 it("exposes accessible native content and labels", async () => {
-  const { container } = render(<CodeBlock source="const answer = 42" filename="example.ts" />)
+  const { container } = render(
+    <CodeBlock
+      labels={{ copy: "Copy", copied: "Copied", copyFailed: "Copy failed", code: "Code" }}
+      source="const answer = 42"
+      filename="example.ts"
+    />,
+  )
   expect(await runAxeUnit(container)).toEqual([])
 })

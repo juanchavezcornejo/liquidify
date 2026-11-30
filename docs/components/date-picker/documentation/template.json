@@ -108,7 +108,7 @@
     },
     {
       "id": "date-text-and-locales",
-      "title": "Supply date text and localized labels",
+      "title": "Supply all date text and action names",
       "role": "topic",
       "blocks": [
         {
@@ -116,7 +116,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "Use locale for Intl date names and numerals, and firstDayOfWeek to choose the displayed week start. Home and End follow that displayed week. Supply labels for previous/next month and month/year action names; locale does not translate these action labels."
+              "text": "Supply every labels field and all seven formatters callbacks. The consumer owns date names, numerals, punctuation and action text. Set firstDayOfWeek explicitly to choose week order; its default is 0. Home and End follow that displayed week."
             }
           ]
         },
@@ -129,7 +129,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "The optional formatters object lets your application supply the month/year heading, month-wheel names, abbreviated and full weekday names, day numerals, year-wheel labels and complete accessible date names. Override only the slots you need. Omitted callbacks retain locale/calendar formatting, and returned strings keep their exact casing."
+              "text": "The required formatters object supplies the month/year heading, month-wheel names, abbreviated and full weekday names, day numerals, year-wheel labels and complete accessible date names. No callback is optional; output is used verbatim."
             }
           ]
         },
@@ -151,7 +151,7 @@
               "content": [
                 {
                   "kind": "text",
-                  "text": "The calendar option changes Intl formatting only. Date arithmetic, visible day numbers unless overridden, ISO cell identity and month/year navigation remain Gregorian. Custom formatters replace text, not available values or parsing. Provide complete, meaningful fullDateLabel and weekdayLong names for assistive technology."
+                  "text": "The library has no locale or calendar formatting option. The consumer may format its text with Intl. Arithmetic, ISO identity and month/year navigation remain Gregorian."
                 }
               ]
             }
@@ -342,19 +342,31 @@
       "name": "max"
     },
     {
-      "name": "locale"
+      "name": "firstDayOfWeek",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Week-start column, Sunday 0 through Saturday 6. Defaults to 0 without locale inference."
+        }
+      ]
     },
     {
-      "name": "firstDayOfWeek"
+      "name": "labels",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Required complete consumer-owned action names; no defaults."
+        }
+      ]
     },
     {
-      "name": "calendar"
-    },
-    {
-      "name": "labels"
-    },
-    {
-      "name": "formatters"
+      "name": "formatters",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Required complete set of seven consumer date-text callbacks; no locale or calendar formatting."
+        }
+      ]
     },
     {
       "name": "aria-label"

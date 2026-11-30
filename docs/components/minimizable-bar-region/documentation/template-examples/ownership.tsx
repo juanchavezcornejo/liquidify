@@ -9,7 +9,7 @@ export default function Ownership() {
   const [minimized, setMinimized] = useState(true)
   return (
     <div data-doc-example className="minimizable-example">
-      <NavigationSplitView
+      <NavigationSplitView skipLinkLabel={"Skip to content"} backLabel={"Back"} compactSidebarLabel={"Navigation"} compactSidebarCloseLabel={"Close navigation"} sidebarToggleLabels={{show:"Show sidebar",hide:"Hide sidebar"}} compactNavigation={{label:"Navigation",expandLabel:"Expand navigation"}}
         className="minimizable-layout"
         topBar={null}
         bottomBar={{

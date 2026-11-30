@@ -39,6 +39,7 @@ function ActionGroup({ label, side }: { label: string; side: "top" | "bottom" })
   const [count, setCount] = useState(0)
   return (
     <ExpandableBarRegion
+      actionLabels={{ expand: "Expand actions", close: "Close actions" }}
       label={label}
       side={side}
       items={[
@@ -67,6 +68,12 @@ export const IndependentActionGroups: Story = {
   name: "Reusable · Independent action groups",
   render: () => (
     <NavigationSplitView
+      skipLinkLabel={"Skip to content"}
+      backLabel={"Back"}
+      compactSidebarLabel={"Navigation"}
+      compactSidebarCloseLabel={"Close navigation"}
+      sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+      compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
       compactPresentation="modal"
       title="Independent actions"
       showSidebar={false}
@@ -85,6 +92,12 @@ export const IndependentBars: Story = {
   name: "Reusable · Independent scroll policies",
   render: () => (
     <NavigationSplitView
+      skipLinkLabel={"Skip to content"}
+      backLabel={"Back"}
+      compactSidebarLabel={"Navigation"}
+      compactSidebarCloseLabel={"Close navigation"}
+      sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+      compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
       compactPresentation="modal"
       title="Independent bars"
       showSidebar={false}
@@ -121,6 +134,12 @@ function SidebarExample() {
   const [open, setOpen] = useState(true)
   return (
     <NavigationSplitView
+      skipLinkLabel={"Skip to content"}
+      backLabel={"Back"}
+      compactSidebarLabel={"Navigation"}
+      compactSidebarCloseLabel={"Close navigation"}
+      sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+      compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
       compactPresentation="modal"
       title="Controlled sidebar"
       value={open ? "all" : "detailOnly"}
@@ -173,6 +192,12 @@ function PortalExample() {
   const [editing, setEditing] = useState(false)
   return (
     <NavigationSplitView
+      skipLinkLabel={"Skip to content"}
+      backLabel={"Back"}
+      compactSidebarLabel={"Navigation"}
+      compactSidebarCloseLabel={"Close navigation"}
+      sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+      compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
       compactPresentation="modal"
       title="Explicit overlay registration"
       showSidebar={false}
@@ -255,6 +280,12 @@ export const DefaultReusableLayout: Story = {
   name: "Reusable · Default layout",
   render: () => (
     <NavigationSplitView
+      skipLinkLabel={"Skip to content"}
+      backLabel={"Back"}
+      compactSidebarLabel={"Navigation"}
+      compactSidebarCloseLabel={"Close navigation"}
+      sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+      compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
       compactPresentation="modal"
       title="Adaptive workspace"
       navigation={<Button aria-label="Workspace">Workspace</Button>}

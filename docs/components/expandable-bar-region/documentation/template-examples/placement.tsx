@@ -29,7 +29,7 @@ export default function Placement() {
       </label>
       <p>Edit the draft, then change its placement or close and reopen the region.</p>
       <div className="disclosure-stage disclosure-stage--both">
-        <ExpandableBarRegion
+        <ExpandableBarRegion actionLabels={{expand:"Expand actions",close:"Close actions"}}
           label="Edit"
           defaultOpen
           side={side}
