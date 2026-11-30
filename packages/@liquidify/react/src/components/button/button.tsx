@@ -32,6 +32,7 @@ import type {
   Ref,
 } from "react"
 import type { SizedControlProps, SlottableProps, TintableControlProps } from "../../liquid-component-props"
+import { requireText } from "../../shared/consumer-text"
 import { useControlGroup } from "../../shared/control-group-context"
 import { useMergedRefs } from "../../shared/merge-refs"
 import { nativeAttributes } from "../../shared/native-attributes"
@@ -92,7 +93,7 @@ export type ButtonSize = Extract<Size, "small" | "regular" | "large">
  * `tint` is **orthogonal to `variant`**: `variant` chooses the surface
  * treatment; `tint` names the restricted system accent it draws.
  */
-export interface ButtonProps
+interface ButtonBaseProps
   extends SizedControlProps,
     TintableControlProps,
     SlottableProps,
@@ -186,6 +187,8 @@ export interface ButtonProps
    * are suppressed. Active press/hover observations end with false.
    * The button remains focusable while loading (unlike `disabled`).
    */
+  /** Consumer-owned status name when the built-in loading spinner is shown. */
+  readonly loadingLabel?: string
   readonly loading?: boolean
 
   /**
@@ -274,6 +277,15 @@ export interface ButtonProps
   readonly ref?: Ref<HTMLButtonElement>
 }
 
+interface ButtonIdleProps extends ButtonBaseProps {
+  readonly loading?: false
+}
+interface ButtonLoadingProps extends ButtonBaseProps {
+  readonly loading: boolean
+  readonly loadingLabel: string
+}
+export type ButtonProps = ButtonIdleProps | ButtonLoadingProps
+
 /**
  * Props for the {@link Button} component — the **`asChild`** arm (charter §4
  * rule 3). Identical to {@link ButtonProps} except `asChild` is pinned `true`
@@ -286,7 +298,7 @@ export interface ButtonProps
  * element child via {@link SlottableProps.asChild | asChild} (D4 / Slot
  * composition) instead of rendering its own root.
  */
-export interface ButtonAsChildProps extends Omit<ButtonProps, "asChild" | "ref" | "onClick" | "as"> {
+export interface ButtonAsChildProps extends Omit<ButtonBaseProps, "asChild" | "ref" | "onClick" | "as"> {
   /** Pinned `true` — see {@link ButtonProps.asChild} for the native arm. */
   readonly asChild: true
   /** Slot composition and explicit root selection are mutually exclusive. */
@@ -309,7 +321,7 @@ export interface ButtonAsChildProps extends Omit<ButtonProps, "asChild" | "ref" 
 }
 
 /** A native anchor with Button appearance and navigation-specific refs/events. */
-export interface ButtonAnchorProps
+interface ButtonAnchorBaseProps
   extends Omit<ButtonProps, keyof ButtonHTMLAttributes<HTMLButtonElement> | "as" | "ref" | "href" | "target">,
     Omit<
       AnchorHTMLAttributes<HTMLAnchorElement>,
@@ -326,6 +338,15 @@ export interface ButtonAnchorProps
   readonly role?: ButtonRole
   readonly disabled?: boolean
 }
+
+interface ButtonAnchorIdleProps extends ButtonAnchorBaseProps {
+  readonly loading?: false
+}
+interface ButtonAnchorLoadingProps extends ButtonAnchorBaseProps {
+  readonly loading: boolean
+  readonly loadingLabel: string
+}
+export type ButtonAnchorProps = ButtonAnchorIdleProps | ButtonAnchorLoadingProps
 
 /**
  * Button — the primary action surface of `\@liquidify/react`.
@@ -381,10 +402,12 @@ export const Button = ({
   ref: forwardedRef,
   leadingIcon,
   trailingIcon,
+  loadingLabel,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
   ...rest
 }: ButtonProps | ButtonAsChildProps | ButtonAnchorProps): ReactElement => {
+  requireText(ariaLabel, "Button.aria-label")
   const isNativeButton = !asChild && as === "button"
   const group = useControlGroup()
   const variant = variantProp ?? (group ? "plain" : "automatic")
@@ -494,7 +517,11 @@ export const Button = ({
         contentClassName="lq-button-content"
         leadingIcon={leadingIcon}
         trailingIcon={trailingIcon}
-        prefix={!asChild && loading ? <span data-spinner role="status" aria-label="Loading" /> : undefined}
+        prefix={
+          !asChild && loading ? (
+            <span data-spinner role="status" aria-label={requireText(loadingLabel, "Button.loadingLabel")} />
+          ) : undefined
+        }
       >
         {children}
       </PressableSurface>

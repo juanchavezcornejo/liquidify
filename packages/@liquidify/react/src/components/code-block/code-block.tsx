@@ -1,7 +1,9 @@
 "use client"
+
 import { type ComponentPropsWithRef, type ReactNode, useEffect, useRef, useState } from "react"
 import { Icon } from "../../icon"
 import type { ComposedProps } from "../../liquid-component-props"
+import { requireText } from "../../shared/consumer-text"
 import { nativeAttributes } from "../../shared/native-attributes"
 import { TextLabel } from "../../shared/text-label"
 import { Button } from "../button/button"
@@ -11,7 +13,7 @@ export interface CodeToken {
   /** Semantic highlighting token. @defaultValue `undefined` */
   readonly kind?: string
 }
-export interface CodeBlockProps
+interface CodeBlockBaseProps
   extends ComposedProps<HTMLDivElement>,
     Omit<ComponentPropsWithRef<"div">, "children" | "style" | "className" | "ref" | "dangerouslySetInnerHTML"> {
   /** Original source, rendered and copied without normalization. */
@@ -30,14 +32,46 @@ export interface CodeBlockProps
   readonly footer?: ReactNode
   /** Whether to render the clipboard action. @defaultValue `true` */
   readonly showCopyButton?: boolean
-  /** Localized action, feedback and accessible labels. @defaultValue English labels */
+  /** Consumer-owned names and feedback. Copy text is required when copying is enabled; code is required without a filename. */
   readonly labels?: {
+    readonly copy?: string
+    readonly copied?: string
+    readonly copyFailed?: string
+    readonly code?: string
+  }
+}
+
+interface CodeBlockCopyFilenameProps extends CodeBlockBaseProps {
+  readonly filename: string
+  readonly labels: {
+    readonly copy: string
+    readonly copied: string
+    readonly copyFailed: string
+    readonly code?: string
+  }
+}
+interface CodeBlockCopyLabelProps extends CodeBlockBaseProps {
+  readonly labels: {
     readonly copy: string
     readonly copied: string
     readonly copyFailed: string
     readonly code: string
   }
 }
+interface CodeBlockPlainFilenameProps extends CodeBlockBaseProps {
+  readonly filename: string
+  readonly showCopyButton: false
+}
+interface CodeBlockPlainLabelProps extends CodeBlockBaseProps {
+  readonly labels: NonNullable<CodeBlockBaseProps["labels"]> & { readonly code: string }
+  readonly showCopyButton: false
+}
+export type CodeBlockProps =
+  | CodeBlockCopyFilenameProps
+  | CodeBlockCopyLabelProps
+  | CodeBlockPlainFilenameProps
+  | CodeBlockPlainLabelProps
+
 /** Presentation only: tokenization is optional and never changes the original source. */
 export function CodeBlock({
   source,
@@ -48,10 +82,14 @@ export function CodeBlock({
   actions,
   footer,
   showCopyButton = true,
-  labels = { copy: "Copy", copied: "Copied", copyFailed: "Copy failed", code: "Code" },
+  labels,
   className = "",
   ...props
 }: CodeBlockProps) {
+  const codeLabel = requireText(filename ?? labels?.code, "CodeBlock.filename or labels.code")
+  if (showCopyButton) {
+    for (const key of ["copy", "copied", "copyFailed"] as const) requireText(labels?.[key], `CodeBlock.labels.${key}`)
+  }
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle")
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const request = useRef(0)
@@ -63,7 +101,7 @@ export function CodeBlock({
       request.current++
     }
   }, [source])
-  const label = status === "copied" ? labels.copied : status === "failed" ? labels.copyFailed : labels.copy
+  const label = status === "copied" ? labels?.copied : status === "failed" ? labels?.copyFailed : labels?.copy
   async function copy() {
     const current = ++request.current
     clearTimeout(timer.current)
@@ -105,7 +143,7 @@ export function CodeBlock({
       )}
       <div className="lq-code-block-content">
         {/* biome-ignore lint/a11y/useSemanticElements lint/a11y/noNoninteractiveTabindex: The named pre preserves source whitespace and must receive keyboard focus to scroll overflowing code. */}
-        <pre role="region" tabIndex={0} aria-label={filename ?? labels.code} dir="ltr">
+        <pre role="region" tabIndex={0} aria-label={codeLabel} dir="ltr">
           <Text as="code" variant="subheadline" fontDesign="monospaced" lineHeight="standard" color="inherit">
             {renderedTokens ?? source}
           </Text>
@@ -116,7 +154,7 @@ export function CodeBlock({
               variant="bordered"
               size="small"
               leadingIcon={<Icon name={status === "copied" ? "checkmark" : "copy"} />}
-              aria-label={label}
+              aria-label={requireText(label, "CodeBlock.copy status")}
               onClick={() => {
                 void copy()
               }}

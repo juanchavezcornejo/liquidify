@@ -94,6 +94,7 @@ function semanticElementTypeContracts() {
     <img alt="Sample" />
   </Figure>
   ;<CodeBlock
+    labels={{ copy: "Copy", copied: "Copied", copyFailed: "Copy failed", code: "Code" }}
     ref={createRef<HTMLDivElement>()}
     source="const value = 1"
     onClick={(event) => event.currentTarget.focus()}
@@ -122,7 +123,7 @@ it("rejects runtime style and HTML injection without removing the engine surface
   render(
     <>
       <Text {...unsupported}>Safe text</Text>
-      <Button {...unsupported} aria-label="Safe button">
+      <Button loadingLabel="Loading" {...unsupported} aria-label="Safe button">
         Safe button
       </Button>
       <Link {...unsupported} aria-label="Safe link" href="#safe">
@@ -151,7 +152,12 @@ it("preserves safe composed content and source for untyped raw HTML callers", ()
       <Figure {...unsupported} caption="Safe caption">
         <span>Safe figure</span>
       </Figure>
-      <CodeBlock {...unsupported} source={"<b>Preserved source</b>\n"} showCopyButton={false} />
+      <CodeBlock
+        labels={{ copy: "Copy", copied: "Copied", copyFailed: "Copy failed", code: "Code" }}
+        {...unsupported}
+        source={"<b>Preserved source</b>\n"}
+        showCopyButton={false}
+      />
     </>,
   )
   expect(screen.getByRole("banner")).toContainElement(screen.getByText("Safe bar slot"))

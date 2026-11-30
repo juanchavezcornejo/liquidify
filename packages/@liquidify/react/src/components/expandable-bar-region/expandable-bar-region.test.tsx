@@ -13,7 +13,14 @@ describeControlledStateContract<boolean>({
   other: true,
   expectedRequest: true,
   element: ({ value, defaultValue, onChange }) => (
-    <ExpandableBarRegion label="Actions" open={value} defaultOpen={defaultValue} onOpenChange={onChange} items={[]} />
+    <ExpandableBarRegion
+      actionLabels={{ expand: "Expand actions", close: "Close actions" }}
+      label="Actions"
+      open={value}
+      defaultOpen={defaultValue}
+      onOpenChange={onChange}
+      items={[]}
+    />
   ),
   readValue: () => screen.getByRole("button").getAttribute("aria-expanded") === "true",
   requestChange: () => fireEvent.click(screen.getByRole("button")),
@@ -23,10 +30,11 @@ describeControlledStateContract<boolean>({
       name: "cancelled trigger",
       element: (onChange) => (
         <ExpandableBarRegion
+          actionLabels={{ expand: "Expand actions", close: "Close actions" }}
           label="Actions"
           onOpenChange={onChange}
           items={[]}
-          trigger={(props) => <Button {...props} onClick={(e) => e.preventDefault()} />}
+          trigger={(props) => <Button loadingLabel="Loading" {...props} onClick={(e) => e.preventDefault()} />}
         />
       ),
       interact: () => fireEvent.click(screen.getByRole("button")),
@@ -40,6 +48,7 @@ describe("ExpandableBarRegion", () => {
     render(
       <>
         <ExpandableBarRegion
+          actionLabels={{ expand: "Expand first", close: "Close first" }}
           label="First"
           defaultOpen
           items={[
@@ -54,7 +63,12 @@ describe("ExpandableBarRegion", () => {
             { id: "field", content: <input aria-label="Draft" defaultValue="seed" /> },
           ]}
         />
-        <ExpandableBarRegion label="Second" defaultOpen items={[]} />
+        <ExpandableBarRegion
+          actionLabels={{ expand: "Expand second", close: "Close second" }}
+          label="Second"
+          defaultOpen
+          items={[]}
+        />
       </>,
     )
     fireEvent.change(screen.getByLabelText("Draft"), { target: { value: "edited" } })
@@ -69,6 +83,7 @@ describe("ExpandableBarRegion", () => {
   it("lets only the selected handler request dismissal and restores focus after commitment", () => {
     render(
       <ExpandableBarRegion
+        actionLabels={{ expand: "Expand actions", close: "Close actions" }}
         label="Actions"
         defaultOpen
         animated={false}
@@ -94,6 +109,7 @@ describe("ExpandableBarRegion", () => {
     const focus = vi.fn((event: Event) => event.preventDefault())
     render(
       <ExpandableBarRegion
+        actionLabels={{ expand: "Expand actions", close: "Close actions" }}
         label="Actions"
         defaultOpen
         animated={false}
@@ -114,6 +130,7 @@ describe("ExpandableBarRegion", () => {
 it("provides accessible semantics for composed content", async () => {
   const { container } = render(
     <ExpandableBarRegion
+      actionLabels={{ expand: "Expand actions", close: "Close actions" }}
       label="Actions"
       items={[{ id: "action", content: <Button aria-label="Action">Action</Button> }]}
       animated={false}
@@ -145,7 +162,7 @@ it("keeps custom trigger label overrides authoritative", () => {
       label="Actions"
       actionLabels={{ expand: "Abrir", close: "Cerrar" }}
       items={[]}
-      trigger={(props) => <Button {...props} aria-label="Caller-owned action" />}
+      trigger={(props) => <Button loadingLabel="Loading" {...props} aria-label="Caller-owned action" />}
     />,
   )
   fireEvent.click(screen.getByRole("button", { name: "Caller-owned action" }))

@@ -82,7 +82,7 @@ export function TableColumnControls<T>({
               <input
                 type="range"
                 aria-label={labels.resizeColumn(column.label)}
-                aria-valuetext={width(column)}
+                aria-valuetext={labels.columnWidthValueText(width(column) ?? "regular", column.label)}
                 min={TABLE_COLUMN_WIDTHS.indexOf(column.width.min ?? "narrow")}
                 max={TABLE_COLUMN_WIDTHS.indexOf(column.width.max ?? "extraWide")}
                 value={TABLE_COLUMN_WIDTHS.indexOf(width(column) ?? "regular")}

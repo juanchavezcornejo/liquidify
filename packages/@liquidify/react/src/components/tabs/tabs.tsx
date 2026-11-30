@@ -1,5 +1,19 @@
 "use client"
 
+import { LENS_PRESETS, useGlass, useLiquidLens } from "@liquidify/glass"
+import {
+  type KeyboardEvent,
+  type MouseEvent,
+  type PointerEvent,
+  type ReactElement,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+} from "react"
+import type { TintableControlProps } from "../../liquid-component-props"
+import { resolveActiveId } from "../../shared/collection/collection"
 /**
  * Tabs — a floating glass tab bar, modelled after SwiftUI TabView.
  *
@@ -20,20 +34,7 @@
  * </Tabs>
  * ```
  */
-import { LENS_PRESETS, useGlass, useLiquidLens } from "@liquidify/glass"
-import {
-  type KeyboardEvent,
-  type MouseEvent,
-  type PointerEvent,
-  type ReactElement,
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useId,
-  useRef,
-} from "react"
-import type { TintableControlProps } from "../../liquid-component-props"
-import { resolveActiveId } from "../../shared/collection/collection"
+import { requireAccessibleName } from "../../shared/consumer-text"
 import { edgeIndex, indexForNavKey, indexOf } from "../../shared/list-navigation"
 import { clampDragX, indexAtX, measureStrip, offsetOf, type StripMetrics } from "../../shared/strip-geometry"
 import { resolveTabItems, TabsCellContent, TabsItem } from "../../shared/tabs-items"
@@ -206,6 +207,7 @@ const TabsRoot = /* @__PURE__ */ (() => {
     const panelId = (itemValue: string): string => `${idBase}-panel-${itemValue}`
 
     const { navMode, items } = resolveTabItems(children, defaultValue, contentPlacementProp)
+    if (!navMode) requireAccessibleName(ariaLabel, ariaLabelledby, "Tabs")
     const contentPlacement = navMode ? "top" : (contentPlacementProp ?? "top")
 
     const [rawValue, setSelectedValue] = useControllableState<string>({

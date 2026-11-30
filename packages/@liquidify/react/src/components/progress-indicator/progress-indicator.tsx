@@ -35,6 +35,7 @@
  */
 import type { AriaAttributes, ReactElement, ReactNode } from "react"
 import type { LiquidTintValue, SizedControlProps } from "../../liquid-component-props"
+import { requireAccessibleName } from "../../shared/consumer-text"
 import { clampFinite } from "../../shared/finite"
 import { StatusBar } from "../../shared/status-bar"
 import { type LabelProps, TextLabel } from "../../shared/text-label"
@@ -91,7 +92,7 @@ export type ProgressIndicatorSize = Extract<Size, "small" | "regular" | "large">
  * - No `disabled` — a status display is not interactive.
  * - No `onChange` — `value` is read-only from the component's perspective.
  */
-export interface ProgressIndicatorProps
+interface ProgressIndicatorBaseProps
   extends SizedControlProps<HTMLDivElement>,
     Pick<AriaAttributes, "aria-label" | "aria-labelledby"> {
   /**
@@ -162,6 +163,14 @@ export interface ProgressIndicatorProps
   readonly tint?: LiquidTintValue
 }
 
+interface ProgressIndicatorLabelProps extends ProgressIndicatorBaseProps {
+  readonly "aria-label": string
+}
+interface ProgressIndicatorReferenceProps extends ProgressIndicatorBaseProps {
+  readonly "aria-labelledby": string
+}
+export type ProgressIndicatorProps = ProgressIndicatorLabelProps | ProgressIndicatorReferenceProps
+
 /**
  * ProgressIndicator — the glass-free status display of `\@liquidify/react`.
  *
@@ -197,6 +206,7 @@ export const ProgressIndicator = ({
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
 }: ProgressIndicatorProps): ReactElement => {
+  requireAccessibleName(ariaLabel, ariaLabelledby, "ProgressIndicator")
   // Resolve the variant: explicit > auto-by-value
   const resolvedVariant = variant ?? (value !== undefined ? "linear" : "circular")
 

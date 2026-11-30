@@ -51,10 +51,10 @@ import {
   type ReactNode,
   useCallback,
   useEffect,
-  useId,
   useRef,
 } from "react"
 import type { ControlProps } from "../../liquid-component-props"
+import { requireAccessibleName, requireText } from "../../shared/consumer-text"
 import { clampFinite, coerceFinite } from "../../shared/finite"
 import { useForwardedRef } from "../../shared/merge-refs"
 import { type LabelProps, TextLabel } from "../../shared/text-label"
@@ -89,23 +89,10 @@ interface StepperCommonProps
    */
   readonly labelProps?: LabelProps
 
-  /**
-   * Plain-string action suffix for the increment button's accessible name.
-   * Used after `aria-label`, or after the referenced `aria-labelledby` name.
-   * Empty or whitespace-only strings use the English default.
-   *
-   * @defaultValue `"Increment"`
-   */
-  readonly incrementLabel?: string
-
-  /**
-   * Plain-string action suffix for the decrement button's accessible name.
-   * Used in both accessible naming paths. Empty or whitespace-only strings
-   * use the English default. React nodes and render callbacks are not supported.
-   *
-   * @defaultValue `"Decrement"`
-   */
-  readonly decrementLabel?: string
+  /** Complete consumer-owned increment button name, used verbatim. */
+  readonly incrementLabel: string
+  /** Complete consumer-owned decrement button name, used verbatim. */
+  readonly decrementLabel: string
 
   /**
    * Fires `true` when a segment pointer press begins and a balancing `false`
@@ -215,7 +202,23 @@ export interface StepperCallbackProps extends StepperCommonProps {
  * the default) or {@link StepperCallbackProps} (callback mode, inferred when
  * `onIncrement` / `onDecrement` is supplied). There is no `variant` prop.
  */
-export type StepperProps = StepperValueProps | StepperCallbackProps
+interface StepperValueLabelProps extends StepperValueProps {
+  readonly "aria-label": string
+}
+interface StepperValueReferenceProps extends StepperValueProps {
+  readonly "aria-labelledby": string
+}
+interface StepperCallbackLabelProps extends StepperCallbackProps {
+  readonly "aria-label": string
+}
+interface StepperCallbackReferenceProps extends StepperCallbackProps {
+  readonly "aria-labelledby": string
+}
+export type StepperProps =
+  | StepperValueLabelProps
+  | StepperValueReferenceProps
+  | StepperCallbackLabelProps
+  | StepperCallbackReferenceProps
 
 /**
  * Stepper — the glass discrete-step control of `\@liquidify/react`.
@@ -438,29 +441,9 @@ export const Stepper = ({
       }
     : {}
 
-  // Both naming paths use the same localized action suffixes. Blank strings
-  // keep distinct English actions rather than making both buttons share a name.
-  const incrementText = incrementLabel?.trim() ? incrementLabel : "Increment"
-  const decrementText = decrementLabel?.trim() ? decrementLabel : "Decrement"
-  // Segment accessible names (audit §6.10): with `aria-label` the segment name
-  // is "<label>, <action>"; the English defaults preserve existing names.
-  // With ONLY `aria-labelledby` (no `aria-label`), the segment instead chains
-  // `aria-labelledby` to the root's labelled element PLUS a local
-  // visually-hidden "Decrement"/"Increment" suffix node — never a malformed
-  // leading-comma string built from an empty label. `aria-labelledby` always
-  // wins over `aria-label` per the HTML accessible-name algorithm, so it is
-  // omitted whenever `aria-label` is present.
-  const reactId = useId()
-  const decSuffixId = `${reactId}-dec`
-  const incSuffixId = `${reactId}-inc`
-  const decLabelledby =
-    ariaLabel === undefined
-      ? [ariaLabelledby, decSuffixId].filter((v): v is string => v !== undefined).join(" ")
-      : undefined
-  const incLabelledby =
-    ariaLabel === undefined
-      ? [ariaLabelledby, incSuffixId].filter((v): v is string => v !== undefined).join(" ")
-      : undefined
+  requireAccessibleName(ariaLabel, ariaLabelledby, "Stepper")
+  const incrementText = requireText(incrementLabel, "Stepper.incrementLabel")
+  const decrementText = requireText(decrementLabel, "Stepper.decrementLabel")
 
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: The value-mode spinbutton owns keyboard editing; callback mode is a named group of native buttons.
@@ -497,8 +480,7 @@ export const Stepper = ({
         <button
           type="button"
           tabIndex={isCallback && !disabled && onDecrement !== undefined ? 0 : -1}
-          aria-label={ariaLabel !== undefined ? `${ariaLabel}, ${decrementText}` : undefined}
-          aria-labelledby={decLabelledby}
+          aria-label={decrementText}
           aria-disabled={atMin || (isCallback && onDecrement === undefined) || undefined}
           data-at-min={atMin || undefined}
           disabled={disabled || (isCallback && onDecrement === undefined) || undefined}
@@ -509,18 +491,16 @@ export const Stepper = ({
           onPointerCancel={(e) => endEditing(e.pointerId, true)}
         >
           <span aria-hidden="true" className="lq-stepper-glyph">
-            −
-          </span>
-          <span id={decSuffixId} className="lq-stepper-visually-hidden">
-            {decrementText}
+            <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16">
+              <path d="M3 8h10" stroke="currentColor" strokeWidth="2" />
+            </svg>
           </span>
         </button>
         <div aria-hidden="true" className="lq-stepper-divider" />
         <button
           type="button"
           tabIndex={isCallback && !disabled && onIncrement !== undefined ? 0 : -1}
-          aria-label={ariaLabel !== undefined ? `${ariaLabel}, ${incrementText}` : undefined}
-          aria-labelledby={incLabelledby}
+          aria-label={incrementText}
           aria-disabled={atMax || (isCallback && onIncrement === undefined) || undefined}
           data-at-max={atMax || undefined}
           disabled={disabled || (isCallback && onIncrement === undefined) || undefined}
@@ -531,10 +511,9 @@ export const Stepper = ({
           onPointerCancel={(e) => endEditing(e.pointerId, true)}
         >
           <span aria-hidden="true" className="lq-stepper-glyph">
-            +
-          </span>
-          <span id={incSuffixId} className="lq-stepper-visually-hidden">
-            {incrementText}
+            <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16">
+              <path d="M3 8h10M8 3v10" stroke="currentColor" strokeWidth="2" />
+            </svg>
           </span>
         </button>
       </GlassPrimitive>

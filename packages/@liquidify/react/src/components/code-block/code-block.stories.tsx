@@ -5,14 +5,21 @@ import { CodeBlock } from "./code-block"
 
 const meta = {
   title: "Composed/CodeBlock",
-  args: { source: "const answer = 42;" },
+  args: {
+    labels: { copy: "Copy", copied: "Copied", copyFailed: "Copy failed", code: "Code" },
+    source: "const answer = 42;",
+  },
   component: CodeBlock,
 } satisfies Meta<typeof CodeBlock>
 export default meta
 export const Default: StoryObj<typeof meta> = {
   render: () => (
     <StoryBlock title="Content" details="Compose semantic content with native attributes and library presentation.">
-      <CodeBlock source={"const answer = 42;\n"} filename="answer.ts" />
+      <CodeBlock
+        labels={{ copy: "Copy", copied: "Copied", copyFailed: "Copy failed", code: "Code" }}
+        source={"const answer = 42;\n"}
+        filename="answer.ts"
+      />
     </StoryBlock>
   ),
 }
@@ -35,9 +42,18 @@ export const Responsive: StoryObj<typeof meta> = {
         languageLabel="TypeScript"
         actions={<button type="button">Header action</button>}
         footer="Fin del ejemplo"
-        labels={args.labels}
+        labels={{
+          copy: args.labels?.copy ?? "Copy",
+          copied: args.labels?.copied ?? "Copied",
+          copyFailed: args.labels?.copyFailed ?? "Copy failed",
+          code: args.labels?.code ?? "Code",
+        }}
       />
-      <CodeBlock source="const answer = 42;\n" showCopyButton={false} />
+      <CodeBlock
+        labels={{ copy: "Copy", copied: "Copied", copyFailed: "Copy failed", code: "Code" }}
+        source="const answer = 42;\n"
+        showCopyButton={false}
+      />
     </div>
   ),
 }

@@ -299,6 +299,12 @@ arms dragging and pointer capture.
 
 ## Accessibility
 
+
+### Consumer-owned text contract
+The radiogroup root requires aria-label or aria-labelledby.
+
+Required strings and callback results are checked for nonblank text in every build and preserved verbatim. Missing required inputs throw TypeError; no user text or localization fallback is supplied. Technical strings, developer diagnostics and example content remain permitted.
+
 - **WAI-ARIA radiogroup pattern (not tablist):** SegmentedControl is a *value-select*
   control with no associated view panels — selecting a segment changes a value,
   it does not switch a visible `tabpanel`; APG `tab`/`tablist` is correct only

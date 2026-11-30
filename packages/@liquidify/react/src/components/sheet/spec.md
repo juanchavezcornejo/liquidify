@@ -144,6 +144,12 @@ not the control `size` axis: named detents (`medium` ≈ 50 %, `large` and `full
 
 ## Accessibility
 
+
+### Consumer-owned text contract
+Multiple effective detents require resizeLabel and getResizeValueText(vh). The resize announcement is entirely callback-owned. The dialog needs aria-label or aria-labelledby.
+
+Required strings and callback results are checked for nonblank text in every build and preserved verbatim. Missing required inputs throw TypeError; no user text or localization fallback is supplied. Technical strings, developer diagnostics and example content remain permitted.
+
 - **WAI-ARIA dialog-modal** (via Overlay + the card): the card is `role="dialog"`
   with `aria-modal="true"` (ADR-0017); the rest of the page is marked `inert`
   while open.
@@ -258,7 +264,7 @@ remain unchanged.
 ### Accessible detents and live configuration
 
 `resizeLabel` is the optional accessible name of a keyboard-only native button
-(default `"Resize sheet"`). The button has no visible label or surface, ignores
+(required consumer `resizeLabel`). The button has no visible label or surface, ignores
 pointer input, and draws the shared focus ring around the grabber area only on
 keyboard focus. It is offered for multiple distinct normalized detents, including
 `dragIndicator="hidden"`; content-height and single-height sheets omit it.

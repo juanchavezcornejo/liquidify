@@ -109,6 +109,12 @@ for (const layout of [false, true]) {
             <input aria-label="Outside draft" defaultValue="outside" />
             {layout ? (
               <NavigationSplitView
+                skipLinkLabel={"Skip to content"}
+                backLabel={"Back"}
+                compactSidebarLabel={"Navigation"}
+                compactSidebarCloseLabel={"Close navigation"}
+                sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+                compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
                 topBar={null}
                 bottomBar={{ state: minimized ? "minimized" : "expanded", onStateChange: onRequest, center: region }}
               >
@@ -149,7 +155,7 @@ it("discards an old trigger's intent when a custom trigger is replaced", () => {
       items={items}
       animated={false}
       onExpandAutoFocus={onExpandAutoFocus}
-      trigger={(props) => <Button {...props} key={key} />}
+      trigger={(props) => <Button loadingLabel="Loading" {...props} key={key} />}
     />
   )
   const mounted = render(view(true, "first"))

@@ -987,19 +987,14 @@ describe("TextField — type", () => {
 //     SearchField in-field clear; spec ## Anatomy child 4)
 // ---------------------------------------------------------------------------
 describe("TextField — clearable", () => {
-  it("does not render an unnamed clear button for invalid JavaScript props", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined)
-    // @ts-expect-error — clearLabel is required whenever clearable is true
-    render(<TextField aria-label="Search" clearable defaultValue="abc" />)
-    expect(warn).toHaveBeenCalledWith("TextField: clearLabel must be a nonempty string when clearable is true.")
-    expect(screen.queryByRole("button")).toBeNull()
+  it("rejects invalid JavaScript props instead of hiding the clear feature", () => {
+    // @ts-expect-error clearLabel is required whenever clearable is true.
+    expect(() => render(<TextField aria-label="Search" clearable defaultValue="abc" />)).toThrow(/TextField.clearLabel/)
   })
-
-  it("does not render a clear button for a blank label", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined)
-    render(<TextField aria-label="Search" clearable clearLabel="  " defaultValue="abc" />)
-    expect(warn).toHaveBeenCalledTimes(1)
-    expect(screen.queryByRole("button")).toBeNull()
+  it("rejects a blank clear name", () => {
+    expect(() => render(<TextField aria-label="Search" clearable clearLabel="  " defaultValue="abc" />)).toThrow(
+      /TextField.clearLabel/,
+    )
   })
 
   it("renders no clear button without `clearable`, even with a value", () => {

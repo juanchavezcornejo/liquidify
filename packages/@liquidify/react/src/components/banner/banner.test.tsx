@@ -42,39 +42,50 @@ const bar = (): HTMLElement => {
 // ---------------------------------------------------------------------------
 describe("Banner — anatomy", () => {
   it("renders the title", () => {
-    render(<Banner title="Update available" />)
+    render(<Banner dismissLabel={"Dismiss"} title="Update available" />)
     expect(bar()).toHaveTextContent("Update available")
   })
 
   it("renders the optional message alongside the title", () => {
-    render(<Banner title="Update available" message="A new version is ready to install." />)
+    render(<Banner dismissLabel={"Dismiss"} title="Update available" message="A new version is ready to install." />)
     expect(bar()).toHaveTextContent("A new version is ready to install.")
   })
 
   it("renders supporting items as an accessible list, with a description when no message is present", () => {
     const { rerender } = render(
-      <Banner title="Update available" items={["Restart required", <strong key="backup">Back up first</strong>]} />,
+      <Banner
+        dismissLabel={"Dismiss"}
+        title="Update available"
+        items={["Restart required", <strong key="backup">Back up first</strong>]}
+      />,
     )
     expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
       "Restart required",
       "Back up first",
     ])
     expect(bar()).toHaveAccessibleDescription("Restart required Back up first")
-    rerender(<Banner title="Update available" message="Ready to install" items={["Restart required"]} />)
+    rerender(
+      <Banner
+        dismissLabel={"Dismiss"}
+        title="Update available"
+        message="Ready to install"
+        items={["Restart required"]}
+      />,
+    )
     expect(bar()).toHaveAccessibleDescription("Ready to install")
     expect(screen.getByRole("listitem")).toHaveTextContent("Restart required")
-    rerender(<Banner title="Update available" items={[]} />)
+    rerender(<Banner dismissLabel={"Dismiss"} title="Update available" items={[]} />)
     expect(screen.queryByRole("list")).not.toBeInTheDocument()
     expect(bar()).not.toHaveAttribute("aria-describedby")
   })
 
   it("does not render a message when none is supplied", () => {
-    render(<Banner title="Update available" />)
+    render(<Banner dismissLabel={"Dismiss"} title="Update available" />)
     expect(screen.queryByText(/ready to install/)).not.toBeInTheDocument()
   })
 
   it("renders the trailing action row when actions are supplied", () => {
-    render(<Banner title="Upload failed" actions={[{ id: "retry", label: "Retry" }]} />)
+    render(<Banner dismissLabel={"Dismiss"} title="Upload failed" actions={[{ id: "retry", label: "Retry" }]} />)
     expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument()
   })
 
@@ -88,7 +99,7 @@ describe("Banner — anatomy", () => {
   })
 
   it("renders the dismiss control when dismissible is true (the default)", () => {
-    render(<Banner title="Update available" />)
+    render(<Banner dismissLabel={"Dismiss"} title="Update available" />)
     expect(screen.getByRole("button", { name: "Dismiss" })).toBeInTheDocument()
   })
 
@@ -103,18 +114,20 @@ describe("Banner — anatomy", () => {
   })
 
   it("renders a consumer-supplied dismissIcon inside the dismiss control", () => {
-    render(<Banner title="Update available" dismissIcon={<span data-testid="custom-dismiss" />} />)
+    render(
+      <Banner dismissLabel={"Dismiss"} title="Update available" dismissIcon={<span data-testid="custom-dismiss" />} />,
+    )
     const dismiss = screen.getByRole("button", { name: "Dismiss" })
     expect(dismiss).toContainElement(screen.getByTestId("custom-dismiss"))
   })
 
   it("stamps data-status on the bar root, defaulting to info", () => {
-    render(<Banner title="Update available" />)
+    render(<Banner dismissLabel={"Dismiss"} title="Update available" />)
     expect(bar()).toHaveAttribute("data-status", "info")
   })
 
   it("stamps the consumer-supplied status", () => {
-    render(<Banner title="Low storage" status="warning" />)
+    render(<Banner dismissLabel={"Dismiss"} title="Low storage" status="warning" />)
     expect(bar()).toHaveAttribute("data-status", "warning")
   })
 })
@@ -130,42 +143,47 @@ describe("Banner — role derivation by severity", () => {
     ["success", "status"],
     ["neutral", "status"],
   ] as const)("status=%s resolves role=%s", (status, role) => {
-    render(<Banner title="Notice" status={status} />)
+    render(<Banner dismissLabel={"Dismiss"} title="Notice" status={status} />)
     expect(bar()).toHaveAttribute("role", role)
   })
 
   it("live=false resolves role=region regardless of status", () => {
-    render(<Banner title="Notice" status="error" live={false} />)
+    render(<Banner dismissLabel={"Dismiss"} title="Notice" status="error" live={false} />)
     expect(bar()).toHaveAttribute("role", "region")
   })
 
   it("the accessible name is the title (aria-labelledby)", () => {
-    render(<Banner title="Update available" />)
+    render(<Banner dismissLabel={"Dismiss"} title="Update available" />)
     const labelledby = bar().getAttribute("aria-labelledby")
     expect(labelledby).not.toBeNull()
     expect(document.getElementById(labelledby as string)).toHaveTextContent("Update available")
   })
 
   it("the message is associated via aria-describedby", () => {
-    render(<Banner title="Update available" message="A new version is ready." />)
+    render(<Banner dismissLabel={"Dismiss"} title="Update available" message="A new version is ready." />)
     const describedby = bar().getAttribute("aria-describedby")
     expect(describedby).not.toBeNull()
     expect(document.getElementById(describedby as string)).toHaveTextContent("A new version is ready.")
   })
 
   it("never sets tabIndex on the bar root (APG: an alert must not trap focus)", () => {
-    render(<Banner title="Update available" />)
+    render(<Banner dismissLabel={"Dismiss"} title="Update available" />)
     expect(bar()).not.toHaveAttribute("tabindex")
   })
 
   it("the dismiss control has an accessible name by default", () => {
-    render(<Banner title="Update available" />)
+    render(<Banner dismissLabel={"Dismiss"} title="Update available" />)
     expect(screen.getByRole("button", { name: "Dismiss" })).toHaveAccessibleName("Dismiss")
   })
 
   it("has no blocking axe violations (unit, HIG-warn policy)", async () => {
     const { container } = render(
-      <Banner title="Upload failed" message="Check your connection." actions={[{ id: "retry", label: "Retry" }]} />,
+      <Banner
+        dismissLabel={"Dismiss"}
+        title="Upload failed"
+        message="Check your connection."
+        actions={[{ id: "retry", label: "Retry" }]}
+      />,
     )
     expect(await runAxeUnit(container)).toEqual([])
   })
@@ -180,7 +198,7 @@ describe("Banner — actions collection identity", () => {
       { id: "a1", label: "Retry" },
       { id: "a2", label: "Retry" }, // duplicate label, distinct id — must both render
     ]
-    render(<Banner title="Upload failed" actions={actions} />)
+    render(<Banner dismissLabel={"Dismiss"} title="Upload failed" actions={actions} />)
     expect(screen.getAllByRole("button", { name: "Retry" })).toHaveLength(2)
   })
 
@@ -191,6 +209,7 @@ describe("Banner — actions collection identity", () => {
       const onSecond = vi.fn()
       render(
         <Banner
+          dismissLabel={"Dismiss"}
           title="Upload failed"
           actions={[
             { id: "dup", label: "First", onClick: onFirst },
@@ -209,7 +228,13 @@ describe("Banner — actions collection identity", () => {
   })
 
   it("renders a disabled action as a native disabled <button> (Shape N)", () => {
-    render(<Banner title="Upload failed" actions={[{ id: "retry", label: "Retry", disabled: true }]} />)
+    render(
+      <Banner
+        dismissLabel={"Dismiss"}
+        title="Upload failed"
+        actions={[{ id: "retry", label: "Retry", disabled: true }]}
+      />,
+    )
     const button = screen.getByRole("button", { name: "Retry" })
     expect(button).toBeDisabled()
     expect(button).not.toHaveAttribute("aria-disabled")
@@ -219,6 +244,7 @@ describe("Banner — actions collection identity", () => {
     const actionClick = vi.fn()
     render(
       <Banner
+        dismissLabel={"Dismiss"}
         title="Upload failed"
         actions={[{ id: "retry", label: "Retry", onClick: actionClick, disabled: true }]}
       />,
@@ -234,7 +260,13 @@ describe("Banner — actions collection identity", () => {
 describe("Banner — interaction", () => {
   it("an action press runs onClick exactly once", () => {
     const actionClick = vi.fn()
-    render(<Banner title="Upload failed" actions={[{ id: "retry", label: "Retry", onClick: actionClick }]} />)
+    render(
+      <Banner
+        dismissLabel={"Dismiss"}
+        title="Upload failed"
+        actions={[{ id: "retry", label: "Retry", onClick: actionClick }]}
+      />,
+    )
     fireEvent.click(screen.getByRole("button", { name: "Retry" }))
     expect(actionClick).toHaveBeenCalledTimes(1)
   })
@@ -243,6 +275,7 @@ describe("Banner — interaction", () => {
     const onOpenChange = vi.fn()
     render(
       <Banner
+        dismissLabel={"Dismiss"}
         title="Upload failed"
         defaultOpen
         onOpenChange={onOpenChange}
@@ -260,6 +293,7 @@ describe("Banner — interaction", () => {
     const onOpenChange = vi.fn((next: boolean) => order.push(`open:${next}`))
     render(
       <Banner
+        dismissLabel={"Dismiss"}
         title="Undo delete"
         defaultOpen
         onOpenChange={onOpenChange}
@@ -275,7 +309,7 @@ describe("Banner — interaction", () => {
 
   it("dismiss: pressing the dismiss control fires onOpenChange(false) exactly once", () => {
     const onOpenChange = vi.fn()
-    render(<Banner title="Update available" defaultOpen onOpenChange={onOpenChange} />)
+    render(<Banner dismissLabel={"Dismiss"} title="Update available" defaultOpen onOpenChange={onOpenChange} />)
     fireEvent.click(screen.getByRole("button", { name: "Dismiss" }))
     expect(onOpenChange).toHaveBeenCalledTimes(1)
     expect(onOpenChange).toHaveBeenCalledWith(false)
@@ -283,7 +317,7 @@ describe("Banner — interaction", () => {
 
   it("dismissed: dismiss control fires onOpenChange(false) and the bar unmounts", () => {
     const onOpenChange = vi.fn()
-    render(<Banner title="Update available" defaultOpen onOpenChange={onOpenChange} />)
+    render(<Banner dismissLabel={"Dismiss"} title="Update available" defaultOpen onOpenChange={onOpenChange} />)
     expect(document.querySelector(".lq-banner")).toBeInTheDocument()
     fireEvent.click(screen.getByRole("button", { name: "Dismiss" }))
     expect(onOpenChange).toHaveBeenCalledTimes(1)
@@ -292,19 +326,19 @@ describe("Banner — interaction", () => {
   })
 
   it("uncontrolled: dismiss removes the bar from the DOM", () => {
-    render(<Banner title="Update available" defaultOpen />)
+    render(<Banner dismissLabel={"Dismiss"} title="Update available" defaultOpen />)
     expect(document.querySelector(".lq-banner")).toBeInTheDocument()
     fireEvent.click(screen.getByRole("button", { name: "Dismiss" }))
     expect(document.querySelector(".lq-banner")).not.toBeInTheDocument()
   })
 
   it("open=false renders nothing", () => {
-    render(<Banner title="Update available" open={false} />)
+    render(<Banner dismissLabel={"Dismiss"} title="Update available" open={false} />)
     expect(document.querySelector(".lq-banner")).not.toBeInTheDocument()
   })
 
   it("a banner passed no open prop renders visible by default (defaultOpen=true)", () => {
-    render(<Banner title="Update available" />)
+    render(<Banner dismissLabel={"Dismiss"} title="Update available" />)
     expect(document.querySelector(".lq-banner")).toBeInTheDocument()
   })
 })
@@ -315,26 +349,26 @@ describe("Banner — interaction", () => {
 describe("Banner — ref forwarding (charter §4)", () => {
   it("forwards ref to the rendered bar — an HTMLDivElement carrying the a11y role", () => {
     const ref = createRef<HTMLDivElement>()
-    render(<Banner title="Update available" defaultOpen ref={ref} />)
+    render(<Banner dismissLabel={"Dismiss"} title="Update available" defaultOpen ref={ref} />)
     expect(ref.current).toBeInstanceOf(HTMLDivElement)
     expect(document.body.contains(ref.current)).toBe(true)
   })
 
   it("leaves ref null while closed", () => {
     const ref = createRef<HTMLDivElement>()
-    render(<Banner title="Update available" open={false} ref={ref} />)
+    render(<Banner dismissLabel={"Dismiss"} title="Update available" open={false} ref={ref} />)
     expect(ref.current).toBeNull()
   })
 })
 
 describe("Banner — no silently-discarded inherited props (charter §8)", () => {
   it("forwards className onto the bar root", () => {
-    render(<Banner title="Update available" className="consumer-class" />)
+    render(<Banner dismissLabel={"Dismiss"} title="Update available" className="consumer-class" />)
     expect(bar()).toHaveClass("consumer-class")
   })
 
   it("forwards id onto the bar root", () => {
-    render(<Banner title="Update available" id="my-banner" />)
+    render(<Banner dismissLabel={"Dismiss"} title="Update available" id="my-banner" />)
     expect(bar()).toHaveAttribute("id", "my-banner")
   })
 })
@@ -351,7 +385,13 @@ describeControlledStateContract<boolean>({
   other: false,
   expectedRequest: false,
   element: ({ value, defaultValue, onChange }) => (
-    <Banner title="Update available" open={value} defaultOpen={defaultValue} onOpenChange={onChange} />
+    <Banner
+      dismissLabel={"Dismiss"}
+      title="Update available"
+      open={value}
+      defaultOpen={defaultValue}
+      onOpenChange={onChange}
+    />
   ),
   readValue: () => document.querySelector(".lq-banner") !== null,
   requestChange: () => fireEvent.click(matrixDismiss()),
@@ -361,6 +401,7 @@ describeControlledStateContract<boolean>({
       name: "a plain action press (closesOnClick unset)",
       element: (onChange) => (
         <Banner
+          dismissLabel={"Dismiss"}
           title="Upload failed"
           defaultOpen
           onOpenChange={onChange}
@@ -382,7 +423,14 @@ describe("Banner — P2 literal string and explicit glyph contract", () => {
     expect(screen.getByRole("status")).toHaveAccessibleName("Status")
   })
   it("renders explicit registry Icon elements without default duplication", () => {
-    render(<Banner title="Status" icon={<Icon name="info.circle" />} dismissIcon={<Icon name="xmark" />} />)
+    render(
+      <Banner
+        dismissLabel={"Dismiss"}
+        title="Status"
+        icon={<Icon name="info.circle" />}
+        dismissIcon={<Icon name="xmark" />}
+      />,
+    )
     expect(bar().querySelector(".lq-banner-glyph")?.querySelectorAll("svg")).toHaveLength(1)
     expect(screen.getByRole("button", { name: "Dismiss" }).querySelectorAll("svg")).toHaveLength(1)
   })

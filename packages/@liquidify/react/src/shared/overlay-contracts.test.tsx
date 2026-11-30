@@ -21,7 +21,7 @@ it("P2 O-10/O-14 checks actual callable compiler contracts", () => {
       {null}
     </Tabs>,
     <Tooltip key="tooltip" trigger={<button type="button">Open</button>} label="Help" />,
-    <Popover key="popover" trigger={<Button aria-label="Open">Open</Button>}>
+    <Popover aria-label="Popover" key="popover" trigger={<Button aria-label="Open">Open</Button>}>
       Body
     </Popover>,
     <ActionSheet
@@ -48,7 +48,7 @@ it("P2 O-10/O-14 checks actual callable compiler contracts", () => {
     // @ts-expect-error Text was admitted but cannot be used by Slot.
     <Tooltip key="text" trigger="Open" label="Help" />,
     // @ts-expect-error Null cannot expose an interactive DOM trigger.
-    <Popover key="null" trigger={null}>
+    <Popover aria-label="Popover" key="null" trigger={null}>
       Body
     </Popover>,
     // @ts-expect-error Arrays, even of one element, are not an asChild element.
@@ -56,7 +56,7 @@ it("P2 O-10/O-14 checks actual callable compiler contracts", () => {
     // @ts-expect-error Arrays are not single-element tooltip triggers.
     <Tooltip key="array" trigger={arrayTrigger} label="Help" />,
     // @ts-expect-error Text cannot expose a popover trigger.
-    <Popover key="text" trigger="Open">
+    <Popover aria-label="Popover" key="text" trigger="Open">
       Body
     </Popover>,
     // @ts-expect-error Null cannot expose an action sheet trigger.
@@ -69,7 +69,14 @@ it("P2 O-10/O-14 checks actual callable compiler contracts", () => {
 describe("P2 O-14 trigger runtime composition", () => {
   const wrappers = [
     { name: "Tooltip", wrap: (trigger: ReactElement) => <Tooltip trigger={trigger} label="Help" /> },
-    { name: "Popover", wrap: (trigger: ReactElement) => <Popover trigger={trigger}>Body</Popover> },
+    {
+      name: "Popover",
+      wrap: (trigger: ReactElement) => (
+        <Popover aria-label="Popover" trigger={trigger}>
+          Body
+        </Popover>
+      ),
+    },
     {
       name: "ActionSheet",
       wrap: (trigger: ReactElement) => <ActionSheet aria-label="Actions" trigger={trigger} actions={[]} />,

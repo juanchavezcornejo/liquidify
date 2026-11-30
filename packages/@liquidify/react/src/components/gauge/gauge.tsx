@@ -50,6 +50,7 @@ import { useGlass } from "@liquidify/glass"
 import type { AriaAttributes, CSSProperties, ReactElement, ReactNode } from "react"
 import { useId, useLayoutEffect, useRef, useState } from "react"
 import type { LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
+import { requireText } from "../../shared/consumer-text"
 import { clampFinite, coerceFinite, finiteRangeFraction } from "../../shared/finite"
 import { StatusBar } from "../../shared/status-bar"
 import { type LabelProps, TextLabel } from "../../shared/text-label"
@@ -93,7 +94,7 @@ const CAPACITY_STYLES: ReadonlySet<GaugeStyle> = new Set(["linearCapacity", "acc
  * `maximumValueLabel`; it declares no `children` prop and renders no
  * `children`.
  */
-export interface GaugeProps
+interface GaugeBaseProps
   extends TintableControlProps<HTMLDivElement>,
     Pick<AriaAttributes, "aria-label" | "aria-valuetext"> {
   /**
@@ -202,6 +203,14 @@ export interface GaugeProps
   readonly tint?: LiquidTintValue
 }
 
+interface GaugeValueTextProps extends GaugeBaseProps {
+  readonly "aria-valuetext": string
+}
+interface GaugeStringValueProps extends GaugeBaseProps {
+  readonly currentValueLabel: string
+}
+export type GaugeProps = GaugeValueTextProps | GaugeStringValueProps
+
 /**
  * Gauge — the glass-free value-within-a-range display of `\@liquidify/react`.
  *
@@ -303,11 +312,10 @@ export const Gauge = ({
   // aria-valuetext only when the content is a plain string/number the DOM can
   // stringify verbatim — a complex ReactNode's rendered text is not something
   // this component should try to extract (the caller owns that formatting).
-  const currentValueText =
-    ariaValueText ??
-    (typeof currentValueLabel === "string" || typeof currentValueLabel === "number"
-      ? String(currentValueLabel)
-      : undefined)
+  const currentValueText = requireText(
+    ariaValueText ?? (typeof currentValueLabel === "string" ? currentValueLabel : undefined),
+    "Gauge.aria-valuetext or string currentValueLabel",
+  )
 
   const labelId = useId()
   const currentValueId = useId()
@@ -426,7 +434,7 @@ export const Gauge = ({
         </>
       ) : null}
       <span className="lq-gauge-forced-value" aria-hidden="true">
-        {currentValueText || String(clampedValue)} ({lo}–{hi})
+        {currentValueText}
       </span>
     </div>
   )

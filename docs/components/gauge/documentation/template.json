@@ -299,7 +299,13 @@
       "name": "label"
     },
     {
-      "name": "currentValueLabel"
+      "name": "currentValueLabel",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Consumer-owned visible value; a string can also supply aria-valuetext and the forced-colors fallback."
+        }
+      ]
     },
     {
       "name": "minimumValueLabel"
@@ -311,7 +317,13 @@
       "name": "aria-label"
     },
     {
-      "name": "aria-valuetext"
+      "name": "aria-valuetext",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Required unless currentValueLabel is a string. Supplies the complete forced-colors fallback without generated range text."
+        }
+      ]
     },
     {
       "name": "tint"

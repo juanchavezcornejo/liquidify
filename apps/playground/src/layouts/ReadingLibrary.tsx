@@ -135,6 +135,12 @@ export function ReadingLibrary({
 
   return (
     <NavigationSplitView
+      skipLinkLabel={"Skip to content"}
+      backLabel={"Back"}
+      compactSidebarLabel={"Navigation"}
+      compactSidebarCloseLabel={"Close navigation"}
+      sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+      compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
       appName="Library"
       sidebarTitle={sidebarTitle}
       separation={separation}

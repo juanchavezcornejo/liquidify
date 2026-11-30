@@ -41,6 +41,7 @@ const surfaces = [
     tag: "BUTTON",
     mount: (onClick: Click, onOpenChange: (open: boolean) => void) => (
       <Banner
+        dismissLabel={"Dismiss"}
         title="Action contract"
         defaultOpen
         onOpenChange={onOpenChange}
@@ -64,7 +65,12 @@ const surfaces = [
     name: "ContextMenu",
     tag: "DIV",
     mount: (onClick: Click, onOpenChange: (open: boolean) => void) => (
-      <ContextMenu defaultOpen onOpenChange={onOpenChange} items={[{ id: "run", label: "Run action", onClick }]}>
+      <ContextMenu
+        aria-label={"Context menu"}
+        defaultOpen
+        onOpenChange={onOpenChange}
+        items={[{ id: "run", label: "Run action", onClick }]}
+      >
         <button type="button">Source</button>
       </ContextMenu>
     ),
@@ -112,7 +118,12 @@ for (const key of ["Enter", " "])
     })
     const onOpenChange = vi.fn()
     render(
-      <ContextMenu defaultOpen onOpenChange={onOpenChange} items={[{ id: "run", label: "Run action", onClick }]}>
+      <ContextMenu
+        aria-label={"Context menu"}
+        defaultOpen
+        onOpenChange={onOpenChange}
+        items={[{ id: "run", label: "Run action", onClick }]}
+      >
         <button type="button">Source</button>
       </ContextMenu>,
     )

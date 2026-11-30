@@ -1,5 +1,7 @@
 "use client"
 
+import { type ReactElement, type ReactNode, useCallback, useLayoutEffect, useRef } from "react"
+import type { PresentationalProps } from "../../liquid-component-props"
 /**
  * Popover — the anchored free-form disclosure of the
  * `@liquidify/react` package (LQ-726).
@@ -50,8 +52,7 @@
  * </Popover>
  * ```
  */
-import { type ReactElement, type ReactNode, useCallback, useLayoutEffect, useRef } from "react"
-import type { PresentationalProps } from "../../liquid-component-props"
+import { requireAccessibleName } from "../../shared/consumer-text"
 import { useMergedRefs } from "../../shared/merge-refs"
 import { Popup, type PopupPlacement } from "../../shared/popup"
 import { useControllableState } from "../../shared/use-controllable-state"
@@ -65,7 +66,7 @@ export type PopoverPlacement = PopupPlacement
 export type PopoverAlign = "start" | "center" | "end"
 
 /** Props for {@link Popover}. */
-export interface PopoverProps extends PresentationalProps<HTMLDivElement> {
+interface PopoverBaseProps extends PresentationalProps<HTMLDivElement> {
   /**
    * One interactive/focusable React element, merged via `Popup.Trigger asChild`.
    * Custom components must forward injected props and the DOM ref. Fragments,
@@ -91,12 +92,20 @@ export interface PopoverProps extends PresentationalProps<HTMLDivElement> {
   /** Fires with the next open state on every open/close path (Escape, outside tap, focus-loss). */
   readonly onOpenChange?: (open: boolean) => void
 
-  /** Accessible name of the panel (default `"Popover"`). */
+  /** Consumer-owned panel name; required unless aria-labelledby is supplied. */
   readonly "aria-label"?: string
 
   /** Id of the element labelling the panel. */
   readonly "aria-labelledby"?: string
 }
+
+interface PopoverLabelProps extends PopoverBaseProps {
+  readonly "aria-label": string
+}
+interface PopoverReferenceProps extends PopoverBaseProps {
+  readonly "aria-labelledby": string
+}
+export type PopoverProps = PopoverLabelProps | PopoverReferenceProps
 
 /** Observe the mounted Popup-owned body, including a portal attached after hydration. */
 const observeBodyOverflow = (panel: HTMLDivElement): (() => void) => {
@@ -170,10 +179,8 @@ export const Popover = ({
     propName: "open",
   })
 
-  // Default the panel's accessible name to "Popover" — but only when the
-  // consumer supplies neither an explicit `aria-label` nor an `aria-labelledby`
-  // (a visible labelling element wins; a default label would be redundant).
-  const resolvedAriaLabel = ariaLabelledby !== undefined ? ariaLabel : (ariaLabel ?? "Popover")
+  requireAccessibleName(ariaLabel, ariaLabelledby, "Popover")
+  const resolvedAriaLabel = ariaLabel
 
   const panelRef = useRef<HTMLDivElement | null>(null)
   const stopRef = useRef<(() => void) | null>(null)

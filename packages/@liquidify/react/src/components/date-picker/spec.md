@@ -172,9 +172,7 @@ frosted card material is fixed internally via `useGlass`.
 | `init(_:selection:in: ClosedRange<Date>, displayedComponents:)` | `min?: Date` / `max?: Date` | **In scope** (Phase 3). Days outside `[min,max]` are `aria-disabled` + `data-disabled`, non-selectable, and excluded from the roving tabindex (the reference screenshot's greyed 24–30 behaviour). The year wheel's range derives from `[min,max]` (default `1900–2100`). An Invalid Date bound is ignored with a dev warning. |
 | `displayedComponents: .date` (default) | (implicit — no prop) | Date-only; the only supported shape in v1. |
 | `displayedComponents: .hourAndMinute` / `[.date, .hourAndMinute]` | — (Out of scope) | No time-of-day wheel in v1. |
-| `Calendar.firstWeekday` | `firstDayOfWeek?: 0..6` | First weekday column (0 = Sunday … 6 = Saturday); reorders the weekday headers and the leading-pad offset. Default derived from `locale` (`Intl.Locale#getWeekInfo`), else `0` (Sunday). |
-| `Text.environment(\.locale)` / `Environment(\.locale)` | `locale?: string` | BCP-47 locale for `Intl` month/weekday names + day numerals. Default `"en-US"` (omitting it reproduces the historic English output byte-for-byte). |
-| `environment(\.calendar)` | `calendar?: string` | `Intl` calendar id for name/numeral **formatting only**; the grid stays Gregorian in v1 (alternate-calendar month arithmetic is a scoped follow-up — see Out of scope). Default derived from `locale`, else `"gregory"`. |
+| `Calendar.firstWeekday` | `firstDayOfWeek?: 0..6` | First weekday column (0 = Sunday … 6 = Saturday); reorders the weekday headers and the leading-pad offset. Default `0` (Sunday); the consumer chooses the week order. |
 | `.datePickerStyle`'s label-view typography | `labelProps?: LabelProps` | Header month/year label typography overrides (ADR-0028), threaded verbatim into the internal `DisclosureGroup`'s own `labelProps`; omitted → DisclosureGroup's headline/bold/primary defaults govern. |
 | `.disabled(true)` | `disabled?: boolean` | Whole-control disable: `aria-disabled` + `data-disabled` + `pointer-events: none` + every day cell removed from the tab order (mirrors Segmented/Picker). |
 | `@ViewBuilder label` (hidden in `.graphical`) | `aria-label` / `aria-labelledby` (required) | SwiftUI's `.graphical` style never shows the label visibly; this component renders no group text of its own either — an accessible name **must** be supplied by the caller. |
@@ -209,10 +207,7 @@ Full transition matrix:
 | `visibleMonth: M → M±1` | Prev/next chevron click, `PageUp`/`PageDown`, or an arrow-key move that crosses a month boundary — moves `visibleMonth` only; does **not** change `value` |
 | `visibleMonth: M → M'` (sync) | **Any** external `value`/`defaultValue` change — same-month OR cross-month — re-resolves the roving-tabindex stop onto the new selection (and syncs `visibleMonth` when the new `value` is in a different month). The stale-stop same-month case (roving `tabindex="0"` left on the prior day) is **forbidden** (W3C APG grid pattern; audit §6.10 fix). In-grid keyboard/pointer navigation always keeps the focused day inside `visibleMonth`, so this sync path fires only for external changes. |
 
-The `calendar` option changes formatting only. Accessible day names are complete
-localized dates from one `Intl.DateTimeFormat`; visible cell numerals and the
-month/year navigation still address Gregorian dates. A header formatted in
-another calendar does not imply alternate-calendar grid or wheel arithmetic.
+The consumer supplies complete date text. Calendar arithmetic and navigation remain Gregorian.
 
 ## Sizes
 
@@ -230,11 +225,7 @@ below the 44pt minimum on iOS/iPadOS.
 
 ## Interaction
 
-The optional `labels` object supplies caller-owned `previousMonth`, `nextMonth`,
-`monthAndYear`, `month`, and `year` accessible names. Omitted fields retain the
-existing English defaults. `locale`/`calendar` still format date content; they
-do not invent translations for these actions. This changes no visible text or
-control geometry.
+The required `labels` object supplies all five consumer action names. Required formatters supply all date text without locale or calendar fallbacks.
 
 
 **Controlled: yes** (ADR-0015/0017 marker — `controlled_props` fires and must
@@ -328,6 +319,12 @@ effect of it (choosing a month does not auto-collapse the disclosure).
 
 ## Accessibility
 
+
+### Consumer-owned text contract
+labels and all seven DatePickerFormatters callbacks are required. locale/calendar are removed; firstDayOfWeek defaults to 0. Date arguments are defensive copies. Only the consumer generates names and numerals; navigation and ISO identity remain Gregorian.
+
+Required strings and callback results are checked for nonblank text in every build and preserved verbatim. Missing required inputs throw TypeError; no user text or localization fallback is supplied. Technical strings, developer diagnostics and example content remain permitted.
+
 Follows the W3C APG "Date Picker Dialog" grid keyboard pattern (the calendar
 portion of it — the dialog/popover chrome around a date field is Out of
 scope; this component is the bare grid, always visible, not a popover), and
@@ -389,7 +386,7 @@ call `e.preventDefault()`, `.focus()` on the newly-active element).
 
 ### Caller-owned date text
 
-`formatters?: DatePickerFormatters` optionally overrides `monthYearLabel(year, month)`, `monthName(month, year)`, `weekdayAbbr(weekday)`, `weekdayLong(weekday)`, `dayLabel(date)`, `yearLabel(year)` and `fullDateLabel(date)`. Months are zero-based; weekdays are Sunday 0 through Saturday 6. The month wheel uses the visible year. Date arguments are defensive copies. Omitted slots keep Intl defaults; caller strings retain casing. Formatting never changes Gregorian arithmetic, bounds, ISO identity or selection. Existing action names remain in `labels`.
+`formatters: DatePickerFormatters` requires all seven text callbacks. Date arguments are defensive copies; month/weekday indices are zero-based. Strings retain casing and never change Gregorian navigation.
 
 ## Tokens
 
@@ -586,9 +583,7 @@ HIG/API references:
      deterministic and selects it (SSR contract).
    - `min`/`max` disable out-of-range days (`aria-disabled` + `data-disabled`,
      non-tabbable, non-selectable) and derive the year wheel's range.
-   - `locale` renders non-English month/weekday names; `firstDayOfWeek`
-     reorders the weekday headers and the leading-pad offset; the default
-     (all localization props omitted) is byte-identical English/Sunday-first.
+   - Consumer formatters generate all date text; firstDayOfWeek reorders headers and padding without locale inference.
    - The §8 controlled matrix: later `defaultValue` ignored once controlled;
      an equal-`value` re-render emits nothing; re-selecting the selected day
      fires `onChange` at most once; a mode switch dev-warns; a StrictMode
@@ -602,10 +597,8 @@ HIG/API references:
   v1; `variant` is a single-member axis (see Variants).
 - **Time-of-day** (`displayedComponents: .hourAndMinute` and combined date +
   time pickers) — date-only in v1.
-- **Alternate-calendar grid arithmetic** — the `calendar` prop drives `Intl`
-  name/numeral **formatting** in v1; the day grid's month arithmetic stays
-  Gregorian. Non-Gregorian month lengths/leap rules (a Hijri or Hebrew grid)
-  are a scoped follow-up, not an undocumented middle state (charter §2).
+- **Alternate-calendar grid arithmetic** remains out of scope. Consumer date text does not change Gregorian grid navigation.
+
 - **Range / multi-date selection** — single `Date` only; no
   `Picker(sources:selection:)`-style multi-select analogue.
 - **Simulator-reference capture** — this build explicitly skipped

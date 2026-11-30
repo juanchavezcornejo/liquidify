@@ -33,9 +33,8 @@
  *
  * @remarks
  * Spec: LQ-738 (Phase 3 migration: LQ-747). Design-driven build; tokens-only
- * (ADR-0003). Month/weekday names and day numerals localize through `Intl`
- * (`locale` / `firstDayOfWeek` / `calendar`); with all three omitted the output
- * is the historic `en-US` / Sunday-first calendar.
+ * (ADR-0003). Required consumer callbacks supply all date text and numerals.
+ * firstDayOfWeek defaults to 0; there is no locale or calendar formatting service.
  */
 import { useGlass } from "@liquidify/glass"
 import { type AriaAttributes, type KeyboardEvent, type ReactElement, useEffect, useMemo, useRef, useState } from "react"
@@ -44,6 +43,7 @@ import type { ControlProps } from "../../liquid-component-props"
 import { calendarFocus, isoDate } from "../../shared/calendar-focus"
 import { type DatePickerFormatters, resolveCalendarFormat } from "../../shared/calendar-format"
 import { resolveCalendarKey } from "../../shared/calendar-keys"
+import { requireAccessibleName, requireText } from "../../shared/consumer-text"
 import { addMonths, buildMonthMatrix, daysInMonth, isSameDay, isValidDate } from "../../shared/date-math"
 import { useForwardedRef } from "../../shared/merge-refs"
 import type { LabelProps } from "../../shared/text-label"
@@ -76,13 +76,13 @@ const monthOf = (d: Date): { year: number; month: number } => ({ year: d.getFull
 // Invalid dates fall back to the default without corrupting calendar arithmetic.
 const sanitize = (d: Date | undefined): Date | undefined => (d !== undefined && isValidDate(d) ? d : undefined)
 
-/** Caller-owned action names; omitted fields retain the existing English text. */
+/** Required caller-owned action names. */
 export interface DatePickerLabels {
-  readonly previousMonth?: string
-  readonly nextMonth?: string
-  readonly monthAndYear?: string
-  readonly month?: string
-  readonly year?: string
+  readonly previousMonth: string
+  readonly nextMonth: string
+  readonly monthAndYear: string
+  readonly month: string
+  readonly year: string
 }
 
 /**
@@ -97,7 +97,7 @@ export interface DatePickerLabels {
  * `.graphical` renders no visible title, so an accessible name **must** be
  * supplied via `aria-label` / `aria-labelledby`.
  */
-export interface DatePickerProps
+interface DatePickerBaseProps
   extends ControlProps<HTMLDivElement>,
     Pick<AriaAttributes, "aria-label" | "aria-labelledby"> {
   /**
@@ -139,34 +139,8 @@ export interface DatePickerProps
    */
   readonly max?: Date
 
-  /**
-   * BCP-47 locale for `Intl` month/weekday names and day numerals. Omitting it
-   * reproduces the historic `en-US` output exactly.
-   *
-   * @defaultValue `"en-US"`
-   */
-  readonly locale?: string
-
-  /**
-   * First weekday column, `0` (Sunday) … `6` (Saturday) — reorders the weekday
-   * headers and the leading-pad offset. When omitted, derived from `locale`
-   * (`Intl.Locale#getWeekInfo`), else `0`. The analogue of `Calendar.firstWeekday`.
-   *
-   * @defaultValue derived from `locale`, else `0` (Sunday)
-   */
+  /** First weekday column, Sunday 0–Saturday 6. @defaultValue 0 */
   readonly firstDayOfWeek?: 0 | 1 | 2 | 3 | 4 | 5 | 6
-
-  /**
-   * `Intl` calendar id for name/numeral formatting only (the grid stays
-   * Gregorian in v1; alternate-calendar arithmetic is out of scope). Complete
-   * accessible day labels use the requested Intl calendar. Visible cells and
-   * month/year wheel navigation retain Gregorian dates; this does not provide
-   * alternate-calendar navigation. When
-   * omitted, derived from `locale`, else `"gregory"`.
-   *
-   * @defaultValue derived from `locale`, else `"gregory"`
-   */
-  readonly calendar?: string
 
   /**
    * Per-instance typography overrides for the header's month-year label,
@@ -177,12 +151,12 @@ export interface DatePickerProps
 
   /**
    * Caller-owned navigation and month/year action names. Date names and numerals
-   * still follow locale/calendar; omitted action names retain English defaults.
+   * and numerals are supplied exclusively by formatters.
    */
-  readonly labels?: DatePickerLabels
+  readonly labels: DatePickerLabels
 
-  /** Optional date-text callbacks. Omitted slots use locale/calendar. Date arguments are defensive copies; callbacks do not change Gregorian navigation or selection. */
-  readonly formatters?: DatePickerFormatters
+  /** Required caller-owned date-text callbacks. Date arguments are defensive copies; callbacks do not change Gregorian navigation or selection. */
+  readonly formatters: DatePickerFormatters
 
   /**
    * When `true`, dims the control, sets `aria-disabled`/`data-disabled` on the
@@ -199,6 +173,14 @@ export interface DatePickerProps
    */
   readonly variant?: "graphical"
 }
+
+interface DatePickerLabelProps extends DatePickerBaseProps {
+  readonly "aria-label": string
+}
+interface DatePickerReferenceProps extends DatePickerBaseProps {
+  readonly "aria-labelledby": string
+}
+export type DatePickerProps = DatePickerLabelProps | DatePickerReferenceProps
 
 /**
  * DatePicker — the glass month-grid calendar of `\@liquidify/react`.
@@ -224,9 +206,7 @@ export const DatePicker = /* @__PURE__ */ (() => {
     onChange,
     min: minProp,
     max: maxProp,
-    locale,
     firstDayOfWeek,
-    calendar,
     labelProps,
     labels,
     formatters,
@@ -237,6 +217,10 @@ export const DatePicker = /* @__PURE__ */ (() => {
     "aria-label": ariaLabel,
     "aria-labelledby": ariaLabelledby,
   }: DatePickerProps): ReactElement => {
+    requireAccessibleName(ariaLabel, ariaLabelledby, "DatePicker")
+    for (const key of ["previousMonth", "nextMonth", "monthAndYear", "month", "year"] as const) {
+      requireText(labels?.[key], `DatePicker.labels.${key}`)
+    }
     const safeValue = sanitize(value)
     const safeDefault = sanitize(defaultValue)
     const min = sanitize(minProp)
@@ -275,10 +259,7 @@ export const DatePicker = /* @__PURE__ */ (() => {
     const gridRef = useRef<HTMLDivElement>(null)
     const pendingFocusRef = useRef<string | null>(null)
 
-    const format = useMemo(
-      () => resolveCalendarFormat({ locale, firstDayOfWeek, calendar, formatters }),
-      [locale, firstDayOfWeek, calendar, formatters],
-    )
+    const format = useMemo(() => resolveCalendarFormat({ firstDayOfWeek, formatters }), [firstDayOfWeek, formatters])
 
     // The frosted card material is a fixed engine detail, never a consumer prop.
     const {
@@ -459,17 +440,17 @@ export const DatePicker = /* @__PURE__ */ (() => {
               a row navigates visibleMonth only. Year range derives from [min,max]. */}
               <div className="lq-date-picker-monthyear">
                 <Wheel
-                  ariaLabel={labels?.monthAndYear ?? "Month and year"}
+                  ariaLabel={labels.monthAndYear}
                   disabled={disabled}
                   columns={[
                     {
-                      ariaLabel: labels?.month ?? "Month",
+                      ariaLabel: labels.month,
                       items: monthItems,
                       selectedValue: String(visible.month),
                       onSelect: handleMonthChange,
                     },
                     {
-                      ariaLabel: labels?.year ?? "Year",
+                      ariaLabel: labels.year,
                       items: yearItems,
                       selectedValue: String(visible.year),
                       onSelect: handleYearChange,
@@ -486,7 +467,7 @@ export const DatePicker = /* @__PURE__ */ (() => {
                 <button
                   type="button"
                   className="lq-date-picker-chevron"
-                  aria-label={labels?.previousMonth ?? "Previous month"}
+                  aria-label={labels.previousMonth}
                   disabled={disabled}
                   onClick={() => goToAdjacentMonth(-1)}
                 >
@@ -495,7 +476,7 @@ export const DatePicker = /* @__PURE__ */ (() => {
                 <button
                   type="button"
                   className="lq-date-picker-chevron"
-                  aria-label={labels?.nextMonth ?? "Next month"}
+                  aria-label={labels.nextMonth}
                   disabled={disabled}
                   onClick={() => goToAdjacentMonth(1)}
                 >

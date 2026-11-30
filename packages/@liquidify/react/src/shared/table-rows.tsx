@@ -19,6 +19,7 @@ import type {
   TableRenderRow,
 } from "../components/table/table"
 import { Text } from "../components/text/text"
+import { Icon } from "../icon"
 import { tableDropPosition } from "./table-drop-position"
 import { useTableHover } from "./table-hover"
 
@@ -211,12 +212,23 @@ export function TableRows<T>({
                       )
                     }
                   >
-                    {expanded.includes(row.id) ? "▾" : "▸"}
+                    <Icon
+                      glyph={
+                        <path
+                          d={expanded.includes(row.id) ? "m6 9 6 6 6-6" : "m9 6 6 6-6 6"}
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                        />
+                      }
+                    />
                   </Button>
                 )}
                 {index === 0 && row.parent !== null && (
                   <span className="lq-table-child-marker" aria-hidden="true">
-                    ↳{" "}
+                    <Icon
+                      glyph={<path d="M6 4v12h12m-5-5 5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2" />}
+                    />
                   </span>
                 )}
                 <span className={index === 0 && data.renderCompactRow ? "lq-table-regular-cell" : undefined}>

@@ -15,7 +15,7 @@ export default function CustomTrigger() {
         onMinimizedChange={setMinimized}
         expandLabel="Restore editing tools"
         compactLabel="Tools"
-        trigger={(props) => <Button {...props} variant="glass" />}
+        trigger={(props) => <Button loadingLabel="Loading" {...props} variant="glass" />}
         items={[{ id: "format", content: <Button aria-label="Format selection">Format</Button> }]}
       />
       <Button aria-label="Minimize editing tools" onClick={() => setMinimized(true)}>

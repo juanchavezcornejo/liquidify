@@ -8,7 +8,7 @@ import { ShareLink } from "./share-link"
 const meta = {
   title: "Controls/ShareLink",
   component: ShareLink,
-  args: { item: "https://liquidify.dev", subject: "Liquidify" },
+  args: { "aria-label": "Share", item: "https://liquidify.dev", subject: "Liquidify" },
   argTypes: {
     variant: {
       control: "select",

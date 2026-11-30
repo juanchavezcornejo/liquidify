@@ -71,7 +71,7 @@ describeControlledStateContract<boolean>({
           items={items}
           expandLabel="Expand"
           animated={false}
-          trigger={(props) => <Button {...props} onClick={(event) => event.preventDefault()} />}
+          trigger={(props) => <Button loadingLabel="Loading" {...props} onClick={(event) => event.preventDefault()} />}
         />
       ),
       interact: () => fireEvent.click(screen.getByRole("button", { name: "Expand" })),
@@ -88,11 +88,33 @@ it("can stay expanded inside a minimized bar and retains the same field node", (
     />
   )
   const { rerender } = render(
-    <NavigationSplitView bottomBar={{ state: "expanded", center: content }}>{null}</NavigationSplitView>,
+    <NavigationSplitView
+      skipLinkLabel={"Skip to content"}
+      backLabel={"Back"}
+      compactSidebarLabel={"Navigation"}
+      compactSidebarCloseLabel={"Close navigation"}
+      sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+      compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
+      bottomBar={{ state: "expanded", center: content }}
+    >
+      {null}
+    </NavigationSplitView>,
   )
   const field = screen.getByLabelText("Draft")
   fireEvent.change(field, { target: { value: "edited" } })
-  rerender(<NavigationSplitView bottomBar={{ state: "minimized", center: content }}>{null}</NavigationSplitView>)
+  rerender(
+    <NavigationSplitView
+      skipLinkLabel={"Skip to content"}
+      backLabel={"Back"}
+      compactSidebarLabel={"Navigation"}
+      compactSidebarCloseLabel={"Close navigation"}
+      sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+      compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
+      bottomBar={{ state: "minimized", center: content }}
+    >
+      {null}
+    </NavigationSplitView>,
+  )
   expect(screen.getByLabelText("Draft")).toBe(field)
   expect(field).toHaveValue("edited")
   expect(document.querySelector("[data-minimized]")).toHaveAttribute("data-minimized", "false")
@@ -154,6 +176,12 @@ for (const cancelled of [false, true]) {
 it("requests expansion from its containing layout and restores sidebar toggle focus", () => {
   render(
     <NavigationSplitView
+      skipLinkLabel={"Skip to content"}
+      backLabel={"Back"}
+      compactSidebarLabel={"Navigation"}
+      compactSidebarCloseLabel={"Close navigation"}
+      sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+      compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
       sidebar={<p>Sidebar content</p>}
       bottomBar={{
         defaultState: "minimized",
@@ -180,7 +208,7 @@ it("hands focus from retained items to a custom restore trigger only on committe
         onMinimizedChange={onMinimizedChange}
         animated={false}
         trigger={(props) => (
-          <Button {...props} aria-label={props["aria-label"]}>
+          <Button loadingLabel="Loading" {...props} aria-label={props["aria-label"]}>
             Custom restore
           </Button>
         )}
@@ -218,6 +246,12 @@ it("hands focus from retained items to a custom restore trigger only on committe
 it("hands focused layout-following items to the restore trigger on committed bar minimization", () => {
   const view = (state: "expanded" | "minimized") => (
     <NavigationSplitView
+      skipLinkLabel={"Skip to content"}
+      backLabel={"Back"}
+      compactSidebarLabel={"Navigation"}
+      compactSidebarCloseLabel={"Close navigation"}
+      sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+      compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
       bottomBar={{
         state,
         center: (

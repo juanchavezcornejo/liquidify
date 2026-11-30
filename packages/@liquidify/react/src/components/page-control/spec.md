@@ -275,6 +275,12 @@ never falls below the touch floor while the visible circle keeps its metric.
 
 ## Accessibility
 
+
+### Consumer-owned text contract
+getPageLabel(index, count) is required. Each page name is supplied by that callback.
+
+Required strings and callback results are checked for nonblank text in every build and preserved verbatim. Missing required inputs throw TypeError; no user text or localization fallback is supplied. Technical strings, developer diagnostics and example content remain permitted.
+
 - **Role.** The interactive analogue of `UIPageControl` (which carries the
   `.pageIndicator` trait and is tappable) is the WAI-ARIA APG **Tabs** pattern:
   the root is `role="tablist"` with `aria-orientation="horizontal"` and a
@@ -292,7 +298,7 @@ never falls below the touch floor while the visible circle keeps its metric.
   keeping the announcement meaningful without a visible label. An optional
   `getPageLabel(index, count)` formatter receives the original zero-based page
   index and total count and returns the complete accessible name; its default
-  remains the English "Page N of M". It must be pure and return a meaningful name.
+  must be supplied through getPageLabel. It must be pure and return a meaningful name.
 - **Keyboard** matches the APG Tabs map above: `Tab` (single stop, roving
   `tabIndex`), `←`/`→` (wrap), `Home`/`End`, automatic activation.
 - **Focus** is a single tab-stop landing on the selected dot; arrows move within.

@@ -92,7 +92,13 @@ const LayerComposition = ({ host, initiallyOpen, initialMenu }: LayerStoryProps)
           {content}
         </Alert>
       ) : (
-        <Sheet open={open} onOpenChange={setOpen} aria-label="Host modal">
+        <Sheet
+          resizeLabel={"Resize sheet"}
+          getResizeValueText={(vh) => `${Math.round(vh * 100) / 100}%`}
+          open={open}
+          onOpenChange={setOpen}
+          aria-label="Host modal"
+        >
           {content}
         </Sheet>
       )}

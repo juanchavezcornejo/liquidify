@@ -562,3 +562,7 @@ migrations (`activation_convention`, `labelprops_seam`, `disabled_shape`,
 `component_sizes` (exists — extend), `children_role`). Until then, this charter is
 the review gate: a Phase 3 component pass is not done until its rows in all eight
 tables read "conforms".
+
+## Consumer-owned text
+
+All visible and assistive text belongs to the consumer. Runtime components must not provide words, sentences, internal identifiers as names, or locale-based formatting. Require the relevant text, native ARIA naming props or callbacks for each enabled feature, reject missing/blank required inputs in every build, and preserve supplied text verbatim. Native labels and optional landmark naming remain supported. Technical strings, developer diagnostics, documentation and examples are permitted. See [Consumer-owned text](consumer-owned-text.md) for the breaking API migration and Table feature matrix.

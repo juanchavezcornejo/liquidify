@@ -24,12 +24,27 @@ import { MinimizableBarRegion } from "../minimizable-bar-region/minimizable-bar-
 import { type NavigationSplitViewProps, NavigationSplitView as SplitView } from "./navigation-split-view"
 
 function NavigationSplitView(props: NavigationSplitViewProps) {
-  return <SplitView compactPresentation="modal" {...props} />
+  return (
+    <SplitView
+      sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+      compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
+      backLabel="Back"
+      compactSidebarLabel="Navigation"
+      compactSidebarCloseLabel="Close navigation"
+      compactPresentation="modal"
+      {...props}
+    />
+  )
 }
 
 it("uses localized labels for both default sidebar toggle states", () => {
   render(
     <NavigationSplitView
+      skipLinkLabel={"Skip to content"}
+      backLabel={"Back"}
+      compactSidebarLabel={"Navigation"}
+      compactSidebarCloseLabel={"Close navigation"}
+      compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
       sidebar="Navigation"
       sidebarToggleLabels={{ show: "Afficher le panneau", hide: "Masquer le panneau" }}
     >
@@ -62,6 +77,12 @@ for (const target of ["top", "bottom"] as const) {
     onChange?: (next: AdaptiveBarState) => void
   }) => (
     <NavigationSplitView
+      skipLinkLabel={"Skip to content"}
+      backLabel={"Back"}
+      compactSidebarLabel={"Navigation"}
+      compactSidebarCloseLabel={"Close navigation"}
+      sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+      compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
       {...{
         [target === "top" ? "topBar" : "bottomBar"]: {
           state: value,
@@ -102,6 +123,12 @@ describeControlledStateContract<"all" | "detailOnly">({
   expectedRequest: "detailOnly",
   element: ({ value, defaultValue, onChange }) => (
     <NavigationSplitView
+      skipLinkLabel={"Skip to content"}
+      backLabel={"Back"}
+      compactSidebarLabel={"Navigation"}
+      compactSidebarCloseLabel={"Close navigation"}
+      sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+      compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
       sidebar={<p>Sidebar</p>}
       {...(value !== undefined ? { value } : { defaultValue })}
       onChange={(next) => onChange?.(next as "all" | "detailOnly")}
@@ -117,7 +144,16 @@ describeControlledStateContract<"all" | "detailOnly">({
     {
       name: "unrelated content activation",
       element: (onChange) => (
-        <NavigationSplitView sidebar={<p>Sidebar</p>} onChange={(next) => onChange(next as "all" | "detailOnly")}>
+        <NavigationSplitView
+          skipLinkLabel={"Skip to content"}
+          backLabel={"Back"}
+          compactSidebarLabel={"Navigation"}
+          compactSidebarCloseLabel={"Close navigation"}
+          sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+          compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
+          sidebar={<p>Sidebar</p>}
+          onChange={(next) => onChange(next as "all" | "detailOnly")}
+        >
           <Button aria-label="Independent">Independent</Button>
         </NavigationSplitView>
       ),
@@ -131,6 +167,12 @@ describe("NavigationSplitView composition", () => {
     render(
       <StrictMode>
         <NavigationSplitView
+          skipLinkLabel={"Skip to content"}
+          backLabel={"Back"}
+          compactSidebarLabel={"Navigation"}
+          compactSidebarCloseLabel={"Close navigation"}
+          sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+          compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
           bottomBar={{
             defaultState: "minimized",
             center: (
@@ -152,15 +194,44 @@ describe("NavigationSplitView composition", () => {
   it("hands focus out of a bar when the parent explicitly hides it", () => {
     const content = <input aria-label="Bar draft" />
     const { rerender } = render(
-      <NavigationSplitView topBar={{ state: "expanded", center: content }}>{null}</NavigationSplitView>,
+      <NavigationSplitView
+        skipLinkLabel={"Skip to content"}
+        backLabel={"Back"}
+        compactSidebarLabel={"Navigation"}
+        compactSidebarCloseLabel={"Close navigation"}
+        sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+        compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
+        topBar={{ state: "expanded", center: content }}
+      >
+        {null}
+      </NavigationSplitView>,
     )
     screen.getByLabelText("Bar draft").focus()
-    rerender(<NavigationSplitView topBar={{ state: "hidden", center: content }}>{null}</NavigationSplitView>)
+    rerender(
+      <NavigationSplitView
+        skipLinkLabel={"Skip to content"}
+        backLabel={"Back"}
+        compactSidebarLabel={"Navigation"}
+        compactSidebarCloseLabel={"Close navigation"}
+        sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+        compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
+        topBar={{ state: "hidden", center: content }}
+      >
+        {null}
+      </NavigationSplitView>,
+    )
     expect(screen.getByRole("main")).toHaveFocus()
   })
   it("keeps bars pinned by default and does not require navigation, controls, or a sidebar", () => {
     render(
-      <NavigationSplitView>
+      <NavigationSplitView
+        skipLinkLabel={"Skip to content"}
+        backLabel={"Back"}
+        compactSidebarLabel={"Navigation"}
+        compactSidebarCloseLabel={"Close navigation"}
+        sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+        compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
+      >
         <p>Content</p>
       </NavigationSplitView>,
     )
@@ -170,7 +241,18 @@ describe("NavigationSplitView composition", () => {
 
   it("allows entire bars and the default toggle to be omitted", () => {
     render(
-      <NavigationSplitView topBar={null} bottomBar={null} sidebar={<p>Sidebar</p>} sidebarToggle={null}>
+      <NavigationSplitView
+        skipLinkLabel={"Skip to content"}
+        backLabel={"Back"}
+        compactSidebarLabel={"Navigation"}
+        compactSidebarCloseLabel={"Close navigation"}
+        sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+        compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
+        topBar={null}
+        bottomBar={null}
+        sidebar={<p>Sidebar</p>}
+        sidebarToggle={null}
+      >
         <p>Content</p>
       </NavigationSplitView>,
     )
@@ -186,6 +268,12 @@ describe("NavigationSplitView composition", () => {
     const scroll = vi.fn()
     render(
       <NavigationSplitView
+        skipLinkLabel={"Skip to content"}
+        backLabel={"Back"}
+        compactSidebarLabel={"Navigation"}
+        compactSidebarCloseLabel={"Close navigation"}
+        sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+        compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
         ref={root}
         contentProps={{ ref: content, onScroll: scroll }}
         topBar={{
@@ -214,7 +302,16 @@ describe("NavigationSplitView composition", () => {
     const request = vi.fn()
     const observed = vi.fn()
     const { rerender } = render(
-      <NavigationSplitView topBar={{ state: "expanded", onStateChange: request }} onPresentationChange={observed}>
+      <NavigationSplitView
+        skipLinkLabel={"Skip to content"}
+        backLabel={"Back"}
+        compactSidebarLabel={"Navigation"}
+        compactSidebarCloseLabel={"Close navigation"}
+        sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+        compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
+        topBar={{ state: "expanded", onStateChange: request }}
+        onPresentationChange={observed}
+      >
         <Commands target="top" />
       </NavigationSplitView>,
     )
@@ -226,7 +323,16 @@ describe("NavigationSplitView composition", () => {
     })
     expect(observed).not.toHaveBeenCalled()
     rerender(
-      <NavigationSplitView topBar={{ state: "hidden", onStateChange: request }} onPresentationChange={observed}>
+      <NavigationSplitView
+        skipLinkLabel={"Skip to content"}
+        backLabel={"Back"}
+        compactSidebarLabel={"Navigation"}
+        compactSidebarCloseLabel={"Close navigation"}
+        sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+        compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
+        topBar={{ state: "hidden", onStateChange: request }}
+        onPresentationChange={observed}
+      >
         <Commands target="top" />
       </NavigationSplitView>,
     )
@@ -241,7 +347,14 @@ describe("NavigationSplitView composition", () => {
   it("does not require browser globals during server rendering", () => {
     expect(
       renderToString(
-        <NavigationSplitView>
+        <NavigationSplitView
+          skipLinkLabel={"Skip to content"}
+          backLabel={"Back"}
+          compactSidebarLabel={"Navigation"}
+          compactSidebarCloseLabel={"Close navigation"}
+          sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+          compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
+        >
           <p>SSR</p>
         </NavigationSplitView>,
       ),
@@ -367,7 +480,15 @@ function BareShell() {
 
 it("hydrates the shell without a markup mismatch", () => {
   const result = renderSsrAndHydrate(
-    <NavigationSplitView title="Hydration">
+    <NavigationSplitView
+      skipLinkLabel={"Skip to content"}
+      backLabel={"Back"}
+      compactSidebarLabel={"Navigation"}
+      compactSidebarCloseLabel={"Close navigation"}
+      sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+      compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
+      title="Hydration"
+    >
       <p>Content</p>
     </NavigationSplitView>,
   )
@@ -381,7 +502,15 @@ it("releases controller observers and listeners after Strict Mode teardown", () 
 
 it("provides accessible semantics for composed content", async () => {
   const { container } = render(
-    <NavigationSplitView sidebar={<p>Workspace</p>}>
+    <NavigationSplitView
+      skipLinkLabel={"Skip to content"}
+      backLabel={"Back"}
+      compactSidebarLabel={"Navigation"}
+      compactSidebarCloseLabel={"Close navigation"}
+      sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+      compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
+      sidebar={<p>Workspace</p>}
+    >
       <h1>Content</h1>
     </NavigationSplitView>,
   )
@@ -400,14 +529,35 @@ describe("content clearance", () => {
           : 0
     })
     try {
-      const { container, rerender } = render(<NavigationSplitView contentInset="none">Content</NavigationSplitView>)
+      const { container, rerender } = render(
+        <NavigationSplitView
+          skipLinkLabel={"Skip to content"}
+          backLabel={"Back"}
+          compactSidebarLabel={"Navigation"}
+          compactSidebarCloseLabel={"Close navigation"}
+          sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+          compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
+          contentInset="none"
+        >
+          Content
+        </NavigationSplitView>,
+      )
       const root = container.querySelector<HTMLElement>(".lq-adaptive-app")
       if (!root) throw new Error("Missing adaptive layout root")
       expect(root).toHaveAttribute("data-content-inset", "none")
       expect(root.style.getPropertyValue("--app-measured-top")).toBe("72px")
       expect(root.style.getPropertyValue("--app-measured-bottom")).toBe("96px")
       rerender(
-        <NavigationSplitView topBar={null} bottomBar={null}>
+        <NavigationSplitView
+          skipLinkLabel={"Skip to content"}
+          backLabel={"Back"}
+          compactSidebarLabel={"Navigation"}
+          compactSidebarCloseLabel={"Close navigation"}
+          sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+          compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
+          topBar={null}
+          bottomBar={null}
+        >
           Content
         </NavigationSplitView>,
       )
@@ -422,21 +572,63 @@ describe("content clearance", () => {
 
 it("reserves sidebar control space only for an actual toggle or visible title", () => {
   const { rerender, container } = render(
-    <NavigationSplitView sidebar={<p>Navigation</p>} sidebarToggle={null}>
+    <NavigationSplitView
+      skipLinkLabel={"Skip to content"}
+      backLabel={"Back"}
+      compactSidebarLabel={"Navigation"}
+      compactSidebarCloseLabel={"Close navigation"}
+      sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+      compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
+      sidebar={<p>Navigation</p>}
+      sidebarToggle={null}
+    >
       Content
     </NavigationSplitView>,
   )
   expect(container.querySelector(".lq-adaptive-app")).toHaveAttribute("data-sidebar-controls", "false")
-  rerender(<NavigationSplitView sidebar={<p>Navigation</p>}>Content</NavigationSplitView>)
-  expect(container.querySelector(".lq-adaptive-app")).toHaveAttribute("data-sidebar-controls", "true")
   rerender(
-    <NavigationSplitView sidebar={<p>Navigation</p>} sidebarToggle={null} sidebarTitle="Workspace">
+    <NavigationSplitView
+      skipLinkLabel={"Skip to content"}
+      backLabel={"Back"}
+      compactSidebarLabel={"Navigation"}
+      compactSidebarCloseLabel={"Close navigation"}
+      sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+      compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
+      sidebar={<p>Navigation</p>}
+    >
       Content
     </NavigationSplitView>,
   )
   expect(container.querySelector(".lq-adaptive-app")).toHaveAttribute("data-sidebar-controls", "true")
   rerender(
-    <NavigationSplitView sidebar={<p>Navigation</p>} sidebarToggle={null} sidebarTitle="Workspace" value="detailOnly">
+    <NavigationSplitView
+      skipLinkLabel={"Skip to content"}
+      backLabel={"Back"}
+      compactSidebarLabel={"Navigation"}
+      compactSidebarCloseLabel={"Close navigation"}
+      sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+      compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
+      sidebar={<p>Navigation</p>}
+      sidebarToggle={null}
+      sidebarTitle="Workspace"
+    >
+      Content
+    </NavigationSplitView>,
+  )
+  expect(container.querySelector(".lq-adaptive-app")).toHaveAttribute("data-sidebar-controls", "true")
+  rerender(
+    <NavigationSplitView
+      skipLinkLabel={"Skip to content"}
+      backLabel={"Back"}
+      compactSidebarLabel={"Navigation"}
+      compactSidebarCloseLabel={"Close navigation"}
+      sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+      compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
+      sidebar={<p>Navigation</p>}
+      sidebarToggle={null}
+      sidebarTitle="Workspace"
+      value="detailOnly"
+    >
       Content
     </NavigationSplitView>,
   )
@@ -446,6 +638,12 @@ it("reserves sidebar control space only for an actual toggle or visible title", 
 it("uses three semantic columns in compact stack mode, restores focus on back, and preserves detail state", () => {
   render(
     <SplitView
+      skipLinkLabel="Skip to content"
+      sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+      compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
+      backLabel="Back"
+      compactSidebarLabel="Navigation"
+      compactSidebarCloseLabel="Close navigation"
       topBar={null}
       bottomBar={null}
       sidebar={(navigation) => (
@@ -488,6 +686,12 @@ it("keeps compact preference independent of expanded visibility and resolves mis
   const onPreferredCompactColumnChange = vi.fn()
   const { rerender } = render(
     <SplitView
+      skipLinkLabel="Skip to content"
+      sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+      compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
+      backLabel="Back"
+      compactSidebarLabel="Navigation"
+      compactSidebarCloseLabel="Close navigation"
       sidebar="Sidebar"
       value="detailOnly"
       onChange={onChange}
@@ -505,6 +709,12 @@ it("keeps compact preference independent of expanded visibility and resolves mis
   expect(screen.getByRole("main")).toBeVisible()
   rerender(
     <SplitView
+      skipLinkLabel="Skip to content"
+      sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+      compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
+      backLabel="Back"
+      compactSidebarLabel="Navigation"
+      compactSidebarCloseLabel="Close navigation"
       sidebar="Sidebar"
       value="detailOnly"
       onChange={onChange}
@@ -521,6 +731,12 @@ it("supports independent uncontrolled compact modal state and respects controlle
   const onCompactOpenChange = vi.fn()
   const { unmount } = render(
     <SplitView
+      skipLinkLabel="Skip to content"
+      sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+      compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
+      backLabel="Back"
+      compactSidebarLabel="Navigation"
+      compactSidebarCloseLabel="Close navigation"
       compactPresentation="modal"
       compactSidebar="Navigation content"
       topBar={{
@@ -542,6 +758,12 @@ it("supports independent uncontrolled compact modal state and respects controlle
   unmount()
   render(
     <SplitView
+      skipLinkLabel="Skip to content"
+      sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+      compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
+      backLabel="Back"
+      compactSidebarLabel="Navigation"
+      compactSidebarCloseLabel="Close navigation"
       compactPresentation="modal"
       compactSidebar="Navigation content"
       compactOpen
@@ -557,7 +779,16 @@ it("supports independent uncontrolled compact modal state and respects controlle
 it("skip navigation reveals compact detail before native fragment navigation", () => {
   const onPreferredCompactColumnChange = vi.fn()
   render(
-    <SplitView sidebar="Folders" onPreferredCompactColumnChange={onPreferredCompactColumnChange}>
+    <SplitView
+      skipLinkLabel="Skip to content"
+      sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+      compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
+      backLabel="Back"
+      compactSidebarLabel="Navigation"
+      compactSidebarCloseLabel="Close navigation"
+      sidebar="Folders"
+      onPreferredCompactColumnChange={onPreferredCompactColumnChange}
+    >
       Document
     </SplitView>,
   )
@@ -569,7 +800,16 @@ it("skip navigation reveals compact detail before native fragment navigation", (
 
 it("focusing the sidebar controls restores an automatically hidden top bar", () => {
   render(
-    <NavigationSplitView sidebar="Folders" topBar={{ defaultState: "hidden" }}>
+    <NavigationSplitView
+      skipLinkLabel={"Skip to content"}
+      backLabel={"Back"}
+      compactSidebarLabel={"Navigation"}
+      compactSidebarCloseLabel={"Close navigation"}
+      sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+      compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
+      sidebar="Folders"
+      topBar={{ defaultState: "hidden" }}
+    >
       Document
     </NavigationSplitView>,
   )
@@ -604,6 +844,12 @@ it("dismisses an uncontrolled compact modal when the container expands", () => {
   try {
     const { unmount } = render(
       <SplitView
+        skipLinkLabel="Skip to content"
+        sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+        compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
+        backLabel="Back"
+        compactSidebarLabel="Navigation"
+        compactSidebarCloseLabel="Close navigation"
         compactPresentation="modal"
         compactSidebar="Folders"
         defaultCompactOpen
@@ -640,7 +886,19 @@ it("provides nested split-view commands through context without exposing a contr
   }
   const { rerender } = render(<Nested />)
   expect(screen.getByText("No split view")).toBeVisible()
-  rerender(<SplitView sidebar={<Nested />}>Document</SplitView>)
+  rerender(
+    <SplitView
+      skipLinkLabel="Skip to content"
+      sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+      compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
+      backLabel="Back"
+      compactSidebarLabel="Navigation"
+      compactSidebarCloseLabel="Close navigation"
+      sidebar={<Nested />}
+    >
+      Document
+    </SplitView>,
+  )
   fireEvent.click(screen.getByRole("button", { name: "Open from context" }))
   expect(screen.getByRole("main")).toHaveTextContent("Document")
 })
@@ -648,7 +906,16 @@ it("provides nested split-view commands through context without exposing a contr
 it("reports an uncontrolled sidebar toggle with its initiating reason", () => {
   const observed = vi.fn()
   render(
-    <NavigationSplitView sidebar="Folders" onPresentationChange={observed}>
+    <NavigationSplitView
+      skipLinkLabel={"Skip to content"}
+      backLabel={"Back"}
+      compactSidebarLabel={"Navigation"}
+      compactSidebarCloseLabel={"Close navigation"}
+      sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+      compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
+      sidebar="Folders"
+      onPresentationChange={observed}
+    >
       Detail
     </NavigationSplitView>,
   )
@@ -660,7 +927,18 @@ it("reports controlled sidebar commits without leaking a rejected toggle reason"
   const observed = vi.fn(),
     requested = vi.fn()
   const { rerender } = render(
-    <NavigationSplitView sidebar="Folders" value="all" onChange={requested} onPresentationChange={observed}>
+    <NavigationSplitView
+      skipLinkLabel={"Skip to content"}
+      backLabel={"Back"}
+      compactSidebarLabel={"Navigation"}
+      compactSidebarCloseLabel={"Close navigation"}
+      sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+      compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
+      sidebar="Folders"
+      value="all"
+      onChange={requested}
+      onPresentationChange={observed}
+    >
       Detail
     </NavigationSplitView>,
   )
@@ -668,7 +946,18 @@ it("reports controlled sidebar commits without leaking a rejected toggle reason"
   expect(requested).toHaveBeenCalledWith("detailOnly")
   expect(observed).not.toHaveBeenCalled()
   rerender(
-    <NavigationSplitView sidebar="Folders" value="detailOnly" onChange={requested} onPresentationChange={observed}>
+    <NavigationSplitView
+      skipLinkLabel={"Skip to content"}
+      backLabel={"Back"}
+      compactSidebarLabel={"Navigation"}
+      compactSidebarCloseLabel={"Close navigation"}
+      sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+      compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
+      sidebar="Folders"
+      value="detailOnly"
+      onChange={requested}
+      onPresentationChange={observed}
+    >
       Detail
     </NavigationSplitView>,
   )
@@ -711,6 +1000,12 @@ for (const callerInert of [false, true]) {
     it(`retains caller sidebar inert=${callerInert} while shell hidden=${hidden}`, () => {
       render(
         <NavigationSplitView
+          skipLinkLabel={"Skip to content"}
+          backLabel={"Back"}
+          compactSidebarLabel={"Navigation"}
+          compactSidebarCloseLabel={"Close navigation"}
+          sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+          compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
           sidebar={<button type="button">Sidebar field</button>}
           sidebarContentProps={{ inert: callerInert }}
           value={hidden ? "detailOnly" : "all"}
@@ -729,6 +1024,12 @@ for (const explicit of [false, true]) {
     const change = vi.fn()
     render(
       <NavigationSplitView
+        skipLinkLabel={"Skip to content"}
+        backLabel={"Back"}
+        compactSidebarLabel={"Navigation"}
+        compactSidebarCloseLabel={"Close navigation"}
+        sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
+        compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
         value="all"
         onChange={change}
         content="Middle"
@@ -747,6 +1048,11 @@ for (const explicit of [false, true]) {
 it("localizes the minimized navigation action independently of its visible compact label", () => {
   render(
     <NavigationSplitView
+      skipLinkLabel={"Skip to content"}
+      backLabel={"Back"}
+      compactSidebarLabel={"Navigation"}
+      compactSidebarCloseLabel={"Close navigation"}
+      sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
       navigation={<Button aria-label="Inicio">Inicio</Button>}
       bottomBar={{ defaultState: "minimized" }}
       compactNavigation={{ label: "Menú", expandLabel: "Mostrar navegación" }}

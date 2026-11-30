@@ -349,7 +349,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Translate the built-in Back button label."
+          "text": "Required for the built-in back control. Custom or explicitly hidden backButton content owns its name."
         }
       ]
     },

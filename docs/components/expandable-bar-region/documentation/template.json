@@ -554,7 +554,13 @@
       "name": "trigger"
     },
     {
-      "name": "actionLabels"
+      "name": "actionLabels",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Both expand and close are required complete action names, independent of the visible label."
+        }
+      ]
     },
     {
       "name": "closeOnEscape"

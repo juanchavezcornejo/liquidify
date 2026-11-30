@@ -100,7 +100,13 @@ const dotCentre = (i: number): number => i * DOT_PITCH + DOT_PITCH / 2
 // ---------------------------------------------------------------------------
 describe("PageControl — anatomy", () => {
   it("renders a role=tablist root with a required accessible name", () => {
-    render(<PageControl count={3} aria-label="Onboarding pages" />)
+    render(
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={3}
+        aria-label="Onboarding pages"
+      />,
+    )
     const root = screen.getByRole("tablist", { name: "Onboarding pages" })
     expect(root).toBeInTheDocument()
     expect(root).toHaveAttribute("aria-orientation", "horizontal")
@@ -110,14 +116,20 @@ describe("PageControl — anatomy", () => {
     render(
       <>
         <span id="pc-label">Slides</span>
-        <PageControl count={3} aria-labelledby="pc-label" />
+        <PageControl
+          getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+          count={3}
+          aria-labelledby="pc-label"
+        />
       </>,
     )
     expect(screen.getByRole("tablist", { name: "Slides" })).toBeInTheDocument()
   })
 
   it("renders exactly `count` dots, each a role=tab button", () => {
-    const { container } = render(<PageControl count={5} aria-label="Pages" />)
+    const { container } = render(
+      <PageControl getPageLabel={(index, count) => `Page ${index + 1} of ${count}`} count={5} aria-label="Pages" />,
+    )
     expect(tabs(container)).toHaveLength(5)
     for (const tab of tabs(container)) {
       expect(tab.tagName).toBe("BUTTON")
@@ -125,7 +137,14 @@ describe("PageControl — anatomy", () => {
   })
 
   it("gives each dot a stable id derived from the consumer id prop", () => {
-    const { container } = render(<PageControl id="onboarding" count={3} aria-label="Pages" />)
+    const { container } = render(
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        id="onboarding"
+        count={3}
+        aria-label="Pages"
+      />,
+    )
     const t = tabs(container)
     expect(t[0]).toHaveAttribute("id", "onboarding-tab-0")
     expect(t[1]).toHaveAttribute("id", "onboarding-tab-1")
@@ -133,15 +152,26 @@ describe("PageControl — anatomy", () => {
   })
 
   it("generates a stable per-instance id when none is supplied (stable across re-renders)", () => {
-    const { container, rerender } = render(<PageControl count={3} aria-label="Pages" />)
+    const { container, rerender } = render(
+      <PageControl getPageLabel={(index, count) => `Page ${index + 1} of ${count}`} count={3} aria-label="Pages" />,
+    )
     const firstId = tabs(container)[0]?.id
     expect(firstId).toBeTruthy()
-    rerender(<PageControl count={3} aria-label="Pages" value={1} />)
+    rerender(
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={3}
+        aria-label="Pages"
+        value={1}
+      />,
+    )
     expect(tabs(container)[0]?.id).toBe(firstId)
   })
 
   it("gives each dot the accessible name 'Page N of M' (1-based)", () => {
-    const { container } = render(<PageControl count={3} aria-label="Pages" />)
+    const { container } = render(
+      <PageControl getPageLabel={(index, count) => `Page ${index + 1} of ${count}`} count={3} aria-label="Pages" />,
+    )
     const t = tabs(container)
     expect(t[0]).toHaveAccessibleName("Page 1 of 3")
     expect(t[1]).toHaveAccessibleName("Page 2 of 3")
@@ -152,17 +182,32 @@ describe("PageControl — anatomy", () => {
     // Indirect proof: re-rendering with the same `count` never remounts the
     // dots (identity is positional) — a focused dot keeps focus across an
     // unrelated prop change.
-    const { container, rerender } = render(<PageControl count={3} aria-label="Pages" />)
+    const { container, rerender } = render(
+      <PageControl getPageLabel={(index, count) => `Page ${index + 1} of ${count}`} count={3} aria-label="Pages" />,
+    )
     const t0 = tabs(container)[1]
     t0?.focus()
     expect(document.activeElement).toBe(t0)
-    rerender(<PageControl count={3} aria-label="Pages" backgroundDisplay="always" />)
+    rerender(
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={3}
+        aria-label="Pages"
+        backgroundDisplay="always"
+      />,
+    )
     expect(document.activeElement).toBe(tabs(container)[1])
   })
 
   it("root carries data-index-display and data-background-display", () => {
     const { container } = render(
-      <PageControl count={3} aria-label="Pages" indexDisplay="always" backgroundDisplay="always" />,
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={3}
+        aria-label="Pages"
+        indexDisplay="always"
+        backgroundDisplay="always"
+      />,
     )
     const root = container.querySelector(".lq-page-control")
     expect(root).toHaveAttribute("data-index-display", "always")
@@ -175,59 +220,112 @@ describe("PageControl — anatomy", () => {
 // ---------------------------------------------------------------------------
 describe("PageControl — indexDisplay", () => {
   it("defaults to automatic — hides the row for a single page (hidesForSinglePage default true)", () => {
-    const { container } = render(<PageControl count={1} aria-label="Pages" />)
+    const { container } = render(
+      <PageControl getPageLabel={(index, count) => `Page ${index + 1} of ${count}`} count={1} aria-label="Pages" />,
+    )
     expect(tabs(container)).toHaveLength(0)
     // The control itself stays in the DOM (root remains) even when hidden.
     expect(screen.getByRole("tablist", { name: "Pages" })).toBeInTheDocument()
   })
 
   it("automatic shows the row when count > 1", () => {
-    const { container } = render(<PageControl count={2} aria-label="Pages" />)
+    const { container } = render(
+      <PageControl getPageLabel={(index, count) => `Page ${index + 1} of ${count}`} count={2} aria-label="Pages" />,
+    )
     expect(tabs(container)).toHaveLength(2)
   })
 
   it('"always" shows the row even for a single page', () => {
-    const { container } = render(<PageControl count={1} aria-label="Pages" indexDisplay="always" />)
+    const { container } = render(
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={1}
+        aria-label="Pages"
+        indexDisplay="always"
+      />,
+    )
     expect(tabs(container)).toHaveLength(1)
   })
 
   it('"never" never renders the row, regardless of count', () => {
-    const { container } = render(<PageControl count={4} aria-label="Pages" indexDisplay="never" />)
+    const { container } = render(
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={4}
+        aria-label="Pages"
+        indexDisplay="never"
+      />,
+    )
     expect(tabs(container)).toHaveLength(0)
   })
 
   it("hidesForSinglePage=false keeps a single-page row visible under automatic", () => {
-    const { container } = render(<PageControl count={1} aria-label="Pages" hidesForSinglePage={false} />)
+    const { container } = render(
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={1}
+        aria-label="Pages"
+        hidesForSinglePage={false}
+      />,
+    )
     expect(tabs(container)).toHaveLength(1)
   })
 })
 
 describe("PageControl — backgroundDisplay", () => {
   it("defaults to automatic — renders no backing plate", () => {
-    const { container } = render(<PageControl count={3} aria-label="Pages" />)
+    const { container } = render(
+      <PageControl getPageLabel={(index, count) => `Page ${index + 1} of ${count}`} count={3} aria-label="Pages" />,
+    )
     expect(container.querySelector('[aria-hidden="true"]')).not.toBeInTheDocument()
   })
 
   it('"never" renders no backing plate', () => {
-    const { container } = render(<PageControl count={3} aria-label="Pages" backgroundDisplay="never" />)
+    const { container } = render(
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={3}
+        aria-label="Pages"
+        backgroundDisplay="never"
+      />,
+    )
     expect(container.querySelector('[aria-hidden="true"]')).not.toBeInTheDocument()
   })
 
   it('"always" renders a persistent, aria-hidden backing plate', () => {
-    const { container } = render(<PageControl count={3} aria-label="Pages" backgroundDisplay="always" />)
+    const { container } = render(
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={3}
+        aria-label="Pages"
+        backgroundDisplay="always"
+      />,
+    )
     const plate = container.querySelector('[aria-hidden="true"]')
     expect(plate).toBeInTheDocument()
   })
 
   it('"interacting" renders no plate at rest', () => {
-    const { container } = render(<PageControl count={3} aria-label="Pages" backgroundDisplay="interacting" />)
+    const { container } = render(
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={3}
+        aria-label="Pages"
+        backgroundDisplay="interacting"
+      />,
+    )
     expect(container.querySelector('[aria-hidden="true"]')).not.toBeInTheDocument()
   })
 
   it("plate-absent: backgroundDisplay=automatic/never/interacting-at-rest render no frosted backing", () => {
     for (const backgroundDisplay of ["automatic", "never", "interacting"] as const) {
       const { container, unmount } = render(
-        <PageControl count={3} aria-label="Pages" backgroundDisplay={backgroundDisplay} />,
+        <PageControl
+          getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+          count={3}
+          aria-label="Pages"
+          backgroundDisplay={backgroundDisplay}
+        />,
       )
       expect(container.querySelector(".lq-page-control-plate")).not.toBeInTheDocument()
       unmount()
@@ -235,7 +333,14 @@ describe("PageControl — backgroundDisplay", () => {
   })
 
   it("plate-present: backgroundDisplay=always renders the frosted backing plate", () => {
-    const { container } = render(<PageControl count={3} aria-label="Pages" backgroundDisplay="always" />)
+    const { container } = render(
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={3}
+        aria-label="Pages"
+        backgroundDisplay="always"
+      />,
+    )
     const plate = container.querySelector(".lq-page-control-plate")
     expect(plate).toBeInTheDocument()
     expect(plate).toHaveAttribute("aria-hidden", "true")
@@ -247,17 +352,34 @@ describe("PageControl — backgroundDisplay", () => {
 // ---------------------------------------------------------------------------
 describe("PageControl — sizes", () => {
   it("defaults to regular and stamps data-size unconditionally (the Button pattern)", () => {
-    const { container } = render(<PageControl count={3} aria-label="Pages" />)
+    const { container } = render(
+      <PageControl getPageLabel={(index, count) => `Page ${index + 1} of ${count}`} count={3} aria-label="Pages" />,
+    )
     expect(container.querySelector(".lq-page-control")).toHaveAttribute("data-size", "regular")
   })
 
   it('size="large" stamps data-size=large', () => {
-    const { container } = render(<PageControl count={3} aria-label="Pages" size="large" />)
+    const { container } = render(
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={3}
+        aria-label="Pages"
+        size="large"
+      />,
+    )
     expect(container.querySelector(".lq-page-control")).toHaveAttribute("data-size", "large")
   })
 
   it("size is geometry only — it changes no semantics, no dot count, no selection", () => {
-    const { container } = render(<PageControl count={4} aria-label="Pages" size="large" value={2} />)
+    const { container } = render(
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={4}
+        aria-label="Pages"
+        size="large"
+        value={2}
+      />,
+    )
     const t = tabs(container)
     expect(t).toHaveLength(4)
     expect(t[2]).toHaveAttribute("aria-selected", "true")
@@ -274,7 +396,14 @@ describe("PageControl — sizes", () => {
 // ---------------------------------------------------------------------------
 describe("PageControl — states", () => {
   it("marks the current dot active (aria-selected, data-state, roving tabIndex 0)", () => {
-    const { container } = render(<PageControl count={3} aria-label="Pages" value={1} />)
+    const { container } = render(
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={3}
+        aria-label="Pages"
+        value={1}
+      />,
+    )
     const t = tabs(container)
     expect(t[0]).toHaveAttribute("aria-selected", "false")
     expect(t[0]).toHaveAttribute("data-state", "inactive")
@@ -289,7 +418,14 @@ describe("PageControl — states", () => {
   })
 
   it("disabled dims the control, removes every dot from the tab order, and sets aria-disabled", () => {
-    const { container } = render(<PageControl count={3} aria-label="Pages" disabled />)
+    const { container } = render(
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={3}
+        aria-label="Pages"
+        disabled
+      />,
+    )
     const root = screen.getByRole("tablist", { name: "Pages" })
     expect(root).toHaveAttribute("aria-disabled", "true")
     expect(root).toHaveAttribute("data-disabled", "true")
@@ -300,17 +436,34 @@ describe("PageControl — states", () => {
 
   it("disabled suppresses dot-tap activation entirely", () => {
     const onChange = vi.fn()
-    const { container } = render(<PageControl count={3} aria-label="Pages" disabled onChange={onChange} />)
+    const { container } = render(
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={3}
+        aria-label="Pages"
+        disabled
+        onChange={onChange}
+      />,
+    )
     fireEvent.click(tabs(container)[2] as HTMLElement)
     expect(onChange).not.toHaveBeenCalled()
   })
 
   it("blurs the root when disabled flips true while a dot is focused", () => {
-    const { container, rerender } = render(<PageControl count={3} aria-label="Pages" />)
+    const { container, rerender } = render(
+      <PageControl getPageLabel={(index, count) => `Page ${index + 1} of ${count}`} count={3} aria-label="Pages" />,
+    )
     const t1 = tabs(container)[1]
     t1?.focus()
     expect(document.activeElement).toBe(t1)
-    rerender(<PageControl count={3} aria-label="Pages" disabled />)
+    rerender(
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={3}
+        aria-label="Pages"
+        disabled
+      />,
+    )
     expect(document.activeElement).not.toBe(t1)
   })
 })
@@ -321,7 +474,15 @@ describe("PageControl — states", () => {
 describe("PageControl — dot tap", () => {
   it("activates the tapped dot and fires onChange with its 0-based index", () => {
     const onChange = vi.fn()
-    const { container } = render(<PageControl count={4} aria-label="Pages" defaultValue={0} onChange={onChange} />)
+    const { container } = render(
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={4}
+        aria-label="Pages"
+        defaultValue={0}
+        onChange={onChange}
+      />,
+    )
     fireEvent.click(tabs(container)[3] as HTMLElement)
     expect(onChange).toHaveBeenCalledTimes(1)
     expect(onChange).toHaveBeenCalledWith(3)
@@ -330,7 +491,15 @@ describe("PageControl — dot tap", () => {
 
   it("tapping the already-active dot is a no-op (no onChange)", () => {
     const onChange = vi.fn()
-    const { container } = render(<PageControl count={3} aria-label="Pages" defaultValue={1} onChange={onChange} />)
+    const { container } = render(
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={3}
+        aria-label="Pages"
+        defaultValue={1}
+        onChange={onChange}
+      />,
+    )
     fireEvent.click(tabs(container)[1] as HTMLElement)
     expect(onChange).not.toHaveBeenCalled()
   })
@@ -357,7 +526,15 @@ describe("PageControl — continuous scrub (allowsContinuousInteraction)", () =>
 
   it("press-drag across the row commits each dot the pointer settles over", () => {
     const onChange = vi.fn()
-    const { container } = render(<PageControl count={4} aria-label="Pages" defaultValue={0} onChange={onChange} />)
+    const { container } = render(
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={4}
+        aria-label="Pages"
+        defaultValue={0}
+        onChange={onChange}
+      />,
+    )
     layoutDots(container)
     const root = screen.getByRole("tablist", { name: "Pages" })
 
@@ -373,7 +550,15 @@ describe("PageControl — continuous scrub (allowsContinuousInteraction)", () =>
 
   it("a pointermove with no button held is not a drag (no commit)", () => {
     const onChange = vi.fn()
-    const { container } = render(<PageControl count={4} aria-label="Pages" defaultValue={0} onChange={onChange} />)
+    const { container } = render(
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={4}
+        aria-label="Pages"
+        defaultValue={0}
+        onChange={onChange}
+      />,
+    )
     layoutDots(container)
     const root = screen.getByRole("tablist", { name: "Pages" })
     firePointer(root, "pointerMove", { clientX: dotCentre(2), buttons: 0 })
@@ -382,7 +567,15 @@ describe("PageControl — continuous scrub (allowsContinuousInteraction)", () =>
 
   it("a scrub that stays over the current dot commits nothing", () => {
     const onChange = vi.fn()
-    const { container } = render(<PageControl count={4} aria-label="Pages" defaultValue={2} onChange={onChange} />)
+    const { container } = render(
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={4}
+        aria-label="Pages"
+        defaultValue={2}
+        onChange={onChange}
+      />,
+    )
     layoutDots(container)
     const root = screen.getByRole("tablist", { name: "Pages" })
     firePointer(root, "pointerDown", { clientX: dotCentre(2), buttons: 1 })
@@ -394,6 +587,7 @@ describe("PageControl — continuous scrub (allowsContinuousInteraction)", () =>
     const onChange = vi.fn()
     const { container } = render(
       <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
         count={4}
         aria-label="Pages"
         defaultValue={0}
@@ -415,7 +609,14 @@ describe("PageControl — continuous scrub (allowsContinuousInteraction)", () =>
   it("disabled hard-suppresses every pointer handler (charter §3 Shape-W)", () => {
     const onChange = vi.fn()
     const { container } = render(
-      <PageControl count={4} aria-label="Pages" defaultValue={0} disabled onChange={onChange} />,
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={4}
+        aria-label="Pages"
+        defaultValue={0}
+        disabled
+        onChange={onChange}
+      />,
     )
     layoutDots(container)
     const root = screen.getByRole("tablist", { name: "Pages" })
@@ -429,7 +630,13 @@ describe("PageControl — continuous scrub (allowsContinuousInteraction)", () =>
     const onChange = vi.fn()
     const { container } = render(
       <div dir="rtl">
-        <PageControl count={4} aria-label="Pages" defaultValue={0} onChange={onChange} />
+        <PageControl
+          getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+          count={4}
+          aria-label="Pages"
+          defaultValue={0}
+          onChange={onChange}
+        />
       </div>,
     )
     // Under `dir="rtl"` the flex row paints index 0 rightmost; the measured
@@ -458,7 +665,13 @@ describe("PageControl — continuous scrub (allowsContinuousInteraction)", () =>
 
   it("a scrub reveals the interacting plate and recedes on release", () => {
     const { container } = render(
-      <PageControl count={4} aria-label="Pages" defaultValue={0} backgroundDisplay="interacting" />,
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={4}
+        aria-label="Pages"
+        defaultValue={0}
+        backgroundDisplay="interacting"
+      />,
     )
     layoutDots(container)
     const root = screen.getByRole("tablist", { name: "Pages" })
@@ -481,7 +694,13 @@ describe("PageControl — continuous scrub (allowsContinuousInteraction)", () =>
 
   it("a press-and-release with no travel never flashes the plate (tap, not scrub)", () => {
     const { container } = render(
-      <PageControl count={4} aria-label="Pages" defaultValue={0} backgroundDisplay="interacting" />,
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={4}
+        aria-label="Pages"
+        defaultValue={0}
+        backgroundDisplay="interacting"
+      />,
     )
     layoutDots(container)
     const root = screen.getByRole("tablist", { name: "Pages" })
@@ -497,7 +716,13 @@ describe("PageControl — continuous scrub (allowsContinuousInteraction)", () =>
 
   it("the revealed plate stays up for the rest of the scrub, including a return to the press origin", () => {
     const { container } = render(
-      <PageControl count={4} aria-label="Pages" defaultValue={0} backgroundDisplay="interacting" />,
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={4}
+        aria-label="Pages"
+        defaultValue={0}
+        backgroundDisplay="interacting"
+      />,
     )
     layoutDots(container)
     const root = screen.getByRole("tablist", { name: "Pages" })
@@ -509,7 +734,13 @@ describe("PageControl — continuous scrub (allowsContinuousInteraction)", () =>
 
   it("a cancelled scrub also recedes the interacting plate", () => {
     const { container } = render(
-      <PageControl count={4} aria-label="Pages" defaultValue={0} backgroundDisplay="interacting" />,
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={4}
+        aria-label="Pages"
+        defaultValue={0}
+        backgroundDisplay="interacting"
+      />,
     )
     layoutDots(container)
     const root = screen.getByRole("tablist", { name: "Pages" })
@@ -521,7 +752,14 @@ describe("PageControl — continuous scrub (allowsContinuousInteraction)", () =>
   })
 
   it("the plate reveal is scrub-gated only under backgroundDisplay=interacting", () => {
-    const { container } = render(<PageControl count={4} aria-label="Pages" backgroundDisplay="never" />)
+    const { container } = render(
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={4}
+        aria-label="Pages"
+        backgroundDisplay="never"
+      />,
+    )
     layoutDots(container)
     const root = screen.getByRole("tablist", { name: "Pages" })
     firePointer(root, "pointerDown", { clientX: dotCentre(1), buttons: 1 })
@@ -530,7 +768,14 @@ describe("PageControl — continuous scrub (allowsContinuousInteraction)", () =>
   })
 
   it("backgroundDisplay=always keeps the plate mounted across a whole gesture", () => {
-    const { container } = render(<PageControl count={4} aria-label="Pages" backgroundDisplay="always" />)
+    const { container } = render(
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={4}
+        aria-label="Pages"
+        backgroundDisplay="always"
+      />,
+    )
     layoutDots(container)
     const root = screen.getByRole("tablist", { name: "Pages" })
     firePointer(root, "pointerDown", { clientX: dotCentre(1), buttons: 1 })
@@ -541,7 +786,13 @@ describe("PageControl — continuous scrub (allowsContinuousInteraction)", () =>
 
   it("no scrub exists when continuous interaction is off, so no plate is ever revealed", () => {
     const { container } = render(
-      <PageControl count={4} aria-label="Pages" backgroundDisplay="interacting" allowsContinuousInteraction={false} />,
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={4}
+        aria-label="Pages"
+        backgroundDisplay="interacting"
+        allowsContinuousInteraction={false}
+      />,
     )
     layoutDots(container)
     const root = screen.getByRole("tablist", { name: "Pages" })
@@ -553,20 +804,43 @@ describe("PageControl — continuous scrub (allowsContinuousInteraction)", () =>
 
   it("disabling mid-scrub recedes the plate (the gesture can never deliver its pointerup)", () => {
     const { container, rerender } = render(
-      <PageControl count={4} aria-label="Pages" defaultValue={0} backgroundDisplay="interacting" />,
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={4}
+        aria-label="Pages"
+        defaultValue={0}
+        backgroundDisplay="interacting"
+      />,
     )
     layoutDots(container)
     const root = screen.getByRole("tablist", { name: "Pages" })
     firePointer(root, "pointerDown", { clientX: dotCentre(1), buttons: 1 })
     firePointer(root, "pointerMove", { clientX: dotCentre(3), buttons: 1 })
     expect(container.querySelector(".lq-page-control-plate")).toBeInTheDocument()
-    rerender(<PageControl count={4} aria-label="Pages" defaultValue={0} backgroundDisplay="interacting" disabled />)
+    rerender(
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={4}
+        aria-label="Pages"
+        defaultValue={0}
+        backgroundDisplay="interacting"
+        disabled
+      />,
+    )
     expect(container.querySelector(".lq-page-control-plate")).not.toBeInTheDocument()
   })
 
   it("a scrub over a hidden row (indexDisplay=never) has no dot to resolve and commits nothing", () => {
     const onChange = vi.fn()
-    render(<PageControl count={4} aria-label="Pages" indexDisplay="never" onChange={onChange} />)
+    render(
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={4}
+        aria-label="Pages"
+        indexDisplay="never"
+        onChange={onChange}
+      />,
+    )
     const root = screen.getByRole("tablist", { name: "Pages" })
     firePointer(root, "pointerDown", { clientX: dotCentre(2), buttons: 1 })
     expect(onChange).not.toHaveBeenCalled()
@@ -576,7 +850,15 @@ describe("PageControl — continuous scrub (allowsContinuousInteraction)", () =>
 describe("PageControl — keyboard (APG Tabs, automatic activation)", () => {
   it("ArrowRight moves to and activates the next dot, wrapping from the last to the first", () => {
     const onChange = vi.fn()
-    const { container } = render(<PageControl count={3} aria-label="Pages" defaultValue={2} onChange={onChange} />)
+    const { container } = render(
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={3}
+        aria-label="Pages"
+        defaultValue={2}
+        onChange={onChange}
+      />,
+    )
     const t = tabs(container)
     t[2]?.focus()
     fireEvent.keyDown(t[2] as HTMLElement, { key: "ArrowRight" })
@@ -585,7 +867,15 @@ describe("PageControl — keyboard (APG Tabs, automatic activation)", () => {
 
   it("ArrowLeft moves to and activates the previous dot, wrapping from the first to the last", () => {
     const onChange = vi.fn()
-    const { container } = render(<PageControl count={3} aria-label="Pages" defaultValue={0} onChange={onChange} />)
+    const { container } = render(
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={3}
+        aria-label="Pages"
+        defaultValue={0}
+        onChange={onChange}
+      />,
+    )
     const t = tabs(container)
     t[0]?.focus()
     fireEvent.keyDown(t[0] as HTMLElement, { key: "ArrowLeft" })
@@ -594,7 +884,15 @@ describe("PageControl — keyboard (APG Tabs, automatic activation)", () => {
 
   it("Home moves to and activates the first dot", () => {
     const onChange = vi.fn()
-    const { container } = render(<PageControl count={4} aria-label="Pages" defaultValue={2} onChange={onChange} />)
+    const { container } = render(
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={4}
+        aria-label="Pages"
+        defaultValue={2}
+        onChange={onChange}
+      />,
+    )
     const t = tabs(container)
     t[2]?.focus()
     fireEvent.keyDown(t[2] as HTMLElement, { key: "Home" })
@@ -603,7 +901,15 @@ describe("PageControl — keyboard (APG Tabs, automatic activation)", () => {
 
   it("End moves to and activates the last dot", () => {
     const onChange = vi.fn()
-    const { container } = render(<PageControl count={4} aria-label="Pages" defaultValue={0} onChange={onChange} />)
+    const { container } = render(
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={4}
+        aria-label="Pages"
+        defaultValue={0}
+        onChange={onChange}
+      />,
+    )
     const t = tabs(container)
     t[0]?.focus()
     fireEvent.keyDown(t[0] as HTMLElement, { key: "End" })
@@ -612,7 +918,15 @@ describe("PageControl — keyboard (APG Tabs, automatic activation)", () => {
 
   it("Space/Enter activate the focused dot", () => {
     const onChange = vi.fn()
-    const { container } = render(<PageControl count={3} aria-label="Pages" defaultValue={0} onChange={onChange} />)
+    const { container } = render(
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={3}
+        aria-label="Pages"
+        defaultValue={0}
+        onChange={onChange}
+      />,
+    )
     const t = tabs(container)
     t[1]?.focus()
     fireEvent.keyDown(t[1] as HTMLElement, { key: "Enter" })
@@ -621,7 +935,15 @@ describe("PageControl — keyboard (APG Tabs, automatic activation)", () => {
 
   it("a held key never re-fires onChange for the same resolved index (cross-mode dedup)", () => {
     const onChange = vi.fn()
-    const { container } = render(<PageControl count={3} aria-label="Pages" value={1} onChange={onChange} />)
+    const { container } = render(
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={3}
+        aria-label="Pages"
+        value={1}
+        onChange={onChange}
+      />,
+    )
     const t = tabs(container)
     t[1]?.focus()
     fireEvent.keyDown(t[1] as HTMLElement, { key: "ArrowRight" })
@@ -635,7 +957,14 @@ describe("PageControl — keyboard (APG Tabs, automatic activation)", () => {
   it("disabled hard-suppresses every keyboard handler", () => {
     const onChange = vi.fn()
     const { container } = render(
-      <PageControl count={3} aria-label="Pages" disabled defaultValue={0} onChange={onChange} />,
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={3}
+        aria-label="Pages"
+        disabled
+        defaultValue={0}
+        onChange={onChange}
+      />,
     )
     const t = tabs(container)
     fireEvent.keyDown(t[0] as HTMLElement, { key: "ArrowRight" })
@@ -647,7 +976,14 @@ describe("PageControl — out-of-range clamping", () => {
   it("clamps an out-of-range controlled `value` into [0, count-1] and warns in dev", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {})
     try {
-      const { container } = render(<PageControl count={3} aria-label="Pages" value={9} />)
+      const { container } = render(
+        <PageControl
+          getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+          count={3}
+          aria-label="Pages"
+          value={9}
+        />,
+      )
       expect(tabs(container)[2]).toHaveAttribute("aria-selected", "true")
       expect(error).toHaveBeenCalled()
     } finally {
@@ -658,7 +994,14 @@ describe("PageControl — out-of-range clamping", () => {
   it("clamps a negative `defaultValue` to 0 and warns in dev", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {})
     try {
-      const { container } = render(<PageControl count={3} aria-label="Pages" defaultValue={-4} />)
+      const { container } = render(
+        <PageControl
+          getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+          count={3}
+          aria-label="Pages"
+          defaultValue={-4}
+        />,
+      )
       expect(tabs(container)[0]).toHaveAttribute("aria-selected", "true")
       expect(error).toHaveBeenCalled()
     } finally {
@@ -672,12 +1015,26 @@ describe("PageControl — out-of-range clamping", () => {
 // ---------------------------------------------------------------------------
 describe("PageControl — accessibility", () => {
   it("has no blocking axe violations (HIG-warn policy)", async () => {
-    const { container } = render(<PageControl count={4} aria-label="Pages" value={1} />)
+    const { container } = render(
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={4}
+        aria-label="Pages"
+        value={1}
+      />,
+    )
     expect(await runAxeUnit(container)).toEqual([])
   })
 
   it("selection is conveyed by aria-selected + data-state, never a colour-only cue (ADR-0019)", () => {
-    const { container } = render(<PageControl count={3} aria-label="Pages" value={0} />)
+    const { container } = render(
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={3}
+        aria-label="Pages"
+        value={0}
+      />,
+    )
     const t = tabs(container)
     // No inline colour styling is present — state is exposed purely via
     // attributes the stylesheet keys off, not a hand-picked colour in source.
@@ -692,7 +1049,9 @@ describe("PageControl — accessibility", () => {
 // ---------------------------------------------------------------------------
 describe("PageControl — defaults", () => {
   it("defaults: indexDisplay=automatic, backgroundDisplay=automatic, hidesForSinglePage=true, allowsContinuousInteraction=true, disabled=false", () => {
-    const { container } = render(<PageControl count={2} aria-label="Pages" />)
+    const { container } = render(
+      <PageControl getPageLabel={(index, count) => `Page ${index + 1} of ${count}`} count={2} aria-label="Pages" />,
+    )
     const root = container.querySelector(".lq-page-control")
     expect(root).toHaveAttribute("data-index-display", "automatic")
     expect(root).toHaveAttribute("data-background-display", "automatic")
@@ -700,7 +1059,9 @@ describe("PageControl — defaults", () => {
   })
 
   it("defaultValue defaults to 0", () => {
-    const { container } = render(<PageControl count={3} aria-label="Pages" />)
+    const { container } = render(
+      <PageControl getPageLabel={(index, count) => `Page ${index + 1} of ${count}`} count={3} aria-label="Pages" />,
+    )
     expect(tabs(container)[0]).toHaveAttribute("aria-selected", "true")
   })
 })
@@ -711,7 +1072,14 @@ describe("PageControl — defaults", () => {
 describe("PageControl — ref", () => {
   it("forwards ref to the role=tablist root", () => {
     const ref = createRef<HTMLDivElement>()
-    render(<PageControl ref={ref} count={3} aria-label="Pages" />)
+    render(
+      <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        ref={ref}
+        count={3}
+        aria-label="Pages"
+      />,
+    )
     expect(ref.current).toBe(screen.getByRole("tablist", { name: "Pages" }))
   })
 
@@ -719,6 +1087,7 @@ describe("PageControl — ref", () => {
     let node: HTMLDivElement | null = null
     render(
       <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
         count={3}
         aria-label="Pages"
         ref={(n) => {
@@ -733,6 +1102,7 @@ describe("PageControl — ref", () => {
     const wrong = createRef<HTMLButtonElement>()
     render(
       <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
         count={3}
         aria-label="Pages"
         // @ts-expect-error — ref narrows to Ref<HTMLDivElement> (charter §4)
@@ -760,6 +1130,7 @@ describe("PageControl — type contract", () => {
   it("type-rejects a size outside the narrowed subset (@ts-expect-error)", () => {
     render(
       <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
         count={3}
         aria-label="Pages"
         // @ts-expect-error — PageControlSize narrows the scale to regular · large (ADR-0018)
@@ -772,6 +1143,7 @@ describe("PageControl — type contract", () => {
   it("type-rejects a tint prop — PageControl has no tint axis (@ts-expect-error)", () => {
     render(
       <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
         count={3}
         aria-label="Pages"
         // @ts-expect-error — PageControl carries no `tint` axis (ADR-0019); the dots stay neutral
@@ -784,6 +1156,7 @@ describe("PageControl — type contract", () => {
   it("type-rejects a material prop — the backing plate material is a fixed engine detail (@ts-expect-error)", () => {
     render(
       <PageControl
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
         count={3}
         aria-label="Pages"
         // @ts-expect-error — PageControl is a control; only PresentationalProps expose `material`
@@ -807,7 +1180,15 @@ describeControlledStateContract<number>({
   other: 2,
   expectedRequest: 1,
   element: ({ value, defaultValue, onChange }) => (
-    <PageControl id="pc" count={3} aria-label="Pages" value={value} defaultValue={defaultValue} onChange={onChange} />
+    <PageControl
+      getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+      id="pc"
+      count={3}
+      aria-label="Pages"
+      value={value}
+      defaultValue={defaultValue}
+      onChange={onChange}
+    />
   ),
   readValue: () => {
     const selected = screen.getAllByRole("tab").findIndex((t) => t.getAttribute("aria-selected") === "true")
@@ -822,7 +1203,16 @@ describeControlledStateContract<number>({
   silentInteractions: [
     {
       name: "a disabled control",
-      element: (onChange) => <PageControl count={3} aria-label="Pages" defaultValue={0} disabled onChange={onChange} />,
+      element: (onChange) => (
+        <PageControl
+          getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+          count={3}
+          aria-label="Pages"
+          defaultValue={0}
+          disabled
+          onChange={onChange}
+        />
+      ),
       interact: () => {
         const t = screen.getAllByRole("tab")
         fireEvent.click(t[1] as HTMLElement)
@@ -830,7 +1220,15 @@ describeControlledStateContract<number>({
     },
     {
       name: "tapping the already-active dot",
-      element: (onChange) => <PageControl count={3} aria-label="Pages" defaultValue={0} onChange={onChange} />,
+      element: (onChange) => (
+        <PageControl
+          getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+          count={3}
+          aria-label="Pages"
+          defaultValue={0}
+          onChange={onChange}
+        />
+      ),
       interact: () => {
         const t = screen.getAllByRole("tab")
         fireEvent.click(t[0] as HTMLElement)
@@ -849,13 +1247,27 @@ describe("PageControl — P2 pointer ownership", () => {
   afterEach(() => vi.restoreAllMocks())
   it("ignores held movement without a local press", () => {
     const onChange = vi.fn()
-    render(<PageControl count={4} onChange={onChange} />)
+    render(
+      <PageControl
+        aria-label={"PageControl"}
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={4}
+        onChange={onChange}
+      />,
+    )
     firePointer(screen.getByRole("tablist"), "pointerMove", { clientX: 70, buttons: 1 })
     expect(onChange).not.toHaveBeenCalled()
   })
   it("ignores unrelated pointer movement and release", () => {
     const onChange = vi.fn()
-    render(<PageControl count={4} onChange={onChange} />)
+    render(
+      <PageControl
+        aria-label={"PageControl"}
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={4}
+        onChange={onChange}
+      />,
+    )
     const root = screen.getByRole("tablist")
     firePointer(root, "pointerDown", { clientX: 10, pointerId: 1, buttons: 1 })
     firePointer(root, "pointerMove", { clientX: 70, pointerId: 2, buttons: 1 })
@@ -866,7 +1278,14 @@ describe("PageControl — P2 pointer ownership", () => {
   })
   it("rejects secondary buttons/pointers without acquiring a gesture", () => {
     const onChange = vi.fn()
-    render(<PageControl count={4} onChange={onChange} />)
+    render(
+      <PageControl
+        aria-label={"PageControl"}
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={4}
+        onChange={onChange}
+      />,
+    )
     const root = screen.getByRole("tablist")
     firePointer(root, "pointerDown", { clientX: 70, buttons: 2, button: 2 })
     firePointer(root, "pointerMove", { clientX: 50, buttons: 1 })
@@ -875,7 +1294,15 @@ describe("PageControl — P2 pointer ownership", () => {
   })
   it("lost capture clears scrubbing and prevents later held movement", () => {
     const onChange = vi.fn()
-    render(<PageControl count={4} backgroundDisplay="interacting" onChange={onChange} />)
+    render(
+      <PageControl
+        aria-label={"PageControl"}
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={4}
+        backgroundDisplay="interacting"
+        onChange={onChange}
+      />,
+    )
     const root = screen.getByRole("tablist")
     firePointer(root, "pointerDown", { clientX: 10, buttons: 1 })
     firePointer(root, "pointerMove", { clientX: 30, buttons: 1 })
@@ -890,13 +1317,28 @@ describe("PageControl — P2 pointer ownership", () => {
   })
   it("ending continuous interaction releases the active plate and pointer", () => {
     const onChange = vi.fn()
-    const { rerender } = render(<PageControl count={4} backgroundDisplay="interacting" onChange={onChange} />)
+    const { rerender } = render(
+      <PageControl
+        aria-label={"PageControl"}
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={4}
+        backgroundDisplay="interacting"
+        onChange={onChange}
+      />,
+    )
     const root = screen.getByRole("tablist")
     firePointer(root, "pointerDown", { clientX: 10, buttons: 1 })
     firePointer(root, "pointerMove", { clientX: 30, buttons: 1 })
     expect(root).toHaveAttribute("data-interacting", "true")
     rerender(
-      <PageControl count={4} backgroundDisplay="interacting" allowsContinuousInteraction={false} onChange={onChange} />,
+      <PageControl
+        aria-label={"PageControl"}
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={4}
+        backgroundDisplay="interacting"
+        allowsContinuousInteraction={false}
+        onChange={onChange}
+      />,
     )
     expect(root).not.toHaveAttribute("data-interacting")
   })
@@ -906,7 +1348,14 @@ describe("PageControl approved invalid numeric policy", () => {
   it.each([-1, 0.5, 1.5, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY])(
     "renders no pages for invalid count %s",
     (count) => {
-      render(<PageControl count={count} indexDisplay="always" />)
+      render(
+        <PageControl
+          aria-label={"PageControl"}
+          getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+          count={count}
+          indexDisplay="always"
+        />,
+      )
       expect(screen.queryAllByRole("tab")).toHaveLength(0)
     },
   )
@@ -914,7 +1363,15 @@ describe("PageControl approved invalid numeric policy", () => {
     "renders index zero for invalid controlled index %s without rounding",
     (value) => {
       const changed = vi.fn()
-      render(<PageControl count={3} value={value} onChange={changed} />)
+      render(
+        <PageControl
+          aria-label={"PageControl"}
+          getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+          count={3}
+          value={value}
+          onChange={changed}
+        />,
+      )
       expect(screen.getByRole("tab", { name: "Page 1 of 3" })).toHaveAttribute("aria-selected", "true")
       expect(screen.getByRole("tab", { name: "Page 1 of 3" })).toHaveAttribute("tabindex", "0")
       expect(changed).not.toHaveBeenCalled()
@@ -924,7 +1381,15 @@ describe("PageControl approved invalid numeric policy", () => {
     "normalizes invalid uncontrolled seed %s before normal keyboard changes",
     (defaultValue) => {
       const changed = vi.fn()
-      render(<PageControl count={3} defaultValue={defaultValue} onChange={changed} />)
+      render(
+        <PageControl
+          aria-label={"PageControl"}
+          getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+          count={3}
+          defaultValue={defaultValue}
+          onChange={changed}
+        />,
+      )
       const first = screen.getByRole("tab", { name: "Page 1 of 3" })
       expect(first).toHaveAttribute("aria-selected", "true")
       fireEvent.keyDown(first, { key: "ArrowRight" })
@@ -955,7 +1420,13 @@ it("fits the visible page window to measured token sizes and container padding",
       : computed
   })
   try {
-    const { container } = render(<PageControl count={20} />)
+    const { container } = render(
+      <PageControl
+        aria-label={"PageControl"}
+        getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+        count={20}
+      />,
+    )
     expect(container.querySelectorAll('[role="tab"]')).toHaveLength(3)
   } finally {
     rect.mockRestore()
@@ -965,7 +1436,14 @@ it("fits the visible page window to measured token sizes and container padding",
 })
 it("suppresses the trailing pointer click without suppressing an AT click", () => {
   const onChange = vi.fn()
-  render(<PageControl count={3} onChange={onChange} />)
+  render(
+    <PageControl
+      aria-label={"PageControl"}
+      getPageLabel={(index, count) => `Page ${index + 1} of ${count}`}
+      count={3}
+      onChange={onChange}
+    />,
+  )
   const root = screen.getByRole("tablist")
   const second = screen.getAllByRole("tab")[1]
   if (!second) throw new Error("Missing second page")

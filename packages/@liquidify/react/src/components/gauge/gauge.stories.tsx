@@ -12,7 +12,7 @@ import { Gauge } from "./gauge"
 const meta = {
   title: "Presentational/Gauge",
   component: Gauge,
-  args: { value: 0.68, label: "Speed" },
+  args: { "aria-valuetext": "0.68", value: 0.68, label: "Speed" },
   argTypes: {
     value: { control: "number" },
     min: { control: "number" },
@@ -41,19 +41,26 @@ export const Default: Story = {
         <Block>
           <Stack gap="var(--lq-space-24)">
             <Stack gap="var(--lq-space-8)">
-              <Gauge value={0.68} label="Speed" />
+              <Gauge aria-valuetext={String(0.68)} value={0.68} label="Speed" />
               <Caption>linearCapacity</Caption>
             </Stack>
             <Stack gap="var(--lq-space-8)">
-              <Gauge variant="accessoryCircularCapacity" value={0.68} label="CPU" />
+              <Gauge aria-valuetext={String(0.68)} variant="accessoryCircularCapacity" value={0.68} label="CPU" />
               <Caption>accessoryCircularCapacity</Caption>
             </Stack>
             <Stack gap="var(--lq-space-8)">
-              <Gauge variant="accessoryLinear" value={0.68} label="Load" currentValueLabel="68%" />
+              <Gauge
+                aria-valuetext={"68%"}
+                variant="accessoryLinear"
+                value={0.68}
+                label="Load"
+                currentValueLabel="68%"
+              />
               <Caption>accessoryLinear</Caption>
             </Stack>
             <Stack gap="var(--lq-space-8)">
               <Gauge
+                aria-valuetext={String(120)}
                 variant="accessoryCircular"
                 min={0}
                 max={220}
@@ -77,7 +84,14 @@ export const Default: Story = {
           <Grid cols={2} gap="var(--lq-space-8)" colSize="1fr">
             {LIQUID_COLORS.map((tint) => (
               <Stack key={tint} gap="var(--lq-space-8)">
-                <Gauge variant="accessoryCircularCapacity" value={0.6} label="" aria-label={tint} tint={tint} />
+                <Gauge
+                  aria-valuetext={String(0.6)}
+                  variant="accessoryCircularCapacity"
+                  value={0.6}
+                  label=""
+                  aria-label={tint}
+                  tint={tint}
+                />
                 <Caption>{tint}</Caption>
               </Stack>
             ))}

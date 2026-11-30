@@ -772,13 +772,13 @@ describe("Link — a11y", () => {
     expect(await runAxeUnit(container)).toEqual([])
   })
 
-  it("an icon-only glass Link without aria-label fails an axe assertion", async () => {
-    const { container } = render(
-      // @ts-expect-error — untyped callers can still omit the required accessible name.
-      <Link href="https://liquidify.dev" variant="bordered" leadingIcon={<Icon glyph={<path />} name="safari" />} />,
-    )
-    const violations = await runAxeUnit(container)
-    expect(violations.length).toBeGreaterThan(0)
+  it("rejects an unnamed icon-only root before it reaches the accessibility tree", () => {
+    expect(() =>
+      render(
+        // @ts-expect-error JavaScript callers must satisfy the same required-name contract.
+        <Link href="https://liquidify.dev" variant="bordered" leadingIcon={<Icon glyph={<path />} name="safari" />} />,
+      ),
+    ).toThrow(/Link.aria-label/)
   })
 })
 
@@ -890,13 +890,14 @@ describe("Link caller-supplied new-tab explicit names", () => {
       expect(event.defaultPrevented).toBe(true)
       expect(press).not.toHaveBeenCalled()
     })
-    it(`${variant} keeps an empty explicit label from hiding visible link text`, () => {
-      render(
-        <Link href="/docs" target="_blank" newTabLabel="(opens in new tab)" variant={variant} aria-label={String()}>
-          Docs
-        </Link>,
-      )
-      expect(screen.getByRole("link")).toHaveAccessibleName("Docs (opens in new tab)")
+    it(`${variant} rejects an empty required name rather than falling back to content`, () => {
+      expect(() =>
+        render(
+          <Link href="/docs" target="_blank" newTabLabel="(opens in new tab)" variant={variant} aria-label={String()}>
+            Docs
+          </Link>,
+        ),
+      ).toThrow(/Link.aria-label/)
     })
   }
 })
@@ -994,8 +995,7 @@ describe("Link native semantics and localized new-tab names", () => {
     it(`${variant}: preserves content naming, labelledby precedence and disabled cancellation`, () => {
       const click = vi.fn()
       const view = render(
-        // biome-ignore lint/a11y/useValidAriaValues: Verify empty aria-label falls back to content naming.
-        <Link variant={variant} href="#guide" target="_blank" aria-label="" newTabLabel="(nouvel onglet)">
+        <Link variant={variant} href="#guide" target="_blank" aria-label="Guide" newTabLabel="(nouvel onglet)">
           Guide
         </Link>,
       )

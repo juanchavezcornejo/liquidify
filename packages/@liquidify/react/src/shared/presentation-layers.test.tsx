@@ -21,7 +21,7 @@ const animate = (): void => {
   window.matchMedia = vi.fn().mockReturnValue({ matches: false })
 }
 const OwnedPopup = ({ defaultOpen = false }: { defaultOpen?: boolean }): ReactElement => (
-  <Popover trigger={<button type="button">Choose</button>} defaultOpen={defaultOpen}>
+  <Popover aria-label="Popover" trigger={<button type="button">Choose</button>} defaultOpen={defaultOpen}>
     <button type="button">Option</button>
   </Popover>
 )
@@ -46,7 +46,13 @@ const hosts: { name: string; render: (children: ReactNode, onOpenChange: (open: 
     {
       name: "Sheet",
       render: (children, onOpenChange) => (
-        <Sheet defaultOpen onOpenChange={onOpenChange}>
+        <Sheet
+          aria-label={"Sheet"}
+          resizeLabel={"Resize sheet"}
+          getResizeValueText={(vh) => `${Math.round(vh * 100) / 100}%`}
+          defaultOpen
+          onOpenChange={onOpenChange}
+        >
           {children}
         </Sheet>
       ),
@@ -92,7 +98,7 @@ describe("modal-owned popup layers", () => {
   it("protects nested popup portals from ancestor outside and focus-loss dismissal", () => {
     render(
       <Overlay defaultOpen>
-        <Popover defaultOpen trigger={<button type="button">Outer popup</button>}>
+        <Popover aria-label="Popover" defaultOpen trigger={<button type="button">Outer popup</button>}>
           <OwnedPopup defaultOpen />
         </Popover>
       </Overlay>,
@@ -106,7 +112,7 @@ describe("modal-owned popup layers", () => {
   })
   it("keeps a modal in a closed ContextMenu source subtree independently available", () => {
     render(
-      <ContextMenu items={[{ id: "source-command", label: "Source command" }]}>
+      <ContextMenu aria-label={"Context menu"} items={[{ id: "source-command", label: "Source command" }]}>
         <button type="button">Source control</button>
         <Dialog title="Source modal" open actions={[{ id: "done", label: "Done" }]} />
       </ContextMenu>,
@@ -305,7 +311,7 @@ describe("retained closing content", () => {
     animate()
     const onClick = vi.fn()
     const content = (open: boolean): ReactElement => (
-      <Popover trigger={<button type="button">Details</button>} open={open}>
+      <Popover aria-label="Popover" trigger={<button type="button">Details</button>} open={open}>
         <button type="button" onClick={onClick}>
           Perform
         </button>

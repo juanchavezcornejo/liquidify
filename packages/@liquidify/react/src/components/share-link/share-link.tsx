@@ -18,10 +18,9 @@
  * Mirrors SwiftUI `ShareLink`: {@link ShareLinkProps.item | item} is the thing
  * to share, {@link ShareLinkProps.subject | subject} / {@link
  * ShareLinkProps.message | message} map to the share payload's `title` / `text`,
- * and the default label is the "Share" text flanked by the tray-and-up-arrow
- * {@link Icon} (`name="share"`) — the same glyph Apple's `square.and.arrow.up`
- * connotes, self-drawn (never an SF Symbol path). A custom label is any
- * `children`.
+ * and caller children supply visible text. Without custom content or icon slots,
+ * the decorative tray-and-up-arrow {@link Icon} (`name="share"`) renders alone.
+ * The consumer supplies the complete accessible name.
  *
  * @remarks
  * Presentational only — it owns no share UI of its own; the OS renders the
@@ -58,6 +57,7 @@ import type { MouseEvent, ReactElement, ReactNode } from "react"
 import { useEffect, useRef } from "react"
 import { Icon } from "../../icon"
 import type { SizedControlProps, TintableControlProps } from "../../liquid-component-props"
+import { requireText } from "../../shared/consumer-text"
 import type { ButtonSize, ButtonVariant } from "../button/button"
 import { Link } from "../link/link"
 
@@ -97,8 +97,8 @@ interface ShareLinkCommonProps extends SizedControlProps<HTMLButtonElement>, Tin
   readonly message?: string
 
   /**
-   * Custom label. Omit for the default — the "Share" text preceded by the
-   * `share` {@link Icon} glyph, matching SwiftUI's default `ShareLink` label.
+   * Consumer-owned visible content. Without content or icon slots, a decorative
+   * share glyph renders; no text is invented.
    * Omit alongside a {@link leadingIcon} / {@link trailingIcon} for an
    * icon-only trigger (supply an `aria-label` in that case).
    *
@@ -165,20 +165,10 @@ interface ShareLinkCommonProps extends SizedControlProps<HTMLButtonElement>, Tin
 }
 
 /**
- * ShareLink's built-in surface supplies the accessible name "Share".
- * Custom content or icons require a caller-provided accessible name.
+ * Every ShareLink requires its consumer-owned accessible name.
  */
-export type ShareLinkProps = ShareLinkCustomLabelProps | ShareLinkDefaultLabelProps
-
-interface ShareLinkCustomLabelProps extends ShareLinkCommonProps {
+export interface ShareLinkProps extends ShareLinkCommonProps {
   readonly "aria-label": string
-}
-
-interface ShareLinkDefaultLabelProps extends ShareLinkCommonProps {
-  readonly "aria-label"?: string
-  readonly children?: undefined
-  readonly leadingIcon?: undefined
-  readonly trailingIcon?: undefined
 }
 
 /**
@@ -304,13 +294,13 @@ export const ShareLink = ({
         onClick?.(event)
         if (!event.defaultPrevented) handleShare()
       }}
-      aria-label={ariaLabel ?? "Share"}
+      aria-label={requireText(ariaLabel, "ShareLink.aria-label")}
       leadingIcon={useDefaultLabel ? <Icon name="share" /> : leadingIcon}
       trailingIcon={trailingIcon}
       // No href — a share has no destination, so Link renders its action shape
       // (a native <button>). ShareLink never uses Link's inline surface.
     >
-      {children ?? (useDefaultLabel ? "Share" : undefined)}
+      {children}
     </Link>
   )
 }

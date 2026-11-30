@@ -19,7 +19,7 @@ export default function Controlled() {
         Change from parent
       </Button>
       <div className="disclosure-stage">
-        <ExpandableBarRegion
+        <ExpandableBarRegion actionLabels={{expand:"Expand actions",close:"Close actions"}}
           label="Filters"
           open={open}
           onOpenChange={(next) => {

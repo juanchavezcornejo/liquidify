@@ -4,6 +4,7 @@ import type { ComponentPropsWithRef, ReactNode, SyntheticEvent } from "react"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { Icon } from "../../icon"
 import type { ControlProps } from "../../liquid-component-props"
+import { requireText } from "../../shared/consumer-text"
 import type { ExclusiveState } from "../../shared/exclusive-state"
 import { useForwardedRef } from "../../shared/merge-refs"
 import { useControllableState } from "../../shared/use-controllable-state"
@@ -35,7 +36,7 @@ interface NavigationStackBaseProps<T>
   readonly getDestinationKey: (destination: T) => string | number
   /** Renders each destination without owning application routing. */
   readonly renderDestination: (destination: T, navigation: NavigationStackController<T>) => ReactNode
-  /** Localized label for the back button. @defaultValue "Back" */
+  /** Complete consumer-owned name and text for the built-in back button. */
   readonly backLabel?: string
   /** Additional header content. @defaultValue undefined */
   readonly header?: ReactNode | ((navigation: NavigationStackController<T>) => ReactNode)
@@ -44,7 +45,15 @@ interface NavigationStackBaseProps<T>
 }
 
 /** Controlled path and uncontrolled seed are mutually exclusive. */
-export type NavigationStackProps<T> = ExclusiveState<NavigationStackBaseProps<T>, "value", "defaultValue">
+interface NavigationStackDefaultBackProps<T> extends NavigationStackBaseProps<T> {
+  readonly backButton?: undefined
+  readonly backLabel: string
+}
+interface NavigationStackCustomBackProps<T> extends NavigationStackBaseProps<T> {
+  readonly backButton: Exclude<ReactNode, undefined> | ((navigation: NavigationStackController<T>) => ReactNode)
+}
+type NavigationStackBackProps<T> = NavigationStackDefaultBackProps<T> | NavigationStackCustomBackProps<T>
+export type NavigationStackProps<T> = ExclusiveState<NavigationStackBackProps<T>, "value", "defaultValue">
 
 /** A React translation of SwiftUI NavigationStack's root, path, and destination builder. */
 export function NavigationStack<T>({
@@ -54,7 +63,7 @@ export function NavigationStack<T>({
   onChange,
   getDestinationKey,
   renderDestination,
-  backLabel = "Back",
+  backLabel,
   header,
   backButton,
   className = "",
@@ -64,6 +73,7 @@ export function NavigationStack<T>({
   onKeyDownCapture,
   ...props
 }: NavigationStackProps<T>) {
+  if (backButton === undefined) requireText(backLabel, "NavigationStack.backLabel")
   const [path, setPath] = useControllableState<readonly T[]>({
     value,
     defaultValue,
@@ -191,7 +201,7 @@ export function NavigationStack<T>({
           (backButton === undefined ? (
             <Button
               className="lq-navigation-stack-back"
-              aria-label={backLabel}
+              aria-label={requireText(backLabel, "NavigationStack.backLabel")}
               variant="glass"
               leadingIcon={<Icon name="chevron-left" />}
               onClick={navigation.back}

@@ -1,5 +1,18 @@
 "use client"
 
+import { useGlass } from "@liquidify/glass"
+import {
+  type CSSProperties,
+  Fragment,
+  type ReactElement,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react"
 /**
  * Menu — the sectioned, nestable command menu of the `\@liquidify/react`
  * package (LQ-722).
@@ -58,19 +71,7 @@
  * />
  * ```
  */
-import { useGlass } from "@liquidify/glass"
-import {
-  type CSSProperties,
-  Fragment,
-  type ReactElement,
-  type KeyboardEvent as ReactKeyboardEvent,
-  type ReactNode,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-} from "react"
+import { Icon } from "../../icon"
 import type { SizedControlProps } from "../../liquid-component-props"
 import { resolveActiveId, resolveCollection } from "../../shared/collection/collection"
 import { stepIndex } from "../../shared/list-navigation"
@@ -428,7 +429,16 @@ export const Menu = ({
         {node.label}
       </TextLabel>
       <span className="lq-menu-chevron" aria-hidden="true">
-        {opts.expanded ? "⌄" : "›"}
+        <Icon
+          glyph={
+            <path
+              d={opts.expanded ? "m6 9 6 6 6-6" : "m9 6 6 6-6 6"}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            />
+          }
+        />
       </span>
     </div>
   )

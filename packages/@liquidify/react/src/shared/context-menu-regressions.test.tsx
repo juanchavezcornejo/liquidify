@@ -34,7 +34,7 @@ describe("ContextMenu audit regressions", () => {
       submit = vi.fn((e) => e.preventDefault())
     render(
       <form onSubmit={submit}>
-        <ContextMenu items={items}>
+        <ContextMenu aria-label={"Context menu"} items={items}>
           <button type="submit" onClick={click}>
             Save
           </button>
@@ -63,7 +63,7 @@ describe("ContextMenu audit regressions", () => {
       vi.useFakeTimers()
       const change = vi.fn()
       render(
-        <ContextMenu items={items} onOpenChange={change}>
+        <ContextMenu aria-label={"Context menu"} items={items} onOpenChange={change}>
           Source
         </ContextMenu>,
       )
@@ -77,13 +77,14 @@ describe("ContextMenu audit regressions", () => {
 
   it("reconciles focus when the active item changes at the same index", () => {
     const { rerender } = render(
-      <ContextMenu items={items} open>
+      <ContextMenu aria-label={"Context menu"} items={items} open>
         Source
       </ContextMenu>,
     )
     expect(screen.getByRole("menuitem", { name: "Copy" })).toHaveFocus()
     rerender(
       <ContextMenu
+        aria-label={"Context menu"}
         items={[
           { id: "new", label: "New" },
           { id: "share", label: "Share" },
@@ -99,7 +100,7 @@ describe("ContextMenu audit regressions", () => {
   it("does not reclaim focus after a controlled caller rejects focus-out dismissal", () => {
     const view = (rows: typeof items) => (
       <>
-        <ContextMenu items={rows} open>
+        <ContextMenu aria-label={"Context menu"} items={rows} open>
           Source
         </ContextMenu>
         <input aria-label="Outside draft" />
@@ -115,7 +116,7 @@ describe("ContextMenu audit regressions", () => {
     const change = vi.fn()
     render(
       <>
-        <ContextMenu items={items} defaultOpen onOpenChange={change}>
+        <ContextMenu aria-label={"Context menu"} items={items} defaultOpen onOpenChange={change}>
           Source
         </ContextMenu>
         <button type="button">Destination</button>
@@ -145,7 +146,7 @@ describe("ContextMenu audit regressions", () => {
   it("mirrors local direction into the portal and updates it while open", async () => {
     const { rerender } = render(
       <div dir="rtl">
-        <ContextMenu items={items} open>
+        <ContextMenu aria-label={"Context menu"} items={items} open>
           Source
         </ContextMenu>
       </div>,
@@ -153,7 +154,7 @@ describe("ContextMenu audit regressions", () => {
     await waitFor(() => expect(screen.getByRole("menu")).toHaveAttribute("dir", "rtl"))
     rerender(
       <div dir="ltr">
-        <ContextMenu items={items} open>
+        <ContextMenu aria-label={"Context menu"} items={items} open>
           Source
         </ContextMenu>
       </div>,
@@ -166,7 +167,7 @@ describe("ContextMenu audit regressions", () => {
     const change = vi.fn(),
       click = vi.fn()
     render(
-      <ContextMenu items={items} onOpenChange={change}>
+      <ContextMenu aria-label={"Context menu"} items={items} onOpenChange={change}>
         <button type="button" onClick={click}>
           Native action
         </button>
@@ -188,7 +189,7 @@ describe("ContextMenu audit regressions", () => {
     try {
       const view = (open: boolean) => (
         <StrictMode>
-          <ContextMenu items={items} open={open}>
+          <ContextMenu aria-label={"Context menu"} items={items} open={open}>
             Source
           </ContextMenu>
         </StrictMode>
@@ -214,7 +215,7 @@ describe("ContextMenu audit regressions", () => {
   it("defaults to frosted even inside a different material provider", () => {
     render(
       <Material default="clear">
-        <ContextMenu items={items} open>
+        <ContextMenu aria-label={"Context menu"} items={items} open>
           Source
         </ContextMenu>
       </Material>,
@@ -230,7 +231,7 @@ describe("ContextMenu audit regressions", () => {
     const { unmount } = render(
       <StrictMode>
         <IncreaseContrast level="on">
-          <ContextMenu ref={ref} items={items} onOpenChange={change}>
+          <ContextMenu aria-label={"Context menu"} ref={ref} items={items} onOpenChange={change}>
             Source
           </ContextMenu>
         </IncreaseContrast>

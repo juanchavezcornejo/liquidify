@@ -196,6 +196,10 @@ to `--lq-hit-target-touch` (44pt) via Button's touch clamp.
 
 ## Accessibility
 
+### Consumer-owned text contract
+
+The required consumer aria-label is checked for nonblank text in every build. Native aria-labelledby precedence is preserved.
+
 ### Required accessible names
 
 Every public Link requires `aria-label: string` for navigation and action roots, including visible-text links. Include the visible action or destination text. `aria-labelledby` retains native naming precedence. Forward the same explicit label through composed Button surfaces.
@@ -347,7 +351,7 @@ The P3 automatic English announcement is superseded by the caller-owned
 
 `newTabLabel?: string` is navigation-only and defaults to `undefined`. For
 `target="_blank"`, a nonempty trimmed value is appended once to a nonempty
-`aria-label`, or supplied as a visually hidden content suffix. The caller owns
+`aria-label`. Empty required names are rejected. The caller owns
 translation and punctuation. `aria-labelledby` retains native naming precedence.
 An omitted, empty or whitespace-only value adds no notice. Same-tab targets
 ignore this prop. Secure `rel="noopener noreferrer"` remains automatic.

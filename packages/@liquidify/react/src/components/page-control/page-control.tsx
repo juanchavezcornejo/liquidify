@@ -12,6 +12,7 @@ import {
   useState,
 } from "react"
 import type { SizedControlProps } from "../../liquid-component-props"
+import { requireAccessibleName, requireTextCallback } from "../../shared/consumer-text"
 /**
  * PageControl — the bare page-indicator dot row of `\@liquidify/react` (LQ-715).
  *
@@ -91,7 +92,7 @@ const MAX_VISIBLE_PAGES = 7
  * dots stay system-neutral, and no `material` / `perf` (ADR-0023): the backing
  * plate's material is a fixed engine detail.
  */
-export interface PageControlProps extends SizedControlProps<HTMLDivElement> {
+interface PageControlBaseProps extends SizedControlProps<HTMLDivElement> {
   /** Total pages. A finite nonnegative integer; invalid counts render no pages. */
   readonly count: number
 
@@ -118,9 +119,9 @@ export interface PageControlProps extends SizedControlProps<HTMLDivElement> {
   /**
    * Accessible name for a page, receiving its original zero-based index and
    * total page count (including pages outside the visible window).
-   * Omit to use the English "Page N of M" default. The formatter must be pure.
+   * Required consumer-owned text callback. It must be pure and return a nonblank name.
    */
-  readonly getPageLabel?: (index: number, count: number) => string
+  readonly getPageLabel: (index: number, count: number) => string
 
   /** Whether the dot row renders. @defaultValue `"automatic"` */
   readonly indexDisplay?: "always" | "automatic" | "never"
@@ -172,6 +173,14 @@ export interface PageControlProps extends SizedControlProps<HTMLDivElement> {
   readonly "aria-labelledby"?: string
 }
 
+interface PageControlLabelProps extends PageControlBaseProps {
+  readonly "aria-label": string
+}
+interface PageControlReferenceProps extends PageControlBaseProps {
+  readonly "aria-labelledby": string
+}
+export type PageControlProps = PageControlLabelProps | PageControlReferenceProps
+
 /**
  * PageControl — the glass page-indicator dot row of `\@liquidify/react`.
  *
@@ -204,6 +213,7 @@ export const PageControl = ({
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
 }: PageControlProps): ReactElement => {
+  requireAccessibleName(ariaLabel, ariaLabelledby, "PageControl")
   // Page collections require a finite nonnegative integer; reject invalid
   // counts without inventing pages by rounding or entering an unbounded loop.
   const finiteCount = coerceFinite(requestedCount, 0)
@@ -212,6 +222,7 @@ export const PageControl = ({
   // Stable, deterministic per-dot ids: the consumer id when supplied, else a
   // once-generated per-instance id reused across renders so a caller's
   // `aria-controls`/`aria-labelledby` references never churn (audit §8).
+  const pageLabel = requireTextCallback(getPageLabel, "PageControl.getPageLabel")
   const reactId = useId()
   const baseId = id ?? reactId
 
@@ -413,7 +424,7 @@ export const PageControl = ({
           role="tab"
           id={`${baseId}-tab-${i}`}
           aria-selected={active}
-          aria-label={getPageLabel ? getPageLabel(i, count) : `Page ${i + 1} of ${count}`}
+          aria-label={pageLabel(i, count)}
           data-state={active ? "active" : "inactive"}
           data-edge={
             !active && i === windowStart && windowStart > 0

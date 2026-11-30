@@ -54,6 +54,7 @@ import {
   useState,
 } from "react"
 import type { LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
+import { requireAccessibleName } from "../../shared/consumer-text"
 import { isRtl } from "../../shared/direction"
 import { clampFinite, coerceFinite } from "../../shared/finite"
 import { useForwardedRef } from "../../shared/merge-refs"
@@ -99,7 +100,7 @@ export type SliderVariant = "plain" | "stepped" | "bounds"
  * {@link SliderProps.ref} to `Ref<HTMLDivElement>` — the concrete
  * `role="slider"` root, not the widened `Ref<HTMLElement>` default.
  */
-export interface SliderProps
+interface SliderBaseProps
   extends TintableControlProps<HTMLDivElement>,
     Pick<AriaAttributes, "aria-label" | "aria-labelledby" | "aria-valuetext"> {
   /**
@@ -202,6 +203,14 @@ export interface SliderProps
   readonly tint?: LiquidTintValue
 }
 
+interface SliderLabelProps extends SliderBaseProps {
+  readonly "aria-label": string
+}
+interface SliderReferenceProps extends SliderBaseProps {
+  readonly "aria-labelledby": string
+}
+export type SliderProps = SliderLabelProps | SliderReferenceProps
+
 /**
  * Idle gap (ms) after the last keyboard step that ends a stepping burst. While a
  * burst is live the thumb is bloomed and follows each step with the smooth drag
@@ -256,6 +265,7 @@ export const Slider = ({
   "aria-labelledby": ariaLabelledby,
   "aria-valuetext": ariaValueText,
 }: SliderProps): ReactElement => {
+  requireAccessibleName(ariaLabel, ariaLabelledby, "Slider")
   // Sanitise numeric props: a non-finite min/max/step or inverted bounds would
   // poison clamp/quantise into aria-valuenow="NaN". Coerce to finite, swap
   // inverted bounds, treat a non-positive/non-finite step as continuous (A9).

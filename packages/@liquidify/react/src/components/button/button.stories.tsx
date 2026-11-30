@@ -78,7 +78,7 @@ const renderPage: Story["render"] = (args) => (
       <Row gap="var(--lq-space-16)">
         {STYLES.map(([variant, label]) => (
           <Stack key={label} gap="var(--lq-space-8)" align="center">
-            <Button {...args} aria-label="Button" variant={variant}>
+            <Button loadingLabel="Loading" {...args} aria-label="Button" variant={variant}>
               Button
             </Button>
             <Caption>{label}</Caption>
@@ -96,7 +96,7 @@ const renderPage: Story["render"] = (args) => (
       <Row gap="var(--lq-space-16)">
         {SIZES.map((size) => (
           <Stack key={size} gap="var(--lq-space-8)" align="center">
-            <Button {...args} aria-label="Button" variant="bordered" size={size}>
+            <Button loadingLabel="Loading" {...args} aria-label="Button" variant="bordered" size={size}>
               Button
             </Button>
             <Caption>{cap(size)}</Caption>
@@ -115,7 +115,7 @@ const renderPage: Story["render"] = (args) => (
       <Row gap="var(--lq-space-16)">
         {ROLES.map(([label, role]) => (
           <Stack key={label} gap="var(--lq-space-8)" align="center">
-            <Button {...args} aria-label={label} variant="bordered" role={role}>
+            <Button loadingLabel="Loading" {...args} aria-label={label} variant="bordered" role={role}>
               {label}
             </Button>
             <Caption>{role ?? "default"}</Caption>
@@ -132,19 +132,19 @@ const renderPage: Story["render"] = (args) => (
     >
       <Row gap="var(--lq-space-16)">
         <Stack gap="var(--lq-space-8)" align="center">
-          <Button {...args} aria-label="Enabled" variant="borderedProminent">
+          <Button loadingLabel="Loading" {...args} aria-label="Enabled" variant="borderedProminent">
             Enabled
           </Button>
           <Caption>enabled</Caption>
         </Stack>
         <Stack gap="var(--lq-space-8)" align="center">
-          <Button {...args} aria-label="Disabled" variant="borderedProminent" disabled>
+          <Button loadingLabel="Loading" {...args} aria-label="Disabled" variant="borderedProminent" disabled>
             Disabled
           </Button>
           <Caption>disabled</Caption>
         </Stack>
         <Stack gap="var(--lq-space-8)" align="center">
-          <Button {...args} aria-label="★ Icon" variant="borderedProminent">
+          <Button loadingLabel="Loading" {...args} aria-label="★ Icon" variant="borderedProminent">
             {/* Leading star glyph stands in for SwiftUI Label(_, systemImage: "star.fill") */}★ Icon
           </Button>
           <Caption>icon</Caption>
@@ -163,7 +163,7 @@ const renderPage: Story["render"] = (args) => (
       <Row gap="var(--lq-space-8)">
         {LIQUID_COLORS.map((tint) => (
           <Stack key={tint} gap="var(--lq-space-8)" align="center">
-            <Button {...args} aria-label="Button" variant="borderedProminent" tint={tint}>
+            <Button loadingLabel="Loading" {...args} aria-label="Button" variant="borderedProminent" tint={tint}>
               Button
             </Button>
             <Caption>{tint}</Caption>
@@ -184,7 +184,7 @@ const renderPage: Story["render"] = (args) => (
     >
       <Row gap="var(--lq-space-16)">
         <Stack gap="var(--lq-space-8)" align="center">
-          <Button {...args} aria-label="Button" variant="translucent">
+          <Button loadingLabel="Loading" {...args} aria-label="Button" variant="translucent">
             Button
           </Button>
           <Caption>translucent</Caption>
@@ -275,13 +275,20 @@ function CallbackObservationExample() {
       details="Observe held and hover state independently of native click activation."
     >
       <Row>
-        <Button {...callbacks} aria-label="Probe button" variant="glass">
+        <Button loadingLabel="Loading" {...callbacks} aria-label="Probe button" variant="glass">
           Probe button
         </Button>
-        <Button {...callbacks} aria-label="Probe anchor" variant="glass" as="a" href="#destination">
+        <Button
+          loadingLabel="Loading"
+          {...callbacks}
+          aria-label="Probe anchor"
+          variant="glass"
+          as="a"
+          href="#destination"
+        >
           Probe anchor
         </Button>
-        <Button {...callbacks} aria-label="Probe child" variant="glass" asChild>
+        <Button loadingLabel="Loading" {...callbacks} aria-label="Probe child" variant="glass" asChild>
           <a href="#destination">Probe child</a>
         </Button>
       </Row>

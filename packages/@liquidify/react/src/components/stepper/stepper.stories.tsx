@@ -9,7 +9,7 @@ import { Stepper } from "./stepper"
 const meta = {
   title: "Controls/Stepper",
   component: Stepper,
-  args: { "aria-label": "Quantity" },
+  args: { incrementLabel: "Quantity, Increment", decrementLabel: "Quantity, Decrement", "aria-label": "Quantity" },
   argTypes: {
     value: { control: "number" },
     defaultValue: { control: "number" },
@@ -33,7 +33,15 @@ const LiveStepper = () => {
   const [value, setValue] = useState(5)
   return (
     <Stack gap="var(--lq-space-8)" align="center">
-      <Stepper aria-label="Controlled quantity" min={0} max={10} value={value} onChange={setValue} />
+      <Stepper
+        incrementLabel={"Controlled quantity, Increment"}
+        decrementLabel={"Controlled quantity, Decrement"}
+        aria-label="Controlled quantity"
+        min={0}
+        max={10}
+        value={value}
+        onChange={setValue}
+      />
       <Caption>{value}</Caption>
     </Stack>
   )
@@ -51,19 +59,48 @@ export const Default: Story = {
       >
         <Row gap="var(--lq-space-16)">
           <Stack gap="var(--lq-space-8)" align="center">
-            <Stepper aria-label="Quantity" min={0} max={10} defaultValue={5} />
+            <Stepper
+              incrementLabel={"Quantity, Increment"}
+              decrementLabel={"Quantity, Decrement"}
+              aria-label="Quantity"
+              min={0}
+              max={10}
+              defaultValue={5}
+            />
             <Caption>enabled</Caption>
           </Stack>
           <Stack gap="var(--lq-space-8)" align="center">
-            <Stepper aria-label="Disabled" min={0} max={10} defaultValue={5} disabled />
+            <Stepper
+              incrementLabel={"Disabled, Increment"}
+              decrementLabel={"Disabled, Decrement"}
+              aria-label="Disabled"
+              min={0}
+              max={10}
+              defaultValue={5}
+              disabled
+            />
             <Caption>disabled</Caption>
           </Stack>
           <Stack gap="var(--lq-space-8)" align="center">
-            <Stepper aria-label="At min" min={0} max={10} defaultValue={0} />
+            <Stepper
+              incrementLabel={"At min, Increment"}
+              decrementLabel={"At min, Decrement"}
+              aria-label="At min"
+              min={0}
+              max={10}
+              defaultValue={0}
+            />
             <Caption>at-min</Caption>
           </Stack>
           <Stack gap="var(--lq-space-8)" align="center">
-            <Stepper aria-label="At max" min={0} max={10} defaultValue={10} />
+            <Stepper
+              incrementLabel={"At max, Increment"}
+              decrementLabel={"At max, Decrement"}
+              aria-label="At max"
+              min={0}
+              max={10}
+              defaultValue={10}
+            />
             <Caption>at-max</Caption>
           </Stack>
         </Row>
@@ -75,15 +112,35 @@ export const Default: Story = {
       >
         <Row gap="var(--lq-space-16)">
           <Stack gap="var(--lq-space-8)" align="center">
-            <Stepper aria-label="Quantity" min={0} max={10} defaultValue={3} />
+            <Stepper
+              incrementLabel={"Quantity, Increment"}
+              decrementLabel={"Quantity, Decrement"}
+              aria-label="Quantity"
+              min={0}
+              max={10}
+              defaultValue={3}
+            />
             <Caption>value-bound</Caption>
           </Stack>
           <Stack gap="var(--lq-space-8)" align="center">
-            <Stepper aria-label="Bounded 0–5" min={0} max={5} defaultValue={2} />
+            <Stepper
+              incrementLabel={"Bounded 0–5, Increment"}
+              decrementLabel={"Bounded 0–5, Decrement"}
+              aria-label="Bounded 0–5"
+              min={0}
+              max={5}
+              defaultValue={2}
+            />
             <Caption>0–5 range</Caption>
           </Stack>
           <Stack gap="var(--lq-space-8)" align="center">
-            <Stepper aria-label="Custom actions" onIncrement={() => {}} onDecrement={() => {}} />
+            <Stepper
+              incrementLabel={"Custom actions, Increment"}
+              decrementLabel={"Custom actions, Decrement"}
+              aria-label="Custom actions"
+              onIncrement={() => {}}
+              onDecrement={() => {}}
+            />
             <Caption>callback</Caption>
           </Stack>
         </Row>
@@ -105,6 +162,8 @@ const KeyboardCallbackStepper = () => {
   return (
     <Stack>
       <Stepper
+        incrementLabel={"Actions, Increment"}
+        decrementLabel={"Actions, Decrement"}
         aria-label="Actions"
         onIncrement={() => setIncrements((count) => count + 1)}
         onDecrement={() => setDecrements((count) => count + 1)}
@@ -122,16 +181,36 @@ export const ExpandedLabels: Story = {
   parameters: { labScrollable: true },
   render: () => (
     <Stack>
-      <Stepper aria-label="Expanded quantity" defaultValue={3}>
+      <Stepper
+        incrementLabel={"Expanded quantity, Increment"}
+        decrementLabel={"Expanded quantity, Decrement"}
+        aria-label="Expanded quantity"
+        defaultValue={3}
+      >
         This is an expanded translated label showing the number of copies to print: 3
       </Stepper>
-      <Stepper aria-label="Spanish quantity" defaultValue={3}>
+      <Stepper
+        incrementLabel={"Spanish quantity, Increment"}
+        decrementLabel={"Spanish quantity, Decrement"}
+        aria-label="Spanish quantity"
+        defaultValue={3}
+      >
         Número de copias que se van a imprimir: 3
       </Stepper>
-      <Stepper aria-label="Rich quantity" defaultValue={3}>
+      <Stepper
+        incrementLabel={"Rich quantity, Increment"}
+        decrementLabel={"Rich quantity, Decrement"}
+        aria-label="Rich quantity"
+        defaultValue={3}
+      >
         <Text>Copies with a rich label and an unusuallylongunbrokentokenfortextenlargement: 3</Text>
       </Stepper>
-      <Stepper aria-label="Short quantity" defaultValue={3}>
+      <Stepper
+        incrementLabel={"Short quantity, Increment"}
+        decrementLabel={"Short quantity, Decrement"}
+        aria-label="Short quantity"
+        defaultValue={3}
+      >
         Copies: 3
       </Stepper>
     </Stack>

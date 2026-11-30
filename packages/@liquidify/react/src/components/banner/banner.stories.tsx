@@ -23,15 +23,17 @@ const BannerGallery = (): React.ReactElement => {
         details="title-only, title+message, title+message+actions+dismiss, and non-dismissible."
       >
         <Row gap="var(--lq-space-12)">
-          <Banner title="Update available" />
-          <Banner title="Update available" message="A new version is ready to install." />
+          <Banner dismissLabel={"Dismiss"} title="Update available" />
+          <Banner dismissLabel={"Dismiss"} title="Update available" message="A new version is ready to install." />
           <Banner
+            dismissLabel={"Dismiss"}
             title="Upload failed"
             message="Check your connection and try again."
             actions={[{ id: "retry", label: "Retry" }]}
             dismissible
           />
           <Banner
+            dismissLabel={"Dismiss"}
             title="Upload failed"
             message="Check your connection and try again."
             actions={[{ id: "retry", label: "Retry", disabled: true }]}
@@ -48,11 +50,11 @@ const BannerGallery = (): React.ReactElement => {
 
       <StoryBlock title="Styles" details="The five status severities, each with its default glyph + accent.">
         <Row gap="var(--lq-space-12)">
-          <Banner title="Info" status="info" message="Info message." dismissible />
-          <Banner title="Success" status="success" message="Success message." dismissible />
-          <Banner title="Warning" status="warning" message="Warning message." dismissible />
-          <Banner title="Error" status="error" message="Error message." dismissible />
-          <Banner title="Neutral" status="neutral" message="Neutral message." dismissible />
+          <Banner dismissLabel={"Dismiss"} title="Info" status="info" message="Info message." dismissible />
+          <Banner dismissLabel={"Dismiss"} title="Success" status="success" message="Success message." dismissible />
+          <Banner dismissLabel={"Dismiss"} title="Warning" status="warning" message="Warning message." dismissible />
+          <Banner dismissLabel={"Dismiss"} title="Error" status="error" message="Error message." dismissible />
+          <Banner dismissLabel={"Dismiss"} title="Neutral" status="neutral" message="Neutral message." dismissible />
         </Row>
       </StoryBlock>
     </Stack>

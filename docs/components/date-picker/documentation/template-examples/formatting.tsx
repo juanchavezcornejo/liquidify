@@ -1,5 +1,6 @@
 import { DatePicker, type DatePickerFormatters } from "@liquidify/react/date-picker"
 import "./layout.css"
+
 const months = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
 const shortDays = ["dim", "lun", "mar", "mer", "jeu", "ven", "sam"]
 const longDays = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"]
@@ -14,5 +15,5 @@ const formatters: DatePickerFormatters = {
   fullDateLabel: (date) => fullDate.format(date),
 }
 export default function CallerDateText() {
-  return <div data-doc-example="date-picker" lang="fr"><h3 id="date-du-rendez-vous">Date du rendez-vous</h3><DatePicker aria-labelledby="date-du-rendez-vous" defaultValue={new Date(2026, 10, 27)} locale="fr-FR" firstDayOfWeek={1} formatters={formatters} labels={{ previousMonth: "Mois précédent", nextMonth: "Mois suivant", monthAndYear: "Mois et année", month: "Mois", year: "Année" }} /></div>
+  return <div data-doc-example="date-picker" lang="fr"><h3 id="date-du-rendez-vous">Date du rendez-vous</h3><DatePicker aria-labelledby="date-du-rendez-vous" defaultValue={new Date(2026, 10, 27)} firstDayOfWeek={1} formatters={formatters} labels={{ previousMonth: "Mois précédent", nextMonth: "Mois suivant", monthAndYear: "Mois et année", month: "Mois", year: "Année" }} /></div>
 }

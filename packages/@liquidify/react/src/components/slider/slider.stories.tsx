@@ -14,6 +14,23 @@ import { Stepper } from "../stepper/stepper"
 import { Toggle } from "../toggle/toggle"
 import { Slider } from "./slider"
 
+const consumerDateFormatters = (locale?: string) => ({
+  monthYearLabel: (year: number, month: number) =>
+    new Intl.DateTimeFormat(locale ?? "en-US", { month: "long", year: "numeric" }).format(new Date(year, month, 1)),
+  monthName: (month: number, year: number) =>
+    new Intl.DateTimeFormat(locale ?? "en-US", { month: "long" }).format(new Date(year, month, 1)),
+  weekdayAbbr: (day: number) =>
+    new Intl.DateTimeFormat(locale ?? "en-US", { weekday: "short" })
+      .format(new Date(2021, 0, 3 + day))
+      .toLocaleUpperCase(locale ?? "en-US"),
+  weekdayLong: (day: number) =>
+    new Intl.DateTimeFormat(locale ?? "en-US", { weekday: "long" }).format(new Date(2021, 0, 3 + day)),
+  dayLabel: (date: Date) => new Intl.NumberFormat(locale ?? "en-US", { useGrouping: false }).format(date.getDate()),
+  yearLabel: (year: number) => new Intl.NumberFormat(locale ?? "en-US", { useGrouping: false }).format(year),
+  fullDateLabel: (date: Date) =>
+    new Intl.DateTimeFormat(locale ?? "en-GB", { day: "numeric", month: "long", year: "numeric" }).format(date),
+})
+
 const meta = {
   title: "Controls/Slider",
   component: Slider,
@@ -203,6 +220,14 @@ const P2ControlsFixture = () => {
           Block September
         </button>
         <DatePicker
+          labels={{
+            previousMonth: "Previous month",
+            nextMonth: "Next month",
+            monthAndYear: "Month and year",
+            month: "Month",
+            year: "Year",
+          }}
+          formatters={consumerDateFormatters()}
           aria-label="Bounded date"
           value={new Date(2021, 8, 15)}
           min={
@@ -236,6 +261,8 @@ const P2ControlsFixture = () => {
         </button>
         {stepperMounted ? (
           <Stepper
+            incrementLabel={"P2 quantity, Increment"}
+            decrementLabel={"P2 quantity, Decrement"}
             aria-label="P2 quantity"
             defaultValue={5}
             disabled={stepperDisabled}
@@ -251,6 +278,8 @@ const P2ControlsFixture = () => {
           Toggle callback Stepper disabled
         </button>
         <Stepper
+          incrementLabel={"P2 custom quantity, Increment"}
+          decrementLabel={"P2 custom quantity, Decrement"}
           aria-label="P2 custom quantity"
           disabled={callbackStepperDisabled}
           onIncrement={() => setCallbackStepperChanges((count) => count + 1)}
@@ -384,15 +413,17 @@ const P3ControlsFixture = () => {
       </div>
       <StoryBlock title="Caller action labels" details="Date content and action strings have independent ownership.">
         <DatePicker
+          formatters={consumerDateFormatters("fr-FR")}
           aria-label="P3 localized date"
           defaultValue={new Date(2021, 8, 23)}
-          locale="fr-FR"
           labels={{
-            previousMonth: "Mois précédent",
-            nextMonth: "Mois suivant",
-            monthAndYear: "Mois et année",
-            month: "Mois",
-            year: "Année",
+            ...{
+              previousMonth: "Mois précédent",
+              nextMonth: "Mois suivant",
+              monthAndYear: "Mois et année",
+              month: "Mois",
+              year: "Année",
+            },
           }}
         />
       </StoryBlock>

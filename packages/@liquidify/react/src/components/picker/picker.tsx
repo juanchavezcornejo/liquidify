@@ -58,6 +58,7 @@ import {
 } from "react"
 import { Icon } from "../../icon"
 import type { ControlProps } from "../../liquid-component-props"
+import { requireAccessibleName } from "../../shared/consumer-text"
 import { isRtl } from "../../shared/direction"
 import { edgeIndex, indexOf, resolveFocusIndex, stepIndex } from "../../shared/list-navigation"
 import { MenuRow } from "../../shared/menu-row"
@@ -127,9 +128,7 @@ export interface PickerItem {
  * the control is fixed internal elements (ADR-0016), and its options are supplied
  * via `items`, never as JSX children (charter §8 children role: none).
  */
-export interface PickerProps
-  extends ControlProps<HTMLDivElement>,
-    Pick<AriaAttributes, "aria-label" | "aria-labelledby"> {
+interface PickerBaseProps extends ControlProps<HTMLDivElement>, Pick<AriaAttributes, "aria-label" | "aria-labelledby"> {
   /** The selectable options, rendered in order. At least one item is required. */
   readonly items: readonly PickerItem[]
 
@@ -219,6 +218,14 @@ export interface PickerProps
   readonly placement?: PickerPlacement
 }
 
+interface PickerLabelProps extends PickerBaseProps {
+  readonly "aria-label": string
+}
+interface PickerReferenceProps extends PickerBaseProps {
+  readonly "aria-labelledby": string
+}
+export type PickerProps = PickerLabelProps | PickerReferenceProps
+
 // ---------------------------------------------------------------------------
 // Shared helpers
 // ---------------------------------------------------------------------------
@@ -283,6 +290,7 @@ export const Picker = ({
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
 }: PickerProps): ReactElement => {
+  requireAccessibleName(ariaLabel, ariaLabelledby, "Picker")
   // The value triad, owned by the shared controlled/uncontrolled machine (§6.1,
   // P1.1). Replaces Picker's former local isControlled/setInternalValue copy —
   // so a same-value select emits nothing (Object.is-equal request dropped) and a

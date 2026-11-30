@@ -49,6 +49,12 @@ Callbacks are requests, not animation-completion events. Child activation is ind
 
 ## Accessibility
 
+
+### Consumer-owned text contract
+Both actionLabels.expand and actionLabels.close are required complete names. The component never prefixes or lowercases the visible label.
+
+Required strings and callback results are checked for nonblank text in every build and preserved verbatim. Missing required inputs throw TypeError; no user text or localization fallback is supplied. Technical strings, developer diagnostics and example content remain permitted.
+
 Preserve native landmarks, labels, refs, keyboard input, and form semantics.
 Inert morph items remain mounted but cannot receive interaction. Layout-driven concealment
 hands focus to visible content when required; application navigation owns route focus.

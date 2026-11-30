@@ -22,6 +22,7 @@ const Fixture = (): React.ReactElement => {
             <section key={variant} data-case={variant}>
               <h2>{variant}</h2>
               <Gauge
+                aria-valuetext={String(value)}
                 variant={variant}
                 label="Battery"
                 value={value}
@@ -34,10 +35,16 @@ const Fixture = (): React.ReactElement => {
           ),
         )}
         <section data-case="expanded">
-          <Gauge variant="accessoryCircularCapacity" label="Verbleibende Speicherkapazität" value={value} />
+          <Gauge
+            aria-valuetext={String(value)}
+            variant="accessoryCircularCapacity"
+            label="Verbleibende Speicherkapazität"
+            value={value}
+          />
         </section>
         <section data-case="expanded-bounds">
           <Gauge
+            aria-valuetext={"68%"}
             variant="accessoryCircular"
             label="Capacity"
             value={value}

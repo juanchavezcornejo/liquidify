@@ -11,7 +11,7 @@ A user-invokable control that shares content — the SwiftUI `ShareLink`. It own
 no share UI of its own: the click invokes the Web Share API (`navigator.share`)
 and the operating system renders the sheet. ShareLink is presentational — its
 entire surface is a glass {@link Link}; it adds one behaviour (the share
-invocation) and one default label (the share glyph + "Share").
+invocation) and consumer-owned text with an optional decorative share glyph.
 
 ## Anatomy
 
@@ -68,7 +68,7 @@ across the restricted `LiquidColor` palette (`gray` pins to system-gray-1).
 | `ShareLink(item:)` | `item` (required) | A value that parses as an absolute URL → payload `url`; anything else → payload `text`. A ShareLink with nothing to share has no meaning. |
 | `ShareLink(subject:)` | `subject` | → payload `title` (e.g. the pre-filled subject line of an email share). |
 | `ShareLink(message:)` | `message` | → payload `text`. Appended to a non-URL `item` (`"{message}\n\n{item}"`) rather than overwriting it — the required `item` content never vanishes from the share sheet. |
-| `ShareLink { label }` | `children` (node) + `leadingIcon` / `trailingIcon` | children role: `label` (token parity — ShareLink's text renders through Button; no `labelProps` seam, ADR-0028 rule 3 / charter §2 rule 5). Omit for the default "Share" + share-glyph label. |
+| `ShareLink { label }` | `children` (node) + `leadingIcon` / `trailingIcon` | children role: `label` (token parity — ShareLink's text renders through Button; no `labelProps` seam, ADR-0028 rule 3 / charter §2 rule 5). Supply children for visible text; omitting children does not create text. |
 | `.buttonStyle(_:)` | `variant` | `ButtonVariant`, forwarded to Button. |
 | `.controlSize(_:)` | `size` | `small \| regular \| large`, the truthful `ButtonSize` re-export (charter §7 rule 4, composition-wrapper exception). |
 | `.tint(color)` | `tint` | Restricted `LiquidColor` palette; recolours the prominent/translucent surfaces only. |
@@ -146,6 +146,12 @@ hit-target clamp is Button's.
 
 ## Accessibility
 
+
+### Consumer-owned text contract
+Every instance requires consumer aria-label. Children supply all visible text; omitting children can render the decorative share glyph without text.
+
+Required strings and callback results are checked for nonblank text in every build and preserved verbatim. Missing required inputs throw TypeError; no user text or localization fallback is supplied. Technical strings, developer diagnostics and example content remain permitted.
+
 ### Required accessible names
 
 The built-in ShareLink presentation supplies the root accessible name "Share" and keeps its optional `aria-label` override. Custom children or either custom icon slot require `aria-label: string`; this conditional TypeScript contract introduces no runtime exception. The decorative share glyph remains hidden from assistive technology.
@@ -153,8 +159,7 @@ The built-in ShareLink presentation supplies the root accessible name "Share" an
 - WAI-ARIA: implicit role `button` on the composed Link's native `<button>`
   (a share is an action with no destination, so it is a real button, not an
   anchor).
-- The default label ("Share" + decorative `aria-hidden` glyph) is the accessible
-  name. Custom content or icon slots require `aria-label`; the built-in default supplies "Share".
+- Every ShareLink requires consumer aria-label; its default glyph is decorative and supplies no name.
   The glyph's decorativeness is not ShareLink's own mechanism — the default
   `share` glyph is rendered by the `Icon` primitive, which stamps
   `aria-hidden="true"` by default for an unlabelled icon

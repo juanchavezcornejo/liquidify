@@ -52,6 +52,12 @@ source is copied unchanged. labels supplies copy, copied, copyFailed and code te
 
 ## Accessibility
 
+
+### Consumer-owned text contract
+filename or labels.code names the code region. Copying requires labels.copy, labels.copied and labels.copyFailed; showCopyButton=false does not require copy text.
+
+Required strings and callback results are checked for nonblank text in every build and preserved verbatim. Missing required inputs throw TypeError; no user text or localization fallback is supplied. Technical strings, developer diagnostics and example content remain permitted.
+
 Native semantics, labels and references are preserved. Caller content supplies meaningful text.
 Keyboard users can reach local overflow and controls. Reduced motion is respected where transitions apply.
 

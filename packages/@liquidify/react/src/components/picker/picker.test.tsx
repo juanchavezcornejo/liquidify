@@ -744,7 +744,7 @@ describe("Picker — ref forwarding", () => {
     expect(ref.current).toHaveAttribute("data-variant", "menu")
     // Type-level: PickerProps["ref"] is Ref<HTMLDivElement> (assignment only
     // type-checks when the prop is narrowed; a widened Ref<HTMLElement> rejects).
-    const _typedRef: Ref<HTMLDivElement> | undefined = ({ items: ITEMS } as PickerProps).ref
+    const _typedRef: Ref<HTMLDivElement> | undefined = ({ items: ITEMS } as unknown as PickerProps).ref
     void _typedRef
   })
 

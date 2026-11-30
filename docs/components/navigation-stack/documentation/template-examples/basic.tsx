@@ -9,7 +9,7 @@ type Destination = "Chapter" | "Notes"
 export default function OpenChapter() {
   return (
     <div data-doc-example="navigation-stack">
-      <NavigationStack<Destination> className="navigation-example-stack" getDestinationKey={(value) => value}
+      <NavigationStack<Destination> backLabel={"Back"} className="navigation-example-stack" getDestinationKey={(value) => value}
         renderDestination={(value, navigation) => <>
           <Text as="h2" variant="title2" tabIndex={-1}>{value}</Text>
           <Text as="p">{value === "Chapter" ? "Read the chapter, then open its notes." : "These notes are the current destination."}</Text>

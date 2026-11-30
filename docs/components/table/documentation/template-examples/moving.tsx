@@ -2,6 +2,15 @@ import { useState } from "react"
 import { Table, type TableColumn } from "@liquidify/react/table"
 import "@liquidify/react/styles.css"
 import "./layout.css"
+
+const consumerTableLabels = {
+ selection:"Selection", selectAll:"Select all visible rows", columns:"Columns", actions:"Actions",
+ showColumn:(label:string)=>`Show ${label}`, moveColumn:(label:string,direction:string)=>`Move ${label} ${direction}`, resizeColumn:(label:string)=>`Width of ${label}`,
+ columnWidthValueText:(width:string)=>({narrow:"Narrow",regular:"Regular",medium:"Medium",wide:"Wide",extraWide:"Extra wide"})[width as "narrow"|"regular"|"medium"|"wide"|"extraWide"],
+ selectRow:(label:string)=>`Select ${label}`, expandRow:(label:string)=>`Expand ${label}`, collapseRow:(label:string)=>`Collapse ${label}`, moveRow:(label:string)=>`Move ${label}`, dropRow:(label:string,position:string)=>`Drop ${position} ${label}`,
+ cancelMove:"Cancel move", moving:"Choose a destination for the selected rows.", dropSucceeded:"Drop completed.",dropRejected:"Drop could not be completed."
+}
+
 type Project = { id: string; name: string }
 const initial: readonly Project[] = [{ id: "guide", name: "Field guide" }, { id: "atlas", name: "Atlas" }, { id: "notes", name: "Research notes" }]
 const columns: readonly TableColumn<Project>[] = [{ id: "name", header: "Project", label: "Project", renderCell: (project) => project.name }]
@@ -11,7 +20,7 @@ export default function Example() {
   return <div data-doc-example className="table-example"><p>Choose Move Field guide, then remove its row to cancel that move. Restore the rows to try a valid destination.</p><div className="table-example-controls">
     <button type="button" disabled={pending || !items.some((project) => project.id === "guide")} onClick={() => setItems((current) => current.filter((project) => project.id !== "guide"))}>Remove Field guide</button>
     <button type="button" disabled={pending} onClick={() => setItems(initial)}>Restore rows</button>
-  </div><Table caption="Reorder projects" items={items} columns={columns} getRowId={(project) => project.id} getRowLabel={(project) => project.name} selectionMode="multiple" dragDrop={{
+  </div><Table labels={consumerTableLabels} caption="Reorder projects" items={items} columns={columns} getRowId={(project) => project.id} getRowLabel={(project) => project.name} selectionMode="multiple" dragDrop={{
     getDragItems: (projects) => [{ type: "application/x-project-ids", data: JSON.stringify(projects.map((project) => project.id)) }],
     acceptedTypes: ["application/x-project-ids"],
     canDrop: (_target, position) => position !== "on",

@@ -7,6 +7,8 @@ import type { AdaptiveBarOptions, UseNavigationSplitViewOptions } from "./use-na
 it("keeps independently controlled axes and omitted defaults assignable", () => {
   const table = { items: [{ id: "a" }], columns: [], getRowId: (item: { id: string }) => item.id }
   const mixed: TableProps<{ id: string }> = {
+    getRowLabel: (row: { id: string }) => row.id,
+    labels: { selection: "Selection", selectRow: (name: string) => `Select ${name}` },
     ...table,
     selectionMode: "single" as const,
     value: "a",
@@ -16,6 +18,7 @@ it("keeps independently controlled axes and omitted defaults assignable", () => 
   }
   expectTypeOf(mixed).toMatchTypeOf<TableProps<{ id: string }>>()
   const stack = {
+    backLabel: "Back",
     children: "Root",
     getDestinationKey: (value: string) => value,
     renderDestination: (value: string) => value,
@@ -23,6 +26,7 @@ it("keeps independently controlled axes and omitted defaults assignable", () => 
   const uncontrolledStack: NavigationStackProps<string> = { ...stack, defaultValue: [] }
   expectTypeOf(uncontrolledStack).toMatchTypeOf<NavigationStackProps<string>>()
   const mixedSplit: NavigationSplitViewProps = {
+    skipLinkLabel: "Skip to content",
     children: "Detail",
     value: "all",
     defaultPreferredCompactColumn: "content",

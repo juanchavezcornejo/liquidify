@@ -106,7 +106,7 @@ describe("ControlGroup", () => {
         <Button aria-label="Cancel" onClick={(e) => e.preventDefault()}>
           Cancel
         </Button>
-        <Button loading aria-label="Loading">
+        <Button loadingLabel={"Loading"} loading aria-label="Loading">
           Loading
         </Button>
         <Button aria-label="Disabled" disabled>

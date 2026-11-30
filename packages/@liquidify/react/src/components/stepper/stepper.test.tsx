@@ -55,7 +55,14 @@ afterEach(() => {
 })
 
 const LABEL = "Quantity"
-const labelled = (extra?: Record<string, unknown>) => <Stepper {...extra} aria-label={LABEL} />
+const labelled = (extra?: Record<string, unknown>) => (
+  <Stepper
+    incrementLabel={`${LABEL}, Increment`}
+    decrementLabel={`${LABEL}, Decrement`}
+    {...extra}
+    aria-label={LABEL}
+  />
+)
 
 // ---------------------------------------------------------------------------
 // 1. ARIA spinbutton contract — <div role="spinbutton"> + value attributes
@@ -76,7 +83,14 @@ describe("Stepper — ARIA spinbutton contract", () => {
     render(
       <>
         <span id="lbl">Guests</span>
-        <Stepper aria-labelledby="lbl" min={0} max={10} defaultValue={3} />
+        <Stepper
+          incrementLabel={"Increment"}
+          decrementLabel={"Decrement"}
+          aria-labelledby="lbl"
+          min={0}
+          max={10}
+          defaultValue={3}
+        />
       </>,
     )
     expect(screen.getByRole("spinbutton", { name: "Guests" })).toBeInTheDocument()
@@ -106,7 +120,15 @@ describe("Stepper — ARIA spinbutton contract", () => {
   it("omits value attributes in callback mode — inferred from onIncrement/onDecrement, no variant prop exists", () => {
     const onIncrement = vi.fn()
     const onDecrement = vi.fn()
-    render(<Stepper aria-label={LABEL} onIncrement={onIncrement} onDecrement={onDecrement} />)
+    render(
+      <Stepper
+        incrementLabel={`${LABEL}, Increment`}
+        decrementLabel={`${LABEL}, Decrement`}
+        aria-label={LABEL}
+        onIncrement={onIncrement}
+        onDecrement={onDecrement}
+      />,
+    )
     const sb = screen.getByRole("group", { name: LABEL })
     expect(sb).not.toHaveAttribute("aria-valuenow")
     expect(sb).not.toHaveAttribute("aria-valuemin")
@@ -133,18 +155,25 @@ describe("Stepper — segment buttons", () => {
     expect(screen.getByRole("button", { name: `${LABEL}, Increment` })).toBeInTheDocument()
   })
 
-  it("aria-labelledby-only: segment names reference the labelled element + suffix, never a leading-comma string (audit 6.10)", () => {
+  it("uses complete action names independently of a referenced group name", () => {
     render(
       <>
         <span id="lbl">Guests</span>
-        <Stepper aria-labelledby="lbl" min={0} max={10} defaultValue={3} />
+        <Stepper
+          incrementLabel={"Increment"}
+          decrementLabel={"Decrement"}
+          aria-labelledby="lbl"
+          min={0}
+          max={10}
+          defaultValue={3}
+        />
       </>,
     )
     // getByRole with a `name` matcher fails to find the element outright if the
     // computed accessible name is the malformed ", Decrement"/", Increment"
     // string — this alone proves no leading-comma-only name is produced.
-    expect(screen.getByRole("button", { name: /Guests.*Decrement/ })).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: /Guests.*Increment/ })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Decrement" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Increment" })).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: /^,/ })).toBeNull()
   })
 
@@ -294,7 +323,17 @@ describe("Stepper — uncontrolled", () => {
 describe("Stepper — controlled", () => {
   it("ignores internal state: pressing + fires onChange but aria-valuenow stays put", () => {
     const onChange = vi.fn()
-    render(<Stepper aria-label={LABEL} min={0} max={10} value={5} onChange={onChange} />)
+    render(
+      <Stepper
+        incrementLabel={`${LABEL}, Increment`}
+        decrementLabel={`${LABEL}, Decrement`}
+        aria-label={LABEL}
+        min={0}
+        max={10}
+        value={5}
+        onChange={onChange}
+      />,
+    )
     fireEvent.click(screen.getByRole("button", { name: `${LABEL}, Increment` }))
     expect(onChange).toHaveBeenCalledWith(6)
     // Controlled: the value does not move until the parent passes a new prop.
@@ -302,19 +341,56 @@ describe("Stepper — controlled", () => {
   })
 
   it("reflects a parent-driven value change", () => {
-    const { rerender } = render(<Stepper aria-label={LABEL} min={0} max={10} value={5} />)
+    const { rerender } = render(
+      <Stepper
+        incrementLabel={`${LABEL}, Increment`}
+        decrementLabel={`${LABEL}, Decrement`}
+        aria-label={LABEL}
+        min={0}
+        max={10}
+        value={5}
+      />,
+    )
     expect(screen.getByRole("spinbutton", { name: LABEL })).toHaveAttribute("aria-valuenow", "5")
-    rerender(<Stepper aria-label={LABEL} min={0} max={10} value={7} />)
+    rerender(
+      <Stepper
+        incrementLabel={`${LABEL}, Increment`}
+        decrementLabel={`${LABEL}, Decrement`}
+        aria-label={LABEL}
+        min={0}
+        max={10}
+        value={7}
+      />,
+    )
     expect(screen.getByRole("spinbutton", { name: LABEL })).toHaveAttribute("aria-valuenow", "7")
   })
 
   it("clamps a controlled value into [min, max]", () => {
-    render(<Stepper aria-label={LABEL} min={0} max={10} value={15} />)
+    render(
+      <Stepper
+        incrementLabel={`${LABEL}, Increment`}
+        decrementLabel={`${LABEL}, Decrement`}
+        aria-label={LABEL}
+        min={0}
+        max={10}
+        value={15}
+      />,
+    )
     expect(screen.getByRole("spinbutton", { name: LABEL })).toHaveAttribute("aria-valuenow", "10")
   })
 
   it("defaultValue is ignored once controlled (§8 controlled matrix)", () => {
-    render(<Stepper aria-label={LABEL} min={0} max={10} value={5} defaultValue={2} />)
+    render(
+      <Stepper
+        incrementLabel={`${LABEL}, Increment`}
+        decrementLabel={`${LABEL}, Decrement`}
+        aria-label={LABEL}
+        min={0}
+        max={10}
+        value={5}
+        defaultValue={2}
+      />,
+    )
     expect(screen.getByRole("spinbutton", { name: LABEL })).toHaveAttribute("aria-valuenow", "5")
   })
 })
@@ -324,7 +400,15 @@ describe("Stepper — controlled", () => {
 // ---------------------------------------------------------------------------
 describe("Stepper — callback-only mode", () => {
   it("has no blocking axe violations as a named callback group (C-002)", async () => {
-    const { container } = render(<Stepper aria-label={LABEL} onIncrement={vi.fn()} onDecrement={vi.fn()} />)
+    const { container } = render(
+      <Stepper
+        incrementLabel={`${LABEL}, Increment`}
+        decrementLabel={`${LABEL}, Decrement`}
+        aria-label={LABEL}
+        onIncrement={vi.fn()}
+        onDecrement={vi.fn()}
+      />,
+    )
     expect(await runAxeUnit(container)).toEqual([])
   })
 
@@ -332,7 +416,16 @@ describe("Stepper — callback-only mode", () => {
     const onIncrement = vi.fn()
     const onDecrement = vi.fn()
     const ref = createRef<HTMLDivElement>()
-    render(<Stepper ref={ref} aria-label={LABEL} onIncrement={onIncrement} onDecrement={onDecrement} />)
+    render(
+      <Stepper
+        incrementLabel={`${LABEL}, Increment`}
+        decrementLabel={`${LABEL}, Decrement`}
+        ref={ref}
+        aria-label={LABEL}
+        onIncrement={onIncrement}
+        onDecrement={onDecrement}
+      />,
+    )
     const group = screen.getByRole("group", { name: LABEL })
     expect(ref.current).toBe(group)
     expect(group).toHaveAttribute("tabindex", "-1")
@@ -354,7 +447,12 @@ describe("Stepper — callback-only mode", () => {
     const props = action === "Increment" ? { onIncrement: callback } : { onDecrement: callback }
     render(
       <>
-        <Stepper {...props} aria-label={LABEL} />
+        <Stepper
+          incrementLabel={`${LABEL}, Increment`}
+          decrementLabel={`${LABEL}, Decrement`}
+          {...props}
+          aria-label={LABEL}
+        />
         <button type="button">After</button>
       </>,
     )
@@ -373,7 +471,14 @@ describe("Stepper — callback-only mode", () => {
     const onDecrement = vi.fn()
     render(
       <>
-        <Stepper aria-label={LABEL} disabled onIncrement={onIncrement} onDecrement={onDecrement} />
+        <Stepper
+          incrementLabel={`${LABEL}, Increment`}
+          decrementLabel={`${LABEL}, Decrement`}
+          aria-label={LABEL}
+          disabled
+          onIncrement={onIncrement}
+          onDecrement={onDecrement}
+        />
         <button type="button">After</button>
       </>,
     )
@@ -389,7 +494,15 @@ describe("Stepper — callback-only mode", () => {
   it("pressing + fires onIncrement (not onChange)", () => {
     const onIncrement = vi.fn()
     const onDecrement = vi.fn()
-    render(<Stepper aria-label={LABEL} onIncrement={onIncrement} onDecrement={onDecrement} />)
+    render(
+      <Stepper
+        incrementLabel={`${LABEL}, Increment`}
+        decrementLabel={`${LABEL}, Decrement`}
+        aria-label={LABEL}
+        onIncrement={onIncrement}
+        onDecrement={onDecrement}
+      />,
+    )
     fireEvent.click(screen.getByRole("button", { name: `${LABEL}, Increment` }))
     expect(onIncrement).toHaveBeenCalledTimes(1)
     expect(onDecrement).not.toHaveBeenCalled()
@@ -398,7 +511,15 @@ describe("Stepper — callback-only mode", () => {
   it("pressing − fires onDecrement (not onChange)", () => {
     const onIncrement = vi.fn()
     const onDecrement = vi.fn()
-    render(<Stepper aria-label={LABEL} onIncrement={onIncrement} onDecrement={onDecrement} />)
+    render(
+      <Stepper
+        incrementLabel={`${LABEL}, Increment`}
+        decrementLabel={`${LABEL}, Decrement`}
+        aria-label={LABEL}
+        onIncrement={onIncrement}
+        onDecrement={onDecrement}
+      />,
+    )
     fireEvent.click(screen.getByRole("button", { name: `${LABEL}, Decrement` }))
     expect(onDecrement).toHaveBeenCalledTimes(1)
     expect(onIncrement).not.toHaveBeenCalled()
@@ -407,7 +528,15 @@ describe("Stepper — callback-only mode", () => {
   it("in callback mode both segments are always active (never at-min/at-max)", () => {
     const onIncrement = vi.fn()
     const onDecrement = vi.fn()
-    render(<Stepper aria-label={LABEL} onIncrement={onIncrement} onDecrement={onDecrement} />)
+    render(
+      <Stepper
+        incrementLabel={`${LABEL}, Increment`}
+        decrementLabel={`${LABEL}, Decrement`}
+        aria-label={LABEL}
+        onIncrement={onIncrement}
+        onDecrement={onDecrement}
+      />,
+    )
     const dec = screen.getByRole("button", { name: `${LABEL}, Decrement` })
     const inc = screen.getByRole("button", { name: `${LABEL}, Increment` })
     expect(dec).not.toHaveAttribute("aria-disabled")
@@ -578,7 +707,17 @@ describe("Stepper — keyboard", () => {
   it("dedupe commit vs keyboard tail (§7): a controlled out-of-bounds value reconciles once via ArrowUp", async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
-    render(<Stepper aria-label={LABEL} min={0} max={10} value={15} onChange={onChange} />)
+    render(
+      <Stepper
+        incrementLabel={`${LABEL}, Increment`}
+        decrementLabel={`${LABEL}, Decrement`}
+        aria-label={LABEL}
+        min={0}
+        max={10}
+        value={15}
+        onChange={onChange}
+      />,
+    )
     screen.getByRole("spinbutton", { name: LABEL }).focus()
     await user.keyboard("{ArrowUp}")
     expect(onChange).toHaveBeenCalledTimes(1)
@@ -588,7 +727,17 @@ describe("Stepper — keyboard", () => {
   it("dedupe commit vs keyboard tail (§7): a controlled in-bounds value at max stays a no-op via ArrowUp", async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
-    render(<Stepper aria-label={LABEL} min={0} max={10} value={10} onChange={onChange} />)
+    render(
+      <Stepper
+        incrementLabel={`${LABEL}, Increment`}
+        decrementLabel={`${LABEL}, Decrement`}
+        aria-label={LABEL}
+        min={0}
+        max={10}
+        value={10}
+        onChange={onChange}
+      />,
+    )
     screen.getByRole("spinbutton", { name: LABEL }).focus()
     await user.keyboard("{ArrowUp}")
     expect(onChange).not.toHaveBeenCalled()
@@ -633,7 +782,17 @@ describe("Stepper — glass surface + className", () => {
 describe("Stepper — ref", () => {
   it("forwards a ref to the rendered <div>", () => {
     const ref = createRef<HTMLDivElement>()
-    render(<Stepper aria-label={LABEL} min={0} max={10} defaultValue={5} ref={ref} />)
+    render(
+      <Stepper
+        incrementLabel={`${LABEL}, Increment`}
+        decrementLabel={`${LABEL}, Decrement`}
+        aria-label={LABEL}
+        min={0}
+        max={10}
+        defaultValue={5}
+        ref={ref}
+      />,
+    )
     expect(ref.current).toBeInstanceOf(HTMLDivElement)
     expect(ref.current).toHaveAttribute("role", "spinbutton")
   })
@@ -642,6 +801,8 @@ describe("Stepper — ref", () => {
     let node: HTMLElement | null = null
     render(
       <Stepper
+        incrementLabel={`${LABEL}, Increment`}
+        decrementLabel={`${LABEL}, Decrement`}
         aria-label={LABEL}
         min={0}
         max={10}
@@ -746,7 +907,11 @@ describe("Stepper — bound reconciliation (A8)", () => {
 // ---------------------------------------------------------------------------
 describe("Stepper — visible label via Text", () => {
   it("renders a string label through Text with the HIG default (body / primary)", () => {
-    render(<Stepper aria-label={LABEL}>Quantity</Stepper>)
+    render(
+      <Stepper incrementLabel={`${LABEL}, Increment`} decrementLabel={`${LABEL}, Decrement`} aria-label={LABEL}>
+        Quantity
+      </Stepper>,
+    )
     const label = screen.getByText("Quantity")
     expect(label).toHaveClass("lq-stepper-label")
     expect(label).toHaveClass("lq-text")
@@ -755,13 +920,20 @@ describe("Stepper — visible label via Text", () => {
   })
 
   it("renders no label element when no children are given", () => {
-    const { container } = render(<Stepper aria-label={LABEL} />)
+    const { container } = render(
+      <Stepper incrementLabel={`${LABEL}, Increment`} decrementLabel={`${LABEL}, Decrement`} aria-label={LABEL} />,
+    )
     expect(container.querySelector(".lq-stepper-label")).toBeNull()
   })
 
   it("forwards labelProps to the internal Text (consumer override wins)", () => {
     render(
-      <Stepper aria-label={LABEL} labelProps={{ color: "secondary", weight: "medium" }}>
+      <Stepper
+        incrementLabel={`${LABEL}, Increment`}
+        decrementLabel={`${LABEL}, Decrement`}
+        aria-label={LABEL}
+        labelProps={{ color: "secondary", weight: "medium" }}
+      >
         Quantity
       </Stepper>,
     )
@@ -772,7 +944,7 @@ describe("Stepper — visible label via Text", () => {
 
   it("does not double-wrap a consumer-supplied Text label (one .lq-text)", () => {
     render(
-      <Stepper aria-label={LABEL}>
+      <Stepper incrementLabel={`${LABEL}, Increment`} decrementLabel={`${LABEL}, Decrement`} aria-label={LABEL}>
         <Text variant="footnote">Own</Text>
       </Stepper>,
     )
@@ -831,7 +1003,16 @@ describeControlledStateContract<number>({
   other: 8,
   expectedRequest: 6, // ArrowUp increments by 1 from 5
   element: ({ value, defaultValue, onChange }) => (
-    <Stepper aria-label={LABEL} min={0} max={10} value={value} defaultValue={defaultValue} onChange={onChange} />
+    <Stepper
+      incrementLabel={`${LABEL}, Increment`}
+      decrementLabel={`${LABEL}, Decrement`}
+      aria-label={LABEL}
+      min={0}
+      max={10}
+      value={value}
+      defaultValue={defaultValue}
+      onChange={onChange}
+    />
   ),
   readValue: () => Number(screen.getByRole("spinbutton", { name: LABEL }).getAttribute("aria-valuenow")),
   requestChange: () => fireEvent.keyDown(screen.getByRole("spinbutton", { name: LABEL }), { key: "ArrowUp" }),
@@ -839,13 +1020,32 @@ describeControlledStateContract<number>({
   silentInteractions: [
     {
       name: "an increment pinned at the ceiling (same-value request)",
-      element: (onChange) => <Stepper aria-label={LABEL} min={0} max={10} defaultValue={10} onChange={onChange} />,
+      element: (onChange) => (
+        <Stepper
+          incrementLabel={`${LABEL}, Increment`}
+          decrementLabel={`${LABEL}, Decrement`}
+          aria-label={LABEL}
+          min={0}
+          max={10}
+          defaultValue={10}
+          onChange={onChange}
+        />
+      ),
       interact: () => fireEvent.keyDown(screen.getByRole("spinbutton", { name: LABEL }), { key: "ArrowUp" }),
     },
     {
       name: "a disabled increment",
       element: (onChange) => (
-        <Stepper aria-label={LABEL} min={0} max={10} defaultValue={5} disabled onChange={onChange} />
+        <Stepper
+          incrementLabel={`${LABEL}, Increment`}
+          decrementLabel={`${LABEL}, Decrement`}
+          aria-label={LABEL}
+          min={0}
+          max={10}
+          defaultValue={5}
+          disabled
+          onChange={onChange}
+        />
       ),
       interact: () => fireEvent.click(screen.getByRole("button", { name: `${LABEL}, Increment` })),
     },
@@ -884,11 +1084,36 @@ describe("P2 approved interrupted Stepper press cancellation", () => {
       const change = vi.fn(),
         edit = vi.fn()
       const props = callback ? { onIncrement: change } : { defaultValue: 5, onChange: change }
-      const view = render(<Stepper {...props} aria-label="Quantity" onEditingChanged={edit} />)
+      const view = render(
+        <Stepper
+          incrementLabel={"Quantity, Increment"}
+          decrementLabel={"Quantity, Decrement"}
+          {...props}
+          aria-label="Quantity"
+          onEditingChanged={edit}
+        />,
+      )
       const increment = screen.getByRole("button", { name: "Quantity, Increment" })
       fireEvent.pointerDown(increment, { pointerId: 1 })
-      view.rerender(<Stepper {...props} aria-label="Quantity" disabled onEditingChanged={edit} />)
-      view.rerender(<Stepper {...props} aria-label="Quantity" onEditingChanged={edit} />)
+      view.rerender(
+        <Stepper
+          incrementLabel={"Quantity, Increment"}
+          decrementLabel={"Quantity, Decrement"}
+          {...props}
+          aria-label="Quantity"
+          disabled
+          onEditingChanged={edit}
+        />,
+      )
+      view.rerender(
+        <Stepper
+          incrementLabel={"Quantity, Increment"}
+          decrementLabel={"Quantity, Decrement"}
+          {...props}
+          aria-label="Quantity"
+          onEditingChanged={edit}
+        />,
+      )
       fireEvent.pointerUp(increment, { pointerId: 1 })
       const interruptedClick = createEvent.click(increment, { detail: 1 })
       Object.defineProperty(interruptedClick, "pointerId", { value: 1 })
@@ -908,11 +1133,33 @@ describe("P2 approved interrupted Stepper press cancellation", () => {
       const user = userEvent.setup(),
         change = vi.fn()
       const props = callback ? { onIncrement: change } : { defaultValue: 5, onChange: change }
-      const view = render(<Stepper {...props} aria-label="Quantity" />)
+      const view = render(
+        <Stepper
+          incrementLabel={"Quantity, Increment"}
+          decrementLabel={"Quantity, Decrement"}
+          {...props}
+          aria-label="Quantity"
+        />,
+      )
       const increment = screen.getByRole("button", { name: "Quantity, Increment" })
       fireEvent.pointerDown(increment, { pointerId: 1 })
-      view.rerender(<Stepper {...props} aria-label="Quantity" disabled />)
-      view.rerender(<Stepper {...props} aria-label="Quantity" />)
+      view.rerender(
+        <Stepper
+          incrementLabel={"Quantity, Increment"}
+          decrementLabel={"Quantity, Decrement"}
+          {...props}
+          aria-label="Quantity"
+          disabled
+        />,
+      )
+      view.rerender(
+        <Stepper
+          incrementLabel={"Quantity, Increment"}
+          decrementLabel={"Quantity, Decrement"}
+          {...props}
+          aria-label="Quantity"
+        />,
+      )
       increment.focus()
       await user.keyboard("{Enter}")
       expect(change).toHaveBeenCalledTimes(1)
@@ -931,7 +1178,16 @@ describe("P3 finite Stepper overflow", () => {
     [-1e308, "PageDown"],
   ])("keeps an unbounded overflow request at %s for %s", (value, key) => {
     const change = vi.fn()
-    render(<Stepper aria-label="Extreme" defaultValue={value as number} step={1e308} onChange={change} />)
+    render(
+      <Stepper
+        incrementLabel={"Extreme, Increment"}
+        decrementLabel={"Extreme, Decrement"}
+        aria-label="Extreme"
+        defaultValue={value as number}
+        step={1e308}
+        onChange={change}
+      />,
+    )
     const stepper = screen.getByRole("spinbutton", { name: "Extreme" })
     fireEvent.keyDown(stepper, { key })
     expect(change).not.toHaveBeenCalled()
@@ -944,6 +1200,8 @@ describe("P3 finite Stepper overflow", () => {
     const change = vi.fn()
     render(
       <Stepper
+        incrementLabel={"Extreme, Increment"}
+        decrementLabel={"Extreme, Decrement"}
         aria-label="Extreme"
         min={min as number}
         max={max as number}
@@ -967,10 +1225,10 @@ describe("Stepper localized action labels", () => {
     const view = render(
       <Stepper {...mode} aria-label="Quantité" incrementLabel="Augmenter" decrementLabel="Diminuer" />,
     )
-    fireEvent.click(screen.getByRole("button", { name: "Quantité, Augmenter" }))
+    fireEvent.click(screen.getByRole("button", { name: "Augmenter" }))
     expect(increment).toHaveBeenCalledTimes(1)
     if (!callback) expect(increment).toHaveBeenLastCalledWith(4)
-    fireEvent.click(screen.getByRole("button", { name: "Quantité, Diminuer" }))
+    fireEvent.click(screen.getByRole("button", { name: "Diminuer" }))
     if (callback) expect(decrement).toHaveBeenCalledTimes(1)
     else expect(increment).toHaveBeenLastCalledWith(3)
 
@@ -980,26 +1238,19 @@ describe("Stepper localized action labels", () => {
         <Stepper {...mode} aria-labelledby="quantity-label" incrementLabel="زيادة" decrementLabel="تقليل" />
       </>,
     )
-    expect(screen.getByRole("button", { name: "عدد النسخ زيادة" })).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "عدد النسخ تقليل" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "زيادة" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "تقليل" })).toBeInTheDocument()
   })
 
-  it.each([undefined, "", "   "])("keeps English defaults for blank labels (%s)", (label) => {
-    render(<Stepper aria-label="Quantity" incrementLabel={label} decrementLabel={label} />)
-    expect(screen.getByRole("button", { name: "Quantity, Increment" })).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Quantity, Decrement" })).toBeInTheDocument()
-  })
-
-  it("keeps defaults in the labelledby path and preserves existing precedence", () => {
-    const view = render(
-      <>
-        <span id="external-name">Guests</span>
-        <Stepper aria-labelledby="external-name" incrementLabel=" " decrementLabel="" />
-      </>,
+  it.each([undefined, "", "   "])("rejects missing or blank action text (%s)", (label) => {
+    // @ts-expect-error Invalid JavaScript callers are checked at runtime too.
+    expect(() => render(<Stepper aria-label="Quantity" incrementLabel={label} decrementLabel={label} />)).toThrow(
+      /Stepper.incrementLabel/,
     )
-    expect(screen.getByRole("button", { name: "Guests Increment" })).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Guests Decrement" })).toBeInTheDocument()
-    view.rerender(
+  })
+
+  it("preserves root aria-labelledby precedence without changing complete action names", () => {
+    render(
       <>
         <span id="external-name">Guests</span>
         <Stepper
@@ -1011,17 +1262,24 @@ describe("Stepper localized action labels", () => {
       </>,
     )
     expect(screen.getByRole("spinbutton", { name: "Guests" })).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Quantity, Augmenter" })).not.toHaveAttribute("aria-labelledby")
+    expect(screen.getByRole("button", { name: "Augmenter" })).not.toHaveAttribute("aria-labelledby")
   })
 
-  it("updates suffixes on rerender without replacing the root", () => {
-    const view = render(<Stepper aria-label="Quantity" defaultValue={3} />)
+  it("updates action names on rerender without replacing the root", () => {
+    const view = render(
+      <Stepper
+        incrementLabel={"Quantity, Increment"}
+        decrementLabel={"Quantity, Decrement"}
+        aria-label="Quantity"
+        defaultValue={3}
+      />,
+    )
     const root = screen.getByRole("spinbutton", { name: "Quantity" })
     root.focus()
     view.rerender(<Stepper aria-label="Quantity" defaultValue={3} incrementLabel="زيادة" decrementLabel="تقليل" />)
     expect(screen.getByRole("spinbutton", { name: "Quantity" })).toBe(root)
     expect(root).toHaveFocus()
-    expect(screen.getByRole("button", { name: "Quantity, زيادة" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "زيادة" })).toBeInTheDocument()
     expect(root).toHaveAttribute("aria-valuenow", "3")
   })
 
@@ -1038,26 +1296,26 @@ describe("Stepper localized action labels", () => {
         onChange={change}
       />,
     )
-    expect(screen.getByRole("button", { name: "Quantité, Plus" })).toHaveAttribute("aria-disabled", "true")
-    fireEvent.click(screen.getByRole("button", { name: "Quantité, Plus" }))
+    expect(screen.getByRole("button", { name: "Plus" })).toHaveAttribute("aria-disabled", "true")
+    fireEvent.click(screen.getByRole("button", { name: "Plus" }))
     expect(change).not.toHaveBeenCalled()
     view.rerender(
       <Stepper aria-label="Quantité" disabled incrementLabel="Plus" decrementLabel="Moins" onChange={change} />,
     )
-    fireEvent.click(screen.getByRole("button", { name: "Quantité, Moins" }))
+    fireEvent.click(screen.getByRole("button", { name: "Moins" }))
     expect(change).not.toHaveBeenCalled()
   })
 
-  it("accepts only string suffixes in both public modes", () => {
+  it("accepts only string action names in both public modes", () => {
     const value: StepperValueProps = { value: 2, incrementLabel: "Plus", decrementLabel: "Moins" }
     const callback: StepperCallbackProps = { onIncrement: () => {}, incrementLabel: "Plus", decrementLabel: "Moins" }
-    // @ts-expect-error action suffixes are strings, never rendered React nodes
+    // @ts-expect-error action names are strings, never rendered React nodes
     const element: StepperValueProps = { incrementLabel: <span>Plus</span> }
-    // @ts-expect-error action suffixes are not render callbacks
+    // @ts-expect-error action names are not render callbacks
     const fn: StepperCallbackProps = { onIncrement: () => {}, decrementLabel: () => "Moins" }
-    // @ts-expect-error action suffixes reject numeric React nodes
+    // @ts-expect-error action names reject numeric React nodes
     const number: StepperValueProps = { incrementLabel: 1 }
-    // @ts-expect-error action suffixes reject objects
+    // @ts-expect-error action names reject objects
     const object: StepperCallbackProps = { onDecrement: () => {}, decrementLabel: { text: "Moins" } }
     expect([value, callback, element, fn, number, object]).toHaveLength(6)
   })

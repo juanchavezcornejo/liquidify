@@ -52,13 +52,13 @@ non-typographic concerns (`white-space` / `user-select` / `pointer-events`) whil
 Inside the root there is exactly one **capsule** element — a single `GlassPrimitive`
 hosting both segments:
 
-1. **Decrement segment** (`<button aria-label="<label>, Decrement">`) — the
+1. **Decrement segment** (`<button aria-label={decrementLabel}>`) — the
    left half of the capsule; pressing fires the decrement action. Carries
    `aria-disabled` and `data-at-min` when the value has reached `min`. The
    `−` glyph is `aria-hidden`.
 2. **Divider** — one `<div aria-hidden>` thin vertical hairline rendered via
    `--lq-color-separator` splitting the two segments.
-3. **Increment segment** (`<button aria-label="<label>, Increment">`) — the
+3. **Increment segment** (`<button aria-label={incrementLabel}>`) — the
    right half; pressing fires the increment action. Carries `aria-disabled` and
    `data-at-max` when the value has reached `max`. The `+` glyph is `aria-hidden`.
 
@@ -122,14 +122,7 @@ renders no accent; see Tokens).
 
 ### Localized action labels and responsive labels
 
-Both modes accept `incrementLabel?: string` and `decrementLabel?: string`.
-These are plain action suffixes, not React nodes, complete button names, or
-render callbacks. Defaults are `"Increment"` and `"Decrement"`; empty or
-whitespace-only strings retain those defaults. Nonblank strings are used
-verbatim in both naming paths: `aria-label="Quantité"` plus
-`incrementLabel="Augmenter"` names the button `"Quantité, Augmenter"`, while
-`aria-labelledby` chains the referenced name with the same localized suffix.
-Supplying either label does not select callback mode or change value ownership.
+incrementLabel and decrementLabel are required complete names, used verbatim. The root aria-label/aria-labelledby is independent; no suffix, comma or referenced-label chain is appended to the segment names.
 
 The root fits its available inline size and permits its label and capsule to
 wrap onto separate lines. Primitive labels wrap by default; rich label roots
@@ -252,6 +245,12 @@ changes do not emit pointer editing callbacks.
 
 ## Accessibility
 
+
+### Consumer-owned text contract
+incrementLabel and decrementLabel are required complete names, used verbatim. The root aria-label/aria-labelledby is independent; no suffix, comma or referenced-label chain is appended to the segment names.
+
+Required strings and callback results are checked for nonblank text in every build and preserved verbatim. Missing required inputs throw TypeError; no user text or localization fallback is supplied. Technical strings, developer diagnostics and example content remain permitted.
+
 - **Value-mode WAI-ARIA spinbutton pattern** (ADR-0017): the interactive root is a focusable
   `<div role="spinbutton" tabIndex={0}>`. Choosing `role="spinbutton"` over two
   literal `<button>` elements provides keyboard arrow-key value editing consistent
@@ -259,8 +258,8 @@ changes do not emit pointer editing callbacks.
   carries `aria-valuenow` (= value), `aria-valuemin` (= `min`), `aria-valuemax`
   (= `max`), and optional `aria-valuetext` for clearer announcements when a bare
   number is ambiguous.
-- **Segment buttons** (`<button aria-label="<label>, Decrement">` /
-  `<button aria-label="<label>, Increment">`) mirror the iOS a11y tree
+- **Segment buttons** (`<button aria-label={decrementLabel}>` /
+  `<button aria-label={incrementLabel}>`) mirror the iOS a11y tree
   (`"<label>, Decrement"` / `"<label>, Increment"` paired button nodes). They are
   pointer-operable and screen-reader-pressable; keyboard value editing goes through
   the root `spinbutton` arrow-key handler.
@@ -269,8 +268,8 @@ changes do not emit pointer editing callbacks.
   provided; the accessible name still comes from `aria-label` /
   `aria-labelledby`, which is mandatory.
 - **Segment accessible name derivation:** when `aria-label` is supplied, each
-  segment carries the iOS a11y literal `aria-label="<label>, Decrement"` /
-  `aria-label="<label>, Increment"` (unchanged). When ONLY `aria-labelledby`
+  segment carries the iOS a11y literal `aria-label={decrementLabel}` /
+  `aria-label={incrementLabel}` (unchanged). When ONLY `aria-labelledby`
   is supplied (no `aria-label`), each segment instead chains
   `aria-labelledby` to the root's labelled element ID PLUS a local
   visually-hidden `"Decrement"` / `"Increment"` suffix node's ID — computing an

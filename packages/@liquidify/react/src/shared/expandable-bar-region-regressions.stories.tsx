@@ -50,6 +50,7 @@ function RegressionFixture({ controlled = false }: { controlled?: boolean }) {
         </div>
         <Block pad="calc(var(--lq-space-24) * 6)">
           <ExpandableBarRegion
+            actionLabels={{ expand: "Expand actions", close: "Close actions" }}
             label="Actions"
             side={side}
             defaultOpen
@@ -63,7 +64,9 @@ function RegressionFixture({ controlled = false }: { controlled?: boolean }) {
               if (focusMode !== "default") event.preventDefault()
               if (focusMode === "outside") outside.current?.focus()
             }}
-            trigger={(props) => <Button {...props} onFocus={() => setTrace((values) => [...values, "trigger"])} />}
+            trigger={(props) => (
+              <Button loadingLabel="Loading" {...props} onFocus={() => setTrace((values) => [...values, "trigger"])} />
+            )}
             items={[
               {
                 id: "draft",

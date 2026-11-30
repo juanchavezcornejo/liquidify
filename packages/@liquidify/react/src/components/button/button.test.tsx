@@ -191,7 +191,7 @@ describe("Button — disabled state (native disabled, not aria-disabled)", () =>
 describe("Button — loading state", () => {
   it("loading prop sets aria-busy='true'", () => {
     render(
-      <Button aria-label="Save" loading>
+      <Button loadingLabel={"Loading"} aria-label="Save" loading>
         Save
       </Button>,
     )
@@ -200,7 +200,7 @@ describe("Button — loading state", () => {
 
   it("loading prop renders a spinner element with data-spinner or role='status'", () => {
     const { container } = render(
-      <Button aria-label="Save" loading>
+      <Button loadingLabel={"Loading"} aria-label="Save" loading>
         Save
       </Button>,
     )
@@ -213,7 +213,7 @@ describe("Button — loading state", () => {
   it("loading prop suppresses onClick", () => {
     const onClick = vi.fn()
     render(
-      <Button aria-label="Save" loading onClick={onClick}>
+      <Button loadingLabel={"Loading"} aria-label="Save" loading onClick={onClick}>
         Save
       </Button>,
     )
@@ -302,7 +302,7 @@ describe("Button — onClick suppressed when loading", () => {
   it("does not call onClick when loading", () => {
     const onClick = vi.fn()
     render(
-      <Button aria-label="Save" loading onClick={onClick}>
+      <Button loadingLabel={"Loading"} aria-label="Save" loading onClick={onClick}>
         Save
       </Button>,
     )
@@ -661,7 +661,7 @@ describe("Button — click cancellation and unavailable states", () => {
     const onClick = vi.fn()
     const onPress = vi.fn()
     render(
-      <Button aria-label="Go" loading onClick={onClick} onPress={onPress}>
+      <Button loadingLabel={"Loading"} aria-label="Go" loading onClick={onClick} onPress={onPress}>
         Go
       </Button>,
     )
@@ -764,7 +764,7 @@ describe("Button — disabled shapes (charter §3)", () => {
 
   it("glass/glassProminent + loading: click does not stamp data-pop", () => {
     render(
-      <Button aria-label="Go" variant="glassProminent" loading>
+      <Button loadingLabel={"Loading"} aria-label="Go" variant="glassProminent" loading>
         Go
       </Button>,
     )
@@ -949,7 +949,7 @@ describe("Button — SSR", () => {
 
   it("loading arm: renderToString emits aria-busy + data-variant markup", () => {
     const result = renderSsrAndHydrate(
-      <Button aria-label="Save" loading variant="bordered">
+      <Button loadingLabel={"Loading"} aria-label="Save" loading variant="bordered">
         Save
       </Button>,
     )
@@ -1087,7 +1087,15 @@ describe("Button explicit native semantics", () => {
     const onClick = vi.fn()
     const onPress = vi.fn()
     render(
-      <Button as="a" href="#target" {...{ [state]: true }} aria-label="Guide" onClick={onClick} onPress={onPress}>
+      <Button
+        loadingLabel="Loading"
+        as="a"
+        href="#target"
+        {...{ [state]: true }}
+        aria-label="Guide"
+        onClick={onClick}
+        onPress={onPress}
+      >
         Guide
       </Button>,
     )
@@ -1180,7 +1188,7 @@ describe("Button required accessible names", () => {
     const { container } = render(
       <>
         <span id="action-label">Save document</span>
-        <Button aria-label="Save" aria-labelledby="action-label" loading>
+        <Button loadingLabel={"Loading"} aria-label="Save" aria-labelledby="action-label" loading>
           Save
         </Button>
         <Button asChild aria-label="Open document">

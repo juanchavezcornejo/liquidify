@@ -5,6 +5,7 @@ import { GlassMorphGroup, GlassMorphItem } from "@liquidify/motion/react"
 import { type HTMLAttributes, type ReactNode, type Ref, useId, useLayoutEffect, useRef } from "react"
 import type { ControlProps } from "../../liquid-component-props"
 import type { AdaptiveRegionTriggerProps } from "../../shared/adaptive-region-trigger"
+import { requireText } from "../../shared/consumer-text"
 import { useForwardedRef } from "../../shared/merge-refs"
 import { useControllableState } from "../../shared/use-controllable-state"
 import { Button } from "../button/button"
@@ -25,7 +26,7 @@ export interface ExpandableBarRegionProps
   ref?: Ref<HTMLDivElement>
   label: string
   /** Complete accessible action names, used verbatim and independently of the visible label. */
-  actionLabels?: { readonly expand: string; readonly close: string }
+  actionLabels: { readonly expand: string; readonly close: string }
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
@@ -88,10 +89,12 @@ export function ExpandableBarRegion({
     close: () => setOpen(false),
     toggle: () => setOpen((value) => !value),
   }
+  requireText(actionLabels?.expand, "ExpandableBarRegion.actionLabels.expand")
+  requireText(actionLabels?.close, "ExpandableBarRegion.actionLabels.close")
   const triggerProps: AdaptiveRegionTriggerProps = {
     ref: trigger,
     variant: "glass",
-    "aria-label": actionLabels?.[open ? "close" : "expand"] ?? `${open ? "Close" : "Expand"} ${label.toLowerCase()}`,
+    "aria-label": actionLabels[open ? "close" : "expand"],
     "aria-expanded": open,
     "aria-controls": contentId,
     onClick: actions.toggle,

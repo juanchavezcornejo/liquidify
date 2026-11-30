@@ -95,7 +95,7 @@ a `data-variant`.
 | `attachmentAnchor: .point(.center)` | `align?: "start" \| "center" \| "end"` (`"center"` default) | Popup's cross-axis alignment; `.point(.center)` maps to centred alignment and `.rect(.bounds)` (SwiftUI default) ≈ Popup's default rect anchoring. A distinct point-vs-bounds `attachmentAnchor` prop is **not** introduced for v1 (open question). |
 | `presentationCompactAdaptation(.popover)` | (no prop — always anchored on web) | v1 renders Popover as an always-anchored popover; there is no compact/regular size-class swap on the web, so the "adapts to sheet" default is dropped. A responsive `<Sheet>` swap is deferred (Out of scope; open question). |
 | (presentation chrome) | `material?` / `perf?` | `PresentationalProps` (ADR-0023) — the bubble's glass surface (default `frosted`); the base is tint-free (no `tint` axis). |
-| `label` on the modified view | `aria-label` / `aria-labelledby` | accessible name of the dialog panel; the demo body has no heading, so a name must be supplied (default `"Popover"`). |
+| `label` on the modified view | `aria-label` / `aria-labelledby` | accessible name of the dialog panel; the demo body has no heading, so a name must be supplied (consumer-supplied name). |
 | (no SwiftUI analogue) | `ref?: Ref<HTMLDivElement>` | `PopoverProps extends PresentationalProps<HTMLDivElement>` — forwarded to the semantic root, the portalled `role="dialog"` glass panel; attached while mounted, `null` while closed. |
 
 Any inherited prop the consumer passes and Popover does not model is forwarded
@@ -195,13 +195,18 @@ all React libraries enable it by default.
 
 ## Accessibility
 
+
+### Consumer-owned text contract
+The dialog panel requires consumer aria-label or aria-labelledby. There is no default name.
+
+Required strings and callback results are checked for nonblank text in every build and preserved verbatim. Missing required inputs throw TypeError; no user text or localization fallback is supplied. Technical strings, developer diagnostics and example content remain permitted.
+
 - **WAI-ARIA dialog / disclosure** (via Popup, ADR-0019): the trigger
   advertises `aria-haspopup="dialog"` + `aria-expanded` + `aria-controls`; the
   panel is `role="dialog"` for free-form content (contrast ActionSheet's
   `role="menu"`). It is a **non-modal** disclosure — outside-tap dismiss, no
   scrim, **no focus trap** (the sim shows no scrim); focus-loss closes it.
-- **Accessible name** of the panel is a supplied `aria-label` (default
-  `"Popover"`) or `aria-labelledby`; the demo body has no heading, so a name
+- **Accessible name** of the panel is a required consumer `aria-label` or `aria-labelledby`; the demo body has no heading, so a name
   must be supplied. The panel naming props `aria-label` and `aria-labelledby`
   are forwarded to the panel root; Popover does not expose arbitrary panel
   ARIA attributes. The consumer owns semantic attributes on body content.

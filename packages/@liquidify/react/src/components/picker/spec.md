@@ -278,6 +278,12 @@ reference frame, so `radioGroup` stays non-sizable like the rest.)
 
 ## Accessibility
 
+
+### Consumer-owned text contract
+The custom control root requires aria-label or aria-labelledby.
+
+Required strings and callback results are checked for nonblank text in every build and preserved verbatim. Missing required inputs throw TypeError; no user text or localization fallback is supplied. Technical strings, developer diagnostics and example content remain permitted.
+
 - **ARIA roles per style (WAI-ARIA APG):**
   - `menu` — `Popup.Trigger` is a `<button>` with `aria-haspopup="listbox"`
     + `aria-expanded` + `aria-controls`; `Popup.Content` carries

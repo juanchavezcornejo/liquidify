@@ -11,7 +11,7 @@ export default function Basic() {
     <div data-doc-example className="expandable-example">
       <p>Open the controls, edit the draft, and close and reopen them.</p>
       <div className="disclosure-stage">
-        <ExpandableBarRegion
+        <ExpandableBarRegion actionLabels={{expand:"Expand actions",close:"Close actions"}}
           label="Project actions"
           items={[
             {

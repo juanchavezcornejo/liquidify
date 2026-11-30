@@ -6,6 +6,23 @@ import { Picker, type PickerItem } from "@liquidify/react/picker"
 import type { Meta, StoryObj } from "@storybook/react"
 import { useEffect, useRef, useState } from "react"
 
+const consumerDateFormatters = (locale?: string) => ({
+  monthYearLabel: (year: number, month: number) =>
+    new Intl.DateTimeFormat(locale ?? "en-US", { month: "long", year: "numeric" }).format(new Date(year, month, 1)),
+  monthName: (month: number, year: number) =>
+    new Intl.DateTimeFormat(locale ?? "en-US", { month: "long" }).format(new Date(year, month, 1)),
+  weekdayAbbr: (day: number) =>
+    new Intl.DateTimeFormat(locale ?? "en-US", { weekday: "short" })
+      .format(new Date(2021, 0, 3 + day))
+      .toLocaleUpperCase(locale ?? "en-US"),
+  weekdayLong: (day: number) =>
+    new Intl.DateTimeFormat(locale ?? "en-US", { weekday: "long" }).format(new Date(2021, 0, 3 + day)),
+  dayLabel: (date: Date) => new Intl.NumberFormat(locale ?? "en-US", { useGrouping: false }).format(date.getDate()),
+  yearLabel: (year: number) => new Intl.NumberFormat(locale ?? "en-US", { useGrouping: false }).format(year),
+  fullDateLabel: (date: Date) =>
+    new Intl.DateTimeFormat(locale ?? "en-GB", { day: "numeric", month: "long", year: "numeric" }).format(date),
+})
+
 const BASE: readonly [PickerItem, PickerItem, PickerItem] = [
   { value: "a", label: "Alpha" },
   { value: "b", label: "Beta" },
@@ -75,9 +92,17 @@ function WheelRegressions() {
       <output data-testid="accepted">{value}</output>
       <output data-testid="requests">{requests.join(",") || "none"}</output>
       <DatePicker
+        aria-label={"DatePicker"}
+        formatters={consumerDateFormatters(translated ? "fr-FR" : "en-US")}
         value={new Date(2021, 8, 15)}
-        locale={translated ? "fr-FR" : "en-US"}
-        labels={translated ? { month: "Mois", year: "Année", monthAndYear: "Mois et année" } : undefined}
+        labels={{
+          previousMonth: "Previous month",
+          nextMonth: "Next month",
+          monthAndYear: "Month and year",
+          month: "Month",
+          year: "Year",
+          ...(translated ? { month: "Mois", year: "Année", monthAndYear: "Mois et année" } : undefined),
+        }}
         onChange={() => setRequests((previous) => [...previous, "date-change"])}
       />
     </div>

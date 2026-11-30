@@ -276,6 +276,12 @@ clamp up to `--lq-hit-target-touch` (44pt).
 
 ## Accessibility
 
+
+### Consumer-owned text contract
+Submenu chevrons are decorative SVG graphics rather than text characters. All menu content and names remain consumer-owned.
+
+Required strings and callback results are checked for nonblank text in every build and preserved verbatim. Missing required inputs throw TypeError; no user text or localization fallback is supplied. Technical strings, developer diagnostics and example content remain permitted.
+
 WAI-ARIA APG **Menu Button** + **Menu** patterns
 (`w3.org/WAI/ARIA/apg/patterns/menu-button/` and `/menu/`):
 

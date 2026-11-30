@@ -8,7 +8,7 @@ import { NavigationStack, type NavigationStackController } from "./navigation-st
 
 const meta = {
   title: "Controls/NavigationStack",
-  args: { children: "Root", getDestinationKey: String, renderDestination: String },
+  args: { backLabel: "Back", children: "Root", getDestinationKey: String, renderDestination: String },
   component: NavigationStack,
 } satisfies Meta<typeof NavigationStack>
 export default meta
@@ -19,6 +19,7 @@ export const Default: StoryObj<typeof meta> = {
       details="The application supplies values and destination content; the stack owns transitions and focus."
     >
       <NavigationStack<string>
+        backLabel={"Back"}
         getDestinationKey={(value) => value}
         renderDestination={(value, navigation) => (
           <>

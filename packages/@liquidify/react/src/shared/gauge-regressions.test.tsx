@@ -25,7 +25,7 @@ describe("Gauge audit regressions", () => {
     vi.stubGlobal("ResizeObserver", Observer)
     const { rerender, unmount } = render(
       <StrictMode>
-        <Gauge label="Expanded label" value={0.68} variant="accessoryCircularCapacity" />
+        <Gauge aria-valuetext={String(0.68)} label="Expanded label" value={0.68} variant="accessoryCircularCapacity" />
       </StrictMode>,
     )
     const ringObservers = observers.filter((observer) =>
@@ -34,7 +34,7 @@ describe("Gauge audit regressions", () => {
     expect(ringObservers.length).toBeGreaterThan(0)
     rerender(
       <StrictMode>
-        <Gauge label="Expanded label" value={0.68} variant="linearCapacity" />
+        <Gauge aria-valuetext={String(0.68)} label="Expanded label" value={0.68} variant="linearCapacity" />
       </StrictMode>,
     )
     for (const observer of ringObservers) expect(observer.disconnect).toHaveBeenCalledTimes(1)
@@ -44,21 +44,27 @@ describe("Gauge audit regressions", () => {
   it.each(["linearCapacity", "accessoryCircularCapacity", "accessoryLinear", "accessoryCircular"] as const)(
     "serializes the initial normalized fraction for %s before effects",
     (variant) => {
-      const html = renderToString(<Gauge label="Load" value={68} min={0} max={100} variant={variant} />)
+      const html = renderToString(
+        <Gauge aria-valuetext={String(68)} label="Load" value={68} min={0} max={100} variant={variant} />,
+      )
       expect(html).toContain("--lq-gauge-fraction:0.68")
       expect(html).toContain('aria-valuenow="68"')
     },
   )
 
   it("serializes sanitized geometry for non-finite and inverted ranges", () => {
-    expect(renderToString(<Gauge label="Load" value={Number.NaN} />)).toContain("--lq-gauge-fraction:0")
-    expect(renderToString(<Gauge label="Load" value={25} min={100} max={0} />)).toContain("--lq-gauge-fraction:0.25")
+    expect(renderToString(<Gauge aria-valuetext={String(Number.NaN)} label="Load" value={Number.NaN} />)).toContain(
+      "--lq-gauge-fraction:0",
+    )
+    expect(renderToString(<Gauge aria-valuetext={String(25)} label="Load" value={25} min={100} max={0} />)).toContain(
+      "--lq-gauge-fraction:0.25",
+    )
   })
 
   it("inherits app contrast without acquiring a glass surface", () => {
     const { rerender } = render(
       <IncreaseContrast level="on">
-        <Gauge label="Load" value={0.68} />
+        <Gauge aria-valuetext={String(0.68)} label="Load" value={0.68} />
       </IncreaseContrast>,
     )
     expect(screen.getByRole("meter")).toHaveAttribute("data-glass-contrast", "on")
@@ -66,7 +72,7 @@ describe("Gauge audit regressions", () => {
     rerender(
       <IncreaseContrast level="on">
         <IncreaseContrast level="off">
-          <Gauge label="Load" value={0.68} />
+          <Gauge aria-valuetext={String(0.68)} label="Load" value={0.68} />
         </IncreaseContrast>
       </IncreaseContrast>,
     )
@@ -85,13 +91,14 @@ describe("Gauge audit regressions", () => {
     expect(screen.getByRole("meter")).toHaveAttribute("aria-valuetext", "68 percent, about six hours remaining")
     rerender(<Gauge label="Battery" value={0.68} currentValueLabel="68%" aria-valuetext="Six hours remaining" />)
     expect(screen.getByRole("meter")).toHaveAttribute("aria-valuetext", "Six hours remaining")
-    rerender(<Gauge label="Battery" value={0.68} currentValueLabel="68%" />)
+    rerender(<Gauge aria-valuetext={"68%"} label="Battery" value={0.68} currentValueLabel="68%" />)
     expect(screen.getByRole("meter")).toHaveAttribute("aria-valuetext", "68%")
   })
 
   it("keeps circular bound labels outside the arc geometry", () => {
     const { container } = render(
       <Gauge
+        aria-valuetext={"68%"}
         label="Capacity"
         value={0.68}
         variant="accessoryCircular"
