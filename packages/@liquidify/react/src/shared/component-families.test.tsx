@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest"
 import { Form as SubpathForm, Section as SubpathSection } from "../entries/form"
 import { Sidebar as SubpathSidebar } from "../entries/sidebar"
 import * as api from "../index"
+import "../test-utils/adaptive-browser"
 
 const Opaque = vi.fn(() => <api.SegmentedControl.Item value="opaque">Opaque</api.SegmentedControl.Item>)
 
@@ -28,6 +29,27 @@ describe("public component families", () => {
     expect(api.Form.Section).toBe(api.Section)
     expect(SubpathForm.Section).toBe(SubpathSection)
     expect(api.Section).toBe(SubpathSection)
+  })
+
+  it("renders AppBar slots and transports public Form, List and Tabs members", () => {
+    render(
+      <>
+        <api.AppBar placement="top" slots={{ center: "Workspace" }} />
+        <api.Form>
+          <api.Form.Body>Account details</api.Form.Body>
+        </api.Form>
+        <api.List aria-label="Files">{new Set([<api.List.Item key="file" label="Readme" />])}</api.List>
+        <api.Tabs aria-label="Views">
+          <api.Tabs.Item value="details" label="Details">
+            Selected view
+          </api.Tabs.Item>
+        </api.Tabs>
+      </>,
+    )
+    expect(screen.getByRole("banner")).toHaveTextContent("Workspace")
+    expect(screen.getByText("Account details")).toBeVisible()
+    expect(screen.getByText("Readme")).toBeVisible()
+    expect(screen.getByRole("tabpanel", { name: "Details" })).toHaveTextContent("Selected view")
   })
 
   it("preserves selection context and native refs through the facade", () => {

@@ -97,3 +97,15 @@ class TestMetadata:
         assert ComponentIndexParity.name == "component_index_parity"
         assert ComponentIndexParity.stage == "pre-push"
         assert ComponentIndexParity.default_severity == "error"
+
+
+def test_parent_qualified_app_bar_regions(monkeypatch, tmp_path):
+    _setup(tmp_path, {"expandable-bar-region": True},
+           'export { AppBar } from "./families/app-bar"\nexport type { AppBarExpandableRegionProps } from "./components/expandable-bar-region/expandable-bar-region"')
+    monkeypatch.chdir(tmp_path)
+    family = tmp_path / "packages/@liquidify/react/src/families/app-bar.ts"
+    family.parent.mkdir()
+    family.write_text("ExpandableRegion: ExpandableBarRegion,")
+    assert ComponentIndexParity().run([]) == []
+    family.write_text("ExpandableRegion: AnotherComponent,")
+    assert len(ComponentIndexParity().run([])) == 1

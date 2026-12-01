@@ -125,7 +125,7 @@ function RootReader(){assert.equal(root.useAdaptiveLayoutContext(),controller);r
 function SubReader(){assert.equal(useAdaptiveLayoutContext(),controller);return h("span",null,"Subpath context")}
 renderToString(h(root.AdaptiveLayoutProvider,{controller},h(SubReader)));renderToString(h(AdaptiveLayoutProvider,{controller},h(RootReader)));
 for(const Component of [root.Figure,Figure]) {const html=renderToString(h(Component,{caption:"Caption"},"Media"));assert.match(html,/data-color="primary"/);assert.match(html,/data-wrap="breakWord"/);assert.match(html,/<figcaption/)}
-const template=JSON.parse(readFileSync(new URL(import.meta.resolve("@liquidify/react/documentation/figure.json"))));assert.equal(template.schemaVersion,4);assert.equal(template.page.slug,"figure");assert.equal(template.page.status,"draft");
+const template=JSON.parse(readFileSync(new URL(import.meta.resolve("@liquidify/react/documentation/figure.json"))));assert.equal(template.schemaVersion,5);assert.equal(template.page.slug,"figure");assert.equal(template.page.status,"draft");
 console.log("Packed static, context, Figure and documentation contracts passed");
 `,
   )

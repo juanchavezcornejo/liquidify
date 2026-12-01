@@ -8,10 +8,13 @@ import { Link } from "../components/link/link"
 import { Stepper } from "../components/stepper/stepper"
 import { Table } from "../components/table/table"
 import { renderSsrAndHydrate } from "../test-utils/ssr-harness"
-import { requireText, requireTextCallback } from "./consumer-text"
+import { requireAccessibleName, requireText, requireTextCallback } from "./consumer-text"
 
 describe("consumer-owned text", () => {
   it("rejects missing and blank required text without changing supplied text", () => {
+    expect(() => requireAccessibleName(undefined, undefined, "List")).toThrow(
+      "List: supply aria-label or aria-labelledby.",
+    )
     for (const value of [undefined, null, "", "  ", 42]) {
       expect(() => requireText(value, "action")).toThrow(/action/)
     }

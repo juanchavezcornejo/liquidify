@@ -104,7 +104,21 @@ class ComponentIndexParity(Checker):
             props = f"{component}Props"
             rel = entry.relative_to(cwd)
 
-            if component not in exports:
+            value_exported = component in exports
+            # AppBar owns these implementations as static members. The barrel
+            # publishes the parent and the qualified props, not standalone values.
+            if name in {"expandable-bar-region", "minimizable-bar-region"}:
+                member = component.replace("BarRegion", "Region")
+                props = f"AppBar{member}Props"
+                facade = root.parent / "families/app-bar.ts"
+                value_exported = (
+                    "AppBar" in exports and facade.is_file()
+                    and re.search(rf"\b{member}\s*:\s*{component}\b", facade.read_text()) is not None
+                )
+                if not value_exported:
+                    reports.append(Report(checker=self.name, severity="error", file=rel,
+                                          message=f"component '{name}' must be exposed as AppBar.{member}"))
+            elif not value_exported:
                 reports.append(
                     Report(
                         checker=self.name,
