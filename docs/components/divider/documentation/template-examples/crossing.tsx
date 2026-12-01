@@ -13,6 +13,7 @@ export default function Crossing() {
     const element = container.current
     if (!element) return
     const observer = new ResizeObserver(([entry]) => {
+      if (!entry) return
       setSideBySide(entry.contentRect.width >= 384)
     })
     observer.observe(element)

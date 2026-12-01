@@ -16,7 +16,7 @@ const walks = [
 ]
 
 export default function App() {
-  const [walk, setWalk] = useState(walks[0])
+  const [walk, setWalk] = useState(walks[0]!)
   return (
     <div data-doc-example="navigation-split-view">
       <NavigationSplitView

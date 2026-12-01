@@ -13,7 +13,7 @@ const stops = [
 export default function WalkingTour() {
   const [index, setIndex] = useState(0)
   const base = useId()
-  const stop = stops[index]
+  const stop = stops[index]!
 
   return (
     <div data-doc-example="page-control" className="tour-example">
@@ -32,7 +32,7 @@ export default function WalkingTour() {
         count={stops.length}
         value={index}
         onChange={setIndex}
-        getPageLabel={(i, count) => `${stops[i].title}, stop ${i + 1} of ${count}`}
+        getPageLabel={(i, count) => `${stops[i]!.title}, stop ${i + 1} of ${count}`}
       />
     </div>
   )
