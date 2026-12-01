@@ -6,14 +6,15 @@ import { fileURLToPath } from "node:url"
 const root = fileURLToPath(new URL("../../../..", import.meta.url))
 const temp = process.env.LIQUIDIFY_ACCEPTANCE_DIR ?? (await mkdtemp(join(tmpdir(), "liquidify-mcp-pack-")))
 await mkdir(temp, { recursive: true })
-const run = (command, args, cwd) =>
-  execFileSync(command, args, { cwd, stdio: "pipe", env: { ...process.env, CI: "true" }, timeout: 240000 })
+const run = (command, args, cwd, env = {}) =>
+  execFileSync(command, args, { cwd, stdio: "pipe", env: { ...process.env, CI: "true", ...env }, timeout: 240000 })
 try {
+  run("pnpm", ["exec", "turbo", "run", "build", "--filter=@liquidify/mcp..."], root)
   const tarballs = {}
   for (const name of ["tokens", "motion", "glass", "react", "mcp"]) {
     const out = join(temp, "packs", name)
     await mkdir(out, { recursive: true })
-    run("pnpm", ["pack", "--pack-destination", out], join(root, "packages/@liquidify", name))
+    run("pnpm", ["pack", "--pack-destination", out], join(root, "packages/@liquidify", name), { npm_config_ignore_scripts: "true" })
     tarballs[`@liquidify/${name}`] = `file:${join(
       out,
       (await readdir(out)).find((n) => n.endsWith(".tgz")),
