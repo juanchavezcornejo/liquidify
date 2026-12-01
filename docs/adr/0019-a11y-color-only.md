@@ -1,6 +1,7 @@
 # ADR-0019 — Increased contrast palette and opaque readability floor
 
 - **Status:** Accepted
+- **Clarified:** 2026-12-01 — LQ-903, bounded recipes and accepted normal-mode contrast limits
 - **Date:** 2026-06-14
 - **Amended:** 2026-11-28 — LQ-903, approved opaque readability fallback
 - **Supersedes (in part):** [ADR-0010] — the `prefers-contrast` /
@@ -61,6 +62,15 @@ ADR-0010 are unchanged — those are mandatory OS/engine-support modes, not the
 
 ## Consequences
 
+- Normal-mode transparency and default colours remain unchanged. The LQ-903
+  normal-mode contrast finding is an accepted design limitation, not a repaired
+  failure. Even a white backdrop in light appearance does not make every
+  secondary label or blue action readable at ordinary text sizes.
+- The measured normal recipe covers primary text on white in light appearance
+  and black in dark appearance. The increased-contrast recipe covers primary
+  and secondary text plus the default blue action over white, black and gradient
+  backdrops. Claims are limited to the measured materials, themes and engines;
+  arbitrary tints and user overrides require their own contrast evidence.
 - High-contrast surfaces retain their material settings but appear opaque.
 - App forcing is local to each stamped surface; an inner `off` or `auto`
   cancels an ancestor app `on`. OS increased contrast still applies.
