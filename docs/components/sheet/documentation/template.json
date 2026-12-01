@@ -1,0 +1,582 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 4,
+  "slug": "sheet",
+  "status": "draft",
+  "header": {
+    "description": "Present a short task in a modal surface that rises from the bottom of the viewport.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "Use a Sheet to let someone inspect an item or edit one part of it while keeping their place in the page. The surface can fit a short form or expand through a set of resting heights. Closing it returns the person to the underlying task."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Give the opening control a recognizable label. Set "
+            },
+            {
+              "kind": "code",
+              "text": "open"
+            },
+            {
+              "kind": "text",
+              "text": " when someone activates it, pass the state setter to "
+            },
+            {
+              "kind": "code",
+              "text": "onOpenChange"
+            },
+            {
+              "kind": "text",
+              "text": ", and include a visible way to close the sheet. Use "
+            },
+            {
+              "kind": "code",
+              "text": "aria-labelledby"
+            },
+            {
+              "kind": "text",
+              "text": " to connect the modal dialog to its heading. The opening button and sheet have separate accessible names."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "basic"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Present one sheet at a time. A brief, focused task works well here. For a multistep booking flow, give the task a page of its own. When someone needs to interact with the underlying page while details are visible, use an anchored Popover. For a short list of commands, use ActionSheet."
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "overview",
+        "basic-usage"
+      ]
+    },
+    {
+      "id": "height",
+      "title": "Choose a resting height",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "For a short form, set "
+            },
+            {
+              "kind": "code",
+              "text": "height=\"content\""
+            },
+            {
+              "kind": "text",
+              "text": ". The sheet follows the content up to the viewport height. Longer content scrolls inside the sheet. This mode ignores detents and has no resize button."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "For content someone may want more room to read, pass "
+            },
+            {
+              "kind": "code",
+              "text": "detents"
+            },
+            {
+              "kind": "text",
+              "text": " in the order you want to present them. The first entry sets the opening height on every presentation. In the ticket example, medium leaves the booking page visible behind the scrim. The next two stops give the details more room. The background stays inactive at every height."
+            }
+          ]
+        },
+        {
+          "kind": "figure",
+          "id": "resting-heights"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "A fraction is a share of the dynamic viewport height. Finite values clamp to the range from zero to one. Use positive stops tall enough to reach the controls. An empty list or a nonfinite fraction resolves to the large height. The large and full names resolve to the same height. Equal heights count as one stop."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The component owns the current stop. Reordering the list keeps the selected height if it still exists. Removing that height selects the nearest remaining stop, with ties going to the shorter one. The public API exposes visibility changes, but has no selected-height binding or resize callback."
+            }
+          ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "How this compares with SwiftUI",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "SwiftUI offers system, fractional, fixed and calculated presentation detents. Its medium detent can become inactive in compact height. Sheet uses viewport-relative stops at every width and height. The surface spans the width and stays at the bottom on a phone or desktop. Scrolling the body reads more content within the current stop."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "guidelines"
+      ]
+    },
+    {
+      "id": "dismissal",
+      "title": "Keep or discard an edit",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Escape, a press on the scrim, or a downward drag far enough past the smallest positive stop requests closure. The callback receives the next Boolean. Application code decides whether a close saves a draft, discards it or leaves it available next time."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "pickup-note"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The example seeds the field from the saved note each time the editor opens. While the text differs, "
+            },
+            {
+              "kind": "code",
+              "text": "dismissible={false}"
+            },
+            {
+              "kind": "text",
+              "text": " blocks incidental dismissal. Save commits the trimmed note locally. Cancel closes the editor without changing the saved note. If saving involves a server, keep the editor open until the request succeeds and give people a way to recover from errors."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use controlled "
+            },
+            {
+              "kind": "code",
+              "text": "open"
+            },
+            {
+              "kind": "text",
+              "text": " for a reusable opener and explicit Save or Cancel actions. An uncontrolled sheet can start open with "
+            },
+            {
+              "kind": "code",
+              "text": "defaultOpen"
+            },
+            {
+              "kind": "text",
+              "text": " and handle its own interactive dismissal. That prop is read once. Keep the visibility model consistent across renders."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gestures",
+      "title": "Resize or scroll",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Drag the grabber or the empty area around the content. On release the sheet settles at the nearest allowed height, or closes when dismissal is enabled and the release is nearer to zero. Cancelling a drag returns it to the previous resting height. The body keeps its own text selection, input controls and scrolling."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Leave the grabber visible when a change of height would help someone. Setting "
+            },
+            {
+              "kind": "code",
+              "text": "dragIndicator=\"hidden\""
+            },
+            {
+              "kind": "text",
+              "text": " removes the pill and keeps the surrounding drag area. Multiple distinct stops also expose a focusable resize button, including when the pill is hidden. Supply "
+            },
+            {
+              "kind": "code",
+              "text": "resizeLabel"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "getResizeValueText"
+            },
+            {
+              "kind": "text",
+              "text": " for that button. The formatter receives a percentage of viewport height, such as 75, and returns the whole localized description."
+            }
+          ]
+        },
+        {
+          "kind": "list",
+          "items": [
+            [
+              {
+                "kind": "text",
+                "text": "Tab to the resize button. Enter or Space cycles through distinct stops from shortest to tallest and wraps back to the shortest."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Up Arrow moves one stop taller and Down Arrow one stop shorter. Home selects the shortest stop and End the tallest. These keys stop at the ends and keep the dialog open."
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Supply a nonblank "
+            },
+            {
+              "kind": "code",
+              "text": "aria-label"
+            },
+            {
+              "kind": "text",
+              "text": " or point "
+            },
+            {
+              "kind": "code",
+              "text": "aria-labelledby"
+            },
+            {
+              "kind": "text",
+              "text": " to a visible heading. Name each field and action independently. Localize the labels and the resize value description. A polite live region exposes the resting height when resizing is available."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "On opening, focus moves to the first available tab stop inside the modal, or to its focus container when none is available. In the ticket example the first stop is the resize button. Tab and Shift+Tab stay within the active modal. Closing restores the previously focused element when it can still receive focus. Keep the opening control mounted, or manage the destination if the item is removed."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Allow keyboard users to close the sheet even when pointer or Escape dismissal is disabled. For long content, check that the last action remains reachable by scrolling at narrow widths and enlarged text sizes. Let controls wrap and use logical alignment for labels. An RTL owner carries its direction into the overlay. Resizing still runs vertically. The slide animation is suppressed when reduced motion is requested."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ],
+      "aliases": [
+        "api"
+      ]
+    },
+    {
+      "id": "customization-and-tokens",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The card uses an opaque surface that follows the color scheme. Use "
+            },
+            {
+              "kind": "code",
+              "text": "cornerRadius"
+            },
+            {
+              "kind": "text",
+              "text": " for the two top corners, and style a wrapper around your children for text alignment, spacing or a maximum reading width. The public "
+            },
+            {
+              "kind": "code",
+              "text": "className"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "ref"
+            },
+            {
+              "kind": "text",
+              "text": " target the dialog card. It mounts in a body portal on the client, so selectors underneath the opener do not reach it."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ],
+      "aliases": [
+        "tokens"
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "basic",
+      "title": "Review ticket details",
+      "description": "Open the sheet, move through its three resting heights, then return to the booking.",
+      "source": "template-examples/basic.tsx"
+    },
+    {
+      "id": "pickup-note",
+      "title": "Edit a pickup note",
+      "description": "Keep the saved note until the change is confirmed, with an explicit way to cancel.",
+      "source": "template-examples/pickup-note.tsx"
+    }
+  ],
+  "figures": [
+    {
+      "id": "resting-heights",
+      "title": "Three stops for ticket details",
+      "kind": "diagram",
+      "source": "figure-sources/resting-heights.mjs",
+      "required": true,
+      "alt": "Three equal viewport outlines filled from the bottom to one half, three quarters and full height.",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Ticket details open at half height. Resizing raises the top edge to three quarters or the full height of the same viewport. The bottom edge stays fixed."
+        }
+      ],
+      "assets": {
+        "light": {
+          "source": "template-assets/resting-heights-light.svg",
+          "width": 660,
+          "height": 198
+        },
+        "dark": {
+          "source": "template-assets/resting-heights-dark.svg",
+          "width": 660,
+          "height": 198
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/resting-heights-mobile-light.svg",
+          "width": 320,
+          "height": 290
+        },
+        "dark": {
+          "source": "template-assets/resting-heights-mobile-dark.svg",
+          "width": 320,
+          "height": 290
+        }
+      },
+      "provenance": "template-assets/resting-heights.receipt.json"
+    }
+  ],
+  "props": [
+    {
+      "name": "children"
+    },
+    {
+      "name": "aria-label"
+    },
+    {
+      "name": "aria-labelledby"
+    },
+    {
+      "name": "open"
+    },
+    {
+      "name": "defaultOpen"
+    },
+    {
+      "name": "onOpenChange"
+    },
+    {
+      "name": "height"
+    },
+    {
+      "name": "detents"
+    },
+    {
+      "name": "resizeLabel"
+    },
+    {
+      "name": "getResizeValueText"
+    },
+    {
+      "name": "dismissible"
+    },
+    {
+      "name": "dragIndicator"
+    },
+    {
+      "name": "cornerRadius"
+    },
+    {
+      "name": "className"
+    },
+    {
+      "name": "ref"
+    }
+  ],
+  "tokens": [
+    {
+      "name": "--lq-radius-22"
+    },
+    {
+      "name": "--lq-space-20"
+    },
+    {
+      "name": "--lq-space-16"
+    }
+  ],
+  "related": [
+    {
+      "title": "ActionSheet",
+      "href": "/docs/building-blocks/components/action-sheet",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for a short list of commands."
+        }
+      ]
+    },
+    {
+      "title": "Popover",
+      "href": "/docs/building-blocks/components/popover",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for details anchored to a control."
+        }
+      ]
+    },
+    {
+      "title": "Dialog",
+      "href": "/docs/building-blocks/components/dialog",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for a centered modal decision."
+        }
+      ]
+    },
+    {
+      "sourceId": "apple-hig-sheets",
+      "relationship": "direct",
+      "headings": [
+        "Best practices",
+        "iOS, iPadOS"
+      ],
+      "rationale": "Supports a short task, a visible completion or cancellation path, and a grabber when resizing reveals more content.",
+      "adaptation": "The React surface stays modal, spans the viewport and resizes from the surround. The scrollable content and application-supplied Cancel and Save actions work independently."
+    },
+    {
+      "sourceId": "apple-swiftui-presentation-detent",
+      "relationship": "direct",
+      "headings": [
+        "Getting built-in detents",
+        "Creating custom detents"
+      ],
+      "rationale": "Explains resting heights and the use of fractional stops between the named heights.",
+      "adaptation": "Liquidify exposes named and fractional viewport heights or content fitting. Native calculated and fixed point detents and compact-height adaptation are outside this web API."
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ]
+}

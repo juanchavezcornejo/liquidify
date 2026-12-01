@@ -1,0 +1,574 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 4,
+  "slug": "tooltip",
+  "status": "draft",
+  "header": {
+    "description": "Give a focused or hovered control a short description of what it does.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "A tooltip can explain a detail that the control’s name leaves open. For a Duplicate button, the name identifies the action and the tooltip tells people where the copy will go."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Pass one focusable element as "
+            },
+            {
+              "kind": "code",
+              "text": "trigger"
+            },
+            {
+              "kind": "text",
+              "text": " and its supplemental text as "
+            },
+            {
+              "kind": "code",
+              "text": "label"
+            },
+            {
+              "kind": "text",
+              "text": ". Hover over Duplicate or reach it with Tab to see the destination. Activate the button to add a report. The button’s click handler owns that action."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "duplicate-report"
+        }
+      ],
+      "aliases": [
+        "overview",
+        "basic"
+      ]
+    },
+    {
+      "id": "writing-help",
+      "title": "Choose what to put in the label",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Describe a consequence, destination, or other detail specific to the control. Keep the label short enough to read while pointing. If the same control changes function, update the description to match its current action."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Keep required instructions, errors, and reasons for unavailable actions visible beside the control. Someone using touch may never see hover help, and a disabled native button cannot receive keyboard focus. Move links, buttons, and choices into a Popover."
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "guidelines"
+      ]
+    },
+    {
+      "id": "interaction",
+      "title": "Hover, focus, and dismissal",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "On a fine pointer that supports hover, entering the trigger starts the "
+            },
+            {
+              "kind": "code",
+              "text": "delay"
+            },
+            {
+              "kind": "text",
+              "text": " timer. Leaving early cancels it. Once the label appears, the pointer can cross the gap and rest on the panel to keep reading. When neither surface is hovered and the trigger has lost focus, the label closes."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Focusing the trigger shows help immediately, even with a long hover delay. Escape dismisses help while leaving focus on the trigger. The panel stays dismissed for the current interaction. Leave both surfaces and move focus away before starting a fresh interaction. Escape during text composition stays available to the input method."
+            }
+          ]
+        },
+        {
+          "kind": "subsection",
+          "id": "browser-notes",
+          "title": "Touch and coarse pointers",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Tooltip skips hover opening when the primary pointer is coarse or the browser reports no hover capability. Focus can still open it. Tapping activates the underlying control according to its native behavior. Provide a visible explanation or a separate help action when touch users need that detail."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "controlled-and-uncontrolled",
+      "title": "Manage visibility",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Omit "
+            },
+            {
+              "kind": "code",
+              "text": "open"
+            },
+            {
+              "kind": "text",
+              "text": " to let the tooltip manage its visibility. Use "
+            },
+            {
+              "kind": "code",
+              "text": "defaultOpen"
+            },
+            {
+              "kind": "text",
+              "text": " for an initially visible hint. When another action must show help, pass "
+            },
+            {
+              "kind": "code",
+              "text": "open"
+            },
+            {
+              "kind": "text",
+              "text": " and apply requests from "
+            },
+            {
+              "kind": "code",
+              "text": "onOpenChange"
+            },
+            {
+              "kind": "text",
+              "text": " so that Escape and ordinary pointer or focus dismissal still work."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "project-key"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Explain project key focuses the actual input and shows the same supplemental description. The field keeps its value when help closes. The label names the field, and the format instruction remains visible throughout."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "placement",
+      "title": "Position the panel",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Choose "
+            },
+            {
+              "kind": "code",
+              "text": "placement"
+            },
+            {
+              "kind": "text",
+              "text": " for the preferred physical side. The shared positioning system can flip the panel or shift it along the edge when the viewport leaves too little room. Avoid instructions that depend on it appearing on a particular side."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "align"
+            },
+            {
+              "kind": "text",
+              "text": " to line up the panel across that side. On top or bottom, "
+            },
+            {
+              "kind": "code",
+              "text": "start"
+            },
+            {
+              "kind": "text",
+              "text": " follows the trigger’s reading direction: the left edge in left-to-right text and the right edge in right-to-left text. For left or right placement, "
+            },
+            {
+              "kind": "code",
+              "text": "start"
+            },
+            {
+              "kind": "text",
+              "text": " aligns the top edges. The physical side names retain their meaning in either direction."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "subsection",
+          "id": "composition",
+          "title": "Connect the description to the control",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Give the trigger its own accessible name with visible text, an associated label, or an accessible name on an icon-only button. While help is shown, the trigger’s "
+                },
+                {
+                  "kind": "code",
+                  "text": "aria-describedby"
+                },
+                {
+                  "kind": "text",
+                  "text": " includes the panel’s ID alongside any existing description IDs. Hiding help removes only the ID that Tooltip added."
+                }
+              ]
+            },
+            {
+              "kind": "figure",
+              "id": "description"
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The panel has "
+            },
+            {
+              "kind": "code",
+              "text": "role=\"tooltip\""
+            },
+            {
+              "kind": "text",
+              "text": " and stays out of the tab order. Keep its contents non-interactive. Props such as "
+            },
+            {
+              "kind": "code",
+              "text": "aria-label"
+            },
+            {
+              "kind": "text",
+              "text": " on Tooltip name the panel itself. Supply the trigger’s name on the trigger."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "When wrapping a custom trigger, forward the supplied props and ref to the same focusable DOM node. A fragment or an unfocusable wrapper cannot serve as that node. The trigger’s own ref targets the control. The "
+            },
+            {
+              "kind": "code",
+              "text": "ref"
+            },
+            {
+              "kind": "text",
+              "text": " passed to Tooltip points to the portalled panel while shown and clears when it unmounts."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ],
+      "aliases": [
+        "api",
+        "props"
+      ]
+    },
+    {
+      "id": "customization",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The panel uses a frosted glass surface and caption typography. Apply "
+            },
+            {
+              "kind": "code",
+              "text": "className"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "code",
+              "text": "material"
+            },
+            {
+              "kind": "text",
+              "text": ", or "
+            },
+            {
+              "kind": "code",
+              "text": "perf"
+            },
+            {
+              "kind": "text",
+              "text": " to Tooltip for the panel. Style or configure the trigger through its own component. Use the "
+            },
+            {
+              "kind": "code",
+              "text": "delay"
+            },
+            {
+              "kind": "text",
+              "text": " prop to adjust hover timing."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ],
+      "aliases": [
+        "tokens",
+        "fidelity-notes"
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "duplicate-report",
+      "title": "Duplicate a report",
+      "description": "Hover or focus for the destination, then activate Duplicate to add a copy.",
+      "source": "template-examples/duplicate-report.tsx"
+    },
+    {
+      "id": "project-key",
+      "title": "Explain a project key",
+      "description": "Show help from a separate button and keep the required format beside the field.",
+      "source": "template-examples/project-key.tsx"
+    }
+  ],
+  "figures": [
+    {
+      "id": "description",
+      "title": "Persistent and temporary field descriptions",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The project key keeps its name and format instruction in both states. Showing the tooltip appends a second description about links."
+        }
+      ],
+      "alt": "Two diagrams of Project key. Both connect to the instruction to use lowercase letters and hyphens. Only Help shown also connects to the text about project links.",
+      "kind": "diagram",
+      "required": true,
+      "source": "figure-sources/description.mjs",
+      "assets": {
+        "light": {
+          "source": "template-assets/description-light.svg",
+          "width": 700,
+          "height": 154
+        },
+        "dark": {
+          "source": "template-assets/description-dark.svg",
+          "width": 700,
+          "height": 154
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/description-mobile-light.svg",
+          "width": 320,
+          "height": 270
+        },
+        "dark": {
+          "source": "template-assets/description-mobile-dark.svg",
+          "width": 320,
+          "height": 270
+        }
+      },
+      "provenance": "template-assets/description.receipt.json"
+    }
+  ],
+  "props": [
+    {
+      "name": "trigger"
+    },
+    {
+      "name": "label"
+    },
+    {
+      "name": "delay"
+    },
+    {
+      "name": "placement"
+    },
+    {
+      "name": "align"
+    },
+    {
+      "name": "open"
+    },
+    {
+      "name": "defaultOpen"
+    },
+    {
+      "name": "onOpenChange"
+    },
+    {
+      "name": "aria-label"
+    },
+    {
+      "name": "aria-labelledby"
+    },
+    {
+      "name": "ref"
+    },
+    {
+      "name": "material"
+    },
+    {
+      "name": "perf"
+    },
+    {
+      "name": "className"
+    }
+  ],
+  "tokens": [],
+  "related": [
+    {
+      "title": "Button",
+      "href": "/docs/building-blocks/components/button",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for a named action that can carry a description"
+        }
+      ]
+    },
+    {
+      "title": "TextField",
+      "href": "/docs/building-blocks/components/text-field",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for persistent labels and input instructions"
+        }
+      ]
+    },
+    {
+      "title": "Popover",
+      "href": "/docs/building-blocks/components/popover",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for anchored content with links or controls"
+        }
+      ]
+    },
+    {
+      "sourceId": "apple-hig-offering-help",
+      "relationship": "direct",
+      "headings": [
+        "Best practices",
+        "macOS, visionOS"
+      ],
+      "rationale": "Guides concise, contextual wording about the indicated control and helps decide which help needs to remain visible.",
+      "adaptation": "The browser trigger owns its name and activation. Tooltip adds temporary descriptive text through hover or focus."
+    },
+    {
+      "sourceId": "apple-swiftui-view-help",
+      "relationship": "related",
+      "headings": [
+        "Discussion"
+      ],
+      "rationale": "Connects a view’s help text with a platform help tag and accessibility hint.",
+      "adaptation": "Liquidify exposes a distinct role=tooltip panel and an aria-describedby relationship while shown. Its web interaction is determined by focus and pointer capabilities."
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ]
+}

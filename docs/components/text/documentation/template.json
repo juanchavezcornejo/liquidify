@@ -1,0 +1,723 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 4,
+  "slug": "text",
+  "status": "draft",
+  "header": {
+    "description": "Set the type for a passage, caption or phrase while preserving its meaning in HTML.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "A room name, a pickup instruction and an opening-hours note have different jobs. Choose an HTML element for each job, then give the most important information enough size and weight to stand out."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "as=\"p\""
+            },
+            {
+              "kind": "text",
+              "text": " for a paragraph. Use a heading element when the text introduces a section. Here “Print room” names the section, the counter name carries emphasis inside the instruction, and opening hours form a separate paragraph."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "basic"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "By default Text renders an inline span. Applying "
+            },
+            {
+              "kind": "code",
+              "text": "variant=\"title2\""
+            },
+            {
+              "kind": "text",
+              "text": " to that span changes its appearance. Setting "
+            },
+            {
+              "kind": "code",
+              "text": "as=\"h2\""
+            },
+            {
+              "kind": "text",
+              "text": " gives it a place in the heading outline. Choose the rank that fits the surrounding document."
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "overview",
+        "basic-usage"
+      ]
+    },
+    {
+      "id": "type-and-emphasis",
+      "title": "Choose a type style",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use body type for sustained reading and a footnote for supporting details. A variant sets size, line height and letter spacing together. The headline variant also adds weight. Set "
+            },
+            {
+              "kind": "code",
+              "text": "weight"
+            },
+            {
+              "kind": "text",
+              "text": " to change the emphasis within any variant."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "For an event title that can grow on a wider screen, combine "
+            },
+            {
+              "kind": "code",
+              "text": "as=\"h2\""
+            },
+            {
+              "kind": "text",
+              "text": " with "
+            },
+            {
+              "kind": "code",
+              "text": "responsiveStyle=\"hero\""
+            },
+            {
+              "kind": "text",
+              "text": ". The recipe changes the font size through CSS and inherits the surrounding font family. The display recipe also takes viewport height into account. The heading keeps the same rank at every size."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "For a phrase inside a paragraph, native "
+            },
+            {
+              "kind": "code",
+              "text": "strong"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "em"
+            },
+            {
+              "kind": "text",
+              "text": " elements express importance and stress. Use the "
+            },
+            {
+              "kind": "code",
+              "text": "italic"
+            },
+            {
+              "kind": "text",
+              "text": " prop for a purely visual convention, such as a publication title. A monospaced font can help readers compare identifiers. Use "
+            },
+            {
+              "kind": "code",
+              "text": "as=\"code\""
+            },
+            {
+              "kind": "text",
+              "text": " when the string represents code or a machine-readable identifier."
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "guidelines",
+        "key-features"
+      ]
+    },
+    {
+      "id": "line-breaks",
+      "title": "Choose where lines break",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "A narrow title may leave its final word on a line of its own. Try "
+            },
+            {
+              "kind": "code",
+              "text": "wrap=\"balance\""
+            },
+            {
+              "kind": "text",
+              "text": " for a short title and "
+            },
+            {
+              "kind": "code",
+              "text": "wrap=\"pretty\""
+            },
+            {
+              "kind": "text",
+              "text": " for prose. These request CSS line-breaking strategies. The browser chooses the actual breaks from the font, language and available width."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "line-breaks"
+        },
+        {
+          "kind": "figure",
+          "id": "title-lines"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "wrap=\"breakWord\""
+            },
+            {
+              "kind": "text",
+              "text": " for long strings with no spaces. Give a surrounding flex or grid item room to shrink. Reserve "
+            },
+            {
+              "kind": "code",
+              "text": "wrap=\"nowrap\""
+            },
+            {
+              "kind": "text",
+              "text": " for short units that must stay together. It suppresses wrapping without adding an ellipsis, hiding overflow or imposing a line limit."
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "browser-notes"
+      ]
+    },
+    {
+      "id": "inline-content",
+      "title": "Mix languages and identifiers",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Mark a change of language with "
+            },
+            {
+              "kind": "code",
+              "text": "lang"
+            },
+            {
+              "kind": "text",
+              "text": " and give a phrase its own "
+            },
+            {
+              "kind": "code",
+              "text": "dir"
+            },
+            {
+              "kind": "text",
+              "text": " when its reading direction differs from the surrounding text. Keep an identifier in its intended reading direction even on a right-to-left page."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "catalog-reference"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The inline code inherits the paragraph’s size, weight, line height and tracking through "
+            },
+            {
+              "kind": "code",
+              "text": "variant=\"inherit\""
+            },
+            {
+              "kind": "text",
+              "text": ". Color has its own "
+            },
+            {
+              "kind": "code",
+              "text": "inherit"
+            },
+            {
+              "kind": "text",
+              "text": " setting. Text normally sets the sans-serif family, so choose "
+            },
+            {
+              "kind": "code",
+              "text": "fontDesign=\"monospaced\""
+            },
+            {
+              "kind": "text",
+              "text": " explicitly for the identifier. Copying the identifier preserves the full string across visual line breaks."
+            }
+          ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "Coming from SwiftUI Text",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Apple’s named text styles inform the scale. On the web these styles use CSS tokens. The application supplies translated React children, formats numbers and dates, and chooses markup for inline emphasis. A string containing Markdown is displayed literally."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "composition-recipe",
+        "fidelity-notes"
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Choose a real heading for a section title and place it before the content it introduces. For a caption that belongs to a figure, use "
+            },
+            {
+              "kind": "code",
+              "text": "as=\"figcaption\""
+            },
+            {
+              "kind": "text",
+              "text": " within a native figure. Plain text participates in the reading order without a keyboard stop. Use a link for navigation and a button for an action."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Keep essential text legible on its actual background. Primary text is a good starting point for instructions. Check secondary, tertiary, quaternary and tinted text in both themes, particularly on translucent surfaces. Provide words for states such as “Closed” even when color also distinguishes them."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Check the longest translated title and identifier in a narrow layout and at browser zoom. Let text grow vertically. Put the page language and direction on an ancestor so ordinary passages inherit them. Add a local override only where the content needs it."
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "content-and-accessibility"
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Text renders its children directly inside the chosen element. Native attributes such as "
+            },
+            {
+              "kind": "code",
+              "text": "id"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "code",
+              "text": "lang"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "code",
+              "text": "dir"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "code",
+              "text": "hidden"
+            },
+            {
+              "kind": "text",
+              "text": " and applicable ARIA attributes reach that element. The ref targets the same DOM node. Use a paragraph ref for "
+            },
+            {
+              "kind": "code",
+              "text": "as=\"p\""
+            },
+            {
+              "kind": "text",
+              "text": " and a heading ref for a heading tag."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ],
+      "aliases": [
+        "api",
+        "props"
+      ]
+    },
+    {
+      "id": "customization-and-tokens",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "lineHeight"
+            },
+            {
+              "kind": "text",
+              "text": " to give a dense paragraph more leading and "
+            },
+            {
+              "kind": "code",
+              "text": "tracking"
+            },
+            {
+              "kind": "text",
+              "text": " to adjust the space between letters. The "
+            },
+            {
+              "kind": "code",
+              "text": "transform"
+            },
+            {
+              "kind": "text",
+              "text": " prop changes how case is displayed while preserving the original text. Prefer authored capitalization when spelling matters."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "color=\"inherit\""
+            },
+            {
+              "kind": "text",
+              "text": " when the host owns the foreground, such as a link that changes color on interaction. A supplied "
+            },
+            {
+              "kind": "code",
+              "text": "tint"
+            },
+            {
+              "kind": "text",
+              "text": " takes precedence over the label color. Text paints no background of its own. Use a class for application layout and put the surface behind the text on its container."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ],
+      "aliases": [
+        "tokens",
+        "customization"
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ],
+      "aliases": [
+        "further-reading"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "basic",
+      "title": "Write a pickup instruction",
+      "description": "Give the room name, pickup location and opening hours distinct roles.",
+      "source": "template-examples/basic.tsx"
+    },
+    {
+      "id": "line-breaks",
+      "title": "Compare two title treatments",
+      "description": "Read the same title at the same measure with normal and balanced wrapping.",
+      "source": "template-examples/line-breaks.tsx"
+    },
+    {
+      "id": "catalog-reference",
+      "title": "Set a bilingual catalog entry",
+      "description": "Keep an Arabic title in its own language and direction and allow a long reference to wrap.",
+      "source": "template-examples/catalog-reference.tsx"
+    }
+  ],
+  "figures": [
+    {
+      "id": "title-lines",
+      "title": "Line lengths in a short title",
+      "kind": "capture",
+      "example": "line-breaks",
+      "required": true,
+      "alt": "Two copies of the same title in equal-width columns. Normal wrapping fills the first line. Balanced wrapping distributes the words more evenly.",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Both samples use title2 and the same line width. Balancing changes where the words break while preserving their size and reading order."
+        }
+      ],
+      "provenance": "template-assets/title-lines.receipt.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/title-lines-light.png",
+          "width": 544,
+          "height": 116
+        },
+        "dark": {
+          "source": "template-assets/title-lines-dark.png",
+          "width": 544,
+          "height": 116
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/title-lines-mobile-light.png",
+          "width": 320,
+          "height": 202
+        },
+        "dark": {
+          "source": "template-assets/title-lines-mobile-dark.png",
+          "width": 320,
+          "height": 202
+        }
+      }
+    }
+  ],
+  "props": [
+    {
+      "name": "as",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Choose the native role and element first. Presentation is independent."
+        }
+      ]
+    },
+    {
+      "name": "children"
+    },
+    {
+      "name": "variant",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Use inherit to preserve the surrounding typographic metrics for an inline run. Color and family are separate."
+        }
+      ]
+    },
+    {
+      "name": "responsiveStyle"
+    },
+    {
+      "name": "fontDesign"
+    },
+    {
+      "name": "weight"
+    },
+    {
+      "name": "italic"
+    },
+    {
+      "name": "lineHeight"
+    },
+    {
+      "name": "tracking"
+    },
+    {
+      "name": "transform"
+    },
+    {
+      "name": "wrap",
+      "note": [
+        {
+          "kind": "text",
+          "text": "A nonwrapping phrase may overflow its container."
+        }
+      ]
+    },
+    {
+      "name": "color"
+    },
+    {
+      "name": "tint"
+    },
+    {
+      "name": "dir"
+    },
+    {
+      "name": "lang"
+    },
+    {
+      "name": "className"
+    },
+    {
+      "name": "ref",
+      "note": [
+        {
+          "kind": "text",
+          "text": "The selected DOM element determines the ref type."
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "--lq-font-family-sans"
+    },
+    {
+      "name": "--lq-font-weight-regular"
+    },
+    {
+      "name": "--lq-font-weight-semibold"
+    }
+  ],
+  "related": [
+    {
+      "title": "Heading",
+      "href": "/docs/building-blocks/components/heading",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for ranked section titles"
+        }
+      ]
+    },
+    {
+      "title": "Code",
+      "href": "/docs/building-blocks/components/code",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for inline source code"
+        }
+      ]
+    },
+    {
+      "sourceId": "figure-hig-typography",
+      "relationship": "direct",
+      "rationale": "Select type sizes and weights that remain legible on the actual surface.",
+      "adaptation": "The browser resolves tokenized CSS and author-selected HTML semantics. Verify text against the chosen background and constraints.",
+      "headings": [
+        "Ensuring legibility"
+      ]
+    },
+    {
+      "sourceId": "apple-swiftui-text",
+      "relationship": "related",
+      "rationale": "Named type roles, inline styling and fitting text into constrained space inform the web examples.",
+      "adaptation": "React children supply the finished content and inline HTML semantics. Translation, Markdown parsing and native line limits are separate from the Text component.",
+      "headings": [
+        "Overview",
+        "Localizing strings"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ],
+  "figureBriefs": []
+}

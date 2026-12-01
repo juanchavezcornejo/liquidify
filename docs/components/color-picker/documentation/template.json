@@ -1,0 +1,669 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 4,
+  "slug": "color-picker",
+  "status": "draft",
+  "header": {
+    "description": "Choose a color with the browser’s native color picker.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "Use "
+      },
+      {
+        "kind": "code",
+        "text": "ColorPicker"
+      },
+      {
+        "kind": "text",
+        "text": " when someone can choose an arbitrary color, such as the ink for a drawing. The label identifies what will change. The center of the well shows the selection, and its multicolor rim identifies the control."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "aliases": [
+        "overview",
+        "basic-usage"
+      ],
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Give the field a visible label such as “Folder color”. For a setting that takes effect on save, seed the field with "
+            },
+            {
+              "kind": "code",
+              "text": "defaultValue"
+            },
+            {
+              "kind": "text",
+              "text": " and give it a "
+            },
+            {
+              "kind": "code",
+              "text": "name"
+            },
+            {
+              "kind": "text",
+              "text": ". Read the value in the form’s submit handler."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "label-color"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "A named, enabled input contributes its browser-serialized value to "
+            },
+            {
+              "kind": "code",
+              "text": "FormData"
+            },
+            {
+              "kind": "text",
+              "text": ". Set "
+            },
+            {
+              "kind": "code",
+              "text": "supportsOpacity={false}"
+            },
+            {
+              "kind": "text",
+              "text": " when the stored setting requires six-digit RGB. A disabled field is omitted from submission. Use "
+            },
+            {
+              "kind": "code",
+              "text": "form"
+            },
+            {
+              "kind": "text",
+              "text": " to associate a picker with a form elsewhere in the same document."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Resetting the form restores an uncontrolled field’s original mount-time color without calling "
+            },
+            {
+              "kind": "code",
+              "text": "onChange"
+            },
+            {
+              "kind": "text",
+              "text": ". Updating "
+            },
+            {
+              "kind": "code",
+              "text": "defaultValue"
+            },
+            {
+              "kind": "text",
+              "text": " later leaves that reset value in place. Canceling the form’s reset keeps the current selection. In the example, resetting the field leaves the last saved value visible until the next save."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "live-preview",
+      "title": "Update a live preview",
+      "role": "topic",
+      "aliases": [
+        "guidelines"
+      ],
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "When several elements need the same color, store it in React state. Pass it as "
+            },
+            {
+              "kind": "code",
+              "text": "value"
+            },
+            {
+              "kind": "text",
+              "text": " and accept changes through "
+            },
+            {
+              "kind": "code",
+              "text": "onChange"
+            },
+            {
+              "kind": "text",
+              "text": ". The picker reports a normalized hex string as the native input reports edits. Equivalent colors do not trigger another callback."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "overlay-ink"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The two samples use the same ink. Try translucent blue, then opaque blue. A translucent layer lets the underlying paper change its appearance. Keep a text value next to the result when people need to identify or reproduce a color precisely."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "You can also replace the color from the parent, as the two buttons do. A controlled picker follows the value you pass, including after a native form reset. Reset the parent’s state in the form’s reset handler when you want to restore the original color there too."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opacity",
+      "title": "Choose a color format",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use RGB hex for a solid fill and append an alpha pair for transparency. In that pair, "
+            },
+            {
+              "kind": "code",
+              "text": "00"
+            },
+            {
+              "kind": "text",
+              "text": " means transparent and "
+            },
+            {
+              "kind": "code",
+              "text": "ff"
+            },
+            {
+              "kind": "text",
+              "text": " means opaque. Shorthand such as "
+            },
+            {
+              "kind": "code",
+              "text": "#2688"
+            },
+            {
+              "kind": "text",
+              "text": " expands to "
+            },
+            {
+              "kind": "code",
+              "text": "#22668888"
+            },
+            {
+              "kind": "text",
+              "text": ". An unrecognized initial or controlled value falls back to opaque black."
+            }
+          ]
+        },
+        {
+          "kind": "figure",
+          "id": "ink-channels"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "With opacity enabled, the input requests the platform’s alpha control. The browser determines whether people can edit transparency. An RGB-only input can submit an opaque value even while the app previews a translucent color. Applications that require an exact alpha value across browsers need their own way to set it. With opacity disabled, the well drops the alpha pair even if the supplied color includes it."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Read "
+            },
+            {
+              "kind": "code",
+              "text": "onChange"
+            },
+            {
+              "kind": "text",
+              "text": " for the component’s hex representation. A native form entry can use the browser’s sRGB color syntax when alpha is enabled. A stored hex value and a form entry can therefore describe the same color with different strings."
+            }
+          ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "How this maps to SwiftUI",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "SwiftUI couples a labeled well to a color binding and offers an opacity option. In React, use "
+                },
+                {
+                  "kind": "code",
+                  "text": "value"
+                },
+                {
+                  "kind": "text",
+                  "text": " and "
+                },
+                {
+                  "kind": "code",
+                  "text": "onChange"
+                },
+                {
+                  "kind": "text",
+                  "text": " for that binding. Activating the web input hands the interaction to the browser and operating system. Available tools and dismissal behavior vary, and the component exposes no open-state callback."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provide the label, help and error text in the reader’s language. A visible "
+            },
+            {
+              "kind": "code",
+              "text": "label"
+            },
+            {
+              "kind": "text",
+              "text": " is associated with the native input. With "
+            },
+            {
+              "kind": "code",
+              "text": "labelsHidden"
+            },
+            {
+              "kind": "text",
+              "text": ", a string or number label still names the input. For a hidden element label, supply "
+            },
+            {
+              "kind": "code",
+              "text": "aria-label"
+            },
+            {
+              "kind": "text",
+              "text": " or reference existing text with "
+            },
+            {
+              "kind": "code",
+              "text": "aria-labelledby"
+            },
+            {
+              "kind": "text",
+              "text": ". A valid "
+            },
+            {
+              "kind": "code",
+              "text": "aria-labelledby"
+            },
+            {
+              "kind": "text",
+              "text": " takes precedence over an explicit name."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "aria-describedby"
+            },
+            {
+              "kind": "text",
+              "text": " to connect persistent instructions. If your app checks the selected color against a background, explain the result in text. Link the error with "
+            },
+            {
+              "kind": "code",
+              "text": "aria-errormessage"
+            },
+            {
+              "kind": "text",
+              "text": " and set "
+            },
+            {
+              "kind": "code",
+              "text": "aria-invalid"
+            },
+            {
+              "kind": "text",
+              "text": " when appropriate. The picker itself does not calculate contrast. Test the actual foreground and background in each appearance, especially for translucent colors."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The native input receives keyboard focus, and the well draws its focus ring. Tab navigation follows the browser and operating system’s keyboard settings. Disabled inputs are unavailable and leave the tab order. Let the platform handle keyboard interaction inside its picker. The label and well follow the page’s writing direction. Keep displayed hex codes in a left-to-right span or bidirectional isolate so their leading number sign stays in place."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "aliases": [
+        "api"
+      ],
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The forwarded ref points to the native "
+            },
+            {
+              "kind": "code",
+              "text": "HTMLInputElement"
+            },
+            {
+              "kind": "text",
+              "text": ". If you are migrating code that expected a wrapper "
+            },
+            {
+              "kind": "code",
+              "text": "HTMLDivElement"
+            },
+            {
+              "kind": "text",
+              "text": ", update the ref type. Call "
+            },
+            {
+              "kind": "code",
+              "text": "focus()"
+            },
+            {
+              "kind": "text",
+              "text": " on the input to focus the well. Native focus and blur handlers receive the input event target."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ]
+    },
+    {
+      "id": "customization-and-tokens",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "aliases": [
+        "tokens"
+      ],
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Set the selected color through "
+            },
+            {
+              "kind": "code",
+              "text": "value"
+            },
+            {
+              "kind": "text",
+              "text": " or "
+            },
+            {
+              "kind": "code",
+              "text": "defaultValue"
+            },
+            {
+              "kind": "text",
+              "text": ". The fixed rainbow rim identifies the field in both themes. "
+            },
+            {
+              "kind": "code",
+              "text": "labelProps"
+            },
+            {
+              "kind": "text",
+              "text": " adjusts the typography of a string or number label. Apply layout spacing around the field and leave room for its keyboard focus outline. The native picker’s appearance belongs to the platform."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "label-color",
+      "title": "Save a folder color",
+      "description": "Choose a color and save it. Reset the field and compare it with the last saved value.",
+      "source": "template-examples/label-color.tsx"
+    },
+    {
+      "id": "overlay-ink",
+      "title": "Preview ink on two backgrounds",
+      "description": "Choose an ink or switch between the two blue presets. The paper samples and hex readout update together.",
+      "source": "template-examples/overlay-ink.tsx"
+    }
+  ],
+  "figures": [
+    {
+      "id": "ink-channels",
+      "title": "Read the alpha pair",
+      "kind": "diagram",
+      "required": true,
+      "caption": [
+        {
+          "kind": "text",
+          "text": "In "
+        },
+        {
+          "kind": "code",
+          "text": "#22668c80"
+        },
+        {
+          "kind": "text",
+          "text": ", the final pair gives the ink roughly half opacity. The red, green and blue channels stay the same on both papers."
+        }
+      ],
+      "alt": "The hex color splits into RGB digits 22668c and alpha digits 80. The resulting translucent blue looks lighter on white paper and darker on dark paper.",
+      "source": "figure-sources/ink-channels.mjs",
+      "assets": {
+        "light": {
+          "source": "template-assets/ink-channels-light.svg",
+          "width": 640,
+          "height": 172
+        },
+        "dark": {
+          "source": "template-assets/ink-channels-dark.svg",
+          "width": 640,
+          "height": 172
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/ink-channels-mobile-light.svg",
+          "width": 328,
+          "height": 240
+        },
+        "dark": {
+          "source": "template-assets/ink-channels-mobile-dark.svg",
+          "width": 328,
+          "height": 240
+        }
+      },
+      "provenance": "template-assets/ink-channels.receipt.json"
+    }
+  ],
+  "props": [
+    {
+      "name": "label"
+    },
+    {
+      "name": "value"
+    },
+    {
+      "name": "defaultValue"
+    },
+    {
+      "name": "onChange"
+    },
+    {
+      "name": "supportsOpacity"
+    },
+    {
+      "name": "name"
+    },
+    {
+      "name": "form"
+    },
+    {
+      "name": "disabled"
+    },
+    {
+      "name": "labelsHidden"
+    },
+    {
+      "name": "aria-label"
+    },
+    {
+      "name": "aria-labelledby"
+    },
+    {
+      "name": "aria-describedby"
+    },
+    {
+      "name": "aria-invalid"
+    },
+    {
+      "name": "aria-errormessage"
+    },
+    {
+      "name": "labelProps"
+    },
+    {
+      "name": "id"
+    },
+    {
+      "name": "autoFocus"
+    },
+    {
+      "name": "tabIndex"
+    },
+    {
+      "name": "onFocus"
+    },
+    {
+      "name": "onBlur"
+    },
+    {
+      "name": "className"
+    },
+    {
+      "name": "ref"
+    }
+  ],
+  "tokens": [
+    {
+      "name": "--lq-color-accent"
+    },
+    {
+      "name": "--lq-color-bg-primary"
+    },
+    {
+      "name": "--lq-radius-pill"
+    },
+    {
+      "name": "--lq-hit-target-touch"
+    }
+  ],
+  "related": [
+    {
+      "sourceId": "apple-hig-color-wells",
+      "relationship": "direct",
+      "rationale": "Apple recommends the familiar system color picker for a color well.",
+      "adaptation": "A native color input delegates the picker surface and its available tools to the browser and operating system.",
+      "headings": [
+        "Best practices"
+      ]
+    },
+    {
+      "sourceId": "apple-swiftui-colorpicker",
+      "relationship": "direct",
+      "rationale": "The SwiftUI overview describes a labeled well, a bound selection and an opacity choice.",
+      "adaptation": "React state controls a normalized hex value, and browser support determines whether the native chooser can edit alpha.",
+      "headings": [
+        "Overview"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ]
+}

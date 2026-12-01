@@ -1,0 +1,641 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 4,
+  "slug": "icon",
+  "status": "draft",
+  "header": {
+    "description": "Display a registered or custom SVG glyph alongside text, inside a control or as an image in its own right.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "A bookmark beside an article can mark a favorite. The same bookmark inside a button can let someone change that state. Decide what the mark means in its surroundings before choosing where to put its accessible name."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "name"
+            },
+            {
+              "kind": "text",
+              "text": " to draw a registered glyph. Here the ribbon carries the only favorite indicator next to the article title. The application supplies "
+            },
+            {
+              "kind": "code",
+              "text": "aria-label=\"Favorite\""
+            },
+            {
+              "kind": "text",
+              "text": " so someone reading the item can discover the same detail."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "basic"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "If you add the visible word “Favorite” beside the ribbon, omit the icon’s accessible label. Readers then encounter the word once, whether they see the ribbon or use assistive technology."
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "overview",
+        "basic-usage"
+      ]
+    },
+    {
+      "id": "choose-artwork",
+      "title": "Find or supply artwork",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Search the names exported by the installed package in "
+            },
+            {
+              "kind": "code",
+              "text": "ICON_NAMES"
+            },
+            {
+              "kind": "text",
+              "text": ". Each entry can go straight into the "
+            },
+            {
+              "kind": "code",
+              "text": "name"
+            },
+            {
+              "kind": "text",
+              "text": " prop. Use the "
+            },
+            {
+              "kind": "code",
+              "text": "IconName"
+            },
+            {
+              "kind": "text",
+              "text": " type when storing a selection in application state. For data arriving as a string, check for membership before rendering it."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "registry"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "When you need different artwork, pass SVG elements through "
+            },
+            {
+              "kind": "code",
+              "text": "glyph"
+            },
+            {
+              "kind": "text",
+              "text": ". Draw inside the component’s 24-by-24 view box. A custom identifier such as "
+            },
+            {
+              "kind": "code",
+              "text": "chapter-list"
+            },
+            {
+              "kind": "text",
+              "text": " goes into "
+            },
+            {
+              "kind": "code",
+              "text": "data-icon"
+            },
+            {
+              "kind": "text",
+              "text": ". Omitting it gives the custom glyph the identifier "
+            },
+            {
+              "kind": "code",
+              "text": "custom"
+            },
+            {
+              "kind": "text",
+              "text": ". Neither identifier supplies an accessible name."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Choose one artwork source. A registered name selects the package drawing. With custom artwork, use a distinct name or omit it. An unsupported name from untyped JavaScript can produce a rounded-square placeholder. The registry provides the exact names your version supports."
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "guidelines"
+      ]
+    },
+    {
+      "id": "direction",
+      "title": "Draw for the reading direction",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "A list symbol can reflect the alignment of the text it represents. In the following example, the English and Arabic rows share the same drawing. The Arabic row reflects its SVG group across the view box, placing the bullets on the right. The same direction value sets the row’s reading order and selects its artwork."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "reading-direction"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Registered artwork keeps its authored orientation, including "
+            },
+            {
+              "kind": "code",
+              "text": "list-bullet"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "code",
+              "text": "chevron-left"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "chevron-right"
+            },
+            {
+              "kind": "text",
+              "text": ". For a “next chapter” control, choose the chevron from the local reading direction. For a button that pans a map left, keep the physical left arrow in either language. Use the direction of the containing passage when a page mixes languages."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "An unlabeled Icon is hidden from assistive technology by default. A nonempty "
+            },
+            {
+              "kind": "code",
+              "text": "aria-label"
+            },
+            {
+              "kind": "text",
+              "text": " gives a standalone image a name and Icon supplies the image role. Use "
+            },
+            {
+              "kind": "code",
+              "text": "aria-labelledby"
+            },
+            {
+              "kind": "text",
+              "text": " when existing text should name that image. Pass the ID of a real element with the intended words. An empty label or broken reference can leave an exposed image unnamed."
+            }
+          ]
+        },
+        {
+          "kind": "figure",
+          "id": "bookmark-names"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "For an icon-only action, name the button and leave its glyph decorative. Here the button keeps the same accessible name while "
+            },
+            {
+              "kind": "code",
+              "text": "aria-pressed"
+            },
+            {
+              "kind": "text",
+              "text": " tells someone whether the article is a favorite. The text next to the button shows the state without relying on color. Try toggling it with Space or Enter."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "favorite-control"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Icon renders a static SVG. Give keyboard focus, activation, pressed state and an adequate target area to its enclosing control. Keep essential or unfamiliar meanings visible in text when the artwork alone would be ambiguous. Choose a localized name that describes the meaning here, such as “Favorite”, instead of the shape “ribbon”."
+            }
+          ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "How this maps to SwiftUI Image",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "SwiftUI distinguishes decorative images from images whose labels describe a control. In React, use the accessible name of the actual button or link for an action, and the name of the SVG for a standalone image. Liquidify draws from its own registry and your SVG content. SF Symbols names and platform rendering modes belong to Apple’s image APIs."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The callable accepts two forms. Supply a registered "
+            },
+            {
+              "kind": "code",
+              "text": "name"
+            },
+            {
+              "kind": "text",
+              "text": " on its own, or supply "
+            },
+            {
+              "kind": "code",
+              "text": "glyph"
+            },
+            {
+              "kind": "text",
+              "text": " with an optional custom identifier. The combined property table covers both forms. Use the dedicated "
+            },
+            {
+              "kind": "code",
+              "text": "glyph"
+            },
+            {
+              "kind": "text",
+              "text": " prop for SVG content."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ],
+      "aliases": [
+        "api"
+      ]
+    },
+    {
+      "id": "customization",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Choose "
+            },
+            {
+              "kind": "code",
+              "text": "size"
+            },
+            {
+              "kind": "text",
+              "text": " when a mark needs a fixed place on the component’s size scale. Leave it unset to allow a surrounding control to determine its dimensions. Changing the SVG dimensions changes the artwork’s footprint. Adjust the enclosing control separately when you need a larger interaction target."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Standalone glyphs use the theme’s primary label color unless you choose a palette "
+            },
+            {
+              "kind": "code",
+              "text": "tint"
+            },
+            {
+              "kind": "text",
+              "text": ". Registered fills and strokes follow the SVG’s computed color. Use "
+            },
+            {
+              "kind": "code",
+              "text": "fill=\"currentColor\""
+            },
+            {
+              "kind": "text",
+              "text": " or "
+            },
+            {
+              "kind": "code",
+              "text": "stroke=\"currentColor\""
+            },
+            {
+              "kind": "text",
+              "text": " on custom shapes that should adapt the same way. A fixed fill on a custom path keeps that color when the SVG tint changes. Compare the artwork against its actual background in both color schemes."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ],
+      "aliases": [
+        "tokens"
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "basic",
+      "title": "Mark a favorite article",
+      "description": "Expose a bookmark as a named image beside an article title.",
+      "source": "template-examples/basic.tsx"
+    },
+    {
+      "id": "registry",
+      "title": "Search the installed glyphs",
+      "description": "Filter the registry by part of a name to see the drawing and its exact identifier.",
+      "source": "template-examples/registry.tsx"
+    },
+    {
+      "id": "reading-direction",
+      "title": "Adapt a chapter list for Arabic",
+      "description": "Align custom list bullets with the text in each language.",
+      "source": "template-examples/reading-direction.tsx"
+    },
+    {
+      "id": "favorite-control",
+      "title": "Toggle an article’s favorite state",
+      "description": "Use the bookmark inside a named button that owns its pressed state.",
+      "source": "template-examples/favorite-control.tsx"
+    }
+  ],
+  "figures": [
+    {
+      "id": "bookmark-names",
+      "title": "Who supplies the bookmark’s meaning?",
+      "kind": "diagram",
+      "required": true,
+      "source": "figure-sources/bookmark-names.mjs",
+      "assets": {
+        "light": {
+          "source": "template-assets/bookmark-names-light.svg",
+          "width": 570,
+          "height": 175
+        },
+        "dark": {
+          "source": "template-assets/bookmark-names-dark.svg",
+          "width": 570,
+          "height": 175
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/bookmark-names-mobile-light.svg",
+          "width": 320,
+          "height": 278
+        },
+        "dark": {
+          "source": "template-assets/bookmark-names-mobile-dark.svg",
+          "width": 320,
+          "height": 278
+        }
+      },
+      "provenance": "template-assets/bookmark-names.receipt.json",
+      "alt": "Beside the visible word Favorite, the text supplies the meaning. A standalone bookmark is an image named Favorite. In a toggle, the button supplies the name and pressed state.",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The same bookmark drawing can accompany visible text, carry a name of its own or sit inside a named control. Only the control receives keyboard focus."
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "name",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Select a registered glyph or identify your custom drawing."
+        }
+      ]
+    },
+    {
+      "name": "glyph",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Supply SVG content for artwork outside the registry."
+        }
+      ]
+    },
+    {
+      "name": "size",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Select the glyph dimensions independently of its action target."
+        }
+      ]
+    },
+    {
+      "name": "tint",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Choose a palette color for the artwork."
+        }
+      ]
+    },
+    {
+      "name": "aria-label",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Give a standalone meaningful image a localized name."
+        }
+      ]
+    },
+    {
+      "name": "aria-labelledby",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Refer to existing text that names the image."
+        }
+      ]
+    },
+    {
+      "name": "aria-hidden",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Keep decorative artwork hidden. An explicit override takes precedence over the naming default."
+        }
+      ]
+    },
+    {
+      "name": "role",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Labelled icons already expose the image role. Put action semantics on the enclosing control."
+        }
+      ]
+    },
+    {
+      "name": "className",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Add a class to the outer SVG."
+        }
+      ]
+    },
+    {
+      "name": "ref",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Access the rendered SVG element."
+        }
+      ]
+    }
+  ],
+  "tokens": [],
+  "related": [
+    {
+      "title": "Icons",
+      "href": "/docs/building-blocks/foundations/icons",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for choosing glyphs across a product"
+        }
+      ]
+    },
+    {
+      "title": "Button",
+      "href": "/docs/building-blocks/components/button",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for named, keyboard-operable actions"
+        }
+      ]
+    },
+    {
+      "sourceId": "apple-hig-icons",
+      "relationship": "direct",
+      "rationale": "Recognizable artwork, consistent stroke weight and culturally meaningful shapes guide glyph selection.",
+      "adaptation": "The web primitive accepts a finite SVG registry and custom inner content. The author chooses the drawing, size and its label.",
+      "headings": [
+        "Best practices"
+      ]
+    },
+    {
+      "sourceId": "apple-hig-right-to-left",
+      "relationship": "direct",
+      "rationale": "Direction-sensitive list imagery and meaningful physical orientation guide the English and Arabic chapter examples.",
+      "adaptation": "Icon retains authored geometry. The React application selects the inner SVG transform from the local content direction.",
+      "headings": [
+        "Interface icons"
+      ]
+    },
+    {
+      "sourceId": "apple-swiftui-image",
+      "relationship": "related",
+      "rationale": "The section distinguishes decorative artwork from imagery used to identify a control.",
+      "adaptation": "A standalone labelled SVG receives the image role. A native button provides the accessible name, focus, state and keyboard activation for actions.",
+      "headings": [
+        "Making images accessible"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ],
+  "figureBriefs": []
+}

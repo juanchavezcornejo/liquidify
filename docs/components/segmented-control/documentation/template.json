@@ -4,11 +4,11 @@
   "slug": "segmented-control",
   "status": "draft",
   "header": {
-    "description": "A horizontal track of 2–N mutually-exclusive segments where exactly one is selected — the canonical glass segmented picker.",
+    "description": "Let people choose one of a few related options on a horizontal track.",
     "introduction": [
       {
         "kind": "text",
-        "text": "Use SegmentedControl.Item to describe the choices in a named single-selection control. The parent renders and manages the segments."
+        "text": "A segmented control keeps every choice visible. Its sliding indicator marks the current value, so someone comparing two views or changing a time range can see both their selection and the alternatives."
       }
     ]
   },
@@ -23,13 +23,265 @@
           "content": [
             {
               "kind": "text",
-              "text": "Use SegmentedControl.Item to describe the choices in a named single-selection control. The parent renders and manages the segments."
+              "text": "Give the group a name that identifies the decision and each segment a short, distinct label. In this review queue, the visible heading names the control. Choosing Open or Resolved updates the queue summary through the same state that drives the selection."
             }
           ]
         },
         {
           "kind": "example",
           "id": "basic"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Keep one decision in each group. A menu-style "
+            },
+            {
+              "kind": "code",
+              "text": "Picker"
+            },
+            {
+              "kind": "text",
+              "text": " can accommodate more options or longer translations. Use a "
+            },
+            {
+              "kind": "code",
+              "text": "Button"
+            },
+            {
+              "kind": "text",
+              "text": " for a one-time action such as archiving a review."
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "overview"
+      ]
+    },
+    {
+      "id": "defining-segments",
+      "title": "Define the choices",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Place "
+            },
+            {
+              "kind": "code",
+              "text": "SegmentedControl.Item"
+            },
+            {
+              "kind": "text",
+              "text": " elements directly inside the control. Each item describes a single radio option. Its string "
+            },
+            {
+              "kind": "code",
+              "text": "value"
+            },
+            {
+              "kind": "text",
+              "text": " identifies it across renders, its children label it, and "
+            },
+            {
+              "kind": "code",
+              "text": "disabled"
+            },
+            {
+              "kind": "text",
+              "text": " makes that option unavailable. The parent creates the label and native input. An Item rendered by itself produces no element to focus or reference."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "For options from an array, map the records to direct Item children and give each one a stable React "
+            },
+            {
+              "kind": "code",
+              "text": "key"
+            },
+            {
+              "kind": "text",
+              "text": " and a unique "
+            },
+            {
+              "kind": "code",
+              "text": "value"
+            },
+            {
+              "kind": "text",
+              "text": ". The example below uses the same identifier for both. Keep wrappers and Fragments outside the control. The parent filters unrelated children and keeps the first occurrence of a duplicate value. It reports these mistakes during development."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use concise nouns of similar length. A segment can also contain an icon. Give an icon-only choice accessible text and check the resulting radio name. Keep links, buttons and other focusable content outside the radio label."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "selection-and-reset",
+      "title": "Selection and form reset",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "defaultValue"
+            },
+            {
+              "kind": "text",
+              "text": " for a local choice, or "
+            },
+            {
+              "kind": "code",
+              "text": "value"
+            },
+            {
+              "kind": "text",
+              "text": " with "
+            },
+            {
+              "kind": "code",
+              "text": "onChange"
+            },
+            {
+              "kind": "text",
+              "text": " when another part of the app needs the selection. A controlled group requests the next string and displays the value its owner returns. Selecting the current option again is silent, as is a change driven by the owner. Choose the state model when the control mounts."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The digest form starts at Weekly. Choose Hourly, then restore the weekly digest. Native form reset restores the original uncontrolled seed without firing "
+            },
+            {
+              "kind": "code",
+              "text": "onChange"
+            },
+            {
+              "kind": "text",
+              "text": ". A controlled group keeps the value supplied by its owner. Cancelling the form’s reset leaves the current selection in place."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "frequency"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Each native radio in a group shares a generated name. An enabled checked radio contributes its value to browser form data under that name. To send a stable application field such as digestFrequency, build the payload from controlled state. Handle persistence and submission feedback in the form."
+            }
+          ]
+        },
+        {
+          "kind": "note",
+          "title": "When options change",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "A missing value leaves the group with no checked radio and hides the indicator. The first enabled option then receives the tab stop. If the matching option becomes disabled, the control looks forward for an enabled choice, then backward. An entirely disabled collection has no available choice. Reconciliation updates the displayed state without requesting a change from the owner."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "distribution",
+      "title": "Size the track",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Choose "
+            },
+            {
+              "kind": "code",
+              "text": "distribution=\"fill\""
+            },
+            {
+              "kind": "text",
+              "text": " for a full settings row or filter bar. Use "
+            },
+            {
+              "kind": "code",
+              "text": "distribution=\"fit\""
+            },
+            {
+              "kind": "text",
+              "text": " when the control shares a toolbar with other content. Both modes divide the track into equal columns. A longer label can therefore affect the width needed by every segment."
+            }
+          ]
+        },
+        {
+          "kind": "figure",
+          "id": "track-width"
+        },
+        {
+          "kind": "example",
+          "id": "distribution"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The track can grow taller when text wraps. Try your longest translation at a narrow width and with enlarged text. Use a roomier layout or a menu if the labels become hard to scan. The "
+            },
+            {
+              "kind": "code",
+              "text": "size"
+            },
+            {
+              "kind": "text",
+              "text": " prop changes the control geometry. Use "
+            },
+            {
+              "kind": "code",
+              "text": "labelProps"
+            },
+            {
+              "kind": "text",
+              "text": " to adjust primitive string or number labels, and style the content you supply for a custom label."
+            }
+          ]
         }
       ]
     },
@@ -39,12 +291,48 @@
       "role": "accessibility",
       "blocks": [
         {
-          "kind": "prose",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Follow the existing parent composition, naming, focus, and keyboard contracts. Member refs and native attribute targets are documented separately below."
-            }
+          "kind": "list",
+          "items": [
+            [
+              {
+                "kind": "text",
+                "text": "Use "
+              },
+              {
+                "kind": "code",
+                "text": "aria-labelledby"
+              },
+              {
+                "kind": "text",
+                "text": " to connect an existing visible heading to the radio group, or supply a nonblank "
+              },
+              {
+                "kind": "code",
+                "text": "aria-label"
+              },
+              {
+                "kind": "text",
+                "text": ". Localize the group name, option labels and any explanation for unavailable choices. The group name and each radio’s name serve different purposes."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Tab enters at the checked option, or the first enabled option when nothing is selected. Horizontal arrows move focus and selection in their visual direction. Right moves forward in left-to-right layouts and backward in right-to-left layouts. Down and Up follow the option order. Arrow movement stops at the ends and skips disabled options."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Home and End move to the first and last enabled options. Space can select a focused radio. A disabled group removes every option from the tab sequence. Keep the visible keyboard focus ring and the position of the selected pill discernible."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Select by tapping a segment or dragging the selected pill. Offer enough room for touch input and retain the keyboard path. Check the glass track against the actual backdrop in both themes, with increased contrast, and with reduced motion. The examples use the primary text color on each label and a scoped increased-contrast presentation. The pill still identifies the current choice."
+              }
+            ]
           ]
         }
       ]
@@ -58,6 +346,9 @@
           "kind": "reference",
           "reference": "props"
         }
+      ],
+      "aliases": [
+        "api"
       ]
     },
     {
@@ -66,9 +357,37 @@
       "role": "customization",
       "blocks": [
         {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The track follows its surrounding glass material and backdrop settings. Its neutral indicator moves between labels. Put spacing and width constraints on the surrounding layout. The root "
+            },
+            {
+              "kind": "code",
+              "text": "ref"
+            },
+            {
+              "kind": "text",
+              "text": " reaches the radiogroup div and "
+            },
+            {
+              "kind": "code",
+              "text": "className"
+            },
+            {
+              "kind": "text",
+              "text": " applies to that track. The control exposes no per-instance tint."
+            }
+          ]
+        },
+        {
           "kind": "reference",
           "reference": "tokens"
         }
+      ],
+      "aliases": [
+        "customization-and-tokens"
       ]
     },
     {
@@ -92,13 +411,25 @@
       "name": "aria-label"
     },
     {
+      "name": "aria-labelledby"
+    },
+    {
       "name": "children"
     },
     {
-      "name": "className"
+      "name": "value"
     },
     {
       "name": "defaultValue"
+    },
+    {
+      "name": "onChange",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Dragging the selected pill into another enabled segment requests its value as the pointer crosses into it. A controlled owner can update the selection before the pointer is released."
+        }
+      ]
     },
     {
       "name": "disabled"
@@ -107,19 +438,16 @@
       "name": "distribution"
     },
     {
-      "name": "labelProps"
-    },
-    {
-      "name": "onChange"
-    },
-    {
-      "name": "ref"
-    },
-    {
       "name": "size"
     },
     {
-      "name": "value"
+      "name": "labelProps"
+    },
+    {
+      "name": "className"
+    },
+    {
+      "name": "ref"
     }
   ],
   "linkedComponents": [
@@ -135,20 +463,129 @@
         {
           "name": "value"
         }
+      ],
+      "description": [
+        {
+          "kind": "text",
+          "text": "A direct child that supplies one choice to its parent. The parent reads its props and creates the radio and label."
+        }
       ]
     }
   ],
   "examples": [
     {
       "id": "basic",
-      "title": "Basic Segmented Control",
-      "description": "A focused starting point showing Segmented Control with its essential configuration.",
+      "title": "Filter a review queue",
+      "description": "Switch between open and resolved reviews. The checked radio and the summary read from the same application state.",
       "source": "template-examples/basic.tsx"
+    },
+    {
+      "id": "frequency",
+      "title": "Restore a digest preference",
+      "description": "Move between the available frequencies, then use the form’s reset button to return to Weekly.",
+      "source": "template-examples/frequency.tsx"
+    },
+    {
+      "id": "distribution",
+      "title": "Compare full and compact tracks",
+      "description": "Resize the preview and compare the available width with the width required by Day, Week and Month. The two groups can be explored independently.",
+      "source": "template-examples/distribution.tsx"
     }
   ],
-  "figures": [],
+  "figures": [
+    {
+      "id": "track-width",
+      "title": "Where the extra width goes",
+      "alt": "Two rows show Day, Week and Month with Week selected. The upper track fills the row. The lower track ends after it has enough room for the three labels.",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Both tracks divide their space equally among Day, Week and Month. The full row spreads the extra width across all three columns. The compact row leaves that space outside the control."
+        }
+      ],
+      "kind": "capture",
+      "example": "distribution",
+      "required": true,
+      "provenance": "template-assets/track-width.receipt.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/track-width-light.png",
+          "width": 560,
+          "height": 202
+        },
+        "dark": {
+          "source": "template-assets/track-width-dark.png",
+          "width": 560,
+          "height": 202
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/track-width-mobile-light.png",
+          "width": 320,
+          "height": 202
+        },
+        "dark": {
+          "source": "template-assets/track-width-mobile-dark.png",
+          "width": 320,
+          "height": 202
+        }
+      }
+    }
+  ],
   "tokens": [],
-  "related": [],
+  "related": [
+    {
+      "title": "Picker",
+      "href": "/docs/building-blocks/components/picker",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for a longer list of choices or another selection presentation"
+        }
+      ]
+    },
+    {
+      "title": "Filtering",
+      "href": "/docs/building-blocks/patterns/filtering",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for applying a selection to a collection"
+        }
+      ]
+    },
+    {
+      "title": "Button",
+      "href": "/docs/building-blocks/components/button",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for a one-time action"
+        }
+      ]
+    },
+    {
+      "sourceId": "picker-hig-segmented",
+      "relationship": "direct",
+      "rationale": "A compact group of related, consistently sized choices lets people compare selection state.",
+      "adaptation": "React exposes one checked radio and consumer-owned labels. Native momentary actions and multiple selection are outside this contract.",
+      "headings": [
+        "Best practices",
+        "Content"
+      ]
+    },
+    {
+      "sourceId": "apple-swiftui-segmented-picker-style",
+      "relationship": "direct",
+      "rationale": "SwiftUI presents a picker’s choices as segments through this style.",
+      "adaptation": "The web component takes direct Item markers and an explicit string selection model, and generates HTML radio inputs.",
+      "headings": [
+        "SegmentedPickerStyle",
+        "Overview"
+      ]
+    }
+  ],
   "resources": [
     {
       "kind": "source"
@@ -156,8 +593,5 @@
     {
       "kind": "storybook"
     }
-  ],
-  "researchException": {
-    "reason": "Focused consolidation of existing component APIs. This draft reuses shipped behavior and does not claim new Apple research or editorial review."
-  }
+  ]
 }

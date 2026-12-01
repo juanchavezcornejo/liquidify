@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="174" viewBox="0 0 600 174">
+    <title>Two reasons for an empty bookmark view</title>
+    <desc>Adding a first bookmark grows the collection. Clearing a search reveals the two already saved.</desc>
+    <rect width="600" height="174" rx="12" fill="#f1f5f7"/>
+    <g font-family="system-ui, sans-serif"><g transform="translate(18 18)">
+      <rect width="273" height="138" rx="12" fill="#ffffff" />
+      <text x="18" y="32" font-size="21" font-weight="650" fill="#172633">Empty collection</text>
+      <text x="18" y="60" font-size="17" fill="#445a69">0 saved  ·  0 shown</text>
+      <path d="M23 71v19m-4 -5 4 5 4 -5" fill="none" stroke="#176452" stroke-width="2"/>
+      <text x="38" y="86" font-size="15" font-weight="600" fill="#176452">Add bookmark</text>
+      <text x="18" y="118" font-size="18" font-weight="600" fill="#172633">1 saved  ·  1 shown</text>
+    </g><g transform="translate(309 18)">
+      <rect width="273" height="138" rx="12" fill="#ffffff" />
+      <text x="18" y="32" font-size="21" font-weight="650" fill="#172633">No search matches</text>
+      <text x="18" y="60" font-size="17" fill="#445a69">2 saved  ·  0 shown</text>
+      <path d="M23 71v19m-4 -5 4 5 4 -5" fill="none" stroke="#176452" stroke-width="2"/>
+      <text x="38" y="86" font-size="15" font-weight="600" fill="#176452">Clear search</text>
+      <text x="18" y="118" font-size="18" font-weight="600" fill="#172633">2 saved  ·  2 shown</text>
+    </g></g>
+  </svg>

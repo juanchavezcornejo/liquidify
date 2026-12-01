@@ -4,11 +4,19 @@
   "slug": "link",
   "status": "draft",
   "header": {
-    "description": "Navigate to a destination or present an action with native browser behavior.",
+    "description": "Link to a destination or run an action with a native browser control.",
     "introduction": [
       {
         "kind": "text",
-        "text": "Use Link for a clearly named destination. Inline links fit into a text passage; glass variants give a destination or action a control surface. The presence of href determines the native element, independently of appearance."
+        "text": "A reader might open a chapter or save it for later. Give the chapter a URL with "
+      },
+      {
+        "kind": "code",
+        "text": "href"
+      },
+      {
+        "kind": "text",
+        "text": ". Use an action button for saving. Both can appear inline in a passage or use a Button surface."
       }
     ]
   },
@@ -23,7 +31,23 @@
           "content": [
             {
               "kind": "text",
-              "text": "Place an inline Link inside text when its destination belongs to the surrounding passage. Supply a meaningful accessible name that includes the visible link text."
+              "text": "Name the destination in the words people will select. In this passage, “reading details” also makes sense when a screen reader lists the links on the page. The fragment in "
+            },
+            {
+              "kind": "code",
+              "text": "href"
+            },
+            {
+              "kind": "text",
+              "text": " matches the section’s "
+            },
+            {
+              "kind": "code",
+              "text": "id"
+            },
+            {
+              "kind": "text",
+              "text": "."
             }
           ]
         },
@@ -43,7 +67,23 @@
           "content": [
             {
               "kind": "text",
-              "text": "Supply href to render an anchor. Omit href for an action button. Native anchors activate with Enter; action buttons activate with Enter or Space. Both surfaces support the same destination-versus-action distinction."
+              "text": "Give a destination an "
+            },
+            {
+              "kind": "code",
+              "text": "href"
+            },
+            {
+              "kind": "text",
+              "text": " so people can follow it with Enter, copy its address, or open it using their browser’s link commands. Omit "
+            },
+            {
+              "kind": "code",
+              "text": "href"
+            },
+            {
+              "kind": "text",
+              "text": " for an action that changes application state. The resulting button responds to Space and Enter."
             }
           ]
         },
@@ -60,7 +100,39 @@
           "content": [
             {
               "kind": "text",
-              "text": "The optional as prop makes the element explicit: as=\"a\" requires href, and as=\"button\" excludes it. The href discriminant also determines the ref element and click-event type."
+              "text": "To make the element explicit, pair "
+            },
+            {
+              "kind": "code",
+              "text": "as=\"a\""
+            },
+            {
+              "kind": "text",
+              "text": " with "
+            },
+            {
+              "kind": "code",
+              "text": "href"
+            },
+            {
+              "kind": "text",
+              "text": ", or use "
+            },
+            {
+              "kind": "code",
+              "text": "as=\"button\""
+            },
+            {
+              "kind": "text",
+              "text": " for an action. The ref and click event follow the element selected by "
+            },
+            {
+              "kind": "code",
+              "text": "href"
+            },
+            {
+              "kind": "text",
+              "text": "."
             }
           ]
         }
@@ -89,7 +161,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "Glass variants support small, regular and large sizes. Inline links inherit text size and ignore the size and icon-slot props. Tint selects a supported system color; review its legibility on the actual background in both themes."
+              "text": "Glass variants support small, regular and large sizes. Inline links inherit text size and ignore the size and icon-slot props. The examples use an indigo tint for inline links. Check each surface on the actual background. On the white comparison surface, the automatic and borderless labels fall below the 4.5:1 contrast target for normal text."
             }
           ]
         }
@@ -105,7 +177,15 @@
           "content": [
             {
               "kind": "text",
-              "text": "Write labels that describe the destination or action. Every Link requires aria-label, including links with visible text. A bare icon needs a meaningful name; an icon’s appearance alone is not its accessible label."
+              "text": "Supply a nonblank "
+            },
+            {
+              "kind": "code",
+              "text": "aria-label"
+            },
+            {
+              "kind": "text",
+              "text": " on every Link, including links with visible text. Reuse the visible wording in the name. For an icon-only link, name the destination, such as “Open guide”. The same name can serve a translated label and its icon-only equivalent."
             }
           ]
         },
@@ -118,7 +198,23 @@
           "content": [
             {
               "kind": "text",
-              "text": "An absent, null, false or empty-string child produces icon-only geometry when an icon slot is supplied. The number zero remains visible content. Use leadingIcon or trailingIcon on glass variants; inline links render their children as text content."
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "leadingIcon"
+            },
+            {
+              "kind": "text",
+              "text": " or "
+            },
+            {
+              "kind": "code",
+              "text": "trailingIcon"
+            },
+            {
+              "kind": "text",
+              "text": " on Button surfaces. Leading follows reading order, so it appears to the right of an Arabic label. Inline links render their children and ignore the icon slots. Supplying an icon with an omitted, null, false or empty-string child produces icon-only geometry. A numeric zero remains visible."
             }
           ]
         }
@@ -134,7 +230,31 @@
           "content": [
             {
               "kind": "text",
-              "text": "A disabled action uses the native disabled button state. A disabled anchor remains keyboard-focusable, exposes aria-disabled and suppresses click navigation and callbacks. Its href remains present: disabling a link is not access control."
+              "text": "A disabled destination keeps its "
+            },
+            {
+              "kind": "code",
+              "text": "href"
+            },
+            {
+              "kind": "text",
+              "text": " and remains focusable. Link sets "
+            },
+            {
+              "kind": "code",
+              "text": "aria-disabled"
+            },
+            {
+              "kind": "text",
+              "text": " and suppresses ordinary click activation, including Enter and the supplied click callback. Explain the reason with nearby text and "
+            },
+            {
+              "kind": "code",
+              "text": "aria-describedby"
+            },
+            {
+              "kind": "text",
+              "text": ". The URL remains available, so enforce access restrictions at the destination. A disabled action uses the native button state and leaves the tab order."
             }
           ]
         },
@@ -147,7 +267,23 @@
           "content": [
             {
               "kind": "text",
-              "text": "onClick runs once with the native React click event. Calling preventDefault cancels navigation and the composed glass click effect. Link does not await returned promises or provide a loading state; the application owns pending work and feedback."
+              "text": "To handle enabled navigation in the application, call "
+            },
+            {
+              "kind": "code",
+              "text": "event.preventDefault()"
+            },
+            {
+              "kind": "text",
+              "text": " in "
+            },
+            {
+              "kind": "code",
+              "text": "onClick"
+            },
+            {
+              "kind": "text",
+              "text": ". In the example the request count changes and the browser stays on the current fragment. Cancellation also stops the composed click effect on a Button surface. The application owns any asynchronous work, pending state and feedback."
             }
           ]
         }
@@ -163,7 +299,31 @@
           "content": [
             {
               "kind": "text",
-              "text": "Opening a new browsing context should be an intentional application decision. target=\"_blank\" automatically pairs the anchor with rel=\"noopener noreferrer\". Rel is derived rather than independently configurable."
+              "text": "Leave "
+            },
+            {
+              "kind": "code",
+              "text": "target"
+            },
+            {
+              "kind": "text",
+              "text": " unset to follow a link in the current browsing context. When the destination needs a separate context, use "
+            },
+            {
+              "kind": "code",
+              "text": "target=\"_blank\""
+            },
+            {
+              "kind": "text",
+              "text": ". Link supplies "
+            },
+            {
+              "kind": "code",
+              "text": "rel=\"noopener noreferrer\""
+            },
+            {
+              "kind": "text",
+              "text": " automatically."
             }
           ]
         },
@@ -176,7 +336,31 @@
           "content": [
             {
               "kind": "text",
-              "text": "Supply newTabLabel with a translated notice and any punctuation you want. Link trims it and appends it once to a nonempty aria-label, or renders it as a visually hidden content suffix. aria-labelledby keeps its normal naming precedence."
+              "text": "Pass "
+            },
+            {
+              "kind": "code",
+              "text": "newTabLabel"
+            },
+            {
+              "kind": "text",
+              "text": " in the language of the link, including its punctuation. Link trims the notice and adds it to "
+            },
+            {
+              "kind": "code",
+              "text": "aria-label"
+            },
+            {
+              "kind": "text",
+              "text": " unless that name already contains the notice. A resolving "
+            },
+            {
+              "kind": "code",
+              "text": "aria-labelledby"
+            },
+            {
+              "kind": "text",
+              "text": " takes precedence over the complete aria-label. If you name the link by reference, include the notice in the referenced text as the French example does."
             }
           ]
         },
@@ -189,7 +373,15 @@
               "content": [
                 {
                   "kind": "text",
-                  "text": "newTabLabel is optional and defaults to undefined. Omitted, empty and whitespace-only values add no automatic announcement. To retain the previous English notice, pass newTabLabel=\"(opens in new tab)\". Same-tab targets ignore the notice. Link does not infer a locale or translate strings."
+                  "text": "Applications that previously relied on an automatic English announcement can pass "
+                },
+                {
+                  "kind": "code",
+                  "text": "newTabLabel=\"(opens in new tab)\""
+                },
+                {
+                  "kind": "text",
+                  "text": ". Omitted, empty and whitespace-only notices leave the name unchanged. Other targets ignore the notice. The application supplies translations."
                 }
               ]
             }
@@ -237,25 +429,25 @@
             [
               {
                 "kind": "text",
-                "text": "Include the visible destination or action text in aria-label. Prefer a specific destination over a generic “click here”."
+                "text": "Include the visible link wording in the accessible name. “Read chapter” gives someone using voice control the same words they see on screen."
               }
             ],
             [
               {
                 "kind": "text",
-                "text": "Keep focus indicators visible and preserve native activation. Test disabled anchors separately from native disabled buttons."
+                "text": "Use the keyboard to reach a destination and look for the focus outline. In the availability example, Tab reaches the unavailable anchor, skips the disabled button and continues to the enabled preview."
               }
             ],
             [
               {
                 "kind": "text",
-                "text": "Provide newTabLabel when your application needs an announced new-tab notice; localize it alongside the visible label."
+                "text": "When a link opens a separate browsing context, make the notice available through the naming method the browser actually uses. Translate it with the visible label."
               }
             ],
             [
               {
                 "kind": "text",
-                "text": "Review contrast, text enlargement, RTL content and focus on the actual background, in both themes and supported preference modes. A successful automated check does not establish screen-reader or overall accessibility conformance."
+                "text": "Check focus and label contrast against the actual background in both themes. Try a long translation and a right-to-left label to check line wrapping and icon placement."
               }
             ]
           ]
@@ -283,7 +475,31 @@
           "content": [
             {
               "kind": "text",
-              "text": "Use variant, tint, size and the icon slots for supported presentation changes. Glass surfaces inherit Button’s shared styling. Inline typography follows surrounding text. Public style and dangerouslySetInnerHTML escape hatches are excluded."
+              "text": "Inline text inherits its surrounding typography. Its underline identifies a destination in prose, and its focus outline follows its tint. Button surfaces share Button’s styling. Use the public "
+            },
+            {
+              "kind": "code",
+              "text": "variant"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "code",
+              "text": "tint"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "code",
+              "text": "size"
+            },
+            {
+              "kind": "text",
+              "text": " and icon slots for presentation. The selected tokens below control the inline accent fallback, focus outline geometry and disabled opacity."
             }
           ]
         },
@@ -331,7 +547,7 @@
     {
       "id": "icons",
       "title": "Label an icon-only destination",
-      "description": "Use a visible label or an explicit icon-only destination name.",
+      "description": "Compare a labeled destination and its icon-only equivalent, then see a leading icon alongside an Arabic label.",
       "source": "template-examples/icons.tsx"
     },
     {
@@ -343,7 +559,7 @@
     {
       "id": "new-tab",
       "title": "Supply a translated new-tab notice",
-      "description": "Each caller supplies its own announcement string.",
+      "description": "Compare caller-localized notices with a name that references visible French text.",
       "source": "template-examples/new-tab.tsx"
     },
     {
@@ -360,26 +576,38 @@
       "caption": [
         {
           "kind": "text",
-          "text": "href chooses the native element. The visual variant changes its presentation without changing that purpose."
+          "text": "Read across either row. Changing the surface preserves the element and its keyboard activation."
         }
       ],
-      "alt": "A two-by-two decision map: navigation uses an anchor and actions use a button, each with inline or glass presentation.",
+      "alt": "With href, both inline and Button surfaces render an anchor, activated with Enter. Without href, both render a button, activated with Enter or Space.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/semantics-map.mjs",
       "assets": {
         "light": {
           "source": "template-assets/semantics-map-light.svg",
-          "width": 1200,
-          "height": 440
+          "width": 640,
+          "height": 266
         },
         "dark": {
           "source": "template-assets/semantics-map-dark.svg",
-          "width": 1200,
-          "height": 440
+          "width": 640,
+          "height": 266
         }
       },
-      "provenance": "template-assets/semantics-map.receipt.json"
+      "provenance": "template-assets/semantics-map.receipt.json",
+      "mobile": {
+        "light": {
+          "source": "template-assets/semantics-map-mobile-light.svg",
+          "width": 320,
+          "height": 294
+        },
+        "dark": {
+          "source": "template-assets/semantics-map-mobile-dark.svg",
+          "width": 320,
+          "height": 294
+        }
+      }
     }
   ],
   "props": [
@@ -564,7 +792,17 @@
       ]
     }
   ],
-  "tokens": [],
+  "tokens": [
+    {
+      "name": "--lq-color-accent"
+    },
+    {
+      "name": "--lq-space-2"
+    },
+    {
+      "name": "--lq-opacity-disabled"
+    }
+  ],
   "related": [
     {
       "title": "Button",
@@ -578,7 +816,7 @@
     },
     {
       "title": "Text",
-      "href": "/components/text",
+      "href": "/docs/building-blocks/components/text",
       "description": [
         {
           "kind": "text",

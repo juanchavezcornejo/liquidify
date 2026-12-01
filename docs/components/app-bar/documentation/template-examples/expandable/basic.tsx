@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Button, AppBar } from "@liquidify/react"
+import { AppBar, Button, TextField } from "@liquidify/react"
 import "@liquidify/tokens/variables.css"
 import "@liquidify/glass/glass.css"
 import "@liquidify/react/styles.css"
@@ -16,7 +16,7 @@ export default function Basic() {
           items={[
             {
               id: "draft",
-              content: <input type="text" aria-label="Project draft" defaultValue="Untitled project" />,
+              content: <TextField aria-label="Project draft" defaultValue="Untitled project" />,
             },
             {
               id: "apply",

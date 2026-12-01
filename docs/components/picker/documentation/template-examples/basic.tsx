@@ -1,17 +1,29 @@
 import { useId, useState } from "react"
 import { Picker } from "@liquidify/react/picker"
+import { Text } from "@liquidify/react/text"
+import "@liquidify/react/styles.css"
 import "./layout.css"
-const items = [
-  { value: "personal", label: "Personal" },
-  { value: "team", label: "Team" },
-  { value: "shared", label: "Shared" },
+
+const desks = [
+  { value: "print", label: "Print room", hours: "Open until 6 pm" },
+  { value: "bindery", label: "Bindery", hours: "Open until 4 pm" },
+  { value: "dispatch", label: "Dispatch desk", hours: "Open until 8 pm" },
 ]
-export default function BasicPicker() {
+
+export default function PickupDesk() {
   const heading = useId()
-  const [workspace, setWorkspace] = useState("personal")
-  return <div data-doc-example="picker" data-preview="overlay">
-    <h3 id={heading}>Workspace</h3>
-    <Picker aria-labelledby={heading} items={items} value={workspace} onChange={setWorkspace} />
-    <p>Selected workspace: {workspace}</p>
-  </div>
+  const currentLabel = useId()
+  const [desk, setDesk] = useState("print")
+  const current = desks.find((item) => item.value === desk)!
+  return (
+    <div data-doc-example="picker" data-preview="overlay" className="picker-demo">
+      <Text as="h3" variant="title2" id={heading}>
+        Pickup desk
+      </Text>
+      <Picker aria-labelledby={`${heading} ${currentLabel}`} items={desks} value={desk} onChange={setDesk} />
+      <Text as="p">
+        <span id={currentLabel}>{current.label}</span> · {current.hours}
+      </Text>
+    </div>
+  )
 }

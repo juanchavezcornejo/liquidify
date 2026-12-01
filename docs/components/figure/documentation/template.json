@@ -4,11 +4,19 @@
   "slug": "figure",
   "status": "draft",
   "header": {
-    "description": "Keep self-contained media and its caption together.",
+    "description": "Keep a diagram, photograph, or other self-contained illustration with the caption that explains it.",
     "introduction": [
       {
         "kind": "text",
-        "text": "Use Figure for a diagram, photograph, or other self-contained content that benefits from a visible caption. It preserves native figure semantics while the surrounding page chooses the editorial width."
+        "text": "Use "
+      },
+      {
+        "kind": "code",
+        "text": "Figure"
+      },
+      {
+        "kind": "text",
+        "text": " when readers could refer to the illustration as a unit elsewhere in the page. A floor plan and its viewing instructions belong together. A decorative icon beside a heading usually belongs to the heading itself."
       }
     ]
   },
@@ -23,7 +31,23 @@
           "content": [
             {
               "kind": "text",
-              "text": "Supply media with its own meaningful alternative text or accessible name. Use the caption to add context that helps every reader, rather than repeating the media description word for word."
+              "text": "Pass the illustration as "
+            },
+            {
+              "kind": "code",
+              "text": "children"
+            },
+            {
+              "kind": "text",
+              "text": " and the visible explanation as "
+            },
+            {
+              "kind": "code",
+              "text": "caption"
+            },
+            {
+              "kind": "text",
+              "text": ". In this example the graphic describes the positions of two columns. The caption tells readers what that arrangement lets them do while reading."
             }
           ]
         },
@@ -31,11 +55,14 @@
           "kind": "example",
           "id": "basic"
         }
+      ],
+      "aliases": [
+        "overview"
       ]
     },
     {
       "id": "caption-content",
-      "title": "Plain and rich captions",
+      "title": "Choose the caption content",
       "role": "topic",
       "blocks": [
         {
@@ -43,7 +70,40 @@
           "content": [
             {
               "kind": "text",
-              "text": "Plain strings and numbers use Text with primary footnote typography and wrapping for long unbroken content. Use captionProps to override supported typography choices. Explicit values take precedence over the defaults."
+              "text": "Start with a string for a sentence or a number for a simple index. Figure renders either through "
+            },
+            {
+              "kind": "code",
+              "text": "Text"
+            },
+            {
+              "kind": "text",
+              "text": " as a native "
+            },
+            {
+              "kind": "code",
+              "text": "figcaption"
+            },
+            {
+              "kind": "text",
+              "text": " after the media. A plain caption uses primary footnote text and can break long words. Supply the finished words, units, and number formatting in the language of the page."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "captionProps"
+            },
+            {
+              "kind": "text",
+              "text": " when the sentence needs a different reading weight or size. Here the caption is the instruction for a task, so the example gives it body text and semibold weight. Its association with the figure stays the same."
             }
           ]
         },
@@ -56,7 +116,23 @@
           "content": [
             {
               "kind": "text",
-              "text": "For links, emphasis, or custom typography, supply a rich caption. Figure keeps a native figcaption around that content without adding a Text wrapper. You own the typography, wrapping, contrast, and link names inside a rich caption; captionProps applies only to strings and numbers."
+              "text": "Use an element or fragment when readers need emphasis, a citation, or a link. Figure places that content inside a native "
+            },
+            {
+              "kind": "code",
+              "text": "figcaption"
+            },
+            {
+              "kind": "text",
+              "text": ". Apply typography and wrapping to the content you supply. The following example styles the sentence with "
+            },
+            {
+              "kind": "code",
+              "text": "Text"
+            },
+            {
+              "kind": "text",
+              "text": " and gives the link a destination in the same document."
             }
           ]
         },
@@ -64,11 +140,14 @@
           "kind": "example",
           "id": "rich-caption"
         }
+      ],
+      "aliases": [
+        "guidelines"
       ]
     },
     {
       "id": "naming",
-      "title": "Caption and accessible name",
+      "title": "Name the group and its media",
       "role": "topic",
       "blocks": [
         {
@@ -76,7 +155,68 @@
           "content": [
             {
               "kind": "text",
-              "text": "A supplied caption labels the figure through a generated association. An explicit aria-labelledby takes precedence; otherwise an explicit aria-label replaces the generated naming association. These choices do not remove the visible caption. Caption is optional: without it, Figure adds no caption element or generated label reference."
+              "text": "A reader can encounter both the figure and the graphic inside it. A visible caption normally names the group through "
+            },
+            {
+              "kind": "code",
+              "text": "aria-labelledby"
+            },
+            {
+              "kind": "text",
+              "text": ". Give an informative image its own "
+            },
+            {
+              "kind": "code",
+              "text": "alt"
+            },
+            {
+              "kind": "text",
+              "text": " text, or give an inline SVG an image role and an accessible name. Use that text to convey the information someone would otherwise have to see."
+            }
+          ]
+        },
+        {
+          "kind": "figure",
+          "id": "accessible-names"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "If an existing heading identifies the figure, point "
+            },
+            {
+              "kind": "code",
+              "text": "aria-labelledby"
+            },
+            {
+              "kind": "text",
+              "text": " to its ID. When a rich caption includes a long credit or a link, a short "
+            },
+            {
+              "kind": "code",
+              "text": "aria-label"
+            },
+            {
+              "kind": "text",
+              "text": " can identify the figure while the full caption stays visible. An explicit "
+            },
+            {
+              "kind": "code",
+              "text": "aria-labelledby"
+            },
+            {
+              "kind": "text",
+              "text": " takes precedence over "
+            },
+            {
+              "kind": "code",
+              "text": "aria-label"
+            },
+            {
+              "kind": "text",
+              "text": ". Keep each referenced ID unique and present in the same document."
             }
           ]
         },
@@ -85,7 +225,23 @@
           "content": [
             {
               "kind": "text",
-              "text": "Keep the media alternative text separate from the figure name. A caption does not name buttons, links, or other controls supplied as children. Give each control its own accessible name."
+              "text": "For a figure without a visible caption, omit "
+            },
+            {
+              "kind": "code",
+              "text": "caption"
+            },
+            {
+              "kind": "text",
+              "text": " or pass "
+            },
+            {
+              "kind": "code",
+              "text": "null"
+            },
+            {
+              "kind": "text",
+              "text": ". This leaves the media in place and omits the caption element and its generated reference. If the figure still needs a name, supply it explicitly."
             }
           ]
         }
@@ -93,7 +249,7 @@
     },
     {
       "id": "responsive-content",
-      "title": "Long content and direction",
+      "title": "Fit the reading column",
       "role": "topic",
       "blocks": [
         {
@@ -101,7 +257,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "Figure uses the available inline width and scales supplied images, video, SVG, and canvas without imposing a reading-column width. Default plain captions break long identifiers so they remain inside the figure as space narrows or text grows."
+              "text": "Set the width on the surrounding reading column. Figure takes the available inline width, centers the caption below the media, and limits images, video, SVG, and canvas to the available width. Supply intrinsic dimensions or a suitable SVG view box so the browser can preserve the media’s proportions."
             }
           ]
         },
@@ -114,7 +270,39 @@
           "content": [
             {
               "kind": "text",
-              "text": "Forward dir and lang when the surrounding document does not already supply the right language and direction. Caller-supplied strings are rendered as provided; Figure does not translate or format values. An explicit captionProps wrap=\"nowrap\" opts out of wrapping, so the application must provide suitable space or intentional overflow handling. Rich captions need their own wrapping policy."
+              "text": "The filename can wrap inside the column. Setting "
+            },
+            {
+              "kind": "code",
+              "text": "captionProps.wrap"
+            },
+            {
+              "kind": "text",
+              "text": " to "
+            },
+            {
+              "kind": "code",
+              "text": "nowrap"
+            },
+            {
+              "kind": "text",
+              "text": " can make a long line spill past its edge. Rich captions need their own wrapping policy. The second example sets "
+            },
+            {
+              "kind": "code",
+              "text": "lang"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "dir"
+            },
+            {
+              "kind": "text",
+              "text": " on the figure for Arabic text, including a Latin identifier. The words change direction while the supplied drawing keeps its original geometry."
             }
           ]
         }
@@ -131,36 +319,21 @@
             [
               {
                 "kind": "text",
-                "text": "Provide meaningful image alternatives, and explain complex diagrams in nearby text when a short name is insufficient."
+                "text": "Describe the information the reader needs from the media. For a complex diagram, put the longer explanation or equivalent data in nearby text and link to it with a descriptive label."
               }
             ],
             [
               {
                 "kind": "text",
-                "text": "Check actual foreground and background contrast in both themes. The default plain caption uses the primary text token. A caller-selected secondary color or tint still needs contextual testing."
+                "text": "Keep links and controls in the figure individually named and keyboard reachable. Figure itself adds no tab stop. Try tabbing to “Read the layout description” and following it with Enter."
               }
             ],
             [
               {
                 "kind": "text",
-                "text": "Keep captions readable when text grows. Test long identifiers, translated content, and rich captions at narrow widths."
-              }
-            ],
-            [
-              {
-                "kind": "text",
-                "text": "Figure adds no keyboard shortcuts or default tab stops. Native links and controls inside it keep their own keyboard behavior."
+                "text": "Check the actual caption against its background in both themes, especially after choosing a secondary color or using a rich caption. Enlarge the text and verify that long filenames, links, and translated captions remain readable in a narrow column."
               }
             ]
-          ]
-        },
-        {
-          "kind": "prose",
-          "content": [
-            {
-              "kind": "text",
-              "text": "An application may provide an increased-contrast presentation using its real theme and glass scope, or users may enable supported system preferences. Figure does not add a contrast switch. Verify that any alternate presentation is reachable and actually changes the rendered colors; default caption legibility does not require that alternate."
-            }
           ]
         }
       ]
@@ -174,6 +347,9 @@
           "kind": "reference",
           "reference": "props"
         }
+      ],
+      "aliases": [
+        "api"
       ]
     },
     {
@@ -186,7 +362,15 @@
           "content": [
             {
               "kind": "text",
-              "text": "Use captionProps for the closed typography choices supported by Text, or className and a scoped token override for application presentation. captionProps does not replace figcaption, inject children, or forward a separate caption ref. Figure has no material or control-size prop."
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "captionProps"
+            },
+            {
+              "kind": "text",
+              "text": " for supported typography choices on a plain caption. Figure keeps the semantic caption element and its association when those choices change. For rich captions, configure the text and links inside the caption. Set reading-column width and surrounding spacing on the parent layout."
             }
           ]
         },
@@ -194,6 +378,9 @@
           "kind": "reference",
           "reference": "tokens"
         }
+      ],
+      "aliases": [
+        "tokens"
       ]
     },
     {
@@ -215,57 +402,149 @@
   "examples": [
     {
       "id": "basic",
-      "title": "Media with a caption",
-      "description": "Associate a self-contained diagram with visible context.",
+      "title": "Explain what a layout makes possible",
+      "description": "The graphic describes the two columns. Its caption explains what stays visible.",
       "source": "template-examples/basic.tsx"
     },
     {
       "id": "rich-caption",
-      "title": "Rich caption and explicit name",
-      "description": "Keep emphasis and a native caption link while naming the figure explicitly.",
+      "title": "Link a rich caption to a longer description",
+      "description": "Follow the caption link to an explanation of how navigation changes the reading pane.",
       "source": "template-examples/rich-caption.tsx"
     },
     {
       "id": "typography",
-      "title": "Caption typography",
-      "description": "Override the plain-caption type style without changing its semantic element.",
+      "title": "Emphasize an instructional caption",
+      "description": "Give a task instruction a larger text style while keeping it associated with the diagram.",
       "source": "template-examples/typography.tsx"
     },
     {
       "id": "long-rtl",
-      "title": "Long and mixed-direction content",
-      "description": "Keep a long unbroken caption contained and preserve caller-supplied Arabic direction.",
+      "title": "Fit filenames and bilingual captions",
+      "description": "Resize the preview to see a long filename wrap and an Arabic caption retain its direction.",
       "source": "template-examples/long-rtl.tsx"
     }
   ],
-  "figures": [],
-  "props": [
+  "figures": [
     {
-      "name": "children"
-    },
-    {
-      "name": "caption"
-    },
-    {
-      "name": "captionProps"
-    },
-    {
-      "name": "id"
-    },
-    {
-      "name": "aria-label"
-    },
-    {
-      "name": "aria-labelledby"
-    },
-    {
-      "name": "className"
-    },
-    {
-      "name": "ref"
+      "id": "accessible-names",
+      "title": "Two names in the layout example",
+      "kind": "diagram",
+      "required": true,
+      "source": "figure-sources/accessible-names.mjs",
+      "alt": "The figure takes its name from the visible caption. The image takes its own description of the two columns from the SVG label.",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "In the first example, the group name explains what stays in view while you read. The image name describes where the list and document appear."
+        }
+      ],
+      "assets": {
+        "light": {
+          "source": "template-assets/accessible-names-light.svg",
+          "width": 600,
+          "height": 182
+        },
+        "dark": {
+          "source": "template-assets/accessible-names-dark.svg",
+          "width": 600,
+          "height": 182
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/accessible-names-mobile-light.svg",
+          "width": 320,
+          "height": 350
+        },
+        "dark": {
+          "source": "template-assets/accessible-names-mobile-dark.svg",
+          "width": 320,
+          "height": 350
+        }
+      },
+      "provenance": "template-assets/accessible-names.receipt.json"
     }
   ],
-  "tokens": [],
+  "props": [
+    {
+      "name": "children",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Supplies the self-contained media or other content."
+        }
+      ]
+    },
+    {
+      "name": "caption",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Supplies the visible caption after the media."
+        }
+      ]
+    },
+    {
+      "name": "captionProps",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Applies typography overrides to a string or number. Style rich content within the caption."
+        }
+      ]
+    },
+    {
+      "name": "id",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Gives the figure a stable ID and supplies the prefix for its caption ID."
+        }
+      ]
+    },
+    {
+      "name": "aria-label",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Supplies a direct name while preserving the visible caption."
+        }
+      ]
+    },
+    {
+      "name": "aria-labelledby",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Points to the element or elements that identify the figure."
+        }
+      ]
+    },
+    {
+      "name": "className",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Adds a class to the native figure element."
+        }
+      ]
+    },
+    {
+      "name": "ref",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Targets the native figure element."
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "--lq-space-12"
+    }
+  ],
   "related": [
     {
       "title": "Typography",
@@ -273,7 +552,7 @@
       "description": [
         {
           "kind": "text",
-          "text": "for choosing a readable text hierarchy"
+          "text": "for choosing a readable caption size and weight."
         }
       ]
     },

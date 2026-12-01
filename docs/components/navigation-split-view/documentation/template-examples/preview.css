@@ -1,0 +1,14 @@
+html,
+body {
+  margin: 0;
+  font-family: var(--lq-font-family-sans);
+}
+html[data-theme="light"] { color-scheme: light; }
+html[data-theme="dark"] { color-scheme: dark; }
+.split-column {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--lq-space-12);
+  padding: var(--lq-space-16);
+}

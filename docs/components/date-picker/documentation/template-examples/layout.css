@@ -1,8 +1,36 @@
-:root { color-scheme: light dark; }
-:root[data-theme="light"] { color-scheme: light; }
-:root[data-theme="dark"] { color-scheme: dark; }
-body { margin: 0; padding: var(--lq-space-16); background: Canvas; color: CanvasText; font-family: var(--lq-font-family-sans); }
-[data-doc-example="date-picker"] { display: grid; gap: 1rem; min-inline-size: 0; max-inline-size: 100%; }
-[data-doc-example="date-picker"] h3, [data-doc-example="date-picker"] p { margin: 0; }
-.date-picker-example-narrow { inline-size: 18rem; max-inline-size: 100%; }
-.date-picker-example-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+@import "@liquidify/tokens/variables.css";
+@import "@liquidify/glass/glass.css";
+@import "@liquidify/react/styles.css";
+
+:root {
+  color-scheme: light dark;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+body {
+  margin: 0;
+  padding: var(--lq-space-16);
+  background: Canvas;
+  color: CanvasText;
+  font-family: var(--lq-font-family-sans);
+}
+[data-doc-example="date-picker"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--lq-space-12);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+[data-doc-example="date-picker"] h3,
+[data-doc-example="date-picker"] p {
+  margin: 0;
+}
+.date-picker-example-narrow {
+  inline-size: calc(var(--lq-space-48) * 6);
+  max-inline-size: 100%;
+  min-inline-size: 0;
+}

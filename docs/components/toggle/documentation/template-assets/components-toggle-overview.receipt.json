@@ -1,0 +1,34 @@
+{
+  "format": "liquidify-template-figure",
+  "schemaVersion": 1,
+  "package": "0.0.0",
+  "evidence": "2dfba1a7d3017707732d7b4e7f0824d9e68701b116f645d750370c319a917237",
+  "source": "ae255bd1304181394cb75fc57345df481a20d1f8bd4c84d0d0fa0178ae5e7b7a",
+  "browser": "159.0.8154.6",
+  "assets": {
+    "assets/light": {
+      "path": "template-assets/components-toggle-overview-light.png",
+      "width": 760,
+      "height": 138,
+      "sha256": "e2c941d1bf427a5c3474eb67129a744c008aca8dc6beaa19c91f829b709ee48b"
+    },
+    "assets/dark": {
+      "path": "template-assets/components-toggle-overview-dark.png",
+      "width": 760,
+      "height": 138,
+      "sha256": "408b9de58395992a59b12845dba79ff22ea1dca858f75027dbe12a598b5bd517"
+    },
+    "mobile/light": {
+      "path": "template-assets/components-toggle-overview-mobile-light.png",
+      "width": 320,
+      "height": 335,
+      "sha256": "76316e08edda4063dd33fce8ed12b2bcf0837eae6eff1cc2232da91a6f197cf9"
+    },
+    "mobile/dark": {
+      "path": "template-assets/components-toggle-overview-mobile-dark.png",
+      "width": 320,
+      "height": 335,
+      "sha256": "a9f0920fa8d2f4fe90d41b7b5891964ec525c4bf5689ba8dcd4a285ea473ad00"
+    }
+  }
+}

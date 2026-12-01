@@ -92,7 +92,15 @@
             },
             {
               "kind": "text",
-              "text": " children inside List and direct "
+              "text": " children inside "
+            },
+            {
+              "kind": "code",
+              "text": "List"
+            },
+            {
+              "kind": "text",
+              "text": " and direct "
             },
             {
               "kind": "code",
@@ -100,7 +108,7 @@
             },
             {
               "kind": "text",
-              "text": " children inside each section. Arrays and conditional items work; fragments and wrapper components at those two boundaries are unsupported and produce a development diagnostic."
+              "text": " children inside each section. Arrays and conditional children work at either boundary. Wrappers and fragments produce a development warning. Give sibling sections and items stable React keys, including siblings written directly in JSX. The current family implementation rebuilds these children and can produce duplicate keys when you omit them."
             }
           ]
         },
@@ -109,7 +117,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "Headers and footers sit outside the rounded row surface. Each section contains a native list, and each row retains a native list item. The root groups those lists; single-selection mode names the radio group shared across sections."
+              "text": "A section header introduces the rows. A footer gives context that applies to the whole section. Both appear outside its rounded list surface. The root groups these lists. In single-selection mode it exposes one radio group across sections."
             }
           ]
         },
@@ -457,6 +465,23 @@
                   "text": " and suppress click and middle-click activation. Disabling a row emits no change request."
                 }
               ]
+            },
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "A disabled navigation row retains its "
+                },
+                {
+                  "kind": "code",
+                  "text": "href"
+                },
+                {
+                  "kind": "text",
+                  "text": ". Its click and auxiliary-click handlers cancel activation, but someone can still copy the URL or use browser link commands. If the destination must stay private, enforce access at the destination."
+                }
+              ]
             }
           ]
         }
@@ -642,7 +667,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "Primitive strings and numbers pass through the shared text primitive. Item "
+              "text": "Strings and numbers use the shared text primitive. Adjust an item’s primary and secondary text separately with "
             },
             {
               "kind": "code",
@@ -658,7 +683,7 @@
             },
             {
               "kind": "text",
-              "text": ", Section "
+              "text": ". On a section, "
             },
             {
               "kind": "code",
@@ -666,7 +691,7 @@
             },
             {
               "kind": "text",
-              "text": ", and Section "
+              "text": " applies to a primitive header and "
             },
             {
               "kind": "code",
@@ -674,7 +699,7 @@
             },
             {
               "kind": "text",
-              "text": " accept token-backed typography choices. Footer overrides apply after the footnote/secondary defaults and independently of the header."
+              "text": " applies to a primitive footer."
             }
           ]
         },
@@ -818,7 +843,7 @@
             [
               {
                 "kind": "text",
-                "text": "Verify text, focus and selected-state visibility against the actual host background and contrast settings. A theme or token choice alone does not certify a conforming presentation."
+                "text": "On the light example surfaces, the default secondary text measured 3.43:1 for headers and footers and 3.28:1 for row details. The examples use primary text for these slots to keep small text readable. Verify the contrast of labels, focus and selection on your own surfaces in both themes."
               }
             ]
           ]
@@ -892,7 +917,7 @@
               [
                 {
                   "kind": "text",
-                  "text": "Move and select within the native radio group, including across sections, skipping disabled options."
+                  "text": "Move and select within the native radio group, including across sections. Disabled radios stay unselected. At the last enabled option, whether another arrow wraps to the first depends on the browser."
                 }
               ]
             ]
@@ -903,7 +928,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "Native radio keys follow the browser contract; List does not impose a grid-style keyboard model. Screen-reader announcements, OS preference settings, and zoom should be checked in the consuming application."
+              "text": "Keyboard behavior comes from each native control. On macOS, keyboard navigation settings can affect which controls Tab reaches. Check the radio group name, selected option, row action and focus visibility in the consuming application."
             }
           ]
         }
@@ -919,7 +944,39 @@
           "content": [
             {
               "kind": "text",
-              "text": "The generated table describes the List root. Selection props apply only in single-selection mode; accessibility naming remains a caller responsibility."
+              "text": "The root controls grouping and selection. The generated member tables describe "
+            },
+            {
+              "kind": "code",
+              "text": "List.Section"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "List.Item"
+            },
+            {
+              "kind": "text",
+              "text": ". Choose a row form before selecting its props. For example, "
+            },
+            {
+              "kind": "code",
+              "text": "target"
+            },
+            {
+              "kind": "text",
+              "text": " applies to a link and "
+            },
+            {
+              "kind": "code",
+              "text": "value"
+            },
+            {
+              "kind": "text",
+              "text": " identifies a radio option."
             }
           ]
         },
@@ -937,7 +994,15 @@
               "content": [
                 {
                   "kind": "text",
-                  "text": "Section accepts "
+                  "text": "Use "
+                },
+                {
+                  "kind": "code",
+                  "text": "List.Section"
+                },
+                {
+                  "kind": "text",
+                  "text": " inside a List. Its outer wrapper owns the ref and class, while its inner list receives the ARIA attributes. A text header names that list but does not create a document heading. Supply a heading element in "
                 },
                 {
                   "kind": "code",
@@ -945,31 +1010,7 @@
                 },
                 {
                   "kind": "text",
-                  "text": ", "
-                },
-                {
-                  "kind": "code",
-                  "text": "footer"
-                },
-                {
-                  "kind": "text",
-                  "text": ", "
-                },
-                {
-                  "kind": "code",
-                  "text": "labelProps"
-                },
-                {
-                  "kind": "text",
-                  "text": ", and "
-                },
-                {
-                  "kind": "code",
-                  "text": "footerProps"
-                },
-                {
-                  "kind": "text",
-                  "text": " alongside its direct Item children, class, ref, and ARIA attributes. The structure and typography examples demonstrate the supported seams against the actual exported declarations."
+                  "text": " when the section belongs in the page outline."
                 }
               ]
             },
@@ -1051,7 +1092,7 @@
               "content": [
                 {
                   "kind": "text",
-                  "text": "List and Section refs target their outer divs. No arbitrary native-div event API, native field name, inline style, material, tint, or size axis is advertised by List. Use the row-specific declarations and compiled examples when integrating controls or refs."
+                  "text": "List and Section refs target their outer divs. To submit a selected value under a specific field name, have the application serialize its state. The native radios use a generated group name shared by that List."
                 }
               ]
             }
@@ -1069,7 +1110,15 @@
           "content": [
             {
               "kind": "text",
-              "text": "Use the named typography props for primitive text, or a rich Text node when content owns its presentation. Footer typography now has the same token-backed seam as other secondary text slots."
+              "text": "For a footer that carries an important instruction, "
+            },
+            {
+              "kind": "code",
+              "text": "footerProps"
+            },
+            {
+              "kind": "text",
+              "text": " can increase its emphasis without changing the header or the rows. Check the result on the surface and in the theme where the list will appear."
             }
           ]
         },
@@ -1078,7 +1127,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "The component uses an opaque grouped surface with wrapping rows and inset separators. The following generated token reference includes its applicable shared styling dependencies; it is not a set of new component props."
+              "text": "The grouped surface uses an opaque background. Labels and details wrap within each row. Inset separators follow the writing direction, as does the space between text and accessories."
             }
           ]
         },
@@ -1164,11 +1213,11 @@
       "kind": "diagram",
       "source": "template-assets/list-anatomy.mjs",
       "required": true,
-      "alt": "List and Section refs point to outer divs. The header and footer sit outside a ul. Every row is an li; navigation, action and selection refs point to its anchor, button or radio input, while a static ref points to the li.",
+      "alt": "List and Section refs target outer divs. A Section header names the inner list and a footer describes it. Each Item class stays on its li. The ref reaches the anchor, button, radio input, or static li.",
       "caption": [
         {
           "kind": "text",
-          "text": "Structural diagram, not a rendered control: "
+          "text": "A ref reaches the element you would focus or inspect. For interactive rows, "
         },
         {
           "kind": "code",
@@ -1176,31 +1225,47 @@
         },
         {
           "kind": "text",
-          "text": " stays on the outer row while an interactive Item ref targets its native control. Section ARIA names and describes the inner list."
+          "text": " stays on the enclosing "
+        },
+        {
+          "kind": "code",
+          "text": "li"
+        },
+        {
+          "kind": "text",
+          "text": ". The section connects its header and footer to the "
+        },
+        {
+          "kind": "code",
+          "text": "ul"
+        },
+        {
+          "kind": "text",
+          "text": "."
         }
       ],
       "assets": {
         "light": {
           "source": "template-assets/list-anatomy-light.svg",
-          "width": 960,
-          "height": 650
+          "width": 660,
+          "height": 372
         },
         "dark": {
           "source": "template-assets/list-anatomy-dark.svg",
-          "width": 960,
-          "height": 650
+          "width": 660,
+          "height": 372
         }
       },
       "mobile": {
         "light": {
           "source": "template-assets/list-anatomy-mobile-light.svg",
           "width": 320,
-          "height": 1090
+          "height": 464
         },
         "dark": {
           "source": "template-assets/list-anatomy-mobile-dark.svg",
           "width": 320,
-          "height": 1090
+          "height": 464
         }
       },
       "provenance": "template-assets/list-anatomy.receipt.json"
@@ -1298,7 +1363,17 @@
       ]
     }
   ],
-  "tokens": [],
+  "tokens": [
+    {
+      "name": "--lq-space-16"
+    },
+    {
+      "name": "--lq-color-accent"
+    },
+    {
+      "name": "--lq-opacity-disabled"
+    }
+  ],
   "related": [
     {
       "title": "GroupBox",
@@ -1361,6 +1436,16 @@
       "headings": [
         "InsetGroupedListStyle"
       ]
+    },
+    {
+      "sourceId": "apple-swiftui-section",
+      "relationship": "direct",
+      "rationale": "Groups rows under optional headers and footers.",
+      "adaptation": "Each React section labels and describes an inner HTML list. The host owns any expansion behavior.",
+      "headings": [
+        "Overview",
+        "Adding headers and footers"
+      ]
     }
   ],
   "resources": [
@@ -1369,6 +1454,108 @@
     },
     {
       "kind": "storybook"
+    }
+  ],
+  "linkedComponents": [
+    {
+      "member": "Section",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Groups direct items under an optional header and footer. Its ARIA attributes apply to the inner list."
+        }
+      ],
+      "props": [
+        {
+          "name": "children"
+        },
+        {
+          "name": "header"
+        },
+        {
+          "name": "footer"
+        },
+        {
+          "name": "labelProps"
+        },
+        {
+          "name": "footerProps"
+        },
+        {
+          "name": "className"
+        },
+        {
+          "name": "ref"
+        },
+        {
+          "name": "aria-labelledby"
+        },
+        {
+          "name": "aria-describedby"
+        }
+      ]
+    },
+    {
+      "member": "Item",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Choose a destination, an action, a single-choice option or a read-only row. Each form determines the target of its ref."
+        }
+      ],
+      "props": [
+        {
+          "name": "label"
+        },
+        {
+          "name": "detail"
+        },
+        {
+          "name": "leadingIcon"
+        },
+        {
+          "name": "labelProps"
+        },
+        {
+          "name": "detailProps"
+        },
+        {
+          "name": "href"
+        },
+        {
+          "name": "target"
+        },
+        {
+          "name": "onClick"
+        },
+        {
+          "name": "disclosure"
+        },
+        {
+          "name": "value"
+        },
+        {
+          "name": "disabled"
+        },
+        {
+          "name": "className"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "ref"
+        },
+        {
+          "name": "lang"
+        },
+        {
+          "name": "aria-label"
+        },
+        {
+          "name": "aria-current"
+        }
+      ]
     }
   ]
 }

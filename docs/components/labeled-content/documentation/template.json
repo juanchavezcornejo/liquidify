@@ -1,0 +1,542 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 4,
+  "slug": "labeled-content",
+  "status": "draft",
+  "header": {
+    "description": "Display a named detail or setting with its value at the trailing edge of a row.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "In a backup summary, “Version” identifies a release number and “Last backup” identifies a date. Each pair stays together when the panel narrows or the reading direction changes."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "LabeledContent"
+            },
+            {
+              "kind": "text",
+              "text": " for a detail someone reads by looking up its label. Pass the visible descriptor through "
+            },
+            {
+              "kind": "code",
+              "text": "label"
+            },
+            {
+              "kind": "text",
+              "text": " and a display string through "
+            },
+            {
+              "kind": "code",
+              "text": "value"
+            },
+            {
+              "kind": "text",
+              "text": ". A version number works well as a string because its dots carry meaning."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "basic"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Place several rows in a surrounding section when the details belong together. Each row lays out its own pair independently. Use a table when readers need column headers to compare records across rows, or a definition list when the document needs term-and-description semantics."
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "overview",
+        "basic-usage"
+      ]
+    },
+    {
+      "id": "value-or-children",
+      "title": "Choose how to supply the value",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Pass "
+            },
+            {
+              "kind": "code",
+              "text": "value"
+            },
+            {
+              "kind": "text",
+              "text": " when the final result is a string. For a number, a link, a control or an element with meaningful markup, supply children. Both slots sit inside spans, so choose content that can appear inline. The date below keeps a machine-readable timestamp, while the count uses the row’s typography."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "backup-date"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Format dates, measurements and currencies for the reader before rendering them. Here "
+            },
+            {
+              "kind": "code",
+              "text": "Intl.DateTimeFormat"
+            },
+            {
+              "kind": "text",
+              "text": " uses British English and UTC, so the displayed date agrees with the backup log. In a localized app, pass the product’s locale and the time zone that the timestamp represents to the reader."
+            }
+          ]
+        },
+        {
+          "kind": "figure",
+          "id": "value-paths"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Choose one trailing source per row. Passing both triggers a development console error, and "
+            },
+            {
+              "kind": "code",
+              "text": "value"
+            },
+            {
+              "kind": "text",
+              "text": " takes precedence even when it is an empty string. If an empty value means “Never backed up,” supply those localized words so readers can distinguish that state from a missing detail."
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "guidelines"
+      ]
+    },
+    {
+      "id": "layout",
+      "title": "Keep long pairs readable",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Let text share a baseline when both parts fit on one line. As the available width shrinks, the whole trailing slot can move to the next line and stay aligned to the logical end. Long strings can break within a slot. Preserve this behavior when text size increases, and check any child with its own fixed width or wrapping rules."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "storage-location"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The English and Arabic rows show the same storage host. Direction and language come from the enclosing element. In the Arabic row, the label starts on the right and the value ends on the left. A left-to-right "
+            },
+            {
+              "kind": "code",
+              "text": "bdi"
+            },
+            {
+              "kind": "text",
+              "text": " isolates the host so its dots and hyphens keep their intended sequence."
+            }
+          ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "How layout compares with SwiftUI",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "SwiftUI can choose a labeled-content style from its container and format typed values. In React, choose "
+                },
+                {
+                  "kind": "code",
+                  "text": "align"
+                },
+                {
+                  "kind": "text",
+                  "text": " on the row, supply translated labels and format the value in your application. A containing Form or GroupBox provides structure around the row."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The root is a named group. Its "
+            },
+            {
+              "kind": "code",
+              "text": "aria-labelledby"
+            },
+            {
+              "kind": "text",
+              "text": " points to the wrapper around the leading label, including when you supply a custom element. Keep that label meaningful in text. The trailing content retains its own semantics, so assistive technology can encounter individual descendants as it navigates the group."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Give each interactive child its own accessible name. Here a switch and its group share the visible words “Automatic backups.” The switch references an ID on the words you supply. LabeledContent manages a separate ID on the surrounding label wrapper for its own group name."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "automatic-backups"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Tab to the switch and press Space to change its checked state. The row adds no tab stop. The visible span supplies the switch’s name through ARIA. Clicking that span leaves the setting unchanged. The example stores the preference in React while mounted. Connect the change handler to your own settings store when it must persist."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The row receives display content from its parent. Use "
+            },
+            {
+              "kind": "code",
+              "text": "align=\"center\""
+            },
+            {
+              "kind": "text",
+              "text": " to center a taller trailing control against its label. The control receives its own state and event handlers. The row’s forwarded ref targets the group div."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ],
+      "aliases": [
+        "api"
+      ]
+    },
+    {
+      "id": "customization",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The surrounding panel supplies its surface and insets. The row provides spacing between the two slots and between wrapped lines. Use "
+            },
+            {
+              "kind": "code",
+              "text": "labelProps"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "valueProps"
+            },
+            {
+              "kind": "text",
+              "text": " to adjust the typography of strings and numbers. Check the value against the actual surface in both themes. The examples use the primary text color for plain values so small text stays readable on their backgrounds. Give a custom element its own styles and choose a wrapping behavior that leaves its full text available at narrow widths."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ],
+      "aliases": [
+        "tokens"
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "basic",
+      "title": "Show the installed version",
+      "description": "Pair a software version with a label a reader can scan.",
+      "source": "template-examples/basic.tsx"
+    },
+    {
+      "id": "backup-date",
+      "title": "Format a backup timestamp",
+      "description": "Keep the timestamp in the markup and give the retained-copy count its own emphasis.",
+      "source": "template-examples/backup-date.tsx"
+    },
+    {
+      "id": "storage-location",
+      "title": "Read a host name in two directions",
+      "description": "Compare an English and an Arabic storage row as their available width changes.",
+      "source": "template-examples/storage-location.tsx"
+    },
+    {
+      "id": "automatic-backups",
+      "title": "Name a setting and its switch",
+      "description": "Toggle automatic backups using a switch named by the visible row label.",
+      "source": "template-examples/automatic-backups.tsx"
+    }
+  ],
+  "figures": [
+    {
+      "id": "value-paths",
+      "title": "What the trailing slot renders",
+      "kind": "diagram",
+      "required": true,
+      "source": "figure-sources/value-paths.mjs",
+      "assets": {
+        "light": {
+          "source": "template-assets/value-paths-light.svg",
+          "width": 580,
+          "height": 193
+        },
+        "dark": {
+          "source": "template-assets/value-paths-dark.svg",
+          "width": 580,
+          "height": 193
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/value-paths-mobile-light.svg",
+          "width": 320,
+          "height": 281
+        },
+        "dark": {
+          "source": "template-assets/value-paths-mobile-dark.svg",
+          "width": 320,
+          "height": 281
+        }
+      },
+      "provenance": "template-assets/value-paths.receipt.json",
+      "alt": "A string or number goes through Liquidify Text and accepts valueProps. A supplied time element keeps its own typography and dateTime attribute.",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Plain content uses the row’s text settings. Passing an element preserves its markup and leaves its typography with the element."
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "label",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Supply a visible descriptor that also names the group."
+        }
+      ]
+    },
+    {
+      "name": "value",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Use for a display string. Choose children for other content."
+        }
+      ]
+    },
+    {
+      "name": "children",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Supply the contents of the trailing span, including a formatted value or a separately named control."
+        }
+      ]
+    },
+    {
+      "name": "align",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Use baseline alignment for text pairs and center alignment for a taller control."
+        }
+      ]
+    },
+    {
+      "name": "labelProps",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Adjust the typography of a string or number label."
+        }
+      ]
+    },
+    {
+      "name": "valueProps",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Adjust the typography of a plain value or bare string or number child."
+        }
+      ]
+    },
+    {
+      "name": "className",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Attach a class to the group div. Its surrounding container supplies the surface."
+        }
+      ]
+    },
+    {
+      "name": "ref",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Read the root div. Attach a separate ref to a child control when you need to focus it."
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "--lq-space-16"
+    },
+    {
+      "name": "--lq-space-4"
+    }
+  ],
+  "related": [
+    {
+      "title": "Label",
+      "href": "/docs/building-blocks/components/label",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for pairing a title with an icon"
+        }
+      ]
+    },
+    {
+      "title": "GroupBox",
+      "href": "/docs/building-blocks/components/group-box",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for collecting related details under one heading"
+        }
+      ]
+    },
+    {
+      "title": "Form",
+      "href": "/docs/building-blocks/components/form",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for organizing editable settings and handling submission"
+        }
+      ]
+    },
+    {
+      "sourceId": "figure-hig-layout",
+      "relationship": "direct",
+      "rationale": "The Adaptability section discusses adjacent content that may need to stack and testing across languages and text sizes.",
+      "adaptation": "The React row wraps using available inline space and inherits the direction of its surrounding HTML.",
+      "headings": [
+        "Adaptability"
+      ]
+    },
+    {
+      "sourceId": "apple-swiftui-labeled-content",
+      "relationship": "direct",
+      "rationale": "The overview distinguishes a descriptive label from a read-only value or custom interactive content, and describes native container-dependent styling.",
+      "adaptation": "Liquidify uses a named HTML group and explicit alignment. The application formats display strings, names nested controls and owns their state.",
+      "headings": [
+        "Overview"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ],
+  "figureBriefs": []
+}

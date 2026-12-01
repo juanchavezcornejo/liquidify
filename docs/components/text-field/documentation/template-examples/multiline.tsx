@@ -17,7 +17,7 @@ export default function Example() {
           aria-describedby="project-description-help"
         />
         <p id="project-description-help" className="docs-text-field-help">
-          Enter inserts a new line. The field grows within its row bounds, then scrolls.
+          Enter starts a new line. In browsers with automatic field sizing, the field grows to four lines before it scrolls.
         </p>
       </div>
     </div>

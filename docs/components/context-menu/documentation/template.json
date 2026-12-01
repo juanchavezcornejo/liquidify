@@ -8,7 +8,7 @@
     "introduction": [
       {
         "kind": "text",
-        "text": "Use a context menu for secondary commands that belong to the selected content. Keep essential actions visible in the main interface so people do not have to discover a hidden gesture."
+        "text": "Use a context menu for commands that belong to one item, such as pinning an itinerary. Give people a visible way to perform the same actions in the main interface."
       }
     ]
   },
@@ -23,7 +23,15 @@
           "content": [
             {
               "kind": "text",
-              "text": "Wrap the item with ContextMenu and supply a short list of commands. Open it with a right-click, a pointer hold, or the keyboard on the focused source group. A normal source click keeps its original behavior."
+              "text": "Wrap the item people will act on and pass its commands in "
+            },
+            {
+              "kind": "code",
+              "text": "items"
+            },
+            {
+              "kind": "text",
+              "text": ". Right-click the item, press and hold it on a touchscreen, or focus the group and press Enter. A short tap or ordinary click still reaches the content. Moving the pointer away before the hold completes cancels the gesture."
             }
           ]
         },
@@ -31,6 +39,9 @@
           "kind": "example",
           "id": "basic"
         }
+      ],
+      "aliases": [
+        "overview"
       ]
     },
     {
@@ -43,7 +54,31 @@
           "content": [
             {
               "kind": "text",
-              "text": "Use defaultOpen only to seed an uncontrolled instance. Use open with onOpenChange when the parent owns presentation. A controlled parent must accept a close request for dismissal to become visible."
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "defaultOpen"
+            },
+            {
+              "kind": "text",
+              "text": " to show an uncontrolled menu on its first render. To open it from a visible button, keep "
+            },
+            {
+              "kind": "code",
+              "text": "open"
+            },
+            {
+              "kind": "text",
+              "text": " in the parent and pass the setter to "
+            },
+            {
+              "kind": "code",
+              "text": "onOpenChange"
+            },
+            {
+              "kind": "text",
+              "text": ". The menu stays open until that parent accepts a close request."
             }
           ]
         },
@@ -56,7 +91,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "ContextMenu is anchored and nonmodal. Outside pointer interaction, Escape, Tab, Shift+Tab, and focus moving outside the menu request dismissal. Escape restores the connected source; Tab follows native focus progression."
+              "text": "The anchored menu leaves the page interactive. Escape closes the menu and returns focus to the connected source. Tab and Shift+Tab request dismissal and let focus move on. A pointer press or focus change outside also requests dismissal."
             }
           ]
         }
@@ -101,7 +136,31 @@
           "content": [
             {
               "kind": "text",
-              "text": "Give every item a stable, unique id. Labels may repeat; identities must not. Item onClick receives a click event and runs before automatic dismissal. preventDefault keeps the menu open. A thrown callback does not proceed to dismissal; returned promises are not awaited."
+              "text": "Give each command a unique, stable "
+            },
+            {
+              "kind": "code",
+              "text": "id"
+            },
+            {
+              "kind": "text",
+              "text": ". Commands may share a visible label. The item’s "
+            },
+            {
+              "kind": "code",
+              "text": "onClick"
+            },
+            {
+              "kind": "text",
+              "text": " runs before the menu closes. Call "
+            },
+            {
+              "kind": "code",
+              "text": "event.preventDefault()"
+            },
+            {
+              "kind": "text",
+              "text": " synchronously to keep the menu open while updating a row or waiting for an asynchronous operation. The application handles completion and errors."
             }
           ]
         },
@@ -114,7 +173,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "When commands load, disappear, reorder, or become disabled, focus follows the resolved enabled command. Replacing the focused first row must not strand focus on the page. Unrelated rerenders preserve the current row and intentional focus departure is respected."
+              "text": "Keep the same ID when a command moves. Focus stays with it after a reorder. When the focused command disappears or becomes disabled, the menu moves focus to an enabled row while it still owns focus. Try opening the trail map menu and watching which row receives focus when the file becomes available."
             }
           ]
         },
@@ -127,10 +186,37 @@
           "content": [
             {
               "kind": "text",
-              "text": "Filter commands that are irrelevant to the current content. When a disabled row is useful, disabled suppresses activation and excludes it from roving focus. Put destructive commands last and mark their role as destructive; decide confirmation and recovery in the application. This version supports a flat action list, not nested submenus."
+              "text": "Filter out commands that do not apply to the item. A row with "
+            },
+            {
+              "kind": "code",
+              "text": "disabled"
+            },
+            {
+              "kind": "text",
+              "text": " remains visible and is skipped during keyboard navigation. Put destructive commands last and set "
+            },
+            {
+              "kind": "code",
+              "text": "role"
+            },
+            {
+              "kind": "text",
+              "text": " to "
+            },
+            {
+              "kind": "code",
+              "text": "\"destructive\""
+            },
+            {
+              "kind": "text",
+              "text": ". The application handles confirmation and recovery. ContextMenu supports one level of action rows."
             }
           ]
         }
+      ],
+      "aliases": [
+        "guidelines"
       ]
     },
     {
@@ -187,7 +273,23 @@
           "content": [
             {
               "kind": "text",
-              "text": "Provide a meaningful aria-label for the source group and menu. The invisible wrapper is a focusable named group, not a button around native interactive children. It references the open panel without unsupported disclosure state."
+              "text": "Name both the focusable source group and the menu with "
+            },
+            {
+              "kind": "code",
+              "text": "aria-labelledby"
+            },
+            {
+              "kind": "text",
+              "text": " pointing to a visible label, as in the itinerary example. Keep that label mounted while the menu is open, including when a preview replaces the source content. You can also supply a localized "
+            },
+            {
+              "kind": "code",
+              "text": "aria-label"
+            },
+            {
+              "kind": "text",
+              "text": ". Native controls inside the group retain their individual names and keyboard behavior."
             }
           ]
         },
@@ -299,7 +401,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "Use meaningful visible item labels and retain equivalent primary actions. Theme, increased contrast, and forced colors use the normal library providers and browser preferences. Test the actual content, surrounding glass backdrop, zoom, native input methods, and assistive technologies used by your audience; automated checks do not establish spoken output."
+              "text": "Give each command a visible verb that describes its action. Keep the same commands available in the main interface for people who use a single tap, a keyboard, or assistive technology. Check focus visibility and label contrast on the actual backdrop in each supported theme, at increased zoom, and in forced colors."
             }
           ]
         }
@@ -314,6 +416,9 @@
           "kind": "reference",
           "reference": "props"
         }
+      ],
+      "aliases": [
+        "api"
       ]
     },
     {
@@ -338,6 +443,9 @@
           "kind": "reference",
           "reference": "tokens"
         }
+      ],
+      "aliases": [
+        "tokens"
       ]
     },
     {
@@ -416,7 +524,7 @@
           "text": "The resting source stays compact. The open instance replaces its source content with a preview and anchors a separate action panel nearby."
         }
       ],
-      "alt": "Two itinerary items: the original compact source on the left and an expanded preview with Copy details and Delete itinerary actions on the right.",
+      "alt": "A compact itinerary card and its expanded preview, with Copy details and Delete itinerary in a separate menu below the preview.",
       "kind": "capture",
       "example": "preview",
       "required": true,
@@ -424,16 +532,28 @@
         "light": {
           "source": "figures/source-preview-actions-light.png",
           "width": 760,
-          "height": 460
+          "height": 320
         },
         "dark": {
           "source": "figures/source-preview-actions-dark.png",
           "width": 760,
-          "height": 460
+          "height": 320
         }
       },
       "brief": "Capture the documented preview comparison in both themes with all labels and actions visible.",
-      "provenance": "template-assets/source-preview-actions.receipt.json"
+      "provenance": "template-assets/source-preview-actions.receipt.json",
+      "mobile": {
+        "light": {
+          "source": "figures/source-preview-actions-mobile-light.png",
+          "width": 328,
+          "height": 495
+        },
+        "dark": {
+          "source": "figures/source-preview-actions-mobile-dark.png",
+          "width": 328,
+          "height": 495
+        }
+      }
     }
   ],
   "props": [
@@ -457,7 +577,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Provide aria-label or aria-labelledby for both the source and menu; no default name."
+          "text": "Names the source group and menu when you supply the text directly."
         }
       ]
     },
@@ -487,7 +607,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Alternative naming reference for both source and menu."
+          "text": "References the visible text that names both the source group and the menu. Keep the target mounted while a preview is displayed."
         }
       ]
     }

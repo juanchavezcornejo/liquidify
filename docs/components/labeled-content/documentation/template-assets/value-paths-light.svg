@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="580" height="193" viewBox="0 0 580 193">
+    <title>Two paths through the trailing slot</title>
+    <desc>A string or number is rendered with Liquidify Text and accepts valueProps. A time element is preserved with its dateTime attribute.</desc>
+    <rect width="580" height="193" rx="12" fill="#f0f6f6"/>
+    <g font-family="system-ui, sans-serif">
+      <rect x="10" y="10" width="560" height="82" rx="8" fill="#ffffff" stroke="#a5c2bf"/>
+      <text x="24" y="39" fill="#12675d" font-size="16" font-weight="650">String or number</text>
+      <text x="24" y="62" fill="#384f61" font-size="15" font-weight="450">2.4.0 or 3</text>
+      <path d="M235 51h49m-6 -6 6 6 -6 6" fill="none" stroke="#12675d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="307" y="43" fill="#162d3e" font-size="16" font-weight="650">Liquidify Text</text>
+      <text x="307" y="66" fill="#384f61" font-size="15" font-weight="450">valueProps sets the typography</text>
+      <rect x="10" y="101" width="560" height="82" rx="8" fill="#ffffff" stroke="#a5c2bf"/>
+      <text x="24" y="130" fill="#12675d" font-size="16" font-weight="650">A React element</text>
+      <text x="24" y="153" fill="#384f61" font-size="15" font-weight="450">&lt;time dateTime=…&gt;</text>
+      <path d="M235 142h49m-6 -6 6 6 -6 6" fill="none" stroke="#12675d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="307" y="134" fill="#162d3e" font-size="16" font-weight="650">Your time element</text>
+      <text x="307" y="157" fill="#384f61" font-size="15" font-weight="450">dateTime stays in the markup</text>
+    </g>
+  </svg>

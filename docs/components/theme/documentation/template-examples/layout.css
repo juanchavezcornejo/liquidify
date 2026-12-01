@@ -1,11 +1,43 @@
 @import "@liquidify/tokens/variables.css";
-.theme-example { display: grid; gap: 1rem; max-inline-size: 100%; font-family: var(--lq-font-family-sans, system-ui, sans-serif); }
-.theme-panel { display: grid; gap: .75rem; padding: 1rem; border: 1px solid currentColor; border-radius: .75rem; background: Canvas; overflow-wrap: anywhere; }
-.theme-example label { display: grid; gap: .375rem; }
-.theme-example input, .theme-example select, .theme-example button { box-sizing: border-box; max-inline-size: 100%; min-inline-size: 0; padding: .5rem; font: inherit; color: inherit; background: Canvas; }
-.theme-example input { inline-size: 100%; }
-.theme-example button { cursor: pointer; }
-.theme-example :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-.theme-example p { margin: 0; }
-.theme-columns { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
-.theme-portal { position: fixed; inset: auto 1rem 1rem; max-inline-size: 28rem; margin-inline: auto; z-index: 100; box-shadow: 0 .5rem 2rem #0004; }
+
+.theme-example {
+  display: grid;
+  gap: var(--lq-space-12);
+  max-inline-size: 100%;
+  font-family: var(--lq-font-family-sans);
+}
+
+.theme-panel {
+  display: grid;
+  align-content: start;
+  gap: var(--lq-space-8);
+  padding: var(--lq-space-16);
+  border: 1px solid currentColor;
+  border-radius: var(--lq-radius-14);
+  background: Canvas;
+  overflow-wrap: anywhere;
+}
+
+.theme-label-group {
+  display: grid;
+  gap: var(--lq-space-8);
+}
+
+.theme-example p {
+  margin: 0;
+}
+
+.theme-columns {
+  display: grid;
+  gap: var(--lq-space-16);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+
+.theme-portal {
+  position: fixed;
+  inset-block-end: var(--lq-space-16);
+  inset-inline: var(--lq-space-16);
+  max-inline-size: 28rem;
+  margin-inline: auto;
+  z-index: 100;
+}

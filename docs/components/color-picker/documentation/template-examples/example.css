@@ -1,0 +1,37 @@
+.color-picker-example {
+  box-sizing: border-box;
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  inline-size: 100%;
+  max-inline-size: 32rem;
+  min-inline-size: 0;
+  margin-inline: auto;
+  padding: 1rem;
+  background-color: Canvas;
+  color: CanvasText;
+  font-family: var(--lq-font-family-sans);
+  font-size: var(--lq-font-size-body);
+  line-height: var(--lq-line-height-body);
+}
+
+.color-picker-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.color-picker-paper-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  inline-size: 100%;
+}
+
+.color-picker-paper {
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  border: 1px solid CanvasText;
+  border-radius: 0.4rem;
+}

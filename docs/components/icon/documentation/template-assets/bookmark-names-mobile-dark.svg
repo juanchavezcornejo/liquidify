@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="278" viewBox="0 0 320 278">
+    <title>The bookmark’s accessible meaning in three contexts</title>
+    <desc>Visible text, a named SVG image, or a named toggle button supplies the meaning of the bookmark.</desc>
+    <rect width="320" height="278" rx="12" fill="#19262c"/>
+    <g font-family="system-ui, sans-serif">
+      
+      <text x="20" y="28" fill="#eef6f6" font-size="17" font-weight="650">Beside “Favorite”</text><text x="20" y="49" fill="#9cdae0" font-size="15" font-weight="650">Visible text</text><text x="20" y="70" fill="#eef6f6" font-size="14" font-weight="450">Favorite</text><path d="M20 81 H300" stroke="#476270"/><text x="20" y="119" fill="#eef6f6" font-size="17" font-weight="650">Standalone mark</text><text x="20" y="140" fill="#9cdae0" font-size="15" font-weight="650">Named image</text><text x="20" y="161" fill="#eef6f6" font-size="14" font-weight="450">Favorite</text><path d="M20 172 H300" stroke="#476270"/><text x="20" y="210" fill="#eef6f6" font-size="17" font-weight="650">Inside a toggle</text><text x="20" y="231" fill="#9cdae0" font-size="15" font-weight="650">Named button</text><text x="20" y="252" fill="#eef6f6" font-size="14" font-weight="450">Favorite Night trains of Europe</text>
+    </g>
+  </svg>

@@ -1,0 +1,504 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 4,
+  "slug": "bar-layout",
+  "status": "draft",
+  "header": {
+    "description": "Arrange related controls at the left, center, and right of a bar, with an optional second row.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "Use BarLayout inside your own form, group, or header when you need to decide which content stays centered and which content can expand."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use a bar when controls act on the same item or collection. In a proof viewer, Previous and Next belong at the edges, where their positions stay familiar as the proof changes. The count belongs in the middle."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "proofs"
+        }
+      ]
+    },
+    {
+      "id": "center-sizing",
+      "title": "Choose how the center uses space",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "For a short title or count, leave the center at its natural width. BarLayout balances the side tracks so the title can sit on the midpoint of the entire bar even when one side has a wider control. For an input, set "
+            },
+            {
+              "kind": "code",
+              "text": "shouldGrow"
+            },
+            {
+              "kind": "text",
+              "text": " so the middle track fills the space left by the occupied sides. Its midpoint can then shift toward the narrower side."
+            }
+          ]
+        },
+        {
+          "kind": "figure",
+          "id": "center-space"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Keep "
+            },
+            {
+              "kind": "code",
+              "text": "shouldShrink"
+            },
+            {
+              "kind": "text",
+              "text": " enabled for a field that can get narrower. Turning it off preserves the center’s intrinsic width and can crowd the side controls or overflow a narrow container. Increasing "
+            },
+            {
+              "kind": "code",
+              "text": "gap"
+            },
+            {
+              "kind": "text",
+              "text": " also leaves less room for content. Test long labels before choosing a larger gap."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "When side content exceeds its allocated width, the side region scrolls horizontally. BarLayout keeps its main slots on one row. Put secondary content in the full-width "
+            },
+            {
+              "kind": "code",
+              "text": "sidebar"
+            },
+            {
+              "kind": "text",
+              "text": " row or offer a separate way to reach less frequent actions."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "secondary-row",
+      "title": "Place related content below the bar",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "sidebar"
+            },
+            {
+              "kind": "text",
+              "text": " for content that needs the whole width, such as the results of a filter. It appears below the controls regardless of its name. Here the application updates the list when the form submits. Press Enter in the field or use Apply to run the same filter."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "filter"
+        }
+      ]
+    },
+    {
+      "id": "slot-callbacks",
+      "title": "Read layout state in a slot",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Each slot accepts content or a function that returns content during render. The function receives the nearest adaptive layout controller, or "
+            },
+            {
+              "kind": "code",
+              "text": "null"
+            },
+            {
+              "kind": "text",
+              "text": " when the bar is standalone. Read state in the callback and request changes from an event handler. Return "
+            },
+            {
+              "kind": "code",
+              "text": "null"
+            },
+            {
+              "kind": "text",
+              "text": " to omit the slot and its wrapper."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The Notes button reads the same controller as the secondary row. Outside the provider the title still renders, and both controller-dependent slots stay empty. Opening Notes reveals contextual information without moving the button."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "notes"
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The root is a "
+            },
+            {
+              "kind": "code",
+              "text": "div"
+            },
+            {
+              "kind": "text",
+              "text": ". Choose semantics for the task. Give a related set of controls a named group, as in the proof viewer, or place submission controls inside a form. Give each field a label and each icon-only action an accessible name."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "BarLayout renders occupied slots in the order "
+            },
+            {
+              "kind": "code",
+              "text": "start"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "code",
+              "text": "center"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "code",
+              "text": "end"
+            },
+            {
+              "kind": "text",
+              "text": ", then "
+            },
+            {
+              "kind": "code",
+              "text": "sidebar"
+            },
+            {
+              "kind": "text",
+              "text": ". Interactive children retain their own focus and keyboard behavior. Arrange actions in a sensible Tab sequence and check the result with enlarged text."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The side slots use physical positions. In a right-to-left interface, "
+            },
+            {
+              "kind": "code",
+              "text": "start"
+            },
+            {
+              "kind": "text",
+              "text": " stays on the left and "
+            },
+            {
+              "kind": "code",
+              "text": "end"
+            },
+            {
+              "kind": "text",
+              "text": " on the right, while text and groups of controls inherit their writing direction. If a navigation action must follow the reading direction, assign it to the appropriate slot for the locale and verify the resulting keyboard order."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Supply content through the named slots. Use "
+            },
+            {
+              "kind": "code",
+              "text": "ref"
+            },
+            {
+              "kind": "text",
+              "text": " to access the outer div, for example to measure its bounds. The component owns the wrappers that arrange the slots."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ],
+      "aliases": [
+        "api"
+      ]
+    },
+    {
+      "id": "customization-and-tokens",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Choose "
+            },
+            {
+              "kind": "code",
+              "text": "gap"
+            },
+            {
+              "kind": "text",
+              "text": " to change spacing between regions and between controls grouped on either side. The grid itself is transparent. Supply background and text colors on a surrounding surface, and check that labels and focus indicators remain visible in both themes. Enable "
+            },
+            {
+              "kind": "code",
+              "text": "visualDebug"
+            },
+            {
+              "kind": "text",
+              "text": " during development to outline the root and its descendants without changing their measured size."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "proofs",
+      "title": "Step through a set of proofs",
+      "description": "Move between four proofs and see the count and available actions update.",
+      "source": "template-examples/proofs.tsx"
+    },
+    {
+      "id": "filter",
+      "title": "Filter the proof list",
+      "description": "Type part of a name, then apply the filter. Submit an empty field to see every proof again.",
+      "source": "template-examples/filter.tsx"
+    },
+    {
+      "id": "notes",
+      "title": "Reveal notes from the layout controller",
+      "description": "Open and close the notes row while the proof title stays in place.",
+      "source": "template-examples/notes.tsx"
+    }
+  ],
+  "figures": [
+    {
+      "id": "center-space",
+      "title": "How the center uses space",
+      "kind": "diagram",
+      "required": true,
+      "caption": [
+        {
+          "kind": "text",
+          "text": "With the same unequal side controls, a natural-width center aligns to the bar’s midpoint. A growing center uses the space between the controls."
+        }
+      ],
+      "alt": "Two rows with identical side controls. The first center is short and balanced around the bar midpoint. The second center stretches from the wider left control to the narrower right control.",
+      "source": "figure-sources/center-space.mjs",
+      "assets": {
+        "light": {
+          "source": "template-assets/center-space-light.svg",
+          "width": 696,
+          "height": 202
+        },
+        "dark": {
+          "source": "template-assets/center-space-dark.svg",
+          "width": 696,
+          "height": 202
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/center-space-mobile-light.svg",
+          "width": 328,
+          "height": 202
+        },
+        "dark": {
+          "source": "template-assets/center-space-mobile-dark.svg",
+          "width": 328,
+          "height": 202
+        }
+      },
+      "provenance": "template-assets/center-space.receipt.json"
+    }
+  ],
+  "props": [
+    {
+      "name": "start"
+    },
+    {
+      "name": "center"
+    },
+    {
+      "name": "end"
+    },
+    {
+      "name": "sidebar"
+    },
+    {
+      "name": "gap"
+    },
+    {
+      "name": "shouldGrow"
+    },
+    {
+      "name": "shouldShrink"
+    },
+    {
+      "name": "dir"
+    },
+    {
+      "name": "role"
+    },
+    {
+      "name": "aria-label"
+    },
+    {
+      "name": "aria-labelledby"
+    },
+    {
+      "name": "className"
+    },
+    {
+      "name": "ref"
+    },
+    {
+      "name": "hidden"
+    },
+    {
+      "name": "visualDebug"
+    }
+  ],
+  "tokens": [
+    {
+      "name": "--lq-space-1"
+    }
+  ],
+  "related": [
+    {
+      "title": "AppBar",
+      "href": "/docs/building-blocks/components/app-bar",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for a top or bottom bar that supplies a header or footer."
+        }
+      ]
+    },
+    {
+      "title": "AdaptiveLayoutProvider",
+      "href": "/docs/building-blocks/components/adaptive-layout-provider",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for sharing a layout controller across components."
+        }
+      ]
+    },
+    {
+      "sourceId": "figure-hig-layout",
+      "relationship": "related",
+      "rationale": "The Adaptability section calls for testing layout at different widths, text sizes and writing directions.",
+      "adaptation": "BarLayout measures its web grid and retains physical side positions. Application code chooses slot content for each locale and handles overflow actions.",
+      "headings": [
+        "Adaptability"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ]
+}

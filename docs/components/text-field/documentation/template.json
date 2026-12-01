@@ -173,15 +173,23 @@
           "content": [
             {
               "kind": "text",
-              "text": "Match the available width to the expected entry. "
+              "text": "Give related fields consistent widths. A "
             },
             {
               "kind": "code",
-              "text": "distribution"
+              "text": "fill"
             },
             {
               "kind": "text",
-              "text": " chooses whether the field fills its container or fits its content. "
+              "text": " field spans its container. A "
+            },
+            {
+              "kind": "code",
+              "text": "fit"
+            },
+            {
+              "kind": "text",
+              "text": " field uses an inline wrapper with automatic width. To suggest the length of an expected entry, set the width of the surrounding layout. Use "
             },
             {
               "kind": "code",
@@ -189,7 +197,7 @@
             },
             {
               "kind": "text",
-              "text": " accents the caret, selection, and focus treatment."
+              "text": " to accent the caret, selection and focus ring."
             }
           ]
         }
@@ -332,6 +340,31 @@
                   "text": " takes precedence. Choose a validation time that helps the task rather than reporting an error on every keystroke."
                 }
               ]
+            },
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "On an invalid submission, use an "
+                },
+                {
+                  "kind": "code",
+                  "text": "HTMLInputElement"
+                },
+                {
+                  "kind": "text",
+                  "text": " ref to return focus to the field that needs a correction. The example leaves focus alone during blur validation, so people can move on. A multiline field supplies an "
+                },
+                {
+                  "kind": "code",
+                  "text": "HTMLTextAreaElement"
+                },
+                {
+                  "kind": "text",
+                  "text": " ref."
+                }
+              ]
             }
           ]
         }
@@ -427,6 +460,39 @@
                     {
                       "kind": "text",
                       "text": " cancels that component handling. Escape is left untouched when clearing is unavailable, allowing an enclosing interface to handle it."
+                    }
+                  ]
+                },
+                {
+                  "kind": "prose",
+                  "content": [
+                    {
+                      "kind": "text",
+                      "text": "When someone uses an input method editor (IME), Enter can confirm a candidate and Escape can dismiss it. TextField leaves both keys to the editor during composition. If you add your own shortcuts in "
+                    },
+                    {
+                      "kind": "code",
+                      "text": "onKeyDown"
+                    },
+                    {
+                      "kind": "text",
+                      "text": ", check "
+                    },
+                    {
+                      "kind": "code",
+                      "text": "event.nativeEvent.isComposing"
+                    },
+                    {
+                      "kind": "text",
+                      "text": " and the legacy "
+                    },
+                    {
+                      "kind": "code",
+                      "text": "event.nativeEvent.keyCode === 229"
+                    },
+                    {
+                      "kind": "text",
+                      "text": " before acting."
                     }
                   ]
                 }
@@ -641,15 +707,15 @@
                 },
                 {
                   "kind": "text",
-                  "text": " for a brief description or message within a form. Enter inserts a line break. Select "
+                  "text": " for a short response that may include line breaks. For a fixed-height field, choose "
                 },
                 {
                   "kind": "code",
-                  "text": "sizing"
+                  "text": "sizing=\"fixed\""
                 },
                 {
                   "kind": "text",
-                  "text": ", "
+                  "text": " and set "
                 },
                 {
                   "kind": "code",
@@ -657,7 +723,15 @@
                 },
                 {
                   "kind": "text",
-                  "text": ", and "
+                  "text": " to the desired row count. To grow until a limit and then scroll, choose "
+                },
+                {
+                  "kind": "code",
+                  "text": "sizing=\"relative\""
+                },
+                {
+                  "kind": "text",
+                  "text": " with "
                 },
                 {
                   "kind": "code",
@@ -665,7 +739,15 @@
                 },
                 {
                   "kind": "text",
-                  "text": " for its height behavior; these props belong only to multiline fields."
+                  "text": ". Choose "
+                },
+                {
+                  "kind": "code",
+                  "text": "sizing=\"content\""
+                },
+                {
+                  "kind": "text",
+                  "text": " when the field can take as much vertical space as its text needs."
                 }
               ]
             },
@@ -863,6 +945,12 @@
             [
               {
                 "kind": "text",
+                "text": "Keep instructions in persistent help text. The light-mode placeholder in the anatomy example measures about 3.4:1 against its white background, below the 4.5:1 target for normal text. Check placeholder contrast on the surface where the field will appear."
+              }
+            ],
+            [
+              {
+                "kind": "text",
                 "text": "Connect help or errors with "
               },
               {
@@ -906,6 +994,20 @@
               {
                 "kind": "text",
                 "text": "Retain native keyboard editing, text selection, and visible focus. Test the field in its surrounding form."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Set the text direction on a surrounding element, for example "
+              },
+              {
+                "kind": "code",
+                "text": "dir=\"rtl\""
+              },
+              {
+                "kind": "text",
+                "text": " on an Arabic form. The leading icon and trailing clear action follow that direction. Supply the clear button’s accessible name in the interface language."
               }
             ]
           ]
@@ -1290,7 +1392,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Inspect native keys before component handling."
+          "text": "Receive the React keyboard event before the field handles Enter or Escape."
         }
       ]
     },
@@ -1383,6 +1485,60 @@
           "text": "Mark application validation failure; explicit aria-invalid takes precedence."
         }
       ]
+    },
+    {
+      "name": "aria-errormessage",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Reference the ID of an error message while the field is marked invalid."
+        }
+      ]
+    },
+    {
+      "name": "minLength",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Pass a minimum length to the native field for browser validation."
+        }
+      ]
+    },
+    {
+      "name": "maxLength",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Limit the length of text entered through the native control."
+        }
+      ]
+    },
+    {
+      "name": "onFocus",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Receive the React focus event for the native field."
+        }
+      ]
+    },
+    {
+      "name": "onBlur",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Receive the React focus event when focus leaves the native field."
+        }
+      ]
+    },
+    {
+      "name": "className",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Attach a class to the wrapper for layout within its parent."
+        }
+      ]
     }
   ],
   "tokens": [],
@@ -1399,7 +1555,7 @@
     },
     {
       "title": "TextEditor",
-      "href": "/components/text-editor",
+      "href": "/docs/building-blocks/components/text-editor",
       "description": [
         {
           "kind": "text",
@@ -1420,10 +1576,11 @@
     {
       "sourceId": "apple-hig-text-fields",
       "relationship": "direct",
-      "rationale": "Informs short-entry scope, persistent labels, prompts, password masking, field sizing, and validation timing.",
+      "rationale": "Informs short-entry scope, persistent labels, prompts, password masking, field sizing, validation timing, and placement of a leading cue and trailing clear action.",
       "adaptation": "Liquidify uses separately authored HTML labels, native browser inputs, and application-owned validation. Native number formatters, tooltip expansion, and platform-specific keyboard behavior are not implied.",
       "headings": [
-        "Best practices"
+        "Best practices",
+        "iOS, iPadOS"
       ]
     },
     {

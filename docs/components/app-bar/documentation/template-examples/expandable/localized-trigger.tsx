@@ -12,7 +12,9 @@ export default function LocalizedTrigger() {
         <AppBar.ExpandableRegion
           label="Mi Área"
           actionLabels={{ expand: "Abrir Mi Área", close: "Cerrar Mi Área" }}
-          trigger={(props) => <Button loadingLabel="Loading" {...props} variant="plain" aria-describedby="localized-help" />}
+          trigger={(props) => <Button ref={props.ref}
+            aria-label={props["aria-label"]} aria-expanded={props["aria-expanded"]} aria-controls={props["aria-controls"]}
+            onClick={props.onClick} leadingIcon={props.leadingIcon} children={props.children} variant="plain" aria-describedby="localized-help" />}
           items={[
             {
               id: "finish",

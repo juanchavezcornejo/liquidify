@@ -1,0 +1,385 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 4,
+  "slug": "divider",
+  "status": "draft",
+  "header": {
+    "description": "Mark a boundary between adjacent groups of content.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "A thin line can show where an itemized list ends or distinguish two groups of details in the same row. Keep labels with the content on each side so readers can tell what changes at the boundary."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Place a Divider between siblings when the change of group matters to the reader. On a receipt, the print and postage both contribute to the price, so one rule before the total is enough. Give the total its own visible label."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "receipt"
+        }
+      ],
+      "aliases": [
+        "overview"
+      ]
+    },
+    {
+      "id": "orientation",
+      "title": "Choose the orientation",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "A horizontal rule spans its container between stacked items. For two items side by side, place a vertical Divider directly in the flex row. It stretches to the height of the row’s content. The surrounding layout provides that height, so a vertical rule on its own in an empty block can disappear."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Choose the orientation from the space the content actually occupies. The ferry itinerary below measures its container. In a wide column it places the stops side by side. When the column narrows, it stacks the stops and changes the rule to horizontal. The departure stays first in both layouts."
+            }
+          ]
+        },
+        {
+          "kind": "figure",
+          "id": "crossing-layout"
+        },
+        {
+          "kind": "example",
+          "id": "crossing"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use the same layout decision for the parent and the "
+            },
+            {
+              "kind": "code",
+              "text": "orientation"
+            },
+            {
+              "kind": "text",
+              "text": " prop. A CSS rotation alone leaves the separator’s announced axis unchanged. In a right-to-left flex row the stops follow the inherited writing direction and the divider keeps its space on both sides."
+            }
+          ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "How orientation maps to SwiftUI",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "SwiftUI’s Divider takes its direction from the enclosing stack. In React, passing "
+                },
+                {
+                  "kind": "code",
+                  "text": "orientation"
+                },
+                {
+                  "kind": "text",
+                  "text": " updates both the geometry and "
+                },
+                {
+                  "kind": "code",
+                  "text": "aria-orientation"
+                },
+                {
+                  "kind": "text",
+                  "text": ". A flex or grid container does not set that prop for its children."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "guidelines"
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Divider renders an empty "
+            },
+            {
+              "kind": "code",
+              "text": "div"
+            },
+            {
+              "kind": "text",
+              "text": " with the "
+            },
+            {
+              "kind": "code",
+              "text": "separator"
+            },
+            {
+              "kind": "text",
+              "text": " role. Assistive technology can identify the boundary and its orientation. Put headings, labels and values in adjacent elements so their relationships also make sense when the line is hard to see. The component accepts no children or accessible-name prop."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "This is a static boundary. Tab moves between the surrounding controls and skips the rule. For draggable or keyboard-adjustable pane sizes, provide a dedicated splitter control. For a purely decorative edge, use the surrounding element’s CSS border to avoid announcing an extra separator."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ],
+      "aliases": [
+        "api"
+      ]
+    },
+    {
+      "id": "customization",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Divider draws a plain line. Set the background or glass material on the containing surface. Use the parent layout to control the length and surrounding space, accounting for the rule’s built-in margins. "
+            },
+            {
+              "kind": "code",
+              "text": "className"
+            },
+            {
+              "kind": "text",
+              "text": " attaches a class to the rule, and "
+            },
+            {
+              "kind": "code",
+              "text": "ref"
+            },
+            {
+              "kind": "text",
+              "text": " points to its div. Generic HTML attributes and inline styles are outside the public prop contract."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The line follows the light or dark color scheme. An increased-contrast preference or an enclosing "
+            },
+            {
+              "kind": "code",
+              "text": "IncreaseContrast"
+            },
+            {
+              "kind": "text",
+              "text": " set to "
+            },
+            {
+              "kind": "code",
+              "text": "level=\"on\""
+            },
+            {
+              "kind": "text",
+              "text": " selects the corresponding separator color. In forced colors the rule uses a system-colored border. Keep the group labels legible on the actual surface, especially over a changing glass backdrop."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ],
+      "aliases": [
+        "tokens"
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "receipt",
+      "title": "Separate a total from its charges",
+      "description": "The horizontal rule marks where the itemized charges end and their total begins.",
+      "source": "template-examples/receipt.tsx"
+    },
+    {
+      "id": "crossing",
+      "title": "Adapt a ferry itinerary to its container",
+      "description": "Resize the example to see the same separator change axis between departure and arrival.",
+      "source": "template-examples/crossing.tsx"
+    }
+  ],
+  "figures": [
+    {
+      "id": "crossing-layout",
+      "title": "Keep the boundary between both stops",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "On a wide layout the rule spans the height of the two stops. On a narrow layout it spans their width. The headings and times keep the same reading order."
+        }
+      ],
+      "alt": "Departure from North Pier at 09:40 and arrival at Harbor Gate at 10:15, with a rule between the two stops.",
+      "kind": "capture",
+      "required": true,
+      "example": "crossing",
+      "assets": {
+        "light": {
+          "source": "figures/crossing-light.png",
+          "width": 560,
+          "height": 112
+        },
+        "dark": {
+          "source": "figures/crossing-dark.png",
+          "width": 560,
+          "height": 112
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "figures/crossing-mobile-light.png",
+          "width": 320,
+          "height": 192
+        },
+        "dark": {
+          "source": "figures/crossing-mobile-dark.png",
+          "width": 320,
+          "height": 192
+        }
+      },
+      "provenance": "template-assets/crossing-layout.receipt.json"
+    }
+  ],
+  "props": [
+    {
+      "name": "orientation",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Sets the visual and semantic axis together."
+        }
+      ]
+    },
+    {
+      "name": "className",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Adds a class to the rule itself."
+        }
+      ]
+    },
+    {
+      "name": "ref",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Targets the separator div."
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "--lq-space-8"
+    }
+  ],
+  "related": [
+    {
+      "title": "Section",
+      "href": "/docs/building-blocks/components/section",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for a named group of related content."
+        }
+      ]
+    },
+    {
+      "sourceId": "figure-hig-layout",
+      "relationship": "related",
+      "headings": [
+        "Adaptability"
+      ],
+      "rationale": "Preserve the content order as adjacent information adapts to available space and text length.",
+      "adaptation": "The example measures its own container and sets the layout and semantic orientation from the same condition."
+    },
+    {
+      "sourceId": "apple-swiftui-divider",
+      "relationship": "direct",
+      "headings": [
+        "Overview"
+      ],
+      "rationale": "A divider extends across the stack perpendicular to its layout direction.",
+      "adaptation": "The React component accepts an explicit orientation and exposes the same axis to assistive technology."
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ]
+}

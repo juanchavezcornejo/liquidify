@@ -1,21 +1,29 @@
 "use client"
+
+import { TextField, Theme, useThemeContext, type ThemeScheme } from "@liquidify/react"
 import { useId, useState } from "react"
-import { Theme, type ThemeScheme } from "@liquidify/react"
+import { AppearancePicker } from "./appearance-picker"
 import "@liquidify/react/styles.css"
 import "./layout.css"
 
+function MessagePreview() {
+  const theme = useThemeContext()
+  const id = useId()
+  return (
+    <section className="theme-panel" aria-label="Message preview">
+      <p>Declared appearance: {theme?.type}</p>
+      <label htmlFor={id}>Message draft</label>
+      <TextField id={id} defaultValue="The first proof is ready." />
+    </section>
+  )
+}
+
 export default function DynamicTheme() {
   const [scheme, setScheme] = useState<ThemeScheme>("system")
-  const id = useId()
-  return <div data-doc-example className="theme-example">
-    <label htmlFor={`${id}-scheme`}>Preview appearance
-      <select id={`${id}-scheme`} value={scheme} onChange={event => setScheme(event.target.value as ThemeScheme)}>
-        <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
-      </select>
-    </label>
-    <Theme type={scheme}><section className="theme-panel" aria-label="Message preview">
-      <p>This preview follows the selected appearance.</p>
-      <label htmlFor={`${id}-draft`}>Message draft<input id={`${id}-draft`} defaultValue="Your draft stays here when appearance changes." /></label>
-    </section></Theme>
-  </div>
+  return (
+    <div data-doc-example className="theme-example">
+      <AppearancePicker value={scheme} onChange={setScheme} />
+      <Theme type={scheme}><MessagePreview /></Theme>
+    </div>
+  )
 }

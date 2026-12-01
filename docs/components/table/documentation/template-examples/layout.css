@@ -1,4 +1,21 @@
-.table-example { inline-size: 100%; min-inline-size: 0; }
-.table-example-controls { display: flex; flex-wrap: wrap; gap: var(--lq-space-8); margin-block: var(--lq-space-8); }
-.table-example-detail { display: block; }
-.table-example input { max-inline-size: 100%; box-sizing: border-box; font: inherit; }
+.table-example {
+  display: grid;
+  gap: var(--lq-space-12);
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: var(--lq-space-12);
+  background: light-dark(var(--lq-color-bg-primary), var(--lq-color-system-gray-6-default-dark));
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+  text-align: start;
+}
+
+.table-example-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lq-space-8);
+}
+
+.table-example-detail {
+  display: block;
+}

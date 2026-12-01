@@ -1,0 +1,18 @@
+.form-example {
+  min-inline-size: 0;
+  background-color: light-dark(var(--lq-color-bg-primary), var(--lq-color-system-gray-6-default-dark));
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+}
+
+.form-example-field,
+.form-example-actions {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--lq-space-8);
+}
+
+.form-example-actions {
+  justify-items: start;
+  padding-inline: var(--lq-space-16);
+  padding-block-end: var(--lq-space-16);
+}

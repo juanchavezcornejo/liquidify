@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="182" viewBox="0 0 600 182">
+    <title>Accessible names for a figure and its image</title>
+    <desc>The caption names the surrounding figure. A separate SVG label describes the arrangement shown in the image.</desc>
+    <rect width="600" height="182" rx="12" fill="#17212b"/>
+    <g font-family="system-ui, sans-serif"><g transform="translate(14,14)">
+      <rect width="279" height="154" rx="9" fill="#243441"/>
+      <text x="16" y="31" font-size="21" font-weight="650" fill="#edf3f5">Figure</text>
+      <path d="M17 49h12v12m-4-4 4 4 4-4" stroke="#94ddca" stroke-width="2" fill="none"/>
+      <text x="41" y="60" font-size="15" fill="#94ddca">Visible caption</text>
+      <text x="16" y="90" font-size="17" fill="#edf3f5">The section list stays in view</text><text x="16" y="112" font-size="17" fill="#edf3f5">while you read.</text>
+    </g><g transform="translate(307,14)">
+      <rect width="279" height="154" rx="9" fill="#243441"/>
+      <text x="16" y="31" font-size="21" font-weight="650" fill="#edf3f5">Image</text>
+      <path d="M17 49h12v12m-4-4 4 4 4-4" stroke="#94ddca" stroke-width="2" fill="none"/>
+      <text x="41" y="60" font-size="15" fill="#94ddca">SVG aria-label</text>
+      <text x="16" y="90" font-size="17" fill="#edf3f5">A narrow navigation column</text><text x="16" y="112" font-size="17" fill="#edf3f5">to the left of a wider</text><text x="16" y="134" font-size="17" fill="#edf3f5">document pane</text>
+    </g></g>
+  </svg>

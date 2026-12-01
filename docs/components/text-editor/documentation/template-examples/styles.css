@@ -22,6 +22,7 @@ body {
 .docs-text-editor-group { display: grid; min-width: 0; gap: var(--lq-space-8); align-content: start; }
 .docs-text-editor-group label { font-weight: var(--lq-font-weight-semibold); }
 .docs-text-editor-example p { margin: 0; }
+.docs-text-editor-preview,
 .docs-text-editor-example output { white-space: pre-wrap; overflow-wrap: anywhere; }
 .docs-text-editor-actions { display: flex; flex-wrap: wrap; gap: var(--lq-space-8); }
 .docs-text-editor-sizing { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); max-width: 64rem; }

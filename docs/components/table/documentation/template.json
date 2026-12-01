@@ -4,11 +4,11 @@
   "slug": "table",
   "status": "draft",
   "header": {
-    "description": "Present structured records with meaningful columns and optional row interactions.",
+    "description": "Compare the same attributes across records in a native HTML table.",
     "introduction": [
       {
         "kind": "text",
-        "text": "Use Table when people need to compare values across rows. Keep descriptive headings and a caption close to the data, and add selection, sorting or movement only when they support a clear task."
+        "text": "Use a table when someone needs to scan down a column or compare values across a row. Give each column a short heading that says what its values mean. A list suits records that people read one at a time."
       }
     ]
   },
@@ -23,14 +23,67 @@
           "content": [
             {
               "kind": "text",
-              "text": "Define columns and provide stable, globally unique row IDs for typed data. Return content from renderCell; an explicit Text element controls that cell’s typography without a second text wrapper."
+              "text": "For application data, pass "
+            },
+            {
+              "kind": "code",
+              "text": "items"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "code",
+              "text": "getRowId"
+            },
+            {
+              "kind": "text",
+              "text": " and a column descriptor for each attribute. A column’s "
+            },
+            {
+              "kind": "code",
+              "text": "header"
+            },
+            {
+              "kind": "text",
+              "text": " is what people see. Its "
+            },
+            {
+              "kind": "code",
+              "text": "label"
+            },
+            {
+              "kind": "text",
+              "text": " names controls such as a sort button. Give each record a stable ID from the data so the same project keeps its identity after a sort or refresh."
             }
           ]
         },
         {
           "kind": "example",
           "id": "basic"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Field guide and Atlas have the same two attributes. Their names use an explicit "
+            },
+            {
+              "kind": "code",
+              "text": "Text"
+            },
+            {
+              "kind": "text",
+              "text": " weight, while each status is an ordinary string. On a narrow screen the column widths preserve room to read and the table scrolls horizontally inside its own region."
+            }
+          ]
         }
+      ],
+      "aliases": [
+        "overview",
+        "basic-usage"
       ]
     },
     {
@@ -43,7 +96,31 @@
           "content": [
             {
               "kind": "text",
-              "text": "Use native children for a small authored table or existing document markup. Supply caption, thead, tbody and scoped headers. Do not combine children with items or columns. The forwarded ref targets the native table in either mode."
+              "text": "For a publication schedule maintained as part of a document, supply the table sections as children. Use "
+            },
+            {
+              "kind": "code",
+              "text": "scope=\"col\""
+            },
+            {
+              "kind": "text",
+              "text": " for the headings and "
+            },
+            {
+              "kind": "code",
+              "text": "scope=\"row\""
+            },
+            {
+              "kind": "text",
+              "text": " for each project name. Pass the caption once, as the "
+            },
+            {
+              "kind": "code",
+              "text": "caption"
+            },
+            {
+              "kind": "text",
+              "text": " prop or as a native caption child. The ref points to the HTML table in both content models."
             }
           ]
         },
@@ -63,7 +140,39 @@
           "content": [
             {
               "kind": "text",
-              "text": "Choose single selection for one row, multiple for a set of row IDs, or omit selectionMode for a display-only table. Use value and onChange when the application owns selection; defaultValue seeds an uncontrolled selection. Each state axis accepts a controlled value or an initial seed, never both."
+              "text": "Use a radio button per row to choose one project and checkboxes when several can be selected. With "
+            },
+            {
+              "kind": "code",
+              "text": "value"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "onChange"
+            },
+            {
+              "kind": "text",
+              "text": ", the parent decides which IDs remain selected. Use "
+            },
+            {
+              "kind": "code",
+              "text": "defaultValue"
+            },
+            {
+              "kind": "text",
+              "text": " for an initial selection that Table manages. In multiple selection, the header checkbox acts on visible, eligible rows. Use "
+            },
+            {
+              "kind": "code",
+              "text": "isRowSelectable"
+            },
+            {
+              "kind": "text",
+              "text": " to exclude a record from changes."
             }
           ]
         },
@@ -72,7 +181,31 @@
           "content": [
             {
               "kind": "text",
-              "text": "Sorting emits ordered descriptors; the application sorts its items. A header cycles ascending, descending and unsorted. Shift activation retains other descriptors. Readonly callback values are requests, so a controlled parent can accept them or keep its current value."
+              "text": "Mark a column "
+            },
+            {
+              "kind": "code",
+              "text": "sortable"
+            },
+            {
+              "kind": "text",
+              "text": " and use "
+            },
+            {
+              "kind": "code",
+              "text": "onSortOrderChange"
+            },
+            {
+              "kind": "text",
+              "text": " to order a copy of the records. Activating Pages cycles through ascending, descending and unsorted. Shift-click another sortable header to retain the previous descriptor and add the new one. Only the primary header exposes "
+            },
+            {
+              "kind": "code",
+              "text": "aria-sort"
+            },
+            {
+              "kind": "text",
+              "text": ". When the descriptor list becomes empty, the example returns to the original order."
             }
           ]
         },
@@ -83,7 +216,23 @@
         {
           "kind": "figure",
           "id": "ownership"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use the same selected IDs to enable a command outside the cells. In Team workload, choosing a person enables Clear selection. The button lives in the table’s trailing action slot and stays outside the horizontal scroll region."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "data"
         }
+      ],
+      "aliases": [
+        "guidelines"
       ]
     },
     {
@@ -96,7 +245,39 @@
           "content": [
             {
               "kind": "text",
-              "text": "Provide getChildren and control expansion with expandedRows and onExpandedRowsChange, or seed it with defaultExpandedRows. IDs must be unique across the whole hierarchy. Collapsing a parent retains selected and expanded descendant IDs, but unmounts hidden cell subtrees."
+              "text": "Return nested records from "
+            },
+            {
+              "kind": "code",
+              "text": "getChildren"
+            },
+            {
+              "kind": "text",
+              "text": ". Give every record a unique ID across the whole hierarchy and supply row names and labels for the disclosure buttons. Use "
+            },
+            {
+              "kind": "code",
+              "text": "expandedRows"
+            },
+            {
+              "kind": "text",
+              "text": " with "
+            },
+            {
+              "kind": "code",
+              "text": "onExpandedRowsChange"
+            },
+            {
+              "kind": "text",
+              "text": " to control expansion, or seed it with "
+            },
+            {
+              "kind": "code",
+              "text": "defaultExpandedRows"
+            },
+            {
+              "kind": "text",
+              "text": "."
             }
           ]
         },
@@ -105,7 +286,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "Keep notes and other durable drafts in the application, keyed by row ID. Cell-local state and uncontrolled field drafts reset when a hidden row remounts; unrelated keyed reordering preserves surviving cells."
+              "text": "Collapse Field guide to remove Introduction from the rendered table. Its selection and expansion IDs can survive, while its field unmounts. Store each note by project ID above the table if the draft should still be there when the reader expands the project again."
             }
           ]
         },
@@ -125,7 +306,15 @@
           "content": [
             {
               "kind": "text",
-              "text": "Enable customizable to expose named visibility, order and width controls. Use columnCustomization and onColumnCustomizationChange to persist or reset the settings, or defaultColumnCustomization for an initial seed. The last visible column cannot be hidden through these controls. Fixed-token columns are not user-resizable; bounded width objects expose token steps."
+              "text": "Enable "
+            },
+            {
+              "kind": "code",
+              "text": "customizable"
+            },
+            {
+              "kind": "text",
+              "text": " to let people show, hide or move columns. Choose a fixed width token for a column with a fixed purpose. Give a column a width object with a minimum, ideal and maximum to expose a range control with named steps. The settings keep at least one visible column. This example holds the settings in React state so Reset columns can restore the starting order and widths. Save that state in your application to keep it between visits."
             }
           ]
         },
@@ -134,7 +323,23 @@
           "content": [
             {
               "kind": "text",
-              "text": "The default compact policy keeps all columns in a local horizontal scroll region. Choose firstColumn explicitly when a compact row summary communicates the other values, and provide renderCompactRow for that summary. The local title and action groups remain outside table scrolling."
+              "text": "Keep the default horizontal scrolling when people need to compare every column. Choose "
+            },
+            {
+              "kind": "code",
+              "text": "compactPresentation=\"firstColumn\""
+            },
+            {
+              "kind": "text",
+              "text": " when one summary can answer the same question. At container widths up to 32rem, Table hides the other data columns. "
+            },
+            {
+              "kind": "code",
+              "text": "renderCompactRow"
+            },
+            {
+              "kind": "text",
+              "text": " supplies the content of the first visible data cell. Here it combines the project, status and owner. Selection and row action cells stay available."
             }
           ]
         },
@@ -154,7 +359,15 @@
           "content": [
             {
               "kind": "text",
-              "text": "Provide dragDrop serialization, target policy and an onDrop handler when the application supports moving rows. Native dragging, touch handles and named move/destination buttons share validation. The application decodes accepted data, validates permissions and performs the mutation; returning true reports acceptance rather than proving persistence."
+              "text": "Offer a move only when the application can apply it. Supply the transfer data, accepted types, allowed destinations and an "
+            },
+            {
+              "kind": "code",
+              "text": "onDrop"
+            },
+            {
+              "kind": "text",
+              "text": " handler. The example accepts a move before or after another project and updates the React array. In an application, validate the payload, destination and permission before applying the change."
             }
           ]
         },
@@ -163,7 +376,15 @@
           "content": [
             {
               "kind": "text",
-              "text": "If any source row disappears while a destination is being chosen, Table cancels the entire uncommitted move and announces localized rejection. It does not silently move a smaller subset. Reordering or collapsing rows that still exist keeps the operation valid. Once onDrop is called, the application owns its asynchronous work; Table displays pending feedback and handles success or rejection."
+              "text": "Activate Move Field guide and choose a named destination, or use the Cancel move button. Escape cancels a pending choice while focus is in the table body. If a source disappears before a drop, the entire pending move is cancelled. After "
+            },
+            {
+              "kind": "code",
+              "text": "onDrop"
+            },
+            {
+              "kind": "text",
+              "text": " starts, the application owns the asynchronous work. Table marks the table busy while awaiting the result and publishes the supplied success or rejection message."
             }
           ]
         },
@@ -184,31 +405,101 @@
             [
               {
                 "kind": "text",
-                "text": "Use a descriptive caption, title or explicit accessible name. A caption also names the local overflow region; explicit aria-labelledby or aria-label takes precedence. The optional title is visible text, not an HTML tooltip or automatic heading."
+                "text": "Name the table with a caption, a visible "
+              },
+              {
+                "kind": "code",
+                "text": "title"
+              },
+              {
+                "kind": "text",
+                "text": ", "
+              },
+              {
+                "kind": "code",
+                "text": "aria-label"
+              },
+              {
+                "kind": "text",
+                "text": " or "
+              },
+              {
+                "kind": "code",
+                "text": "aria-labelledby"
+              },
+              {
+                "kind": "text",
+                "text": ". An explicit accessible name takes precedence, followed by the caption and then the visible title. The same naming sources identify the focusable horizontal scroll region. The title is a text label. Use a separate heading when the table starts a section."
               }
             ],
             [
               {
                 "kind": "text",
-                "text": "Supply meaningful column headings and getRowLabel when IDs are not useful row names. Translate built-in control and status text through labels, and format dates and numbers in renderCell."
+                "text": "Supply "
+              },
+              {
+                "kind": "code",
+                "text": "getRowLabel"
+              },
+              {
+                "kind": "text",
+                "text": " for selection, hierarchy and move sources. Return a name people recognize, such as “Field guide”. Supply "
+              },
+              {
+                "kind": "code",
+                "text": "labels"
+              },
+              {
+                "kind": "text",
+                "text": " for the features you enable, including selection controls, disclosure, column settings, move destinations and announcements. Supply localized width names through "
+              },
+              {
+                "kind": "code",
+                "text": "columnWidthValueText"
+              },
+              {
+                "kind": "text",
+                "text": " and format dates and numbers in the cell renderer."
               }
             ],
             [
               {
                 "kind": "text",
-                "text": "Selection uses native radios or checkboxes. Sorting, disclosure, column settings and move alternatives use named controls. This is a native table, not a grid or treegrid; do not impose a spreadsheet arrow-key model."
+                "text": "Use Tab to reach the scroll region and interactive controls. Sort and disclosure buttons support keyboard activation, and selection follows native radio or checkbox behavior. Rows and data cells retain native table semantics. With hidden column headers, the header sort buttons and select-all checkbox are omitted."
               }
             ],
             [
               {
                 "kind": "text",
-                "text": "Keep expanded content and action labels usable at narrow widths and enlarged text. Verify contrast in the actual surrounding theme and background; no automatic accessibility certification is implied."
+                "text": "Use "
+              },
+              {
+                "kind": "code",
+                "text": "alignment=\"numeric\""
+              },
+              {
+                "kind": "text",
+                "text": " for side-by-side number comparisons. It aligns digits at the logical end and uses tabular figures. Keep actions at the logical end when appropriate and verify narrow layouts in both writing directions."
               }
             ],
             [
               {
                 "kind": "text",
-                "text": "hoverEffect changes presentation only. onHover observes non-touch typed-row boundaries; neither makes a static row selectable or activates it."
+                "text": "Offer an explicit link or button for each row action. The visual hover effect and the typed-row "
+              },
+              {
+                "kind": "code",
+                "text": "onHover"
+              },
+              {
+                "kind": "text",
+                "text": " callback operate independently. Hover feedback alone does not activate a row."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Check contrast in the theme where the table will appear. In the default documentation palette, the accent headings and light-theme secondary cell text fall below 4.5:1 for normal-size text. Selected and alternating rows can also place light text on a pale fill in dark mode. Verify text against each row surface before enabling alternating backgrounds or shipping a selection workflow."
               }
             ]
           ]
@@ -224,6 +515,9 @@
           "kind": "reference",
           "reference": "props"
         }
+      ],
+      "aliases": [
+        "api"
       ]
     },
     {
@@ -236,7 +530,23 @@
           "content": [
             {
               "kind": "text",
-              "text": "Use explicit Text nodes in headers, captions and cells for per-instance typography. Table has a documented composition exception to the labelProps charter: its independent content slots have no uniform label seam. The optional string title remains bold primary text, and utility labels keep shared control defaults. Use the token cascade for subtree typography."
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "Text"
+            },
+            {
+              "kind": "text",
+              "text": " in a header, caption or cell to choose its typography. The optional string title uses bold primary text. Put table-level controls in the center or end action slot, and use "
+            },
+            {
+              "kind": "code",
+              "text": "renderRowActions"
+            },
+            {
+              "kind": "text",
+              "text": " for a command on an individual record."
             }
           ]
         },
@@ -245,7 +555,23 @@
           "content": [
             {
               "kind": "text",
-              "text": "Choose automatic, inset or bordered presentation and optional alternating row surfaces. Highlight is the default hover presentation; lift adds visual feedback and false disables only the effect. Reduced motion removes lift scaling while retaining the static surface."
+              "text": "Choose inset spacing or a visible border with "
+            },
+            {
+              "kind": "code",
+              "text": "variant"
+            },
+            {
+              "kind": "text",
+              "text": ". Alternating row backgrounds can help readers track values across a wide table. "
+            },
+            {
+              "kind": "code",
+              "text": "hoverEffect=\"lift\""
+            },
+            {
+              "kind": "text",
+              "text": " adds motion on a fine hover-capable pointer. With reduced motion, the static highlight remains. For large datasets, the application supplies loading, paging or virtualization and decides which records to render."
             }
           ]
         },
@@ -253,6 +579,9 @@
           "kind": "reference",
           "reference": "tokens"
         }
+      ],
+      "aliases": [
+        "tokens"
       ]
     },
     {
@@ -275,7 +604,7 @@
     {
       "id": "basic",
       "title": "Compare project records",
-      "description": "Use typed columns, stable row IDs and caller-owned typography.",
+      "description": "Use stable project IDs, column headings and local horizontal scrolling.",
       "source": "template-examples/basic.tsx"
     },
     {
@@ -287,8 +616,14 @@
     {
       "id": "selection",
       "title": "Choose and sort projects",
-      "description": "Compare controlled single selection and uncontrolled multiple selection; sort data in the application.",
+      "description": "Sort the first table by project or page count. Use the second table to select several records.",
       "source": "template-examples/selection.tsx"
+    },
+    {
+      "id": "data",
+      "title": "Clear a team selection",
+      "description": "Keep the selected people in React state and enable the table-level command when a person is checked.",
+      "source": "template-examples/data.tsx"
     },
     {
       "id": "hierarchy",
@@ -299,7 +634,7 @@
     {
       "id": "columns",
       "title": "Customize project columns",
-      "description": "Persist token widths, visibility and order, and provide a compact summary.",
+      "description": "Change column order, visibility or width, then reset the settings. A narrow container shows the project summary.",
       "source": "template-examples/columns.tsx"
     },
     {
@@ -312,15 +647,23 @@
   "figures": [
     {
       "id": "ownership",
-      "title": "Who owns a table change?",
+      "title": "Follow a selection through a sort",
       "kind": "diagram",
       "required": true,
       "source": "template-figures/ownership.mjs",
-      "alt": "Table requests a change, the application validates and stores state, and the next render receives updated props. Durable drafts live outside cells.",
+      "alt": "Field guide stays selected as the Pages column requests ascending order. The application sorts the records by page count, moving Field guide from first to second while its ID stays guide.",
       "caption": [
         {
           "kind": "text",
-          "text": "The application owns persistent state and row data. Stable IDs preserve surviving cells; collapsed or removed cell subtrees unmount."
+          "text": "Row position changes when the application sorts. A selection stored as the project ID "
+        },
+        {
+          "kind": "code",
+          "text": "guide"
+        },
+        {
+          "kind": "text",
+          "text": " still identifies Field guide after Research notes moves ahead of it."
         }
       ],
       "assets": {
@@ -359,7 +702,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Typed-data mode only; use children for authored semantic content."
+          "text": "Typed-data mode only. Use children for authored semantic content."
         }
       ]
     },
@@ -382,14 +725,20 @@
       ]
     },
     {
-      "name": "getRowLabel"
+      "name": "getRowLabel",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Required for selection, hierarchy and draggable source rows. Return a meaningful consumer-owned name for each record."
+        }
+      ]
     },
     {
       "name": "selectionMode",
       "note": [
         {
           "kind": "text",
-          "text": "Single selection uses one string ID or null; multiple uses a readonly array of IDs. Display-only mode has no selection state."
+          "text": "Single selection uses one string ID or null. Multiple uses a readonly array of IDs. Display-only mode has no selection state."
         }
       ]
     },
@@ -398,7 +747,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Controlled selection; omit defaultValue when supplied."
+          "text": "Controlled selection. Omit defaultValue when supplied."
         }
       ]
     },
@@ -407,7 +756,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Uncontrolled selection seed; omit value when supplied."
+          "text": "Uncontrolled selection seed. Omit value when supplied."
         }
       ]
     },
@@ -428,7 +777,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Controlled descriptors. The application sorts items; omit defaultSortOrder."
+          "text": "Controlled descriptors. The application sorts items. Omit defaultSortOrder."
         }
       ]
     },
@@ -475,7 +824,13 @@
       "name": "onColumnCustomizationChange"
     },
     {
-      "name": "compactPresentation"
+      "name": "compactPresentation",
+      "note": [
+        {
+          "kind": "text",
+          "text": "The firstColumn policy responds to the width of the table container. Selection and action cells remain available."
+        }
+      ]
     },
     {
       "name": "renderCompactRow"
@@ -488,7 +843,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Visible local title with fixed bold primary typography; replaces the native HTML tooltip attribute."
+          "text": "Visible local title with fixed bold primary typography. Replaces the native HTML tooltip attribute."
         }
       ]
     },
@@ -502,7 +857,13 @@
       "name": "alternatingRowBackgrounds"
     },
     {
-      "name": "columnHeaders"
+      "name": "columnHeaders",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Hiding typed-data headers keeps their names and removes the header sort and select-all controls."
+        }
+      ]
     },
     {
       "name": "hoverEffect"
@@ -521,7 +882,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Validate data and perform mutations in the application; onDrop returns acceptance, synchronously or asynchronously. An incomplete source set cancels the entire uncommitted move."
+          "text": "Validate data and perform mutations in the application. OnDrop returns acceptance, synchronously or asynchronously. An incomplete source set cancels the entire uncommitted move."
         }
       ]
     },
@@ -530,7 +891,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Translate control names and polite move feedback; does not translate caller data."
+          "text": "Supply strings and formatters for enabled features. The callable selection and customization forms require their relevant fields. Hierarchy and drag options also validate their required text at render time."
         }
       ]
     },
@@ -538,7 +899,13 @@
       "name": "ref"
     },
     {
-      "name": "className"
+      "name": "className",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Applies to the native table element."
+        }
+      ]
     },
     {
       "name": "dir"
@@ -568,6 +935,26 @@
     }
   ],
   "related": [
+    {
+      "title": "Data table",
+      "href": "/docs/building-blocks/components/data-table",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for choosing columns and planning data operations."
+        }
+      ]
+    },
+    {
+      "title": "Lists",
+      "href": "/docs/building-blocks/components/list",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for records that people read one at a time."
+        }
+      ]
+    },
     {
       "title": "Text",
       "href": "/docs/building-blocks/components/text",

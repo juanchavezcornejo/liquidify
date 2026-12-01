@@ -1,11 +1,31 @@
-import { Gauge } from "@liquidify/react/gauge"
-import "@liquidify/react/styles.css"
-import "./examples.css"
+import { Gauge, Text } from "@liquidify/react";
+import "@liquidify/react/styles.css";
+import "./examples.css";
+
 export default function GaugeStyles() {
-  return <div data-doc-example className="gauge-example-grid">
-    <section><p><code>linearCapacity</code></p><Gauge aria-valuetext={"68%"} label="Storage used" value={.68} currentValueLabel="68%" tint="blue" /></section>
-    <section><p><code>accessoryCircularCapacity</code></p><Gauge aria-valuetext={"68%"} variant="accessoryCircularCapacity" label="CPU" value={.68} currentValueLabel="68%" tint="green" /></section>
-    <section><p><code>accessoryLinear</code></p><Gauge aria-valuetext={"68%"} variant="accessoryLinear" label="Load" value={.68} currentValueLabel="68%" /></section>
-    <section><p><code>accessoryCircular</code></p><Gauge aria-valuetext={"120 BPM"} variant="accessoryCircular" label="Heart rate" value={120} max={220} currentValueLabel="120 BPM" minimumValueLabel="0" maximumValueLabel="220" /></section>
-  </div>
+  return (
+    <div data-doc-example className="gauge-example-grid">
+      <section>
+        <Text weight="semibold">Storage used</Text>
+        <Gauge variant="linearCapacity" label="68 GB used" aria-label="Storage used"
+          value={68} min={0} max={100} currentValueLabel="68 of 100 gigabytes" tint="blue" />
+      </section>
+      <section>
+        <Text weight="semibold">Battery level</Text>
+        <Gauge variant="accessoryCircularCapacity" label="68%" aria-label="Battery level"
+          value={68} min={0} max={100} currentValueLabel="68 percent" tint="green" />
+      </section>
+      <section>
+        <Text weight="semibold">Room temperature</Text>
+        <Gauge variant="accessoryLinear" label="Room temperature" value={21}
+          min={10} max={30} currentValueLabel="21 °C" />
+      </section>
+      <section>
+        <Text weight="semibold">Fan speed</Text>
+        <Gauge variant="accessoryCircular" label="Fan speed" value={3}
+          min={0} max={5} currentValueLabel="3" aria-valuetext="Level 3 of 5"
+          minimumValueLabel="Off" maximumValueLabel="Max" />
+      </section>
+    </div>
+  );
 }

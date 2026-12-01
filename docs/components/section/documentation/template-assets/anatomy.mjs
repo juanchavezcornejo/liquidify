@@ -1,11 +1,39 @@
-/** Relationship diagram; actual component styling is demonstrated by the live examples. */
+// A relationship diagram of the first group in the profile example.
 export function renderFigure({ theme, width, height }) {
-  const dark = theme === "dark"
-  const c = dark
-    ? { bg: "#14171c", card: "#272c34", ink: "#f3f5f8", muted: "#bbc4cf", line: "#7f8da0", accent: "#91ceff" }
-    : { bg: "#f6f8fb", card: "#e7ecf3", ink: "#172333", muted: "#4e6074", line: "#76889d", accent: "#075e9a" }
-  if (width < 600) {
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 360 440"><rect width="360" height="440" rx="18" fill="${c.bg}"/><g font-family="system-ui, sans-serif" fill="${c.ink}"><text x="24" y="42" font-size="22" font-weight="650">One section, three regions</text><text x="40" y="91" font-size="19" font-weight="650">Optional header</text><rect x="24" y="112" width="312" height="168" rx="16" fill="${c.card}"/><text x="42" y="152" font-size="19">Row content</text><path d="M42 169 H318 M42 225 H318" stroke="${c.line}"/><text x="42" y="208" font-size="19">Row content</text><text x="42" y="264" font-size="19">Row content</text><text x="40" y="315" font-size="17">Optional footer</text><text x="24" y="365" font-size="17" fill="${c.accent}">Header and footer sit outside the card.</text><text x="24" y="397" font-size="16" fill="${c.muted}">Rules separate retained direct child slots.</text></g></svg>`
+  const narrow = width < 500;
+  const palette = theme === "dark"
+    ? { page: "#171c22", card: "#2b343e", text: "#f2f5f7", note: "#acd1ed", rule: "#8297aa" }
+    : { page: "#f7f9fa", card: "#e5ebef", text: "#1b2936", note: "#245877", rule: "#74879a" };
+
+  function label(x, y, text, { size = 16, weight = 450, note = false } = {}) {
+    return `<text x="${x}" y="${y}" fill="${note ? palette.note : palette.text}" font-size="${size}" font-weight="${weight}">${text}</text>`;
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 960 360"><rect width="960" height="360" rx="20" fill="${c.bg}"/><g font-family="system-ui, sans-serif" fill="${c.ink}"><text x="32" y="46" font-size="24" font-weight="650">One section, three regions</text><text x="56" y="96" font-size="20" font-weight="650">Optional header</text><rect x="32" y="118" width="424" height="158" rx="18" fill="${c.card}"/><text x="56" y="155" font-size="19">Row content</text><path d="M56 169 H432 M56 224 H432" stroke="${c.line}"/><text x="56" y="208" font-size="19">Row content</text><text x="56" y="261" font-size="19">Row content</text><text x="56" y="312" font-size="18">Optional footer</text><path d="M472 91 H512 M472 197 H512 M472 307 H512" stroke="${c.accent}" stroke-width="2"/><text x="532" y="97" font-size="19" font-weight="600">Names the group</text><text x="532" y="194" font-size="19" font-weight="600">The card groups the rows</text><text x="532" y="224" font-size="16" fill="${c.muted}">Rules separate retained direct child slots.</text><text x="532" y="312" font-size="19" font-weight="600">Describes the group</text></g></svg>`
+
+  const end = narrow ? 300 : 320;
+  const top = narrow ? 78 : 61;
+  const line = top + 49;
+  const name = narrow
+    ? label(22, 29, "Group name", { note: true, size: 14 }) + label(22, 54, "Profile", { weight: 650, size: 20 })
+    : label(28, 39, "Profile", { weight: 650, size: 20 }) + label(358, 39, "Group name", { note: true });
+  const separator = narrow
+    ? label(24, 204, "One separator between two rows", { size: 15, note: true })
+    : label(358, line + 5, "One separator between two rows", { size: 15, note: true });
+  const description = narrow
+    ? label(22, 247, "Group description", { note: true, size: 14 }) + label(22, 272, "Your team can see these details.")
+    : label(28, 207, "Your team can see these details.") + label(358, 207, "Group description", { note: true });
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+    <rect width="${width}" height="${height}" rx="14" fill="${palette.page}" />
+    <g font-family="system-ui, sans-serif">
+      ${name}
+      <rect x="16" y="${top}" width="${end - 16}" height="98" rx="13" fill="${palette.card}" />
+      ${label(30, top + 31, "Name", { weight: 600 })}
+      ${label(128, top + 31, "Ada Lovelace")}
+      <path d="M30 ${line} H${end - 14}" stroke="${palette.rule}" />
+      ${label(30, top + 79, "Role", { weight: 600 })}
+      ${label(128, top + 79, "Administrator")}
+      ${separator}
+      ${description}
+    </g>
+  </svg>`;
 }

@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@liquidify/react/button";
 import { TextField } from "@liquidify/react/text-field";
 import "@liquidify/react/styles.css";
 import "./styles.css";
 
 export default function Example() {
+  const fieldRef = useRef<HTMLInputElement>(null);
   const [name, setName] = useState("");
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
@@ -18,11 +19,16 @@ export default function Example() {
   return (
     <form data-doc-example className="docs-text-field-example" noValidate onSubmit={(event) => {
       event.preventDefault();
-      setStatus(validateName() ? `Ready to save ${name.trim()}.` : "Check the display name.");
+      if (validateName()) {
+        setStatus(`Ready to save ${name.trim()}.`);
+      } else {
+        setStatus("Check the display name.");
+        fieldRef.current?.focus();
+      }
     }}>
       <div className="docs-text-field-group">
         <label htmlFor="validated-name">Display name (required)</label>
-        <TextField id="validated-name" name="displayName" required value={name} onChange={(value) => {
+        <TextField id="validated-name" ref={fieldRef} name="displayName" required value={name} onChange={(value) => {
           setName(value);
           setStatus("");
         }} onBlur={validateName} aria-invalid={Boolean(error)} aria-describedby="validated-name-help" autoComplete="nickname" />
@@ -30,7 +36,7 @@ export default function Example() {
           {error || "Use at least three characters. This example does not save data."}
         </p>
       </div>
-      <div><Button aria-label="Check display name" type="submit">Check display name</Button></div>
+      <div><Button variant="plain" aria-label="Check display name" type="submit">Check display name</Button></div>
       <p role="status">{status}</p>
     </form>
   );

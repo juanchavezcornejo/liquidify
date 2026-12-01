@@ -1,0 +1,4 @@
+.recording-queue-bar {
+  position: relative;
+  min-block-size: 10rem;
+}

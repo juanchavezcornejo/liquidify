@@ -3,8 +3,6 @@ body { margin: 0; padding: 1rem; font-family: var(--lq-font-family-sans); }
 .minimizable-example { display: grid; gap: 1rem; inline-size: 100%; color: CanvasText; }
 .minimizable-example p { margin: 0; }
 .minimizable-example label { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
-.minimizable-example input:not([type="checkbox"]), .minimizable-example select { box-sizing: border-box; max-inline-size: 100%; inline-size: 10rem; padding: .5rem; border: 1px solid GrayText; border-radius: .5rem; font: inherit; color: CanvasText; background: Canvas; }
 .minimizable-example .example-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
-.minimizable-example > .lq-button { justify-self: start; }
 .minimizable-example .example-surface { padding: .75rem; display: grid; gap: .75rem; }
-.minimizable-example .minimizable-layout { block-size: 18rem; min-block-size: 18rem; }
+.minimizable-layout { position: relative; block-size: 18rem; overflow: auto; }

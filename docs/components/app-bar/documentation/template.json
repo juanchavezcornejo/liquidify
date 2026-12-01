@@ -4,11 +4,11 @@
   "slug": "app-bar",
   "status": "draft",
   "header": {
-    "description": "Compose top and bottom application bars with named slots and optional regions.",
+    "description": "Arrange a header or footer and keep secondary controls within reach as the bar changes size.",
     "introduction": [
       {
         "kind": "text",
-        "text": "AppBar arranges application controls in start, center, end, and sidebar slots. Use AppBar.MinimizableRegion for compact controls and AppBar.ExpandableRegion for an optional disclosure."
+        "text": "Place a frequent action where people can reach it directly. A compact restore button can stand in for a group of tools, while a disclosure can reveal occasional commands without taking the whole bar out of view."
       }
     ]
   },
@@ -23,13 +23,56 @@
           "content": [
             {
               "kind": "text",
-              "text": "Supply placement and slots. The region components keep their own state rules and can also render independently."
+              "text": "Choose top for a header or bottom for a footer. Supply content through the slots object. In this recording queue, the leading button advances the selection and the disclosure opens a secondary action for the current recording."
             }
           ]
         },
         {
           "kind": "example",
           "id": "basic"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The bar uses absolute positioning. In a custom layout, give it a positioned containing block and reserve space for its controls. The surrounding shell owns scrolling and placement at the viewport edge. AppBar supplies its placement to adaptive regions beneath it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "slot-layout",
+      "title": "Arrange the slots",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use start and end for the two sides, center for the title or current task, and sidebar for a full-width row below. A slot accepts a React node or a render function. The function receives the surrounding adaptive layout controller, or null in a standalone bar."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Start remains on the physical left and end on the physical right in both writing directions. Slot text inherits the document direction. Place actions deliberately for each locale and test long labels with the actual available width."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The gap on slots takes precedence over the gap on AppBar. The center can shrink and, by default on AppBar, grow into available space. Keep essential controls visible at small widths and group optional work behind an explicitly named disclosure."
+            }
+          ]
         }
       ]
     },
@@ -600,15 +643,6 @@
               }
             ]
           ]
-        },
-        {
-          "kind": "prose",
-          "content": [
-            {
-              "kind": "text",
-              "text": "These mechanisms support accessible composition. They do not constitute automatic accessibility certification; application labels, materials, focus destinations and layout still need verification."
-            }
-          ]
         }
       ]
     },
@@ -622,7 +656,16 @@
           "content": [
             {
               "kind": "text",
-              "text": "Name each bar landmark and every control. Region disclosures preserve their existing focus, retention, and cancellation behavior; follow the region-specific guidance above."
+              "text": "A top AppBar renders a header and a bottom AppBar renders a footer. Their landmark semantics depend on where they appear in the document. Give repeated landmarks distinguishable names and give each control its own accessible name."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Keep focus order usable as more controls appear. Set hidden or inert on the bar when its entire subtree should be unavailable. The public ref reaches the outer header or footer. A compact or disclosed group instead manages focus within its own trigger and retained controls."
             }
           ]
         }
@@ -649,7 +692,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "Use className and public tokens. The AppBar subpath includes the styles required by both region components."
+              "text": "Apply a class to the outer header or footer for page placement. Use gap and the slot sizing options for internal spacing. Apply control variants and materials to the individual controls."
             }
           ]
         },
@@ -678,8 +721,8 @@
   "examples": [
     {
       "id": "basic",
-      "title": "Compose a bar",
-      "description": "Place independent compact controls and an optional disclosure in an application bar.",
+      "title": "Review a recording queue",
+      "description": "Advance to the next recording or open its actions and mark it for review.",
       "source": "template-examples/basic.tsx"
     },
     {
@@ -750,10 +793,10 @@
       "caption": [
         {
           "kind": "text",
-          "text": "The region owns disclosure state and the trigger relationship. Its items remain mounted while closed; the application owns child actions and durable data."
+          "text": "AppBar.ExpandableRegion links its trigger to controls that remain mounted while closed. The application runs each action and decides when to close the region or save a draft."
         }
       ],
-      "alt": "Ownership diagram: the disclosure trigger controls a persistent item group; application handlers decide actions, dismissal and durable storage.",
+      "alt": "AppBar.ExpandableRegion connects a named trigger to a persistent group of controls. Application handlers choose actions, dismissal, focus and storage.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/expandable/ownership.mjs",
@@ -781,7 +824,7 @@
           "height": 720
         }
       },
-      "provenance": "template-assets/expandable/ownership.receipt.json"
+      "provenance": "template-assets/expandable-ownership.receipt.json"
     }
   ],
   "props": [
@@ -804,18 +847,8 @@
   "tokens": [],
   "related": [
     {
-      "title": "AppBar",
-      "href": "/components/app-bar",
-      "description": [
-        {
-          "kind": "text",
-          "text": "for placing controls along the top or bottom edge."
-        }
-      ]
-    },
-    {
       "title": "NavigationSplitView",
-      "href": "/components/navigation-split-view",
+      "href": "/docs/building-blocks/components/navigation-split-view",
       "description": [
         {
           "kind": "text",
@@ -824,18 +857,8 @@
       ]
     },
     {
-      "title": "AppBar.ExpandableRegion",
-      "href": "/components/expandable-bar-region",
-      "description": [
-        {
-          "kind": "text",
-          "text": "for a persistent disclosure of secondary controls."
-        }
-      ]
-    },
-    {
       "title": "Button",
-      "href": "/components/button",
+      "href": "/docs/building-blocks/components/button",
       "description": [
         {
           "kind": "text",
@@ -855,29 +878,19 @@
     {
       "sourceId": "apple-swiftui-glass-effect-container",
       "relationship": "related",
-      "rationale": "Explains the grouped morphing-glass concept used by the shared material primitive. Provides the grouped morphing-glass concept behind the shared rendering primitive.",
-      "adaptation": "React items remain mounted native elements. Browser focus, form validation and controlled state are separate web contracts. React props, native child controls and cancellable browser focus remain distinct web contracts; no SwiftUI API-name or platform parity is claimed.",
+      "rationale": "Explains grouping visual surfaces for a coordinated glass transition.",
+      "adaptation": "React item identity, browser focus and native form association remain part of the web implementation.",
       "headings": [
         "Overview"
       ]
     },
     {
       "title": "BarLayout",
-      "href": "/components/bar-layout",
+      "href": "/docs/building-blocks/components/bar-layout",
       "description": [
         {
           "kind": "text",
           "text": "for arranging controls within a bar."
-        }
-      ]
-    },
-    {
-      "title": "AppBar.MinimizableRegion",
-      "href": "/components/minimizable-bar-region",
-      "description": [
-        {
-          "kind": "text",
-          "text": "for replacing a region with a compact presentation."
         }
       ]
     },

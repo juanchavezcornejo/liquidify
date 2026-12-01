@@ -1,0 +1,602 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 4,
+  "slug": "action-sheet",
+  "status": "draft",
+  "header": {
+    "description": "Offer a short list of ways to complete an action from the control that started it.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "A recording can be saved, discarded, or left open for editing. An ActionSheet puts those choices next to the trigger and leaves the surrounding page visible."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Give the trigger a verb that explains what starts the decision. Pass one focusable element such as a button. If you supply a custom trigger, forward the DOM ref and injected event and accessibility props to the interactive element."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Set a localized, nonblank "
+            },
+            {
+              "kind": "code",
+              "text": "aria-label"
+            },
+            {
+              "kind": "text",
+              "text": " on the sheet itself, even when the trigger has a visible label. The panel and its trigger are separate elements. The example tracks the result in local React state."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "recording"
+        }
+      ],
+      "aliases": [
+        "overview",
+        "basic-usage"
+      ]
+    },
+    {
+      "id": "choosing-actions",
+      "title": "Choose and order the actions",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Offer the few choices a person needs at this point in the task. Supply a stable, unique "
+            },
+            {
+              "kind": "code",
+              "text": "id"
+            },
+            {
+              "kind": "text",
+              "text": " for each action. The ID lets the menu keep track of the active row across label changes and reordering. Use the order of the "
+            },
+            {
+              "kind": "code",
+              "text": "actions"
+            },
+            {
+              "kind": "text",
+              "text": " array to place the rows."
+            }
+          ]
+        },
+        {
+          "kind": "list",
+          "items": [
+            [
+              {
+                "kind": "text",
+                "text": "Write a short verb phrase for each "
+              },
+              {
+                "kind": "code",
+                "text": "label"
+              },
+              {
+                "kind": "text",
+                "text": ". Give a destructive action a label that names what it removes and set "
+              },
+              {
+                "kind": "code",
+                "text": "role"
+              },
+              {
+                "kind": "text",
+                "text": " to "
+              },
+              {
+                "kind": "code",
+                "text": "\"destructive\""
+              },
+              {
+                "kind": "text",
+                "text": " for the visual cue. Implement the actual change in its "
+              },
+              {
+                "kind": "code",
+                "text": "onClick"
+              },
+              {
+                "kind": "text",
+                "text": " handler."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Include an explicit way to keep the current work. A row with "
+              },
+              {
+                "kind": "code",
+                "text": "role=\"cancel\""
+              },
+              {
+                "kind": "text",
+                "text": " and no handler dismisses the sheet through the ordinary activation path. Supply the cancel row and its translated label yourself."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Use "
+              },
+              {
+                "kind": "code",
+                "text": "disabled"
+              },
+              {
+                "kind": "text",
+                "text": " for a choice that is currently unavailable. It remains visible and is skipped during arrow navigation. If every choice is disabled, opening the sheet has no enabled row to focus."
+              }
+            ]
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "A short "
+            },
+            {
+              "kind": "code",
+              "text": "title"
+            },
+            {
+              "kind": "text",
+              "text": " can identify the affected item. Add a "
+            },
+            {
+              "kind": "code",
+              "text": "message"
+            },
+            {
+              "kind": "text",
+              "text": " when a consequence needs explaining. Set "
+            },
+            {
+              "kind": "code",
+              "text": "titleVisibility=\"visible\""
+            },
+            {
+              "kind": "text",
+              "text": " to display either header field. Both "
+            },
+            {
+              "kind": "code",
+              "text": "automatic"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "hidden"
+            },
+            {
+              "kind": "text",
+              "text": " omit the header."
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "guidelines"
+      ]
+    },
+    {
+      "id": "presentation",
+      "title": "Manage dismissal and open state",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "For a sheet that opens from its own trigger, let it manage visibility. Use "
+            },
+            {
+              "kind": "code",
+              "text": "defaultOpen"
+            },
+            {
+              "kind": "text",
+              "text": " only to set the initial state. To coordinate with application state, pass "
+            },
+            {
+              "kind": "code",
+              "text": "open"
+            },
+            {
+              "kind": "text",
+              "text": " and handle "
+            },
+            {
+              "kind": "code",
+              "text": "onOpenChange"
+            },
+            {
+              "kind": "text",
+              "text": " for both opening and closing requests."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "An enabled row calls its "
+            },
+            {
+              "kind": "code",
+              "text": "onClick"
+            },
+            {
+              "kind": "text",
+              "text": " handler before requesting dismissal. Call "
+            },
+            {
+              "kind": "code",
+              "text": "event.preventDefault()"
+            },
+            {
+              "kind": "text",
+              "text": " synchronously in that handler when a person needs to perform another operation in the same sheet. Escape, moving focus outside the panel, and pressing outside remain ways to close it."
+            }
+          ]
+        },
+        {
+          "kind": "figure",
+          "id": "action-dismissal"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "In this example, adding a copy keeps the sheet open. Queuing the proof updates a local counter, then the close request resets the quantity. A real printing workflow would also handle submission progress and errors."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "print-copies"
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "list",
+          "items": [
+            [
+              {
+                "kind": "text",
+                "text": "Use a button that can be activated with Enter or Space. The trigger exposes the menu relationship and expanded state. The panel has a menu role and each action has a menuitem role."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Opening focuses the first enabled row. Up and Down move between enabled rows and stop at the ends. Home and End jump to the first and last enabled rows. Enter or Space activates a focused action."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Escape dismisses and returns focus to the trigger. When Tab or Shift+Tab moves focus outside, the sheet requests dismissal and leaves focus at its new destination. In controlled mode, apply the requested state to complete dismissal."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Supply names, instructions, and results in the interface language. In right-to-left layouts, the rows keep their declared order and arrow navigation stays vertical. Use logical "
+              },
+              {
+                "kind": "code",
+                "text": "start"
+              },
+              {
+                "kind": "text",
+                "text": " or "
+              },
+              {
+                "kind": "code",
+                "text": "end"
+              },
+              {
+                "kind": "text",
+                "text": " placement to anchor the panel relative to the trigger’s reading direction."
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ],
+      "aliases": [
+        "api"
+      ]
+    },
+    {
+      "id": "customization-and-tokens",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The portalled panel sits beside the trigger. Choose "
+            },
+            {
+              "kind": "code",
+              "text": "placement"
+            },
+            {
+              "kind": "text",
+              "text": " for the preferred side. The popup can change sides to fit the viewport. It stays an anchored menu on narrow screens. If a task needs a modal surface with room for fields or explanatory content, use a Dialog."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The sheet uses frosted glass unless you select another "
+            },
+            {
+              "kind": "code",
+              "text": "material"
+            },
+            {
+              "kind": "text",
+              "text": ". Apply "
+            },
+            {
+              "kind": "code",
+              "text": "className"
+            },
+            {
+              "kind": "text",
+              "text": " directly to the panel for local token overrides. Use "
+            },
+            {
+              "kind": "code",
+              "text": "labelProps"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "messageProps"
+            },
+            {
+              "kind": "text",
+              "text": " to adjust the visible header typography."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ],
+      "aliases": [
+        "tokens"
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "recording",
+      "title": "Finish a recording",
+      "description": "Save or discard the current take, or keep editing it.",
+      "source": "template-examples/recording.tsx"
+    },
+    {
+      "id": "print-copies",
+      "title": "Adjust the quantity before queuing a proof",
+      "description": "Add up to three copies, then queue the batch or cancel it.",
+      "source": "template-examples/print-copies.tsx"
+    }
+  ],
+  "figures": [
+    {
+      "id": "action-dismissal",
+      "kind": "diagram",
+      "title": "Action dismissal",
+      "source": "figure-sources/action-dismissal.mjs",
+      "required": true,
+      "caption": [
+        {
+          "kind": "text",
+          "text": "An action can suppress its own dismissal request. In controlled mode the parent decides when a requested close takes effect."
+        }
+      ],
+      "alt": "After an enabled row runs its handler, calling preventDefault skips automatic dismissal. Otherwise the sheet requests dismissal.",
+      "assets": {
+        "light": {
+          "source": "template-assets/action-dismissal-light.svg",
+          "width": 720,
+          "height": 206
+        },
+        "dark": {
+          "source": "template-assets/action-dismissal-dark.svg",
+          "width": 720,
+          "height": 206
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/action-dismissal-mobile-light.svg",
+          "width": 344,
+          "height": 206
+        },
+        "dark": {
+          "source": "template-assets/action-dismissal-mobile-dark.svg",
+          "width": 344,
+          "height": 206
+        }
+      },
+      "provenance": "template-assets/action-dismissal.receipt.json"
+    }
+  ],
+  "props": [
+    {
+      "name": "aria-label"
+    },
+    {
+      "name": "trigger"
+    },
+    {
+      "name": "actions",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Each row supplies an ID and a label. Roles, disabled state, and click handlers belong to individual rows."
+        }
+      ]
+    },
+    {
+      "name": "title"
+    },
+    {
+      "name": "titleVisibility"
+    },
+    {
+      "name": "message"
+    },
+    {
+      "name": "open"
+    },
+    {
+      "name": "defaultOpen"
+    },
+    {
+      "name": "onOpenChange"
+    },
+    {
+      "name": "placement"
+    },
+    {
+      "name": "material",
+      "note": [
+        {
+          "kind": "text",
+          "text": "ActionSheet supplies frosted glass when this prop is omitted."
+        }
+      ]
+    },
+    {
+      "name": "perf"
+    },
+    {
+      "name": "labelProps"
+    },
+    {
+      "name": "messageProps"
+    },
+    {
+      "name": "className"
+    },
+    {
+      "name": "ref",
+      "note": [
+        {
+          "kind": "text",
+          "text": "References the portalled menu panel while it is mounted, including any retained exit animation."
+        }
+      ]
+    }
+  ],
+  "tokens": [],
+  "related": [
+    {
+      "title": "Dialog",
+      "href": "/docs/building-blocks/components/dialog",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for tasks that need a modal surface."
+        }
+      ]
+    },
+    {
+      "sourceId": "apple-hig-action-sheets",
+      "relationship": "direct",
+      "rationale": "A short set of choices clarifies a user-initiated action. Titles, destructive labels, and an explicit way to cancel explain the consequences.",
+      "adaptation": "Liquidify renders a portalled web menu anchored to a supplied trigger. The application supplies every row and its label, including cancellation, and owns each action’s result.",
+      "headings": [
+        "Best practices",
+        "iOS, iPadOS"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ]
+}

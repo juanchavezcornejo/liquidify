@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="294" viewBox="0 0 320 294">
+    <title>Semantics and appearance are separate choices</title>
+    <desc>The href determines the element and keyboard behavior on both surfaces.</desc>
+    <rect width="320" height="294" rx="12" fill="#171b22"/>
+    <g font-family="system-ui, sans-serif">
+      <text x="16" y="28" font-size="17" fill="#edf3fa" font-weight="650">Choose a purpose, then a surface</text>
+      <rect x="9" y="38" width="302" height="122" rx="10" fill="#222a35" stroke="#526b89"/>
+      <text x="22" y="64" font-size="18" fill="#edf3fa" font-weight="650">Navigate</text>
+      <text x="22" y="87" font-size="15" fill="#8dc9ff" font-weight="600">href supplied</text>
+      <text x="22" y="112" font-size="13" fill="#c0cfde" font-weight="600">Inline</text><text x="162" y="112" font-size="13" fill="#c0cfde" font-weight="600">Button surface</text><text x="22" y="132" font-size="16" fill="#edf3fa" font-weight="650">Native anchor</text>
+      <text x="162" y="132" font-size="16" fill="#edf3fa" font-weight="650">Native anchor</text>
+      <text x="22" y="151" font-size="14" fill="#c0cfde" font-weight="450">Text in a passage</text>
+      <text x="162" y="151" font-size="14" fill="#c0cfde" font-weight="450">Standalone link</text>
+      <text x="156" y="71" font-size="14" fill="#c0cfde" font-weight="450">Enter</text>
+      <rect x="9" y="166" width="302" height="122" rx="10" fill="#222a35" stroke="#526b89"/>
+      <text x="22" y="192" font-size="18" fill="#edf3fa" font-weight="650">Act</text>
+      <text x="22" y="215" font-size="15" fill="#8dc9ff" font-weight="600">href omitted</text>
+      <text x="22" y="240" font-size="13" fill="#c0cfde" font-weight="600">Inline</text><text x="162" y="240" font-size="13" fill="#c0cfde" font-weight="600">Button surface</text><text x="22" y="260" font-size="16" fill="#edf3fa" font-weight="650">Native button</text>
+      <text x="162" y="260" font-size="16" fill="#edf3fa" font-weight="650">Native button</text>
+      <text x="22" y="279" font-size="14" fill="#c0cfde" font-weight="450">Inline action</text>
+      <text x="162" y="279" font-size="14" fill="#c0cfde" font-weight="450">Standalone action</text>
+      <text x="156" y="199" font-size="14" fill="#c0cfde" font-weight="450">Enter or Space</text>
+    </g>
+  </svg>

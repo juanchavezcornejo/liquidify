@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { GlassPrimitive } from "@liquidify/glass"
-import { Button, AppBar } from "@liquidify/react"
+import { AppBar, Button, TextField, Picker } from "@liquidify/react"
 import "@liquidify/tokens/variables.css"
 import "@liquidify/glass/glass.css"
 import "@liquidify/react/styles.css"
@@ -12,22 +12,14 @@ export default function Controlled() {
   const [pending, setPending] = useState<boolean | undefined>()
   return (
     <div data-doc-example className="minimizable-example">
+      <div>
+        <p>Request policy</p>
+        <Picker aria-label="Request policy" variant="segmented" value={policy}
+          onChange={(value) => { setPolicy(value); setPending(undefined) }}
+          items={[{ value: "accept", label: "Accept immediately" }, { value: "readonly", label: "Read only" }, { value: "delay", label: "Apply later" }]} />
+      </div>
       <label>
-        Request policy{" "}
-        <select
-          value={policy}
-          onChange={(event) => {
-            setPolicy(event.target.value)
-            setPending(undefined)
-          }}
-        >
-          <option value="accept">Accept immediately</option>
-          <option value="readonly">Read only</option>
-          <option value="delay">Apply later</option>
-        </select>
-      </label>
-      <label>
-        Outside draft <input defaultValue="Keep writing here" />
+        Outside draft <TextField defaultValue="Keep writing here" />
       </label>
       <AppBar.MinimizableRegion
         mode="independent"
@@ -47,7 +39,7 @@ export default function Controlled() {
             content: (
               <GlassPrimitive className="example-surface">
                 <label>
-                  Retained draft <input defaultValue="Keep this draft" />
+                  Retained draft <TextField defaultValue="Keep this draft" />
                 </label>
               </GlassPrimitive>
             ),

@@ -1,0 +1,1165 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 4,
+  "slug": "navigation-split-view",
+  "status": "draft",
+  "header": {
+    "description": "Keep a collection, its contents and the selected detail within reach as the available width changes.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "A walking guide can show a list of routes beside the instructions for one walk. In a narrow window, the same guide lets people choose a route, read its instructions and return to the list."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "sidebar"
+            },
+            {
+              "kind": "text",
+              "text": " for the choices and "
+            },
+            {
+              "kind": "code",
+              "text": "children"
+            },
+            {
+              "kind": "text",
+              "text": " for the detail they lead to. Store the selected item in your app. In a sidebar slot, update that selection and call "
+            },
+            {
+              "kind": "code",
+              "text": "setPreferredCompactColumn(\"detail\")"
+            },
+            {
+              "kind": "text",
+              "text": " so the same button also opens the detail on a narrow screen."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "basic"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The shell measures its own width. At 48rem and above, it can display multiple columns side by side. Below that width, the default compact stack displays one column at a time. An example embedded in a wide page can therefore show the stack."
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "overview"
+      ]
+    },
+    {
+      "id": "three-columns",
+      "title": "Browsing three levels",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Add "
+            },
+            {
+              "kind": "code",
+              "text": "content"
+            },
+            {
+              "kind": "text",
+              "text": " when a choice in the sidebar opens another collection. In the walking guide, selecting Woodland changes the list of walks and selects its first route. Pressing Creek trail updates the detail. Each leading column marks its current selection with a checkmark and "
+            },
+            {
+              "kind": "code",
+              "text": "aria-pressed"
+            },
+            {
+              "kind": "text",
+              "text": "."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "three-columns"
+        },
+        {
+          "kind": "figure",
+          "id": "walk-columns"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The compact example opens in the middle column because a collection is already selected. Back returns to Collections. From a route, Back returns to the walks in its collection. The inactive columns stay mounted, so their local state survives moving between them. When changing the underlying collection, explicitly reset any selection that is no longer valid."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "visibility",
+      "title": "Choosing which columns are visible",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use the wide visibility setting to allocate reading space. Use the compact column preference to decide where a reader enters or resumes the stack. Changing one leaves the other setting intact."
+            }
+          ]
+        },
+        {
+          "kind": "table",
+          "columns": [
+            [
+              {
+                "kind": "text",
+                "text": "Wide visibility"
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "With a sidebar and detail"
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "With a middle column"
+              }
+            ]
+          ],
+          "rows": [
+            [
+              [
+                {
+                  "kind": "code",
+                  "text": "automatic"
+                },
+                {
+                  "kind": "text",
+                  "text": " or "
+                },
+                {
+                  "kind": "code",
+                  "text": "all"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Sidebar and detail"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Sidebar, middle and detail"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "code",
+                  "text": "doubleColumn"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Sidebar and detail"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Middle and detail"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "code",
+                  "text": "detailOnly"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Detail"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Detail"
+                }
+              ]
+            ]
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The standard wide sidebar toggle requests "
+            },
+            {
+              "kind": "code",
+              "text": "all"
+            },
+            {
+              "kind": "text",
+              "text": " when opening. Closing it requests "
+            },
+            {
+              "kind": "code",
+              "text": "doubleColumn"
+            },
+            {
+              "kind": "text",
+              "text": " in a three-column view or "
+            },
+            {
+              "kind": "code",
+              "text": "detailOnly"
+            },
+            {
+              "kind": "text",
+              "text": " in a two-column view. Use "
+            },
+            {
+              "kind": "code",
+              "text": "showSidebar={false}"
+            },
+            {
+              "kind": "text",
+              "text": " to omit the sidebar region. A compact preference for a missing middle column resolves to detail. A missing sidebar resolves to the middle column if present, otherwise to detail."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Each setting has its own controlled value and initial uncontrolled value. Choose one from each pair. Use "
+            },
+            {
+              "kind": "code",
+              "text": "value"
+            },
+            {
+              "kind": "text",
+              "text": " or "
+            },
+            {
+              "kind": "code",
+              "text": "defaultValue"
+            },
+            {
+              "kind": "text",
+              "text": " for wide visibility, "
+            },
+            {
+              "kind": "code",
+              "text": "preferredCompactColumn"
+            },
+            {
+              "kind": "text",
+              "text": " or "
+            },
+            {
+              "kind": "code",
+              "text": "defaultPreferredCompactColumn"
+            },
+            {
+              "kind": "text",
+              "text": " for the stack, and "
+            },
+            {
+              "kind": "code",
+              "text": "compactOpen"
+            },
+            {
+              "kind": "text",
+              "text": " or "
+            },
+            {
+              "kind": "code",
+              "text": "defaultCompactOpen"
+            },
+            {
+              "kind": "text",
+              "text": " for the modal sidebar."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "controlled"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "In a wide window, try Hide trip notes while the notes are pinned. The owner receives the request through "
+            },
+            {
+              "kind": "code",
+              "text": "onChange"
+            },
+            {
+              "kind": "text",
+              "text": " and keeps the current value. Unpin the notes and try again. "
+            },
+            {
+              "kind": "code",
+              "text": "onPresentationChange"
+            },
+            {
+              "kind": "text",
+              "text": " reports the committed change in sidebar visibility, along with its previous value and reason. It also reports committed top and bottom bar transitions. Compact column and modal requests have their own callbacks."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "modal-sidebar",
+      "title": "Keeping the detail in view",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "compactPresentation=\"modal\""
+            },
+            {
+              "kind": "text",
+              "text": " when people need occasional access to a short list while reading the detail. Provide a visible opener that calls "
+            },
+            {
+              "kind": "code",
+              "text": "setCompactOpen(true)"
+            },
+            {
+              "kind": "text",
+              "text": ". Pass a localized dialog name and close-button name in "
+            },
+            {
+              "kind": "code",
+              "text": "compactSidebarLabel"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "compactSidebarCloseLabel"
+            },
+            {
+              "kind": "text",
+              "text": "."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "modal"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "On a narrow screen, Browse sections opens the sidebar in a dialog. Choosing Tickets updates the guide and closes the dialog. The same content appears in the wide sidebar. Pass "
+            },
+            {
+              "kind": "code",
+              "text": "compactSidebar"
+            },
+            {
+              "kind": "text",
+              "text": " to supply a different compact layout when needed. The dialog uses "
+            },
+            {
+              "kind": "code",
+              "text": "sidebar"
+            },
+            {
+              "kind": "text",
+              "text": " as its fallback, so a layout that only supplies "
+            },
+            {
+              "kind": "code",
+              "text": "navigation"
+            },
+            {
+              "kind": "text",
+              "text": " also needs to supply modal content."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "An uncontrolled modal closes when its container becomes wide. With "
+            },
+            {
+              "kind": "code",
+              "text": "compactOpen"
+            },
+            {
+              "kind": "text",
+              "text": " set, handle "
+            },
+            {
+              "kind": "code",
+              "text": "onCompactOpenChange"
+            },
+            {
+              "kind": "text",
+              "text": " to commit dismissal. The wide presentation hides the dialog even if the owner keeps the open value."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bars-and-routing",
+      "title": "Composing bars and navigation",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "title"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "code",
+              "text": "leading"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "actions"
+            },
+            {
+              "kind": "text",
+              "text": " for the default top bar. The default sidebar recipe accepts "
+            },
+            {
+              "kind": "code",
+              "text": "appName"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "code",
+              "text": "navigation"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "sidebarFooter"
+            },
+            {
+              "kind": "text",
+              "text": ". Supplying a custom "
+            },
+            {
+              "kind": "code",
+              "text": "sidebar"
+            },
+            {
+              "kind": "text",
+              "text": " replaces that sidebar recipe. A supplied "
+            },
+            {
+              "kind": "code",
+              "text": "navigation"
+            },
+            {
+              "kind": "text",
+              "text": " can also appear in the compact bottom bar. For its built-in minimized presentation, provide both the visible "
+            },
+            {
+              "kind": "code",
+              "text": "compactNavigation.label"
+            },
+            {
+              "kind": "text",
+              "text": " and the full "
+            },
+            {
+              "kind": "code",
+              "text": "compactNavigation.expandLabel"
+            },
+            {
+              "kind": "text",
+              "text": " action name."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Omit "
+            },
+            {
+              "kind": "code",
+              "text": "topBar"
+            },
+            {
+              "kind": "text",
+              "text": " or "
+            },
+            {
+              "kind": "code",
+              "text": "bottomBar"
+            },
+            {
+              "kind": "text",
+              "text": " to keep the default composition. Pass "
+            },
+            {
+              "kind": "code",
+              "text": "null"
+            },
+            {
+              "kind": "text",
+              "text": " to remove a bar, as the walking guide does. Each bar can own its "
+            },
+            {
+              "kind": "code",
+              "text": "state"
+            },
+            {
+              "kind": "text",
+              "text": " or "
+            },
+            {
+              "kind": "code",
+              "text": "defaultState"
+            },
+            {
+              "kind": "text",
+              "text": ", its scroll behavior and its callbacks. Bars stay pinned unless configured to minimize or hide. "
+            },
+            {
+              "kind": "code",
+              "text": "contentInset=\"automatic\""
+            },
+            {
+              "kind": "text",
+              "text": " reserves space for the bars. If you choose "
+            },
+            {
+              "kind": "code",
+              "text": "none"
+            },
+            {
+              "kind": "text",
+              "text": ", account for any overlapping controls in your content."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Render links for destinations that need their own URL. Your router owns history, deep links and restoration. Read the route to select the item and choose the initial compact column, then update both when navigating. The built-in Back button requests the preceding compact column. It does not call browser history."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "A descendant can obtain its containing controller with "
+            },
+            {
+              "kind": "code",
+              "text": "useNavigationSplitViewContext()"
+            },
+            {
+              "kind": "text",
+              "text": ". The hook returns null outside a split view. Each nested shell measures its own container and owns its bars and sidebar. Because each shell renders a main element, avoid mounting another split view directly inside the detail main."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provide "
+            },
+            {
+              "kind": "code",
+              "text": "skipLinkLabel"
+            },
+            {
+              "kind": "text",
+              "text": " in the language of the interface. The skip link targets the detail main and requests the detail column first in a compact stack. Give the standard wide sidebar toggle complete show and hide names. When the stack has a previous column, provide "
+            },
+            {
+              "kind": "code",
+              "text": "backLabel"
+            },
+            {
+              "kind": "text",
+              "text": " for its Back button."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Tab to a walk and press Enter or Space. When the compact column changes, the shell tries to focus the previously activated control in the destination. If there is no eligible saved control, it focuses the first h1, h2 or h3 with a tabindex, then falls back to the column itself. Give the destination heading "
+            },
+            {
+              "kind": "code",
+              "text": "tabIndex={-1}"
+            },
+            {
+              "kind": "text",
+              "text": " so it can receive focus without adding a Tab stop. Going Back can then return focus to the button that opened the walk."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "sidebarProps"
+            },
+            {
+              "kind": "text",
+              "text": " for the aside and "
+            },
+            {
+              "kind": "code",
+              "text": "sidebarContentProps"
+            },
+            {
+              "kind": "text",
+              "text": " for its inner navigation container. Give the middle section a meaningful "
+            },
+            {
+              "kind": "code",
+              "text": "contentColumnLabel"
+            },
+            {
+              "kind": "text",
+              "text": ". The detail already has a main landmark. Set its name with "
+            },
+            {
+              "kind": "code",
+              "text": "title"
+            },
+            {
+              "kind": "text",
+              "text": " or "
+            },
+            {
+              "kind": "code",
+              "text": "contentProps"
+            },
+            {
+              "kind": "text",
+              "text": " and put the detail heading inside it. Root attributes and the forwarded ref belong to the outer div."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "In modal mode, keyboard focus stays in the open dialog. Escape and the close control request dismissal. Keep the opener mounted so focus can return when the dialog closes. Label navigation controls in your app’s language, including names for actions whose visible presentation is only an icon."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The sidebar and middle column follow inline direction. In a right-to-left layout, they start on the right. AppBar retains its own slot-placement policy. Test translated labels, focus order and custom bar content in both directions."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ]
+    },
+    {
+      "id": "customization-and-tokens",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "sidebarWidth"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "contentWidth"
+            },
+            {
+              "kind": "text",
+              "text": " to adjust the reading space taken by each leading column. In a three-column view, "
+            },
+            {
+              "kind": "code",
+              "text": "variant=\"balanced\""
+            },
+            {
+              "kind": "text",
+              "text": " gives the middle column more space, while "
+            },
+            {
+              "kind": "code",
+              "text": "prominentDetail"
+            },
+            {
+              "kind": "text",
+              "text": " gives more to the detail. An explicit "
+            },
+            {
+              "kind": "code",
+              "text": "contentWidth"
+            },
+            {
+              "kind": "text",
+              "text": " takes precedence over the variant’s middle-column width."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "code",
+              "text": "sidebarPresentation=\"inset\""
+            },
+            {
+              "kind": "text",
+              "text": " reserves room for the wide sidebar. Use "
+            },
+            {
+              "kind": "code",
+              "text": "overlay"
+            },
+            {
+              "kind": "text",
+              "text": " for an overlaid wide sidebar in a two-column shell. Compact modal presentation is configured separately. The shell fills the available width and uses a viewport-height scroll area. Use "
+            },
+            {
+              "kind": "code",
+              "text": "separation"
+            },
+            {
+              "kind": "text",
+              "text": " between shell regions and "
+            },
+            {
+              "kind": "code",
+              "text": "gap"
+            },
+            {
+              "kind": "text",
+              "text": " within bars before adjusting the content you place inside each slot."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "basic",
+      "title": "Choose a walk",
+      "description": "Select a walk to read its route. In the compact stack, return to the collection with Back to walks.",
+      "source": "template-examples/basic.tsx"
+    },
+    {
+      "id": "three-columns",
+      "title": "Browse a collection and its walks",
+      "description": "Choose a collection, then a walk. The detail follows both selections.",
+      "source": "template-examples/three-columns.tsx"
+    },
+    {
+      "id": "controlled",
+      "title": "Keep trip notes pinned",
+      "description": "Use a wide window to try hiding a pinned sidebar, then unpin it and compare the result.",
+      "source": "template-examples/controlled.tsx"
+    },
+    {
+      "id": "modal",
+      "title": "Open the ferry guide index",
+      "description": "In a narrow window, browse guide sections in a modal and return to the detail you selected.",
+      "source": "template-examples/modal.tsx"
+    }
+  ],
+  "figures": [
+    {
+      "id": "walk-columns",
+      "title": "One collection at two widths",
+      "kind": "capture",
+      "example": "three-columns",
+      "required": true,
+      "brief": "Capture the three-level walking guide with the Coast collection selected. At compact width show the seeded middle column and Back.",
+      "alt": "The walking guide has Coast and Harbor loop selected. A wide layout shows Collections, Coast walks and the route notes together. A narrow layout shows Coast walks and Back.",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Coast and Harbor loop stay selected at both widths. With enough space, the walk list sits between the collections and the route notes. The compact view opens on the walk list, one step from either neighbor."
+        }
+      ],
+      "assets": {
+        "light": {
+          "source": "template-assets/walk-columns-light.png",
+          "width": 960,
+          "height": 260
+        },
+        "dark": {
+          "source": "template-assets/walk-columns-dark.png",
+          "width": 960,
+          "height": 260
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/walk-columns-mobile-light.png",
+          "width": 360,
+          "height": 280
+        },
+        "dark": {
+          "source": "template-assets/walk-columns-mobile-dark.png",
+          "width": 360,
+          "height": 280
+        }
+      },
+      "provenance": "template-assets/walk-columns.receipt.json"
+    }
+  ],
+  "props": [
+    {
+      "name": "sidebar"
+    },
+    {
+      "name": "content"
+    },
+    {
+      "name": "children"
+    },
+    {
+      "name": "navigation"
+    },
+    {
+      "name": "showSidebar"
+    },
+    {
+      "name": "value"
+    },
+    {
+      "name": "defaultValue"
+    },
+    {
+      "name": "onChange"
+    },
+    {
+      "name": "preferredCompactColumn"
+    },
+    {
+      "name": "defaultPreferredCompactColumn"
+    },
+    {
+      "name": "onPreferredCompactColumnChange"
+    },
+    {
+      "name": "compactPresentation"
+    },
+    {
+      "name": "compactOpen"
+    },
+    {
+      "name": "defaultCompactOpen"
+    },
+    {
+      "name": "onCompactOpenChange"
+    },
+    {
+      "name": "compactSidebar"
+    },
+    {
+      "name": "compactSidebarLabel"
+    },
+    {
+      "name": "compactSidebarCloseLabel"
+    },
+    {
+      "name": "sidebarToggle"
+    },
+    {
+      "name": "sidebarToggleLabels"
+    },
+    {
+      "name": "backLabel"
+    },
+    {
+      "name": "skipLinkLabel"
+    },
+    {
+      "name": "title"
+    },
+    {
+      "name": "contentColumnLabel"
+    },
+    {
+      "name": "sidebarProps"
+    },
+    {
+      "name": "sidebarContentProps"
+    },
+    {
+      "name": "contentProps"
+    },
+    {
+      "name": "appName"
+    },
+    {
+      "name": "sidebarTitle"
+    },
+    {
+      "name": "sidebarFooter"
+    },
+    {
+      "name": "sidebarPresentation"
+    },
+    {
+      "name": "sidebarWidth"
+    },
+    {
+      "name": "contentWidth"
+    },
+    {
+      "name": "variant"
+    },
+    {
+      "name": "topBar"
+    },
+    {
+      "name": "bottomBar"
+    },
+    {
+      "name": "leading"
+    },
+    {
+      "name": "actions"
+    },
+    {
+      "name": "scrollBehavior"
+    },
+    {
+      "name": "onPresentationChange"
+    },
+    {
+      "name": "showCompactNavigation"
+    },
+    {
+      "name": "compactNavigation"
+    },
+    {
+      "name": "contentInset"
+    },
+    {
+      "name": "separation"
+    },
+    {
+      "name": "gap"
+    },
+    {
+      "name": "background"
+    },
+    {
+      "name": "visualDebug"
+    },
+    {
+      "name": "className"
+    },
+    {
+      "name": "ref"
+    }
+  ],
+  "tokens": [],
+  "related": [
+    {
+      "title": "AdaptiveLayoutProvider",
+      "href": "/docs/building-blocks/components/adaptive-layout-provider",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for sharing adaptive layout state with descendant controls."
+        }
+      ]
+    },
+    {
+      "title": "AppBar",
+      "href": "/docs/building-blocks/components/app-bar",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for composing top and bottom bar content."
+        }
+      ]
+    },
+    {
+      "sourceId": "apple-hig-split-views",
+      "relationship": "direct",
+      "rationale": "Relates successive levels of a hierarchy, identifies current selections and preserves legibility at narrow widths.",
+      "adaptation": "React slot content supplies the selected data and visible selection. The shell measures its container and shows the selected compact column.",
+      "headings": [
+        "Discussion",
+        "Best practices",
+        "iOS"
+      ]
+    },
+    {
+      "sourceId": "apple-swiftui-navigation-split-view",
+      "relationship": "direct",
+      "rationale": "Describes two and three levels, independent visibility and compact-column choices, and width preferences.",
+      "adaptation": "React uses explicit slots, owner-managed selection and callbacks. Compact traversal follows application requests, without a native destination resolver.",
+      "headings": [
+        "Overview",
+        "Control column visibility",
+        "Collapsed split views",
+        "Customize a split view"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ]
+}

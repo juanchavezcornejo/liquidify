@@ -1,35 +1,34 @@
-// Conceptual DOM/ref diagram checked against list.tsx and the compiled examples.
 export function renderFigure({ theme, width, height }) {
-  const dark = theme === "dark", small = width < 600
-  const bg = dark ? "#111820" : "#f4f7fa", surface = dark ? "#1d2935" : "#ffffff"
-  const ink = dark ? "#f0f6fc" : "#152637", muted = dark ? "#c2d0dd" : "#41556a"
-  const line = dark ? "#71889d" : "#8da3b7", accent = dark ? "#79d4dd" : "#006c78"
-  const escape = value => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
-  const text = (x, y, value, size = 18, fill = ink, mono = false) => `<text x="${x}" y="${y}" fill="${fill}" font-size="${size}" font-family="${mono ? "ui-monospace, monospace" : "system-ui, sans-serif"}">${escape(value)}</text>`
-  const box = (x, y, w, h, title, lines) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${surface}" stroke="${line}"/>${text(x + 18, y + 30, title, 18, accent, true)}${lines.map((v, i) => text(x + 18, y + 58 + i * 25, v, 16, muted)).join("")}`
-  let content = text(24, 36, small ? "Structure and refs" : "Structure and ref ownership", small ? 21 : 26)
-  content += text(24, 64, "Conceptual DOM diagram", 16, muted)
-  const w = width - 48
-  content += box(24, 88, w, 88, "List → div", [small ? "Root ref / className → div." : "Root ref and className target this div."])
-  content += box(24, 192, w, 112, "List.Section → div", [small ? "Section ref / className → div." : "Section ref and className → wrapper.", "Section ARIA → inner ul."])
-  content += text(42, 336, "Header / labelProps", 17, muted, true)
-  content += `<rect x="24" y="352" width="${w}" height="${small ? 570 : 204}" rx="12" fill="none" stroke="${accent}" stroke-width="2"/>`
-  content += text(42, 384, "ul → native list", 18, accent, true)
-  const rows = [
-    ["Navigation row", ["li contains a native anchor", "Item ref → a"]],
-    ["Action row", ["li contains a native button", "Item ref → button"]],
-    ["Selection row", ["li contains label + radio", "Item ref → input"]],
-    ["Static row", ["li presents read-only content", "Item ref → li"]],
+  const compact = width < 500
+  const dark = theme === "dark"
+  const paper = dark ? "#15202b" : "#f4f7f9"
+  const surface = dark ? "#20303d" : "#ffffff"
+  const ink = dark ? "#f1f6f9" : "#1e3040"
+  const secondary = dark ? "#c4d4df" : "#435b6e"
+  const accent = dark ? "#98dfce" : "#176955"
+  const line = dark ? "#5f7887" : "#adbdc6"
+  const margin = compact ? 12 : 22
+  const inner = margin + 20
+  const panel = (y, h) => `<rect x="${margin}" y="${y}" width="${width - 2 * margin}" height="${h}" rx="10" fill="${surface}" stroke="${line}"/>`
+  const label = (x, y, value, color = ink, size = 15, weight = 450) =>
+    `<text x="${x}" y="${y}" fill="${color}" font-family="system-ui,sans-serif" font-size="${size}" font-weight="${weight}">${value}</text>`
+  const shapes = [
+    `<rect width="${width}" height="${height}" fill="${paper}"/>`,
+    label(margin, 31, "Where a ref points", ink, 22, 650),
+    panel(49, compact ? 113 : 81),
+    label(inner, 76, "List → div", accent, 17, 650),
+    label(compact ? inner : width / 2, compact ? 103 : 76, "List.Section → div", accent, 17, 650),
+    label(inner, compact ? 128 : 105, compact ? "The section header names its list." : "The section header names its list. The footer describes it.", secondary),
   ]
-  rows.forEach(([title, lines], i) => {
-    const x = small ? 40 : 40 + (i % 2) * ((w - 48) / 2 + 16)
-    const y = small ? 404 + i * 126 : 402 + Math.floor(i / 2) * 72
-    if (small) content += box(x, y, w - 32, 112, title, lines)
-    else content += text(x, y + 12, title, 17, accent) + text(x, y + 36, lines.join("; "), 14, muted)
-  })
-  const footerY = small ? 956 : 590
-  content += text(42, footerY, "Footer / footerProps", 17, muted, true)
-  const notes = small ? ["Header/footer sit outside ul.", "Every Item className → li.", "Interactive refs → control."] : ["Header and footer sit outside ul. Every Item className targets li; interactive refs target the native control."]
-  content += notes.map((v, i) => text(24, footerY + 42 + i * 25, v, 16, muted)).join("")
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img"><rect width="${width}" height="${height}" fill="${bg}"/>${content}</svg>`
+  if (compact) shapes.push(label(inner, 149, "The footer describes it.", secondary))
+  const top = compact ? 181 : 150
+  const spacing = compact ? 52 : 40
+  shapes.push(panel(top, height - top - 14), label(inner, top + 29, "Inside each list item", ink, 17, 650))
+  const rows = [["Navigation", "anchor"], ["Action", "button"], ["Selection", "radio input"], ["Read-only", "list item"]]
+  for (const [i, [mode, element]] of rows.entries()) {
+    const y = top + 44 + i * spacing
+    shapes.push(`<path d="M ${inner} ${y} H ${width - inner}" stroke="${line}"/>`)
+    shapes.push(label(inner, y + 24, mode, secondary), label(compact ? 156 : width / 2, y + 24, "ref → " + element, accent, 16, 600))
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img">${shapes.join("")}</svg>`
 }

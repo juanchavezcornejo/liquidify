@@ -1,0 +1,549 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 4,
+  "slug": "panel",
+  "status": "draft",
+  "header": {
+    "description": "Give a compact set of related tools a shared glass surface and a visible title.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "A photo editor can place caption settings together so people can see which parts of a contact sheet they control. Panel keeps those settings in the page flow. Choose an opaque GroupBox for groups of reading material or when the background makes the labels difficult to read."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Put the common subject in "
+            },
+            {
+              "kind": "code",
+              "text": "label"
+            },
+            {
+              "kind": "text",
+              "text": " and the controls in "
+            },
+            {
+              "kind": "code",
+              "text": "children"
+            },
+            {
+              "kind": "text",
+              "text": ". Here, “Contact sheet captions” names the group. Each checkbox controls one piece of the sample caption, so people can include either detail, both, or neither."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "basic"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Panel supplies the outer inset and the gap below its title. Arrange the controls inside its content area for the spacing your task needs. Place the panel with the layout around it. It occupies space alongside the rest of the page and has no open or dismissed state."
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "overview",
+        "basic-usage"
+      ]
+    },
+    {
+      "id": "choosing-a-surface",
+      "title": "Choose a surface for the background",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Start with "
+            },
+            {
+              "kind": "code",
+              "text": "regular"
+            },
+            {
+              "kind": "text",
+              "text": " for tools whose labels need to stay readable across changing backgrounds. Try "
+            },
+            {
+              "kind": "code",
+              "text": "clear"
+            },
+            {
+              "kind": "text",
+              "text": " when seeing the image beneath a small set of controls is important. Compare the labels over both the brightest and busiest parts of that image. Liquidify also offers "
+            },
+            {
+              "kind": "code",
+              "text": "frosted"
+            },
+            {
+              "kind": "text",
+              "text": " when the background should show less detail."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Reserve glass for a small functional group. When a screen contains several groups of text or settings, separate them with headings, alignment or an opaque GroupBox. Each nested Panel draws another glass surface. Spacing between rows can explain a subgroup without adding another layer."
+            }
+          ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "How Apple’s guidance applies",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Apple describes Liquid Glass as a functional layer for controls and navigation above content. Its materials guidance distinguishes regular and clear glass. SwiftUI GroupBox illustrates a different idea that Panel shares: an optional title gives related children a common context. Panel combines an HTML group in normal flow with Liquidify’s own glass rendering. It supplies neither native window-panel behavior nor automatic placement over media."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "guidelines"
+      ]
+    },
+    {
+      "id": "surface-defaults",
+      "title": "Share a material across tools",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use the "
+            },
+            {
+              "kind": "code",
+              "text": "Material"
+            },
+            {
+              "kind": "text",
+              "text": " provider from "
+            },
+            {
+              "kind": "code",
+              "text": "@liquidify/glass"
+            },
+            {
+              "kind": "text",
+              "text": " when several surfaces should follow the same choice. Change the workspace material below. Workspace tools follows the provider, while Proofing tools keeps its explicit "
+            },
+            {
+              "kind": "code",
+              "text": "material=\"frosted\""
+            },
+            {
+              "kind": "text",
+              "text": ". The same titles continue to name both groups."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "materials"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Choose "
+            },
+            {
+              "kind": "code",
+              "text": "perf"
+            },
+            {
+              "kind": "text",
+              "text": " separately when a particular panel needs a specific rendering budget. Omitting it lets the glass engine use the surrounding "
+            },
+            {
+              "kind": "code",
+              "text": "Backdrop"
+            },
+            {
+              "kind": "text",
+              "text": " setting. A panel with an explicit material still inherits its budget, and a panel with an explicit budget still inherits its material."
+            }
+          ]
+        },
+        {
+          "kind": "figure",
+          "id": "surface-defaults-order"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The filter a browser can draw affects the final appearance. Compare the actual text and focus indicators on your backgrounds in each supported browser and color scheme. Changing the material updates the existing group and leaves its child controls in place."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "titles",
+      "title": "Name the group and its controls",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use a concise string title when the words belong only to this group. "
+            },
+            {
+              "kind": "code",
+              "text": "labelProps"
+            },
+            {
+              "kind": "text",
+              "text": " can adjust the built-in typography, for example by choosing the primary text color. The string title is ordinary text. To make the group discoverable by heading navigation, pass a "
+            },
+            {
+              "kind": "code",
+              "text": "Heading"
+            },
+            {
+              "kind": "text",
+              "text": " with the appropriate level as the label, as in the workspace example."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "A custom label element supplies its own typography. Include text in it and hide purely decorative icons from assistive technology. Omitting the label, or passing "
+            },
+            {
+              "kind": "code",
+              "text": "null"
+            },
+            {
+              "kind": "text",
+              "text": ", a boolean or an empty string, leaves the group unnamed and removes the title gap. An empty fragment or a whitespace-only label also gives people no meaningful name."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "list",
+          "items": [
+            [
+              {
+                "kind": "text",
+                "text": "Panel renders a "
+              },
+              {
+                "kind": "code",
+                "text": "div"
+              },
+              {
+                "kind": "text",
+                "text": " with "
+              },
+              {
+                "kind": "code",
+                "text": "role=\"group\""
+              },
+              {
+                "kind": "text",
+                "text": ". It uses "
+              },
+              {
+                "kind": "code",
+                "text": "aria-labelledby"
+              },
+              {
+                "kind": "text",
+                "text": " to associate a supplied title with that group. Give each child control its own name. In the caption example, “Capture time” identifies the checkbox even when someone encounters it on its own."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Tab moves between focusable children in DOM order. The group itself has no tab stop, keyboard shortcut or activation action. Keep actions on buttons, links or form controls inside the group. The application owns their values, updates and persistence."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "For a right-to-left interface, set "
+              },
+              {
+                "kind": "code",
+                "text": "dir=\"rtl\""
+              },
+              {
+                "kind": "text",
+                "text": " on a surrounding element and localize the labels and controls. Panel uses logical padding and keeps the same source order. Allow the child layout to wrap at narrow widths and after a text-size increase."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "The optional "
+              },
+              {
+                "kind": "code",
+                "text": "id"
+              },
+              {
+                "kind": "text",
+                "text": " and forwarded "
+              },
+              {
+                "kind": "code",
+                "text": "ref"
+              },
+              {
+                "kind": "text",
+                "text": " identify the group’s outer div. Its internal label has a separate generated ID. For form questions that require native fieldset and legend relationships, retain that native grouping around the relevant controls."
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ],
+      "aliases": [
+        "api"
+      ]
+    },
+    {
+      "id": "customization-and-tokens",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Size the surrounding layout to fit the task. Panel uses one inset on the block and inline axes, with a separate gap below the title. The content wrapper stacks normal block content. Use your own grid or flex wrapper for multiple columns or row spacing. Changing the material leaves that geometry intact."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ],
+      "aliases": [
+        "tokens"
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "basic",
+      "title": "Choose the details in a photo caption",
+      "description": "Change the two checkboxes and read the resulting caption beneath the group.",
+      "source": "template-examples/basic.tsx"
+    },
+    {
+      "id": "materials",
+      "title": "Compare a shared and an explicit material",
+      "description": "Change the workspace default and compare the two groups on the same patterned background.",
+      "source": "template-examples/materials.tsx"
+    }
+  ],
+  "figures": [
+    {
+      "id": "surface-defaults-order",
+      "title": "How each surface setting resolves",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/surface-defaults.mjs",
+      "alt": "Material resolves from Panel, then Material, then regular. The rendering budget resolves from Panel perf, then Backdrop, then low.",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Each setting follows its own list in order. An explicit Panel prop wins in its column. With both providers absent, a panel uses regular material and a low rendering budget."
+        }
+      ],
+      "provenance": "template-assets/surface-defaults-order.receipt.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/surface-defaults-order-light.svg",
+          "width": 598,
+          "height": 253
+        },
+        "dark": {
+          "source": "template-assets/surface-defaults-order-dark.svg",
+          "width": 598,
+          "height": 253
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/surface-defaults-order-mobile-light.svg",
+          "width": 320,
+          "height": 431
+        },
+        "dark": {
+          "source": "template-assets/surface-defaults-order-mobile-dark.svg",
+          "width": 320,
+          "height": 431
+        }
+      }
+    }
+  ],
+  "props": [
+    {
+      "name": "label"
+    },
+    {
+      "name": "labelProps"
+    },
+    {
+      "name": "children"
+    },
+    {
+      "name": "material"
+    },
+    {
+      "name": "perf"
+    },
+    {
+      "name": "id"
+    },
+    {
+      "name": "className"
+    },
+    {
+      "name": "ref"
+    }
+  ],
+  "tokens": [
+    {
+      "name": "--lq-space-16"
+    },
+    {
+      "name": "--lq-space-12"
+    },
+    {
+      "name": "--lq-radius-22"
+    }
+  ],
+  "related": [
+    {
+      "title": "GroupBox",
+      "href": "/docs/building-blocks/components/group-box",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for an opaque group of related content"
+        }
+      ]
+    },
+    {
+      "title": "Heading",
+      "href": "/docs/building-blocks/components/heading",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for titles in the document outline"
+        }
+      ]
+    },
+    {
+      "sourceId": "apple-hig-materials",
+      "relationship": "related",
+      "rationale": "Informs when a functional group should use glass, the choice between regular and clear material, and legibility checks over media.",
+      "adaptation": "Apple reserves glass for a functional layer. The React group stays in normal web flow and offers its own frosted tier and rendering budget.",
+      "headings": [
+        "Liquid Glass"
+      ]
+    },
+    {
+      "sourceId": "apple-hig-boxes",
+      "relationship": "direct",
+      "rationale": "Recommends compact related groups and suggests alignment and spacing to avoid redundant borders.",
+      "adaptation": "Panel places its optional title and children on a glass HTML group. Its web layout has no platform-managed sizing or nested fill ladder.",
+      "headings": [
+        "Best practices"
+      ]
+    },
+    {
+      "sourceId": "apple-swiftui-groupbox",
+      "relationship": "related",
+      "rationale": "Demonstrates related controls inside a group carrying an optional visible label.",
+      "adaptation": "Panel uses a labelled web group and its own glass engine. Each child retains its own state and input behavior.",
+      "headings": [
+        "Overview"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ]
+}

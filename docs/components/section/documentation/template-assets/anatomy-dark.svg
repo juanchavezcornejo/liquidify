@@ -1,1 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="360" viewBox="0 0 960 360"><rect width="960" height="360" rx="20" fill="#14171c"/><g font-family="system-ui, sans-serif" fill="#f3f5f8"><text x="32" y="46" font-size="24" font-weight="650">One section, three regions</text><text x="56" y="96" font-size="20" font-weight="650">Optional header</text><rect x="32" y="118" width="424" height="158" rx="18" fill="#272c34"/><text x="56" y="155" font-size="19">Row content</text><path d="M56 169 H432 M56 224 H432" stroke="#7f8da0"/><text x="56" y="208" font-size="19">Row content</text><text x="56" y="261" font-size="19">Row content</text><text x="56" y="312" font-size="18">Optional footer</text><path d="M472 91 H512 M472 197 H512 M472 307 H512" stroke="#91ceff" stroke-width="2"/><text x="532" y="97" font-size="19" font-weight="600">Names the group</text><text x="532" y="194" font-size="19" font-weight="600">The card groups the rows</text><text x="532" y="224" font-size="16" fill="#bbc4cf">Rules separate retained direct child slots.</text><text x="532" y="312" font-size="19" font-weight="600">Describes the group</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="250" viewBox="0 0 620 250">
+    <rect width="620" height="250" rx="14" fill="#171c22" />
+    <g font-family="system-ui, sans-serif">
+      <text x="28" y="39" fill="#f2f5f7" font-size="20" font-weight="650">Profile</text><text x="358" y="39" fill="#acd1ed" font-size="16" font-weight="450">Group name</text>
+      <rect x="16" y="61" width="304" height="98" rx="13" fill="#2b343e" />
+      <text x="30" y="92" fill="#f2f5f7" font-size="16" font-weight="600">Name</text>
+      <text x="128" y="92" fill="#f2f5f7" font-size="16" font-weight="450">Ada Lovelace</text>
+      <path d="M30 110 H306" stroke="#8297aa" />
+      <text x="30" y="140" fill="#f2f5f7" font-size="16" font-weight="600">Role</text>
+      <text x="128" y="140" fill="#f2f5f7" font-size="16" font-weight="450">Administrator</text>
+      <text x="358" y="115" fill="#acd1ed" font-size="15" font-weight="450">One separator between two rows</text>
+      <text x="28" y="207" fill="#f2f5f7" font-size="16" font-weight="450">Your team can see these details.</text><text x="358" y="207" fill="#acd1ed" font-size="16" font-weight="450">Group description</text>
+    </g>
+  </svg>

@@ -1,0 +1,564 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 4,
+  "slug": "banner",
+  "status": "draft",
+  "header": {
+    "description": "Show a status update beside the content it affects and keep the surrounding task available.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "A Banner can explain a condition that persists, confirm a change, or offer a way to recover from a problem."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Place the banner close to the files, settings, or work it describes. Lead with what changed. Add a message for the consequence or next step, and use "
+            },
+            {
+              "kind": "code",
+              "text": "items"
+            },
+            {
+              "kind": "text",
+              "text": " when several affected entries are easier to scan as a list."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "offline"
+        }
+      ],
+      "aliases": [
+        "overview",
+        "basic-usage"
+      ]
+    },
+    {
+      "id": "announcements",
+      "title": "Choose when to announce a notice",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "For information already present on arrival, set "
+            },
+            {
+              "kind": "code",
+              "text": "live={false}"
+            },
+            {
+              "kind": "text",
+              "text": ". The title identifies a region people can find as they explore the page. Use a live banner for a change during the task, such as an archive operation completing or an upload failing."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Choose "
+            },
+            {
+              "kind": "code",
+              "text": "status"
+            },
+            {
+              "kind": "text",
+              "text": " by what happened and how urgently someone needs to know. A warning or error can call for immediate attention while the page remains interactive. Use an Alert when the person must make a decision before continuing."
+            }
+          ]
+        },
+        {
+          "kind": "figure",
+          "id": "announcement"
+        }
+      ],
+      "aliases": [
+        "guidelines"
+      ]
+    },
+    {
+      "id": "actions",
+      "title": "Offer an action or dismiss the notice",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Give each action a stable "
+            },
+            {
+              "kind": "code",
+              "text": "id"
+            },
+            {
+              "kind": "text",
+              "text": " and a short label that names the result. A plain action runs its click handler and leaves the notice visible. Use "
+            },
+            {
+              "kind": "code",
+              "text": "closesOnClick"
+            },
+            {
+              "kind": "text",
+              "text": " for an action such as Undo that resolves the notice. Its handler runs first, and calling "
+            },
+            {
+              "kind": "code",
+              "text": "event.preventDefault()"
+            },
+            {
+              "kind": "text",
+              "text": " in that handler cancels the close request."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "archive"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "In this example, Show location changes the message. Undo archive restores the file and closes the notice. The dismiss button hides only the notice, so the file stays archived and the separate Restore field notes button remains available."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "open"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "onOpenChange"
+            },
+            {
+              "kind": "text",
+              "text": " when the application decides when to show the banner again. For a notice that manages its own dismissal, omit "
+            },
+            {
+              "kind": "code",
+              "text": "open"
+            },
+            {
+              "kind": "text",
+              "text": " and use "
+            },
+            {
+              "kind": "code",
+              "text": "defaultOpen"
+            },
+            {
+              "kind": "text",
+              "text": " to set its initial visibility. Closing removes the banner from the document."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "If a recovery action starts a network request, keep the notice available while the request is pending. Your application can disable the action to prevent another attempt, close on success, or update the message with the next recovery step."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Write a title that names the condition in words. The banner takes its accessible name from that title. Its decorative rail and glyph are hidden from assistive technology, including any custom content passed through "
+            },
+            {
+              "kind": "code",
+              "text": "icon"
+            },
+            {
+              "kind": "text",
+              "text": "."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "With both a message and a list, the message is the accessible description and the items remain a separate list. With items alone, the list supplies the description. Keep essential instructions in the message when the list provides supporting detail."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "A dismissible banner requires a nonblank, localized "
+            },
+            {
+              "kind": "code",
+              "text": "dismissLabel"
+            },
+            {
+              "kind": "text",
+              "text": ", including when you supply a custom "
+            },
+            {
+              "kind": "code",
+              "text": "dismissIcon"
+            },
+            {
+              "kind": "text",
+              "text": ". For a persistent notice, set "
+            },
+            {
+              "kind": "code",
+              "text": "dismissible={false}"
+            },
+            {
+              "kind": "text",
+              "text": " to omit the button. Localize action labels as well as the title, message and items."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The banner does not take keyboard focus when it appears. Its enabled buttons participate in the page’s tab order. When an action removes the focused control, move focus to a useful surviving control, as the archive example does."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The rail follows the leading edge in a right-to-left container, and the dismiss control follows the trailing edge. Check translated titles, item text and action labels together at narrow widths."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ],
+      "aliases": [
+        "api"
+      ]
+    },
+    {
+      "id": "customization-and-tokens",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "material"
+            },
+            {
+              "kind": "text",
+              "text": " to choose the glass surface. The "
+            },
+            {
+              "kind": "code",
+              "text": "status"
+            },
+            {
+              "kind": "text",
+              "text": " also changes the default glyph, rail and accent. A string passed to "
+            },
+            {
+              "kind": "code",
+              "text": "icon"
+            },
+            {
+              "kind": "text",
+              "text": " or "
+            },
+            {
+              "kind": "code",
+              "text": "dismissIcon"
+            },
+            {
+              "kind": "text",
+              "text": " renders literally. Pass an Icon element for a named glyph."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Adjust title typography with "
+            },
+            {
+              "kind": "code",
+              "text": "labelProps"
+            },
+            {
+              "kind": "text",
+              "text": ". Use "
+            },
+            {
+              "kind": "code",
+              "text": "messageProps"
+            },
+            {
+              "kind": "text",
+              "text": " to style the message and its list items together. The card uses these shared spacing tokens for its inner padding and the gap between the rail, content and dismiss control."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ],
+      "aliases": [
+        "tokens",
+        "customization"
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "offline",
+      "title": "List maps available offline",
+      "description": "Present a persistent notice when opening a library of downloaded maps.",
+      "source": "template-examples/offline.tsx"
+    },
+    {
+      "id": "archive",
+      "title": "Offer Undo after archiving a file",
+      "description": "Archive the field notes, inspect their location, then undo the change or dismiss the notice.",
+      "source": "template-examples/archive.tsx"
+    }
+  ],
+  "figures": [
+    {
+      "id": "announcement",
+      "kind": "diagram",
+      "source": "figure-sources/announcement.mjs",
+      "title": "How a notice gets its role",
+      "required": true,
+      "alt": "A static notice is a region for any status. Live info, success and neutral notices are polite status regions. Live warning and error notices are assertive alerts.",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Set "
+        },
+        {
+          "kind": "code",
+          "text": "live"
+        },
+        {
+          "kind": "text",
+          "text": " for the timing of the notice. When it is live, "
+        },
+        {
+          "kind": "code",
+          "text": "status"
+        },
+        {
+          "kind": "text",
+          "text": " determines the urgency exposed to assistive technology."
+        }
+      ],
+      "assets": {
+        "light": {
+          "source": "template-assets/announcement-light.svg",
+          "width": 696,
+          "height": 186
+        },
+        "dark": {
+          "source": "template-assets/announcement-dark.svg",
+          "width": 696,
+          "height": 186
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/announcement-mobile-light.svg",
+          "width": 328,
+          "height": 404
+        },
+        "dark": {
+          "source": "template-assets/announcement-mobile-dark.svg",
+          "width": 328,
+          "height": 404
+        }
+      },
+      "provenance": "template-assets/announcement.receipt.json"
+    }
+  ],
+  "props": [
+    {
+      "name": "title"
+    },
+    {
+      "name": "message"
+    },
+    {
+      "name": "items"
+    },
+    {
+      "name": "status"
+    },
+    {
+      "name": "live"
+    },
+    {
+      "name": "actions"
+    },
+    {
+      "name": "dismissible"
+    },
+    {
+      "name": "dismissLabel"
+    },
+    {
+      "name": "dismissIcon"
+    },
+    {
+      "name": "open"
+    },
+    {
+      "name": "defaultOpen"
+    },
+    {
+      "name": "onOpenChange"
+    },
+    {
+      "name": "icon"
+    },
+    {
+      "name": "labelProps"
+    },
+    {
+      "name": "messageProps"
+    },
+    {
+      "name": "material"
+    },
+    {
+      "name": "perf"
+    },
+    {
+      "name": "id"
+    },
+    {
+      "name": "className"
+    },
+    {
+      "name": "ref"
+    }
+  ],
+  "tokens": [
+    {
+      "name": "--lq-space-16"
+    },
+    {
+      "name": "--lq-space-12"
+    }
+  ],
+  "related": [
+    {
+      "title": "Alert",
+      "href": "/docs/building-blocks/components/alert",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for decisions that must interrupt the current task."
+        }
+      ]
+    },
+    {
+      "sourceId": "apple-hig-feedback",
+      "relationship": "direct",
+      "rationale": "Supports placing status feedback near the work it describes and matching the interruption to the consequence.",
+      "adaptation": "Banner uses an inline web region with explicit live-region semantics and application-owned actions. No system notification or platform feedback mechanism is invoked.",
+      "headings": [
+        "Best practices"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ]
+}

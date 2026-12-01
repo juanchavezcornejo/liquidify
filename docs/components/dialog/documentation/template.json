@@ -52,7 +52,7 @@
             },
             {
               "kind": "text",
-              "text": " a handler that applies close requests. Choosing Delete draft below changes the example’s local message; it does not delete stored data."
+              "text": " a handler that applies close requests. Choosing Delete draft in this example changes the local status message."
             }
           ]
         },
@@ -69,7 +69,7 @@
                 },
                 {
                   "kind": "link",
-                  "href": "/components/alert",
+                  "href": "/docs/building-blocks/components/alert",
                   "content": [
                     {
                       "kind": "text",
@@ -79,7 +79,7 @@
                 },
                 {
                   "kind": "text",
-                  "text": " for a compact message-and-actions confirmation. Use Dialog when the task needs custom body content, a small control, or a different card size."
+                  "text": " for an alert with a brief message and actions in a fixed-size card. Choose Dialog when the body needs custom content or the task needs a wider card."
                 }
               ]
             },
@@ -88,21 +88,21 @@
               "content": [
                 {
                   "kind": "text",
-                  "text": "Consider "
+                  "text": "Use "
                 },
                 {
                   "kind": "link",
-                  "href": "/components/sheet",
+                  "href": "/docs/building-blocks/components/action-sheet",
                   "content": [
                     {
                       "kind": "text",
-                      "text": "Sheet"
+                      "text": "ActionSheet"
                     }
                   ]
                 },
                 {
                   "kind": "text",
-                  "text": " when the task needs more working space. Use a page for a long task or a sequence of navigation steps. Close one modal presentation before opening another."
+                  "text": " for a list of commands attached to a trigger, such as choosing how to share a file. For a longer task, consider a sheet or a dedicated page. Close the current modal before starting the next task."
                 }
               ]
             }
@@ -134,6 +134,15 @@
                 {
                   "kind": "text",
                   "text": "The card keeps its selected size when it fits, caps width inside the viewport inset, and scrolls vertically when content is taller than the available space. Two actions wrap when their intrinsic label widths need more room. Check enlarged text and long labels at the smallest width you support; use a page when the task needs more room than a focused dialog."
+                }
+              ]
+            },
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "The title sits in the center when it stands alone. When the dialog has a body, both the title and body align to the start of the reading direction. Two actions follow that direction across a row. Keep the actions in the order people should reach them with Tab."
                 }
               ]
             }
@@ -270,7 +279,15 @@
             },
             {
               "kind": "text",
-              "text": ". Actions appear in the supplied order. A cancel action should leave the user’s work unchanged. Use "
+              "text": ". Supply the visible "
+            },
+            {
+              "kind": "code",
+              "text": "label"
+            },
+            {
+              "kind": "text",
+              "text": " in the user’s language. Dialog uses the same label as the button’s accessible name. A translated label can change while its ID stays the same. Use "
             },
             {
               "kind": "code",
@@ -278,7 +295,7 @@
             },
             {
               "kind": "text",
-              "text": " for a destructive outcome and "
+              "text": " to mark a destructive choice and "
             },
             {
               "kind": "code",
@@ -286,7 +303,7 @@
             },
             {
               "kind": "text",
-              "text": " for cancellation; the application still performs the operation."
+              "text": " for a safe way out. The application defines what each action does."
             }
           ]
         },
@@ -375,7 +392,7 @@
               "content": [
                 {
                   "kind": "text",
-                  "text": "Activating an enabled action calls its "
+                  "text": "Activating an enabled action runs its "
                 },
                 {
                   "kind": "code",
@@ -383,15 +400,15 @@
                 },
                 {
                   "kind": "text",
-                  "text": " handler, then requests closure after the handler returns normally. An action without a handler simply requests closure. Escape and a pointer press outside the card request closure when dismissal is allowed; neither runs an action handler, including one marked "
+                  "text": " handler first. Dialog then requests closure unless the handler called "
                 },
                 {
                   "kind": "code",
-                  "text": "role=\"cancel\""
+                  "text": "event.preventDefault()"
                 },
                 {
                   "kind": "text",
-                  "text": "."
+                  "text": ". An action without a handler also requests closure. Escape and a pointer press outside the card request closure when dismissal is allowed. Neither invokes a cancel action."
                 }
               ]
             },
@@ -425,7 +442,31 @@
                   "content": [
                     {
                       "kind": "text",
-                      "text": "Dialog does not wait for promises returned by action handlers. The application owns persistence, permission checks, and progress or failure feedback. A disabled action cannot run or close the dialog. If leaving would discard edited content, decide how to protect it in your state handler; turning off outside dismissal does not prevent an action from requesting closure."
+                      "text": "To wait for a save, call "
+                    },
+                    {
+                      "kind": "code",
+                      "text": "event.preventDefault()"
+                    },
+                    {
+                      "kind": "text",
+                      "text": " synchronously in the action handler, before the first "
+                    },
+                    {
+                      "kind": "code",
+                      "text": "await"
+                    },
+                    {
+                      "kind": "text",
+                      "text": ". Keep the controlled dialog open during the request. Set "
+                    },
+                    {
+                      "kind": "code",
+                      "text": "open"
+                    },
+                    {
+                      "kind": "text",
+                      "text": " to false on success or show the error beside the field on failure. The application owns persistence and decides which dismissal paths to allow while a save is pending."
                     }
                   ]
                 }
@@ -464,7 +505,7 @@
             },
             {
               "kind": "text",
-              "text": " present, children occupy the accessory area between the description and actions. Without it, children become the body. The application owns the input value and the condition that enables Create project."
+              "text": " present, children occupy the accessory area between the description and actions. Without it, children become the body. The application owns the field value and validates it when the user chooses Create project."
             }
           ]
         },
@@ -477,7 +518,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "Clear the name to disable Create project; Cancel stays available. The application resets the field when New project opens the dialog. This example reports a local result and does not save data. Dialog does not automatically submit a nested field when Enter is pressed."
+              "text": "Clear the name to disable Create project. Try Archive to see how the click handler keeps the dialog open, explains the name conflict, and returns focus to the field. Change the name and try again. This example stores the result locally. Pressing Enter in the field does not submit it."
             }
           ]
         },
@@ -616,7 +657,55 @@
           "content": [
             {
               "kind": "text",
-              "text": "On closing, Dialog attempts to focus the element that was focused before opening. Keep the trigger mounted and usable. When completing the task removes or disables it, choose a meaningful focus destination in the application and test the finished flow."
+              "text": "Keep the trigger mounted and usable. Closing with Escape or an action returns focus to the element focused before opening. Clicking the backdrop can leave focus on the document body. Test that path separately, especially if the next task depends on a keyboard shortcut. When a completed action removes the trigger, give the user a meaningful focus destination in the updated interface."
+            }
+          ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "Where the dialog renders",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "In the browser the overlay renders in a portal under "
+                },
+                {
+                  "kind": "code",
+                  "text": "document.body"
+                },
+                {
+                  "kind": "text",
+                  "text": ". The portal carries the direction of the dialog’s location in the React tree and the color scheme of an enclosing Theme. Put "
+                },
+                {
+                  "kind": "code",
+                  "text": "dir=\"rtl\""
+                },
+                {
+                  "kind": "text",
+                  "text": " on the surrounding element when that part of the interface reads right to left. Use "
+                },
+                {
+                  "kind": "code",
+                  "text": "className"
+                },
+                {
+                  "kind": "text",
+                  "text": " on the card for card-specific styling because a selector scoped to the trigger’s DOM ancestors will miss the portal."
+                }
+              ]
+            },
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "An initially open dialog renders inline on the server. The browser provides the portal, keyboard containment and background isolation after React takes over. Use the same initial presentation state for server rendering and hydration."
+                }
+              ]
             }
           ]
         }
@@ -633,7 +722,23 @@
             [
               {
                 "kind": "text",
-                "text": "Write a title that identifies the task. Dialog labels its modal dialog from that title and connects the body as its accessible description when present."
+                "text": "Write a title that identifies the task. The card exposes "
+              },
+              {
+                "kind": "code",
+                "text": "role=\"dialog\""
+              },
+              {
+                "kind": "text",
+                "text": " and "
+              },
+              {
+                "kind": "code",
+                "text": "aria-modal=\"true\""
+              },
+              {
+                "kind": "text",
+                "text": ". Its accessible name comes from the title. A body supplies its accessible description. A title-only card omits the description reference."
               }
             ],
             [
@@ -651,7 +756,7 @@
             [
               {
                 "kind": "text",
-                "text": "Give actions distinct outcome labels and keep a usable close action. Explain why an action is unavailable beside the related control, without relying only on its disabled appearance."
+                "text": "Localize the title, description, field instructions, action labels and result messages together. A cancel role supplies button styling. Provide the actual words people should see and hear."
               }
             ],
             [
@@ -660,6 +765,21 @@
                 "text": "Test opening, Tab and Shift+Tab, every close path, and focus restoration with a keyboard. Check screen-reader output, long labels, and enlarged text in the final composition."
               }
             ]
+          ]
+        },
+        {
+          "kind": "note",
+          "title": "Destructive action contrast",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "On the gray action button in the deletion example, the red label measures about 1.6:1 in light mode and 2.7:1 in dark mode. Both fall below 4.5:1 for text of this size. Spell out the consequence in the label and check the rendered colors in your theme."
+                }
+              ]
+            }
           ]
         }
       ]
@@ -726,7 +846,15 @@
           "content": [
             {
               "kind": "text",
-              "text": "Use a page-owned class for layout and the public tokens below for shared visual decisions. The table includes the tokens found in the component and its applicable shared dependencies. Avoid styling private card or action elements directly."
+              "text": "Use a class on the card for layout you own. Check the title, description, focus indicator and action labels against the actual background in both themes. On a translucent surface, "
+            },
+            {
+              "kind": "code",
+              "text": "descriptionProps={{ color: \"primary\" }}"
+            },
+            {
+              "kind": "text",
+              "text": " can make supporting text easier to read."
             }
           ]
         },
@@ -790,7 +918,7 @@
     {
       "id": "project-name",
       "title": "Complete a small task",
-      "description": "A labeled field appears between the description and actions; local state enables Create project.",
+      "description": "Validate a proposed project name and keep the field available when the name is already in use.",
       "source": "template-examples/project-name.tsx"
     },
     {
@@ -811,7 +939,7 @@
       "caption": [
         {
           "kind": "text",
-          "text": "The title names the task, the description adds context, and the labeled field occupies the accessory area. Actions stay below the input; the application owns its value and result."
+          "text": "The description explains the task. The field has its own label and hint, and receives focus when the dialog opens. Cancel and Create project follow the field in keyboard order."
         }
       ],
       "assets": {
@@ -847,7 +975,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "State the task or decision; supplies the dialog’s accessible name."
+          "text": "State the task or decision in the title that names the dialog."
         }
       ]
     },
@@ -910,7 +1038,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Gate Escape and outside dismissal; enabled actions still close."
+          "text": "Controls Escape and outside dismissal. The action click handler can independently cancel its own close request."
         }
       ]
     },
@@ -996,7 +1124,7 @@
       "sourceId": "apple-hig-modality",
       "relationship": "direct",
       "rationale": "Supports focused, short modal tasks and a clear close path.",
-      "adaptation": "Liquidify provides browser focus trapping and open/onOpenChange; platform gestures are not implied.",
+      "adaptation": "The React overlay manages browser focus and background isolation. The application supplies the trigger and applies controlled close requests.",
       "headings": [
         "Best practices"
       ]
@@ -1004,11 +1132,12 @@
     {
       "sourceId": "apple-hig-alerts",
       "relationship": "related",
-      "rationale": "Informs clear decision titles, supporting text, and outcome labels.",
-      "adaptation": "Dialog is a generic React container, not an identical native Alert; shipped action behavior remains authoritative.",
+      "rationale": "The sections address when to interrupt a task, how to describe consequences, and how to name the available actions.",
+      "adaptation": "The React card uses the supplied action order and labels. The browser button receives a cancellable click event and the application performs the operation.",
       "headings": [
         "Best practices",
-        "Content"
+        "Content",
+        "Buttons"
       ]
     },
     {

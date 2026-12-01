@@ -1,0 +1,24 @@
+.print-room-note,
+.edition-comparison {
+  box-sizing: border-box;
+  display: grid;
+  gap: var(--lq-space-12);
+  padding: var(--lq-space-16);
+  min-inline-size: 0;
+  background: light-dark(white, #171719);
+}
+.print-room-note {
+  max-inline-size: 34rem;
+}
+.edition-comparison {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+.edition-sample {
+  box-sizing: border-box;
+  display: grid;
+  align-content: start;
+  gap: var(--lq-space-8);
+  inline-size: min(100%, 14rem);
+  padding-inline-start: var(--lq-space-12);
+  border-inline-start: 2px solid light-dark(#707078, #a4a4ad);
+}

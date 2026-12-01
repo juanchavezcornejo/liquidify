@@ -1,6 +1,17 @@
-import { Figure } from "@liquidify/react/figure"
-import "@liquidify/react/styles.css"
-import "./examples.css"
+import { Figure } from "@liquidify/react/figure";
+import "@liquidify/tokens/variables.css";
+import { LayoutDiagram } from "./layout-diagram";
+import "./examples.css";
+
 export default function Example() {
-  return <div className="figure-example"><Figure caption="A prominent caption for a teaching diagram." captionProps={{ variant: "body", weight: "semibold", color: "primary" }}><svg viewBox="0 0 240 100" role="img" aria-label="A narrow sidebar beside a larger content region"><rect x="4" y="4" width="52" height="92" rx="8" fill="currentColor" /><rect x="64" y="4" width="172" height="92" rx="8" fill="currentColor" /></svg></Figure></div>
+  return (
+    <div data-doc-example className="figure-example">
+      <Figure
+        caption="Choose a section in the left column to open its document."
+        captionProps={{ variant: "body", weight: "semibold", color: "primary" }}
+      >
+        <LayoutDiagram label="A section list beside the open document" />
+      </Figure>
+    </div>
+  );
 }

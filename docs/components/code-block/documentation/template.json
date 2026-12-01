@@ -1,0 +1,508 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 4,
+  "slug": "code-block",
+  "status": "draft",
+  "header": {
+    "description": "Display a source listing with its indentation, optional highlighting and a copy action.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "Use "
+      },
+      {
+        "kind": "code",
+        "text": "CodeBlock"
+      },
+      {
+        "kind": "text",
+        "text": " when someone needs to read or reuse an entire command, configuration file or function. Use inline "
+      },
+      {
+        "kind": "code",
+        "text": "Code"
+      },
+      {
+        "kind": "text",
+        "text": " for an identifier within a sentence."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "aliases": [
+        "overview",
+        "basic-usage"
+      ],
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Give the reader the same string they should paste into their project, including indentation and the final newline. Put the filename in the header and instructions in the footer so that copying picks up only the file contents."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "include-list"
+        }
+      ]
+    },
+    {
+      "id": "copy-feedback",
+      "title": "Name the listing and its copy action",
+      "role": "topic",
+      "aliases": [
+        "guidelines"
+      ],
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "A filename gives the source region a visible identifier and an accessible name. For a command without a filename, supply a descriptive "
+            },
+            {
+              "kind": "code",
+              "text": "labels.code"
+            },
+            {
+              "kind": "text",
+              "text": ", such as “Check the pnpm version”. Use a nonblank name. A filename takes precedence when both are present."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "With copying enabled, provide three nonblank strings in the reader’s language. "
+            },
+            {
+              "kind": "code",
+              "text": "labels.copy"
+            },
+            {
+              "kind": "text",
+              "text": " names the action. After the browser resolves the clipboard request, the button and its status region use "
+            },
+            {
+              "kind": "code",
+              "text": "labels.copied"
+            },
+            {
+              "kind": "text",
+              "text": " for success or "
+            },
+            {
+              "kind": "code",
+              "text": "labels.copyFailed"
+            },
+            {
+              "kind": "text",
+              "text": " for failure. The button returns to its initial label after a short interval. Replacing the source clears feedback from the previous listing."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "A browser can deny clipboard access. Keep the source selectable so readers can copy manually. For sample output that serves only as a reference, set "
+            },
+            {
+              "kind": "code",
+              "text": "showCopyButton={false}"
+            },
+            {
+              "kind": "text",
+              "text": " and supply just the filename or region name."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "highlighting",
+      "title": "Add syntax highlighting",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Set "
+            },
+            {
+              "kind": "code",
+              "text": "language"
+            },
+            {
+              "kind": "text",
+              "text": " to identify the syntax and "
+            },
+            {
+              "kind": "code",
+              "text": "languageLabel"
+            },
+            {
+              "kind": "text",
+              "text": " for a visible label. Highlighting is optional. Supply "
+            },
+            {
+              "kind": "code",
+              "text": "tokens"
+            },
+            {
+              "kind": "text",
+              "text": " when you have already classified the source. Each token carries a piece of the text and may include a semantic kind such as "
+            },
+            {
+              "kind": "code",
+              "text": "command"
+            },
+            {
+              "kind": "text",
+              "text": " or "
+            },
+            {
+              "kind": "code",
+              "text": "option"
+            },
+            {
+              "kind": "text",
+              "text": "."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "shell-tokens"
+        },
+        {
+          "kind": "figure",
+          "id": "command-boundaries"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The token contents must join to exactly the original string. Preserve whitespace between tokens and after the last one. If even one character differs, the listing falls back to plain source. Copying always uses "
+            },
+            {
+              "kind": "code",
+              "text": "source"
+            },
+            {
+              "kind": "text",
+              "text": ", including when highlighting is active."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "For larger listings, run the package’s Shiki helper on the server or during your build, then pass the result alongside the same source. Specify the language explicitly. An unsupported language yields a single plain token."
+            }
+          ]
+        },
+        {
+          "kind": "code",
+          "language": "tsx",
+          "code": "import { highlightCode } from \"@liquidify/react/highlighting/shiki\"\n\nconst source = \"pnpm --version\\n\"\nconst tokens = highlightCode(source, \"shellscript\")"
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Tab to the named source region and use the arrow keys to scroll long lines horizontally. The native "
+            },
+            {
+              "kind": "code",
+              "text": "pre"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "code"
+            },
+            {
+              "kind": "text",
+              "text": " elements preserve spacing. In a right-to-left interface the source region retains a left-to-right base direction. Keep translated instructions in the header, footer or surrounding text."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The copy button supports keyboard activation and keeps focus while its text changes. Its status region exposes the result to assistive technology. If you add header "
+            },
+            {
+              "kind": "code",
+              "text": "actions"
+            },
+            {
+              "kind": "text",
+              "text": ", give each control its own accessible name and keyboard behavior."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Inspect the listing at enlarged text sizes and with narrow columns. Long lines scroll within the source region, and the copy action can move below it. Check the legibility of highlighted text against the frame in light and dark appearances. Preserve the command’s punctuation and spelling so it remains understandable in plain text."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "aliases": [
+        "api"
+      ],
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Pass the listing through "
+            },
+            {
+              "kind": "code",
+              "text": "source"
+            },
+            {
+              "kind": "text",
+              "text": ". Use "
+            },
+            {
+              "kind": "code",
+              "text": "actions"
+            },
+            {
+              "kind": "text",
+              "text": " for controls beside the header metadata and "
+            },
+            {
+              "kind": "code",
+              "text": "footer"
+            },
+            {
+              "kind": "text",
+              "text": " for context below the listing. The ref points to the outer frame."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ]
+    },
+    {
+      "id": "customization-and-tokens",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The frame uses an adaptive background, rounded corners and a monospaced source face. Give the frame a parent with a defined available width so its source can scroll locally. Use the theme’s semantic token colors to distinguish syntax and keep unclassified text readable against the same background."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "include-list",
+      "title": "Copy a configuration file",
+      "description": "Copy the JSON, including its indentation and final newline. The filename and save instruction stay on the page.",
+      "source": "template-examples/include-list.tsx"
+    },
+    {
+      "id": "shell-tokens",
+      "title": "Compare highlighted and plain source",
+      "description": "Switch syntax highlighting off and on. The command retains its space and final newline in both views.",
+      "source": "template-examples/shell-tokens.tsx"
+    }
+  ],
+  "figures": [
+    {
+      "id": "command-boundaries",
+      "title": "Whitespace is part of the token sequence",
+      "kind": "diagram",
+      "required": true,
+      "caption": [
+        {
+          "kind": "text",
+          "text": "These four pieces join to the original shell command. The space and final line feed each need an entry when the neighboring tokens omit them."
+        }
+      ],
+      "alt": "The word pnpm, a space, the option --version and a final line feed appear in order. Brackets identify the command and option, and marks reveal the two whitespace characters.",
+      "source": "figure-sources/command-boundaries.mjs",
+      "assets": {
+        "light": {
+          "source": "template-assets/command-boundaries-light.svg",
+          "width": 640,
+          "height": 164
+        },
+        "dark": {
+          "source": "template-assets/command-boundaries-dark.svg",
+          "width": 640,
+          "height": 164
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/command-boundaries-mobile-light.svg",
+          "width": 328,
+          "height": 164
+        },
+        "dark": {
+          "source": "template-assets/command-boundaries-mobile-dark.svg",
+          "width": 328,
+          "height": 164
+        }
+      },
+      "provenance": "template-assets/command-boundaries.receipt.json"
+    }
+  ],
+  "props": [
+    {
+      "name": "source"
+    },
+    {
+      "name": "filename"
+    },
+    {
+      "name": "labels"
+    },
+    {
+      "name": "showCopyButton"
+    },
+    {
+      "name": "language"
+    },
+    {
+      "name": "languageLabel"
+    },
+    {
+      "name": "tokens"
+    },
+    {
+      "name": "actions"
+    },
+    {
+      "name": "footer"
+    },
+    {
+      "name": "dir"
+    },
+    {
+      "name": "ref"
+    }
+  ],
+  "tokens": [
+    {
+      "name": "--lq-color-bg-primary"
+    },
+    {
+      "name": "--lq-radius-14"
+    },
+    {
+      "name": "--lq-space-16"
+    },
+    {
+      "name": "--lq-color-accent"
+    },
+    {
+      "name": "--lq-color-system-blue-ic-light"
+    },
+    {
+      "name": "--lq-color-system-purple-ic-light"
+    }
+  ],
+  "related": [
+    {
+      "title": "Code",
+      "href": "/docs/building-blocks/components/code",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for short fragments in running text."
+        }
+      ]
+    },
+    {
+      "sourceId": "figure-hig-typography",
+      "relationship": "related",
+      "rationale": "Ensuring legibility recommends testing size, weight and contrast in the contexts where people will read.",
+      "adaptation": "On the web, inspect the source and token colors in each scheme, especially when enlarged text makes long lines scroll locally.",
+      "headings": [
+        "Ensuring legibility"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ]
+}

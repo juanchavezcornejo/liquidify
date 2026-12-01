@@ -1,0 +1,730 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 4,
+  "slug": "toggle",
+  "status": "draft",
+  "header": {
+    "description": "Let people change a Boolean setting with a switch, a button-style switch, or a checkbox.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "Use a toggle when the same setting can be on or off. Use Button for a one-time action and Picker for a choice among mutually exclusive options."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Place a switch beside the name of the setting it changes. Connect the visible text with "
+            },
+            {
+              "kind": "code",
+              "text": "aria-labelledby"
+            },
+            {
+              "kind": "text",
+              "text": ". The switch renders its track and thumb, so passing the label as its children would leave the text out of the page."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "preview-setting"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Here the same Boolean controls the switch and the message preview. Pass "
+            },
+            {
+              "kind": "code",
+              "text": "checked"
+            },
+            {
+              "kind": "text",
+              "text": " when the application owns the value. The switch calls "
+            },
+            {
+              "kind": "code",
+              "text": "onChange"
+            },
+            {
+              "kind": "text",
+              "text": " with the requested Boolean and shows the value the parent accepts. For an independent setting, omit "
+            },
+            {
+              "kind": "code",
+              "text": "checked"
+            },
+            {
+              "kind": "text",
+              "text": " and use "
+            },
+            {
+              "kind": "code",
+              "text": "defaultChecked"
+            },
+            {
+              "kind": "text",
+              "text": " to seed local state once. Keep the same owner after mounting. In a React Server Components application, place interactive state in a client component."
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "connect-a-setting"
+      ]
+    },
+    {
+      "id": "choose-a-presentation",
+      "title": "Choose a presentation",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use the default switch for a setting with an adjacent label. Use "
+            },
+            {
+              "kind": "code",
+              "text": "variant=\"button\""
+            },
+            {
+              "kind": "text",
+              "text": " when an on/off tool belongs among other controls, such as Bold in a formatting toolbar. Both expose a switch role and "
+            },
+            {
+              "kind": "code",
+              "text": "aria-checked"
+            },
+            {
+              "kind": "text",
+              "text": ". The button presentation places its children in the capsule."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "variant=\"checkbox\""
+            },
+            {
+              "kind": "text",
+              "text": " for an independent choice or a group that allows several selections. Its leading box leaves room for a label inside the control. Checked, unchecked and partially selected choices have distinct shapes."
+            }
+          ]
+        },
+        {
+          "kind": "figure",
+          "id": "components-toggle-overview"
+        },
+        {
+          "kind": "example",
+          "id": "presentations"
+        },
+        {
+          "kind": "disclosure",
+          "title": "SwiftUI comparison",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "SwiftUI binds Toggle to a Boolean and can choose a style from its platform or enclosing context. In React, choose the presentation on each Toggle. Wrapping controls in Form does not choose a variant or connect their values."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "anatomy"
+      ]
+    },
+    {
+      "id": "checkbox",
+      "title": "Checkbox",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "In a map export, a checkmark means the layer is included and an empty box means it is omitted. Use a parent checkbox for “All layers.” Set "
+            },
+            {
+              "kind": "code",
+              "text": "checked"
+            },
+            {
+              "kind": "text",
+              "text": " when every layer is included and "
+            },
+            {
+              "kind": "code",
+              "text": "indeterminate"
+            },
+            {
+              "kind": "text",
+              "text": " when only some are included. The dash indicates the partial selection and exposes "
+            },
+            {
+              "kind": "code",
+              "text": "aria-checked=\"mixed\""
+            },
+            {
+              "kind": "text",
+              "text": "."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "checkbox"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Activating All layers while mixed requests "
+            },
+            {
+              "kind": "code",
+              "text": "true"
+            },
+            {
+              "kind": "text",
+              "text": ", including when the underlying Boolean is already true. Apply that value to each child, then recompute the parent from the new selection. The change callback always receives a Boolean. Switch and button presentations ignore "
+            },
+            {
+              "kind": "code",
+              "text": "indeterminate"
+            },
+            {
+              "kind": "text",
+              "text": "."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "behavior-and-states",
+      "title": "Behavior and states",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Tab moves focus to an enabled Toggle. Space, Enter and a pointer click change its value. The sliding switch also accepts a primary-pointer drag. Release it across the midpoint to change sides. A cancelled drag or release on the starting side leaves the value alone. The button and checkbox presentations use click activation."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Put value updates in "
+            },
+            {
+              "kind": "code",
+              "text": "onChange"
+            },
+            {
+              "kind": "text",
+              "text": ". An optional "
+            },
+            {
+              "kind": "code",
+              "text": "onClick"
+            },
+            {
+              "kind": "text",
+              "text": " can call "
+            },
+            {
+              "kind": "code",
+              "text": "preventDefault()"
+            },
+            {
+              "kind": "text",
+              "text": " to cancel a tap or keyboard activation. A sliding switch commits a drag at pointer release, before its trailing click, so cancelling that click cannot reverse a completed drag."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "If a setting saves immediately, explain a save failure and reconcile the control with the last accepted value. If changes are drafts, keep them local until the user applies them. Toggle has no loading, persistence or read-only mode. For an unavailable option, set "
+            },
+            {
+              "kind": "code",
+              "text": "disabled"
+            },
+            {
+              "kind": "text",
+              "text": " and explain the reason nearby."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "form-submission-and-reset",
+      "title": "Form submission and reset",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "All three presentations render a native "
+            },
+            {
+              "kind": "code",
+              "text": "button"
+            },
+            {
+              "kind": "text",
+              "text": " with "
+            },
+            {
+              "kind": "code",
+              "text": "type=\"button\""
+            },
+            {
+              "kind": "text",
+              "text": ". Activating one inside a form changes the setting without submitting the form. Toggle supplies no named field, required constraint or native checkbox reset behavior. To serialize a choice, include it explicitly in your submit handler or supply a hidden input."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "form"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Apply reads the hidden field in this form. Reset restores the controlled Boolean in "
+            },
+            {
+              "kind": "code",
+              "text": "onReset"
+            },
+            {
+              "kind": "text",
+              "text": " and clears the result. A browser form reset alone leaves an uncontrolled Toggle at its current value. Handle a required selection or any other validation in the application."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "list",
+          "items": [
+            [
+              {
+                "kind": "text",
+                "text": "Keep the name stable across both states. “Show preview” identifies the preference even when the preview is hidden. Use an existing visible label when possible. An accessible name is still necessary for an icon-only control."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "For a checkbox, plain string or numeric children qualify it for the checkbox role. For an element, fragment or icon, supply meaningful "
+              },
+              {
+                "kind": "code",
+                "text": "aria-label"
+              },
+              {
+                "kind": "text",
+                "text": " or "
+              },
+              {
+                "kind": "code",
+                "text": "aria-labelledby"
+              },
+              {
+                "kind": "text",
+                "text": ". Without either naming prop, rich children leave the root with native button semantics and no checked state. Reference an existing, nonempty label."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Keep links and other controls outside the button. Give related choices a group name, use logical indentation for subordinate choices and explain a disabled item beside it. A disabled native button leaves the tab order and suppresses interaction."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Check focus, the thumb position, checkbox glyphs and any text that confirms the setting. Keep the button presentation understandable beyond color. In right-to-left layouts, checkbox order follows the writing direction. The switch drag still uses physical left for off and right for on."
+              }
+            ]
+          ]
+        }
+      ],
+      "aliases": [
+        "content-and-accessibility"
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ],
+      "aliases": [
+        "api-and-examples"
+      ]
+    },
+    {
+      "id": "customization-and-tokens",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Choose "
+            },
+            {
+              "kind": "code",
+              "text": "small"
+            },
+            {
+              "kind": "text",
+              "text": " or "
+            },
+            {
+              "kind": "code",
+              "text": "regular"
+            },
+            {
+              "kind": "text",
+              "text": " to suit the surrounding controls. The switch uses green by default and the checkbox uses the app accent. Set "
+            },
+            {
+              "kind": "code",
+              "text": "tint"
+            },
+            {
+              "kind": "text",
+              "text": " explicitly when the choice of color matters. For button and checkbox presentations, "
+            },
+            {
+              "kind": "code",
+              "text": "labelProps"
+            },
+            {
+              "kind": "text",
+              "text": " adjusts primitive text children. Supply an element to own its typography, and give a rich checkbox label an explicit accessible-name connection. Check the resulting colors on the actual surface in both appearances."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ],
+      "aliases": [
+        "customization"
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ],
+      "aliases": [
+        "further-reading"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "preview-setting",
+      "title": "Show or hide a message preview",
+      "description": "A visible label names the switch that controls the preview.",
+      "source": "template-examples/preview-setting.tsx"
+    },
+    {
+      "id": "presentations",
+      "title": "Compare the three presentations",
+      "description": "Try each setting and compare where its label and state appear.",
+      "source": "template-examples/presentations.tsx"
+    },
+    {
+      "id": "checkbox",
+      "title": "Select map layers for export",
+      "description": "Change one layer, or use All layers to select or clear the group.",
+      "source": "template-examples/checkbox.tsx"
+    },
+    {
+      "id": "form",
+      "title": "Submit and reset export preferences",
+      "description": "Read an explicit form field and restore the initial selection.",
+      "source": "template-examples/form.tsx"
+    }
+  ],
+  "figures": [
+    {
+      "id": "components-toggle-overview",
+      "title": "Where the name and state appear",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The switch has an external label and a moving thumb. Bold puts its label inside the active capsule. Include notes places its label beside a checked box inside the same control."
+        }
+      ],
+      "alt": "Three enabled settings. Show guides has a thumb toward the right of a green track, Bold has a filled capsule and the text Formatting on, and Include notes has a checkmark.",
+      "kind": "capture",
+      "example": "presentations",
+      "required": true,
+      "assets": {
+        "light": {
+          "source": "template-assets/components-toggle-overview-light.png",
+          "width": 760,
+          "height": 138
+        },
+        "dark": {
+          "source": "template-assets/components-toggle-overview-dark.png",
+          "width": 760,
+          "height": 138
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/components-toggle-overview-mobile-light.png",
+          "width": 320,
+          "height": 335
+        },
+        "dark": {
+          "source": "template-assets/components-toggle-overview-mobile-dark.png",
+          "width": 320,
+          "height": 335
+        }
+      },
+      "provenance": "template-assets/components-toggle-overview.receipt.json"
+    }
+  ],
+  "props": [
+    {
+      "name": "aria-label"
+    },
+    {
+      "name": "aria-labelledby"
+    },
+    {
+      "name": "checked"
+    },
+    {
+      "name": "children",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Plain text labels the button and checkbox presentations. The sliding switch omits children."
+        }
+      ]
+    },
+    {
+      "name": "className"
+    },
+    {
+      "name": "defaultChecked"
+    },
+    {
+      "name": "disabled"
+    },
+    {
+      "name": "indeterminate",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Derive partial selection from the child values. Activating a mixed checkbox requests true."
+        }
+      ]
+    },
+    {
+      "name": "labelProps",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Applies to plain string or numeric children of the button and checkbox variants."
+        }
+      ]
+    },
+    {
+      "name": "onChange"
+    },
+    {
+      "name": "onClick"
+    },
+    {
+      "name": "ref",
+      "note": [
+        {
+          "kind": "text",
+          "text": "All variants forward the same native button element, including the checkbox."
+        }
+      ]
+    },
+    {
+      "name": "size"
+    },
+    {
+      "name": "tint",
+      "note": [
+        {
+          "kind": "text",
+          "text": "The switch track and button capsule use different treatments. Check the button label against both the surrounding surface and the checked fill."
+        }
+      ]
+    },
+    {
+      "name": "variant"
+    }
+  ],
+  "tokens": [
+    {
+      "name": "--lq-color-accent"
+    },
+    {
+      "name": "--lq-color-action-secondary"
+    },
+    {
+      "name": "--lq-hit-target-touch"
+    },
+    {
+      "name": "--lq-radius-pill"
+    }
+  ],
+  "related": [
+    {
+      "title": "Button",
+      "href": "/docs/building-blocks/components/button",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for one-time actions"
+        }
+      ]
+    },
+    {
+      "title": "Picker",
+      "href": "/docs/building-blocks/components/picker",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for a single choice among options"
+        }
+      ]
+    },
+    {
+      "title": "Form",
+      "href": "/docs/building-blocks/components/form",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for grouping settings"
+        }
+      ]
+    },
+    {
+      "title": "Checkbox",
+      "href": "/docs/building-blocks/components/checkbox",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for checkbox design guidance"
+        }
+      ]
+    },
+    {
+      "title": "Disabled states",
+      "href": "/docs/building-blocks/patterns/disabled-states",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for explaining an unavailable setting"
+        }
+      ]
+    },
+    {
+      "sourceId": "apple-hig-toggles",
+      "relationship": "direct",
+      "rationale": "Explains setting labels, visible on/off cues and hierarchies of checkboxes with partial selections.",
+      "adaptation": "Choose the variant explicitly. The application owns the checkbox hierarchy, partial selection and naming relationships.",
+      "headings": [
+        "Best practices",
+        "Switches",
+        "Checkboxes"
+      ]
+    },
+    {
+      "sourceId": "apple-swiftui-toggle",
+      "relationship": "related",
+      "rationale": "Describes Boolean bindings and style selection in a platform and view context.",
+      "adaptation": "React controlled state uses checked and onChange. Liquidify chooses the explicit variant on each control.",
+      "headings": [
+        "Overview",
+        "Styling toggles"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    }
+  ]
+}

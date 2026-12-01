@@ -10,7 +10,9 @@ export default function Example() {
 
   return (
     <div className="dialog-example" data-doc-example data-preview="overlay">
-      <Button aria-label="Choose export format" variant="bordered" onClick={() => setOpen(true)}>Choose export format</Button>
+      <Button aria-label="Choose export format" variant="bordered" onClick={() => setOpen(true)}>
+        Choose export format
+      </Button>
       <p role="status">{result}</p>
       <Dialog
         size="small"

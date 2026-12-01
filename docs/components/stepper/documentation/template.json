@@ -1,0 +1,700 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 4,
+  "slug": "stepper",
+  "status": "draft",
+  "header": {
+    "description": "Adjust a quantity in small steps or move between adjacent choices with decrease and increase buttons.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "Use a stepper when a few presses will reach the desired setting. Show the current quantity or selection beside the buttons so people can see what each press changed. For large ranges where people know the number they want, offer direct entry."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Keep the setting name stable as the number changes. Here the customer chooses one to ten photo prints. The visible quantity, spoken count and order total all come from the same state."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "basic"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use a client component for this interactive example in a React Server Components application. Stepper supplies the two buttons. Your application supplies the visible readout. To submit a quantity, serialize the accepted number in your form or include it in the submission handler."
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "overview",
+        "basic-usage"
+      ]
+    },
+    {
+      "id": "numeric-steps",
+      "title": "Choose a range and increment",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Pass "
+            },
+            {
+              "kind": "code",
+              "text": "value"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "onChange"
+            },
+            {
+              "kind": "text",
+              "text": " when the number affects another part of the interface. The callback receives the next number, and the parent decides whether to accept it. With "
+            },
+            {
+              "kind": "code",
+              "text": "defaultValue"
+            },
+            {
+              "kind": "text",
+              "text": ", Stepper keeps its own number after the initial render. Observe "
+            },
+            {
+              "kind": "code",
+              "text": "onChange"
+            },
+            {
+              "kind": "text",
+              "text": " when another element needs to display it. Keep the same ownership mode throughout the life of the control."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use finite, ordered bounds and a positive finite "
+            },
+            {
+              "kind": "code",
+              "text": "step"
+            },
+            {
+              "kind": "text",
+              "text": ". A missing bound leaves that direction open. Stepper exchanges reversed finite bounds and falls back to one for an invalid increment. Each activation adds or subtracts the increment from the current value and clamps the result to the range."
+            }
+          ]
+        },
+        {
+          "kind": "figure",
+          "id": "partial-step"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "At either limit, the corresponding action becomes unavailable and its glyph dims. Set "
+            },
+            {
+              "kind": "code",
+              "text": "disabled"
+            },
+            {
+              "kind": "text",
+              "text": " to make the entire control unavailable. An in-range value already at its limit produces no further change in that direction."
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "guidelines"
+      ]
+    },
+    {
+      "id": "custom-actions",
+      "title": "Move through named choices",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "onIncrement"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "onDecrement"
+            },
+            {
+              "kind": "text",
+              "text": " for ordered choices such as print sizes. Supplying either callback selects a group of native buttons. Your application chooses the next item and displays the result."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "print-size"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Omit the callback for an unavailable direction. At Postcard only the larger action is available. At Large poster only the smaller action is available. Keep at least one callback present to stay in this mode. Use "
+            },
+            {
+              "kind": "code",
+              "text": "disabled"
+            },
+            {
+              "kind": "text",
+              "text": " when both actions must be unavailable. Keep value, step and bounds props on the numeric form."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pointer-and-keyboard",
+      "title": "Pointer and keyboard input",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "A pointer click activates one segment once. Holding it down does not repeat the action. Use "
+            },
+            {
+              "kind": "code",
+              "text": "onEditingChanged"
+            },
+            {
+              "kind": "text",
+              "text": " for feedback that lasts while a pointer press is active. It receives true on press and false on release, cancellation, disable or unmount. Use the change or action callback to react to activation, including keyboard input."
+            }
+          ]
+        },
+        {
+          "kind": "table",
+          "columns": [
+            [
+              {
+                "kind": "text",
+                "text": "Control in focus"
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Key"
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Result"
+              }
+            ]
+          ],
+          "rows": [
+            [
+              [
+                {
+                  "kind": "text",
+                  "text": "Numeric spinbutton"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Up Arrow or Down Arrow"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Increase or decrease by one step."
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "text",
+                  "text": "Numeric spinbutton"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Page Up or Page Down"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Increase or decrease by ten steps, within the bounds."
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "text",
+                  "text": "Numeric spinbutton"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Home or End"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Move to the corresponding finite bound. An open end has no destination."
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "text",
+                  "text": "Custom action button"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Enter or Space"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Invoke the focused action once per activation."
+                }
+              ]
+            ]
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Tab reaches the numeric root once. In callback mode, Tab moves through the available buttons in document order. With an RTL ancestor the layout mirrors. The increase button still increases, and Up Arrow still raises a numeric value."
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "behavior-and-states"
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Give the root a stable name with "
+            },
+            {
+              "kind": "code",
+              "text": "aria-labelledby"
+            },
+            {
+              "kind": "text",
+              "text": " pointing to visible text, or supply "
+            },
+            {
+              "kind": "code",
+              "text": "aria-label"
+            },
+            {
+              "kind": "text",
+              "text": ". Children provide the visible label. Both modes require "
+            },
+            {
+              "kind": "code",
+              "text": "decrementLabel"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "incrementLabel"
+            },
+            {
+              "kind": "text",
+              "text": " as complete, nonblank strings. Supply the full wording each button needs in the application’s language. Stepper uses those strings verbatim."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "In value mode the root exposes its current number and any finite bounds as a spinbutton. Add "
+            },
+            {
+              "kind": "code",
+              "text": "aria-valuetext"
+            },
+            {
+              "kind": "text",
+              "text": " for a unit or other meaningful spoken value. Keep the visible readout and its spoken form in sync. In callback mode the root exposes a named group. Give people feedback when an action changes the selection, as the print-size example does with a status message."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use action words that make sense without relying on left and right. Allow long labels to wrap. Provide a visible reason near an unavailable control when the reason would otherwise be unclear."
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "content-and-accessibility"
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ],
+      "aliases": [
+        "api"
+      ]
+    },
+    {
+      "id": "customization-and-tokens",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The two segments share one glass capsule. Use "
+            },
+            {
+              "kind": "code",
+              "text": "labelProps"
+            },
+            {
+              "kind": "text",
+              "text": " to adjust a text or numeric child label. A supplied React element keeps its own typography. Use "
+            },
+            {
+              "kind": "code",
+              "text": "className"
+            },
+            {
+              "kind": "text",
+              "text": " for the root and place units, totals and supporting text in the surrounding layout."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ],
+      "aliases": [
+        "tokens",
+        "customization"
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ],
+      "aliases": [
+        "further-reading"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "basic",
+      "title": "Choose a print quantity",
+      "description": "Add or remove prints and watch the total change by three dollars per print.",
+      "source": "template-examples/basic.tsx"
+    },
+    {
+      "id": "print-size",
+      "title": "Choose a print size",
+      "description": "Step down to a postcard or up to a large poster. Each endpoint leaves one action available.",
+      "source": "template-examples/print-size.tsx"
+    }
+  ],
+  "figures": [
+    {
+      "id": "partial-step",
+      "kind": "diagram",
+      "title": "Reaching a bound between steps",
+      "source": "figure-sources/partial-step.mjs",
+      "required": true,
+      "alt": "Starting at 1, three increases reach 5, 9 and then 10. The first two changes add four and the last adds one.",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "At 9, adding four would exceed the maximum of 10, so the last increase adds just one. The next decrease starts at 10 and subtracts four, reaching 6."
+        }
+      ],
+      "provenance": "template-assets/partial-step.receipt.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/partial-step-light.svg",
+          "width": 580,
+          "height": 136
+        },
+        "dark": {
+          "source": "template-assets/partial-step-dark.svg",
+          "width": 580,
+          "height": 136
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/partial-step-mobile-light.svg",
+          "width": 320,
+          "height": 136
+        },
+        "dark": {
+          "source": "template-assets/partial-step-mobile-dark.svg",
+          "width": 320,
+          "height": 136
+        }
+      }
+    }
+  ],
+  "props": [
+    {
+      "name": "aria-label"
+    },
+    {
+      "name": "aria-labelledby"
+    },
+    {
+      "name": "aria-valuetext",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Formats the numeric value for assistive technology in value mode."
+        }
+      ]
+    },
+    {
+      "name": "children",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Supplies visible content. Name the root separately and give each segment its complete action name."
+        }
+      ]
+    },
+    {
+      "name": "className",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Styles the outer div. The capsule inside it draws the glass surface."
+        }
+      ]
+    },
+    {
+      "name": "decrementLabel"
+    },
+    {
+      "name": "defaultValue",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Seeds an uncontrolled numeric Stepper once."
+        }
+      ]
+    },
+    {
+      "name": "disabled"
+    },
+    {
+      "name": "incrementLabel"
+    },
+    {
+      "name": "labelProps"
+    },
+    {
+      "name": "max"
+    },
+    {
+      "name": "min"
+    },
+    {
+      "name": "onChange"
+    },
+    {
+      "name": "onDecrement",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Selects callback mode. Leave this callback undefined to disable the decrease button while the increase callback is present."
+        }
+      ]
+    },
+    {
+      "name": "onEditingChanged"
+    },
+    {
+      "name": "onIncrement",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Selects callback mode. Leave this callback undefined to disable the increase button while the decrease callback is present."
+        }
+      ]
+    },
+    {
+      "name": "ref",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Targets the outer div. In value mode the enabled root receives keyboard focus."
+        }
+      ]
+    },
+    {
+      "name": "step"
+    },
+    {
+      "name": "value",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Represents the accepted number in a controlled Stepper. Return an accepted change through this prop."
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "--lq-hit-target-touch"
+    },
+    {
+      "name": "--lq-opacity-faint"
+    }
+  ],
+  "related": [
+    {
+      "title": "Number input",
+      "href": "/docs/building-blocks/components/number-input",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for composing direct numeric entry alongside incremental changes"
+        }
+      ]
+    },
+    {
+      "title": "Slider",
+      "href": "/docs/building-blocks/components/slider",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for exploring a range by dragging a thumb"
+        }
+      ]
+    },
+    {
+      "sourceId": "apple-hig-steppers",
+      "relationship": "direct",
+      "rationale": "A visible result and a direct-entry option for distant values make incremental changes easier to understand.",
+      "adaptation": "The React application renders the result, names both actions and owns any text-entry field.",
+      "headings": [
+        "Best practices"
+      ]
+    },
+    {
+      "sourceId": "apple-swiftui-stepper",
+      "relationship": "related",
+      "rationale": "Numeric steps over a range and closures over a sequence illustrate two different tasks.",
+      "adaptation": "The web control exposes a spinbutton for numeric edits and a button group for application-defined actions.",
+      "headings": [
+        "Overview"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ]
+}

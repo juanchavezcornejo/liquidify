@@ -1,0 +1,34 @@
+{
+  "format": "liquidify-template-figure",
+  "schemaVersion": 1,
+  "package": "0.0.0",
+  "evidence": "25f240ed0663de15cf807fae06c54700bd22fdd681590e55edf51777e8c2f927",
+  "source": "45f6b369173bfd124840c4a5b76405ff3826da7abb4666083284df4c775225d7",
+  "browser": "code-driven-svg",
+  "assets": {
+    "assets/light": {
+      "path": "template-assets/date-commitment-light.svg",
+      "width": 680,
+      "height": 204,
+      "sha256": "d96210291730f02f57e40108d13a4483db6c90ab898daaad6150fe80c460228b"
+    },
+    "assets/dark": {
+      "path": "template-assets/date-commitment-dark.svg",
+      "width": 680,
+      "height": 204,
+      "sha256": "9234a2ba32b76d6912faf629ef33c3528ca4dc82021710b3c09ff5b228fde9e3"
+    },
+    "mobile/light": {
+      "path": "template-assets/date-commitment-mobile-light.svg",
+      "width": 328,
+      "height": 360,
+      "sha256": "3aa074e803c728f60fcefcc8c1b165c1b82582b71ddc154e6e64a648a885563c"
+    },
+    "mobile/dark": {
+      "path": "template-assets/date-commitment-mobile-dark.svg",
+      "width": 328,
+      "height": 360,
+      "sha256": "e5ff3837db06be90a1b15886a4da62dcc06c82c7b225eb128c5496897930351f"
+    }
+  }
+}

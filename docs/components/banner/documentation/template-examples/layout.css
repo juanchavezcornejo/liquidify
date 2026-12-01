@@ -1,0 +1,17 @@
+.map-notice-example {
+  display: grid;
+  align-content: start;
+  gap: 0.875rem;
+  inline-size: 100%;
+  max-inline-size: 36rem;
+  min-inline-size: 0;
+  margin-inline: auto;
+}
+
+.map-notice-example > p {
+  margin: 0;
+}
+
+.map-notice-example > button {
+  justify-self: start;
+}

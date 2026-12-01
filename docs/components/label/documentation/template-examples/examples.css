@@ -1,0 +1,19 @@
+.collection-example {
+  min-inline-size: 0;
+  padding: var(--lq-space-12);
+  overflow-wrap: anywhere;
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+  background-color: light-dark(var(--lq-color-bg-primary), var(--lq-color-system-gray-6-default-dark));
+}
+
+.collection-stack {
+  display: grid;
+  gap: var(--lq-space-8);
+}
+
+.collection-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--lq-space-12);
+}

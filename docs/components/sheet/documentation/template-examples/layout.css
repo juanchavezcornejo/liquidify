@@ -1,0 +1,25 @@
+.sheet-example,
+.sheet-detail {
+  display: grid;
+  gap: var(--lq-space-12);
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.sheet-example {
+  padding: var(--lq-space-16);
+  background: light-dark(var(--lq-color-bg-primary), var(--lq-color-system-gray-6-default-dark));
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+}
+
+.sheet-detail {
+  max-inline-size: 36ch;
+}
+
+.sheet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lq-space-12);
+}

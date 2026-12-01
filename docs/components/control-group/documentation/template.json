@@ -1,0 +1,556 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 4,
+  "slug": "control-group",
+  "status": "draft",
+  "header": {
+    "description": "Place related, independent actions in one glass capsule.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "Previous and Next act on the same tour. A shared label tells people what the two commands affect, while each button keeps its own focus, action and availability."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Give the group a short subject label and each Button a verb. Put the callback on the button that performs the action. Here the application tracks the current stop and disables the direction that would go past either end."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "browse"
+        }
+      ],
+      "aliases": [
+        "overview"
+      ]
+    },
+    {
+      "id": "choosing",
+      "title": "Choose the interaction",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use ControlGroup when either command can be invoked on its own, such as zooming in or out. When people choose a persistent value, such as Map or List, use SegmentedControl or Picker. For a single command, use Button. A group has no selected value or group-level change event."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Place the Buttons directly beside one another in the rendered row so the end corners and separators meet. A React helper can return a Button directly. Inserting a wrapping DOM element between the surface and a Button interrupts the styling for adjacent segments."
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "guidelines"
+      ]
+    },
+    {
+      "id": "availability",
+      "title": "Emphasis and availability",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Set "
+            },
+            {
+              "kind": "code",
+              "text": "size"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "tint"
+            },
+            {
+              "kind": "text",
+              "text": " on the group for a consistent row. Grouped Buttons use the plain treatment unless you choose another variant on a child. A child can override its size or tint. Set "
+            },
+            {
+              "kind": "code",
+              "text": "prominent"
+            },
+            {
+              "kind": "text",
+              "text": " when the whole set deserves emphasis. The shared surface responds to an eligible activation and respects reduced motion."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Disable one command when it reaches a limit. Disable the whole group when every command is unavailable, and keep the action that restores access outside it. In this example, move the layer to the front, lock it, then unlock it. Moving it backward is available again, while moving it farther forward stays disabled."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "lock"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "A disabled fieldset covers its native form controls. Liquidify Buttons also read the group’s disabled state, including a Button composed with a link through "
+            },
+            {
+              "kind": "code",
+              "text": "asChild"
+            },
+            {
+              "kind": "text",
+              "text": ". A custom non-form control must handle its own activation and disabled semantics."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "placement",
+      "title": "Fit groups into narrow spaces",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Keep commands with the same purpose in one short row. Each capsule stays horizontal. Place separately named groups in a wrapping parent so a complete group can move to the next line. Test long translations and enlarged text. If one capsule is still too wide, shorten its labels or offer the actions in another layout."
+            }
+          ]
+        },
+        {
+          "kind": "figure",
+          "id": "named-groups"
+        },
+        {
+          "kind": "example",
+          "id": "placement"
+        },
+        {
+          "kind": "disclosure",
+          "title": "How this compares with SwiftUI",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "SwiftUI can use a ControlGroup label when a toolbar moves its contents into overflow. In React the label names the fieldset. The parent layout determines where the capsule goes when width changes. Presenting commands in a menu requires an explicit menu in the application."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Supply a visible "
+            },
+            {
+              "kind": "code",
+              "text": "label"
+            },
+            {
+              "kind": "text",
+              "text": " whenever it helps identify the controls. ControlGroup uses its generated label ID to name the fieldset. To reuse a heading, pass its ID to "
+            },
+            {
+              "kind": "code",
+              "text": "aria-labelledby"
+            },
+            {
+              "kind": "text",
+              "text": ". Use "
+            },
+            {
+              "kind": "code",
+              "text": "aria-label"
+            },
+            {
+              "kind": "text",
+              "text": " for a text name when there is no visible group label. An explicit name takes precedence over the component’s automatic label connection."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Name each Button separately, including icon-only actions. Keep the words of any visible action label in its accessible name. Use "
+            },
+            {
+              "kind": "code",
+              "text": "aria-describedby"
+            },
+            {
+              "kind": "text",
+              "text": " to associate instructions with the group, and give an individual button its own ref if the application needs to focus that action. The group ref points to the fieldset."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Tab and Shift+Tab move among available native buttons in document order. Enter or Space activates the focused button. Arrow keys do not move focus between these commands. Keep the focus outline clear of neighboring content and clipping containers."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Set "
+            },
+            {
+              "kind": "code",
+              "text": "dir=\"rtl\""
+            },
+            {
+              "kind": "text",
+              "text": " on the surrounding HTML element for right-to-left content. The first child appears at the inline start, and corners and separators follow that direction. Keep actions in reading order in the source. The browser follows that same source order for Tab."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ],
+      "aliases": [
+        "api"
+      ]
+    },
+    {
+      "id": "customization",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "separators"
+            },
+            {
+              "kind": "text",
+              "text": " to control the decorative rule between adjacent Buttons. Keep action boundaries legible when hiding it. Use "
+            },
+            {
+              "kind": "code",
+              "text": "labelProps"
+            },
+            {
+              "kind": "text",
+              "text": " for typography on a text or numeric label. A custom label element supplies its own presentation. The "
+            },
+            {
+              "kind": "code",
+              "text": "className"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "ref"
+            },
+            {
+              "kind": "text",
+              "text": " belong to the outer fieldset."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ],
+      "aliases": [
+        "tokens"
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "browse",
+      "title": "Browse tour stops",
+      "description": "Move in either direction and see individual commands become unavailable at the ends of the route.",
+      "source": "template-examples/browse.tsx"
+    },
+    {
+      "id": "lock",
+      "title": "Lock a layer’s editing controls",
+      "description": "Move a layer forward or backward, then lock the group without losing the limits of either command.",
+      "source": "template-examples/lock.tsx"
+    },
+    {
+      "id": "placement",
+      "title": "Arrange image adjustment controls",
+      "description": "Change magnification and rotation independently. Resize the preview to see complete, named groups wrap.",
+      "source": "template-examples/placement.tsx"
+    }
+  ],
+  "figures": [
+    {
+      "id": "named-groups",
+      "title": "Two tasks, two capsules",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Magnification and rotation each retain their label and pair of actions as the available width changes. The wrapping parent moves the entire second group."
+        }
+      ],
+      "alt": "Magnification groups Zoom out with Zoom in. Rotation groups Turn left with Turn right. Each label sits above its own pair.",
+      "kind": "capture",
+      "required": true,
+      "example": "placement",
+      "assets": {
+        "light": {
+          "source": "figures/named-groups-light.png",
+          "width": 536,
+          "height": 156
+        },
+        "dark": {
+          "source": "figures/named-groups-dark.png",
+          "width": 536,
+          "height": 156
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "figures/named-groups-mobile-light.png",
+          "width": 320,
+          "height": 255
+        },
+        "dark": {
+          "source": "figures/named-groups-mobile-dark.png",
+          "width": 320,
+          "height": 255
+        }
+      },
+      "provenance": "template-assets/named-groups.receipt.json"
+    }
+  ],
+  "props": [
+    {
+      "name": "children",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Use a Button for each action."
+        }
+      ]
+    },
+    {
+      "name": "label",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Supply a name that describes the shared task."
+        }
+      ]
+    },
+    {
+      "name": "labelProps",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Applies to a text or number label."
+        }
+      ]
+    },
+    {
+      "name": "aria-labelledby",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Use the ID of an existing visible heading."
+        }
+      ]
+    },
+    {
+      "name": "aria-label",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Supplies the group name directly."
+        }
+      ]
+    },
+    {
+      "name": "aria-describedby",
+      "note": [
+        {
+          "kind": "text",
+          "text": "References supplementary text by ID."
+        }
+      ]
+    },
+    {
+      "name": "size",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Sets an inherited size for the Buttons."
+        }
+      ]
+    },
+    {
+      "name": "tint"
+    },
+    {
+      "name": "prominent"
+    },
+    {
+      "name": "separators"
+    },
+    {
+      "name": "disabled",
+      "note": [
+        {
+          "kind": "text",
+          "text": "An enclosing disabled group also disables its descendant Buttons."
+        }
+      ]
+    },
+    {
+      "name": "className",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Applied to the fieldset."
+        }
+      ]
+    },
+    {
+      "name": "ref",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Targets the fieldset."
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "--lq-radius-pill"
+    },
+    {
+      "name": "--lq-space-1"
+    },
+    {
+      "name": "--lq-space-8"
+    }
+  ],
+  "related": [
+    {
+      "title": "Button",
+      "href": "/docs/building-blocks/components/button",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for action names, activation and individual loading states."
+        }
+      ]
+    },
+    {
+      "sourceId": "apple-hig-toolbars",
+      "relationship": "related",
+      "headings": [
+        "Best practices",
+        "Item groupings"
+      ],
+      "rationale": "Group commands by purpose and preserve their distinguishable action boundaries when space is limited.",
+      "adaptation": "The fieldset follows browser layout and delegates wrapping or explicit overflow choices to its parent."
+    },
+    {
+      "sourceId": "apple-swiftui-control-group",
+      "relationship": "direct",
+      "headings": [
+        "Overview"
+      ],
+      "rationale": "A descriptive label identifies a set of related controls across presentations.",
+      "adaptation": "SwiftUI toolbar overflow can repurpose the label. The Liquidify fieldset stays in place with a visible or ARIA name and native focus order."
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+@import "./base.css";
+
+.button-task {
+  box-sizing: border-box;
+  display: grid;
+  justify-items: start;
+  gap: var(--lq-space-12);
+  padding: var(--lq-space-16);
+  max-inline-size: 100%;
+  color: CanvasText;
+  background-color: Canvas;
+}
+
+.button-task-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lq-space-8);
+}
+
+.button-task p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.button-task section:target {
+  outline: var(--lq-space-2) solid var(--lq-color-accent);
+  outline-offset: var(--lq-space-2);
+}

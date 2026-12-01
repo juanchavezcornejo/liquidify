@@ -1,19 +1,28 @@
-import { IncreaseContrast } from "@liquidify/glass"
-import { Section, Text } from "@liquidify/react"
-import "@liquidify/react/styles.css"
-import "./examples.css"
+import { IncreaseContrast } from "@liquidify/glass";
+import { Heading, LabeledContent, Section, Text } from "@liquidify/react";
+import "@liquidify/react/styles.css";
+import "./examples.css";
 
 export default function Example() {
   return (
-    <div data-doc-example className="section-example section-example-stack">
+    <div data-doc-example className="section-example">
       <IncreaseContrast level="on">
-        <Section title="Fallback title" header="Storage" labelProps={{ variant: "footnote", weight: "bold", color: "primary" }} footer="Changes apply to this device.">
-          <div className="section-example-row"><span>Available space</span><strong>24 GB</strong></div>
-        </Section>
-        <Section header={<h3 className="section-example-heading">Sync options</h3>} footer={<Text variant="footnote">Last checked <strong>just now</strong>.</Text>}>
-          <div className="section-example-row"><span>Sync status</span><span>Up to date</span></div>
-        </Section>
+        <div className="section-example-stack">
+          <Section
+            header="Storage"
+            labelProps={{ variant: "footnote", weight: "bold", color: "primary" }}
+            footer="Changes apply to this device."
+          >
+            <LabeledContent label="Available space" value="24 GB" />
+          </Section>
+          <Section
+            header={<Heading as="h2" variant="section">Sync options</Heading>}
+            footer={<Text variant="footnote">Last checked <strong>just now</strong>.</Text>}
+          >
+            <LabeledContent label="Sync status" value="Up to date" />
+          </Section>
+        </div>
       </IncreaseContrast>
     </div>
-  )
+  );
 }

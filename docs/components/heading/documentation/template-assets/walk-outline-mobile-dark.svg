@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="232" viewBox="0 0 320 232">
+    <title>Heading levels and visual recipes for the walk listing</title>
+    <desc>Evening walks is the level-one page title. After dusk and What to bring are both level two, with display and section recipes respectively.</desc>
+    <rect width="320" height="232" rx="12" fill="#202d31"/>
+    <g font-family="system-ui, sans-serif">
+      <text x="16" y="26" fill="#9bdcc1" font-size="15" font-weight="650">Heading outline</text>
+      
+      <path d="M27 68 V185 H35 M27 119 H35" fill="none" stroke="#79a593" stroke-width="2"/>
+      <text x="16" y="58" fill="#9bdcc1" font-size="17" font-weight="650">h1</text><text x="50" y="58" fill="#f0f6f3" font-size="19" font-weight="600">Evening walks</text><text x="50" y="79" fill="#9bdcc1" font-size="15" font-weight="500">title recipe</text><text x="39" y="124" fill="#9bdcc1" font-size="17" font-weight="650">h2</text><text x="73" y="124" fill="#f0f6f3" font-size="19" font-weight="600">After dusk</text><text x="73" y="145" fill="#9bdcc1" font-size="15" font-weight="500">display recipe</text><text x="39" y="190" fill="#9bdcc1" font-size="17" font-weight="650">h2</text><text x="73" y="190" fill="#f0f6f3" font-size="19" font-weight="600">What to bring</text><text x="73" y="211" fill="#9bdcc1" font-size="15" font-weight="500">section recipe</text>
+    </g>
+  </svg>

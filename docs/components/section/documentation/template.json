@@ -8,7 +8,15 @@
     "introduction": [
       {
         "kind": "text",
-        "text": "Use Section to organize settings or related information into an opaque card. Its header sits above the card, its footer sits below, and separators distinguish the rows inside."
+        "text": "Use "
+      },
+      {
+        "kind": "code",
+        "text": "Section"
+      },
+      {
+        "kind": "text",
+        "text": " to give related settings or account details a shared name. The rows appear in one opaque card. A title above it tells people what belongs together, and an optional note below it explains something that applies to the whole group."
       }
     ]
   },
@@ -23,7 +31,23 @@
           "content": [
             {
               "kind": "text",
-              "text": "Give each group a short title that explains what its rows have in common. Use Form to arrange several sections, or place a Section directly in your layout."
+              "text": "Place a single "
+            },
+            {
+              "kind": "code",
+              "text": "Section"
+            },
+            {
+              "kind": "text",
+              "text": " wherever its rows belong. Wrap several sections in "
+            },
+            {
+              "kind": "code",
+              "text": "Form"
+            },
+            {
+              "kind": "text",
+              "text": " to give the cards consistent spacing. In this profile, the visibility note applies to the name and role. The workspace region belongs to a separate group."
             }
           ]
         },
@@ -32,20 +56,88 @@
           "id": "basic"
         },
         {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The named "
+            },
+            {
+              "kind": "code",
+              "text": "Section"
+            },
+            {
+              "kind": "text",
+              "text": " export from "
+            },
+            {
+              "kind": "code",
+              "text": "@liquidify/react"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "Form.Section"
+            },
+            {
+              "kind": "text",
+              "text": " are the same callable and accept the same props. Either spelling works inside or outside "
+            },
+            {
+              "kind": "code",
+              "text": "Form"
+            },
+            {
+              "kind": "text",
+              "text": ". The package also exports "
+            },
+            {
+              "kind": "code",
+              "text": "Section"
+            },
+            {
+              "kind": "text",
+              "text": " from "
+            },
+            {
+              "kind": "code",
+              "text": "@liquidify/react/form"
+            },
+            {
+              "kind": "text",
+              "text": ". Use one of those entry points."
+            }
+          ]
+        },
+        {
           "kind": "note",
-          "title": "Example color presentation",
+          "title": "Color in the examples",
           "blocks": [
             {
               "kind": "prose",
               "content": [
                 {
                   "kind": "text",
-                  "text": "These examples use IncreaseContrast from @liquidify/glass to select the increased-contrast palette. Choose and test the presentation at application level; Section does not add a contrast switch of its own."
+                  "text": "Each example uses "
+                },
+                {
+                  "kind": "code",
+                  "text": "IncreaseContrast"
+                },
+                {
+                  "kind": "text",
+                  "text": " to select the increased-contrast palette within the demo. Check the actual header, footer and control colors against the backgrounds in your app."
                 }
               ]
             }
           ]
         }
+      ],
+      "aliases": [
+        "overview"
       ]
     },
     {
@@ -58,7 +150,31 @@
           "content": [
             {
               "kind": "text",
-              "text": "Use the header to name the group and the footer for supporting context. Keep controls in the card, and give each control its own label. A section title names the group without creating a document heading."
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "title"
+            },
+            {
+              "kind": "text",
+              "text": " for a short group name. The card refers to the visible header with "
+            },
+            {
+              "kind": "code",
+              "text": "aria-labelledby"
+            },
+            {
+              "kind": "text",
+              "text": " and to the footer with "
+            },
+            {
+              "kind": "code",
+              "text": "aria-describedby"
+            },
+            {
+              "kind": "text",
+              "text": ". These references connect text outside the card to the group inside it."
             }
           ]
         },
@@ -71,7 +187,31 @@
           "content": [
             {
               "kind": "text",
-              "text": "For a plain heading, supply title. Supply header for richer content or as an alternative string; a non-null header takes precedence over title. String headers use TextLabel, and labelProps overrides their typography. Rich header content keeps the typography and semantics you supply."
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "header"
+            },
+            {
+              "kind": "text",
+              "text": " for an element such as a heading, or for a string whose typography you want to adjust. A non-null "
+            },
+            {
+              "kind": "code",
+              "text": "header"
+            },
+            {
+              "kind": "text",
+              "text": " takes precedence over "
+            },
+            {
+              "kind": "code",
+              "text": "title"
+            },
+            {
+              "kind": "text",
+              "text": ". Strings and numbers receive the built-in text treatment. A plain title is styled as a headline and has no heading level in the document outline."
             }
           ]
         },
@@ -84,7 +224,23 @@
           "content": [
             {
               "kind": "text",
-              "text": "A string footer uses caption typography. For links, emphasis or custom text styling, pass a React node as footer. labelProps changes the plain header only; it does not restyle the footer. Omit a header or footer when it adds no useful information."
+              "text": "Give supporting details in "
+            },
+            {
+              "kind": "code",
+              "text": "footer"
+            },
+            {
+              "kind": "text",
+              "text": ". Plain text receives caption styling. Supply a React element for emphasis, a link or a different text treatment. To omit an optional region, omit the prop or pass "
+            },
+            {
+              "kind": "code",
+              "text": "undefined"
+            },
+            {
+              "kind": "text",
+              "text": ". An empty string can leave a referenced but empty region."
             }
           ]
         }
@@ -100,7 +256,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "Supply each logical row as a direct child. Null, undefined, boolean and empty-string children do not add rows or separators. Zero and nonempty text remain content. A Fragment stays one direct child slot; Section does not inspect its rendered descendants."
+              "text": "Make each row a direct child. Section inserts a horizontal separator between neighboring rows. Zero and nonempty strings count as content. Null, undefined, booleans and empty strings leave no row or separator. A Fragment counts as one child, even when it contains several elements."
             }
           ]
         },
@@ -113,20 +269,28 @@
           "content": [
             {
               "kind": "text",
-              "text": "Use stable keys for rows that can be inserted, removed or reordered. Section preserves retained row identity as a row crosses the first position. A removed row unmounts normally: lift a draft into parent state if it must survive removal and reinsertion."
+              "text": "Edit Email, then show Recovery email. The new row appears first and adds one separator. Email retains its draft because the same keyed row stays mounted. Hide Recovery email to remove that field and its local draft. Keep any draft that must survive removal in application state."
             }
           ]
         },
         {
           "kind": "note",
-          "title": "Application responsibility",
+          "title": "Submitting controls",
           "blocks": [
             {
               "kind": "prose",
               "content": [
                 {
                   "kind": "text",
-                  "text": "Section owns grouping and presentation. Your application owns field state, saving, validation and submission. To submit controls, place Section inside a native form and use explicit submit/reset button types. Form and Form.Section do not introduce native form behavior."
+                  "text": "Use a native "
+                },
+                {
+                  "kind": "code",
+                  "text": "form"
+                },
+                {
+                  "kind": "text",
+                  "text": " around the section for browser submission, reset and constraint validation. Give fields names for serialization and label each control. Your application decides what to save and how to report the result."
                 }
               ]
             }
@@ -141,7 +305,7 @@
               "content": [
                 {
                   "kind": "text",
-                  "text": "SwiftUI Section organizes content within containers such as Form and List. This web component implements the static grouped-card composition. It exposes title/header/footer and React children; it does not infer a native container style, add selection, or offer a collapsible isExpanded binding. Form.Section is the same component as the standalone Section export."
+                  "text": "SwiftUI sections take their appearance from containers such as List and Form. Some initializers support collapse. Liquidify Section always renders a static row group. Choose DisclosureGroup when people need to reveal or hide its contents."
                 }
               ]
             }
@@ -151,7 +315,7 @@
     },
     {
       "id": "choosing-a-group",
-      "title": "Choose the appropriate grouping",
+      "title": "Choose a grouping",
       "role": "topic",
       "blocks": [
         {
@@ -160,19 +324,51 @@
             [
               {
                 "kind": "text",
-                "text": "Use Section for a group of rows with a header outside the card and optional supporting text below."
+                "text": "Use "
+              },
+              {
+                "kind": "code",
+                "text": "Section"
+              },
+              {
+                "kind": "text",
+                "text": " for an outside header, an optional footer and built-in row separators."
               }
             ],
             [
               {
                 "kind": "text",
-                "text": "Use GroupBox when the label belongs inside a card around arbitrary content."
+                "text": "Use "
+              },
+              {
+                "kind": "code",
+                "text": "GroupBox"
+              },
+              {
+                "kind": "text",
+                "text": " for a label inside an opaque card around free-form content."
               }
             ],
             [
               {
                 "kind": "text",
-                "text": "Use a native fieldset and legend when the controls require native form-group semantics. Section supplies an ARIA group, not a fieldset."
+                "text": "Use a native "
+              },
+              {
+                "kind": "code",
+                "text": "fieldset"
+              },
+              {
+                "kind": "text",
+                "text": " and "
+              },
+              {
+                "kind": "code",
+                "text": "legend"
+              },
+              {
+                "kind": "text",
+                "text": " when a set of form controls needs native grouping behavior, such as disabling all its fields together."
               }
             ]
           ]
@@ -190,31 +386,25 @@
             [
               {
                 "kind": "text",
-                "text": "A supplied header labels the inner group, and a supplied footer describes it through generated ID references. Without a header the group is intentionally unnamed."
+                "text": "Give the group a useful visible title or header. Omitting both leaves the card unnamed. Its role is group. Use an explicit heading in the header when someone navigating by headings should find it, and choose the level from the surrounding document."
               }
             ],
             [
               {
                 "kind": "text",
-                "text": "Provide an accessible name for every child control. The group name does not replace input labels or button names."
+                "text": "Name every switch and input individually. A group name gives context to the rows. Keyboard focus moves through the controls in DOM order, and the wrapper and group add no tab stops."
               }
             ],
             [
               {
                 "kind": "text",
-                "text": "Section adds no keyboard interaction or tab stop. Child controls retain their native keyboard behavior and DOM order."
+                "text": "Use logical spacing and allow translated labels to wrap. Section places its header and footer around the card in both reading directions. The components or layouts you choose for each row determine how its label and value share a narrow width."
               }
             ],
             [
               {
                 "kind": "text",
-                "text": "Use an explicit heading element in a rich header when the document hierarchy needs one; choose its level from the surrounding page."
-              }
-            ],
-            [
-              {
-                "kind": "text",
-                "text": "Test long labels, narrow layouts, both color schemes, enlarged text and available contrast preferences. Caller-owned rich content must remain readable and operable."
+                "text": "Check long content, enlarged text and both color schemes against the actual page background. The card supplies its own fill. Its header and footer sit on the surrounding surface."
               }
             ]
           ]
@@ -230,6 +420,9 @@
           "kind": "reference",
           "reference": "props"
         }
+      ],
+      "aliases": [
+        "api"
       ]
     },
     {
@@ -242,7 +435,31 @@
           "content": [
             {
               "kind": "text",
-              "text": "Use labelProps for supported plain-header typography changes, and rich header/footer nodes when you own the text presentation. className targets the outer wrapper; ref resolves to that same div, which contains the header, card and footer."
+              "text": "For a plain header, use "
+            },
+            {
+              "kind": "code",
+              "text": "labelProps"
+            },
+            {
+              "kind": "text",
+              "text": " to adjust its typography. For a heading or a styled footer, pass the element you need. Use "
+            },
+            {
+              "kind": "code",
+              "text": "className"
+            },
+            {
+              "kind": "text",
+              "text": " to position the entire section. The forwarded "
+            },
+            {
+              "kind": "code",
+              "text": "ref"
+            },
+            {
+              "kind": "text",
+              "text": " targets that same outer div, which encloses the header, card and footer."
             }
           ]
         },
@@ -251,7 +468,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "Apply CSS custom-property overrides through your className scope and the token cascade. The component uses an opaque surface; it exposes no material, perf or size prop. Use logical CSS properties so application layout follows the surrounding direction."
+              "text": "The inset card uses a scheme-aware opaque fill and rounded corners. It has no material or size prop. Compose the rows for the space available and use the token reference when styling the surrounding layout."
             }
           ]
         },
@@ -280,59 +497,59 @@
   "examples": [
     {
       "id": "basic",
-      "title": "Organize related settings",
-      "description": "Give related rows a title and supporting note, then stack sections with Form.",
+      "title": "Group profile and workspace details",
+      "description": "Compare the standalone and family spellings in a settings form. The visibility note belongs to the profile group.",
       "source": "template-examples/basic.tsx"
     },
     {
       "id": "headers",
-      "title": "Choose plain or rich supporting content",
-      "description": "Override a string header through labelProps, or own a rich header and footer.",
+      "title": "Give a group a heading",
+      "description": "Compare a plain styled label with a document heading and a footer containing emphasis.",
       "source": "template-examples/headers.tsx"
     },
     {
       "id": "conditional-rows",
-      "title": "Toggle an optional row while editing",
-      "description": "Edit the email draft and show or hide a preceding row without adding empty separator slots.",
+      "title": "Keep an email draft while adding a row",
+      "description": "Edit Email and toggle the preceding recovery field. The retained field keeps its draft as the separator count changes.",
       "source": "template-examples/conditional-rows.tsx"
     }
   ],
   "figures": [
     {
       "id": "anatomy",
-      "title": "Section content regions",
+      "title": "How the profile card gets its name",
       "caption": [
         {
           "kind": "text",
-          "text": "Relationship diagram: the optional header and footer sit outside the row card. Separators distinguish retained direct child slots inside it."
+          "text": "Profile names the group containing Name and Role. The note below the card describes both rows. The workspace group has its own name and no visibility note."
         }
       ],
-      "alt": "A header above a card containing three rows and two separators, with a footer below. The header names the group and the footer describes it.",
+      "alt": "Profile above the card gives the group its name. The Name and Role rows share a separator. The visibility note below describes the group.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/anatomy.mjs",
       "assets": {
         "light": {
           "source": "template-assets/anatomy-light.svg",
-          "width": 960,
-          "height": 360
+          "width": 620,
+          "height": 250
         },
         "dark": {
           "source": "template-assets/anatomy-dark.svg",
-          "width": 960,
-          "height": 360
+          "width": 620,
+          "height": 250
         }
       },
       "mobile": {
         "light": {
           "source": "template-assets/anatomy-mobile-light.svg",
-          "width": 360,
-          "height": 440
+          "width": 320,
+          "height": 294
         },
         "dark": {
           "source": "template-assets/anatomy-mobile-dark.svg",
-          "width": 360,
-          "height": 440
+          "width": 320,
+          "height": 294
         }
       },
       "provenance": "template-assets/anatomy.receipt.json"
@@ -340,36 +557,78 @@
   ],
   "props": [
     {
-      "name": "children"
+      "name": "children",
+      "note": [
+        {
+          "kind": "text",
+          "text": "One direct child per logical row gives Section the boundaries for separators."
+        }
+      ]
     },
     {
-      "name": "title"
+      "name": "title",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Supplies a plain group name above the card."
+        }
+      ]
     },
     {
-      "name": "header"
+      "name": "header",
+      "note": [
+        {
+          "kind": "text",
+          "text": "An explicit heading participates in the page outline."
+        }
+      ]
     },
     {
-      "name": "footer"
+      "name": "footer",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Describes the group through its generated ID reference."
+        }
+      ]
     },
     {
-      "name": "labelProps"
+      "name": "labelProps",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Applies to primitive header text. Rich header elements and the footer own their typography."
+        }
+      ]
     },
     {
-      "name": "className"
+      "name": "className",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Targets the outer wrapper around the content regions."
+        }
+      ]
     },
     {
-      "name": "ref"
+      "name": "ref",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Resolves to the outer div. The inner card owns the group role."
+        }
+      ]
     }
   ],
   "tokens": [],
   "related": [
     {
       "title": "Form",
-      "href": "/docs/building-blocks/components/form",
+      "href": "/docs/building-blocks/components/form#api-form-section",
       "description": [
         {
           "kind": "text",
-          "text": "for arranging several groups of settings"
+          "text": "for the shared Form.Section API and composing a stack of groups"
         }
       ]
     },
@@ -380,6 +639,16 @@
         {
           "kind": "text",
           "text": "for a card with its label inside"
+        }
+      ]
+    },
+    {
+      "title": "DisclosureGroup",
+      "href": "/docs/building-blocks/components/disclosure-group",
+      "description": [
+        {
+          "kind": "text",
+          "text": "when people need to expand or collapse content"
         }
       ]
     },

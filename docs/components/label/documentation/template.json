@@ -1,0 +1,634 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 4,
+  "slug": "label",
+  "status": "draft",
+  "header": {
+    "description": "Pair a short title with a leading icon in a list, navigation item or control.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "A bookmark can stand for a saved article, a collection of favorites or the action of saving. Give it words that describe its meaning in this particular place."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "Label"
+            },
+            {
+              "kind": "text",
+              "text": " when one title and an optional icon identify the same thing. In a collection list, the word “Favorites” names the collection and the bookmark helps people find it at a glance."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "basic"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Pass the artwork as a React node through "
+            },
+            {
+              "kind": "code",
+              "text": "icon"
+            },
+            {
+              "kind": "text",
+              "text": ". For a registered drawing, supply an "
+            },
+            {
+              "kind": "code",
+              "text": "Icon"
+            },
+            {
+              "kind": "text",
+              "text": " with the appropriate name. A string in the icon slot renders as text. Label renders inline, so it can sit inside a list item, a link or a button."
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "overview",
+        "basic-usage"
+      ]
+    },
+    {
+      "id": "presentations",
+      "title": "Choose what stays visible",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Start with "
+            },
+            {
+              "kind": "code",
+              "text": "titleAndIcon"
+            },
+            {
+              "kind": "text",
+              "text": " when the words explain an unfamiliar symbol or distinguish two similar destinations. If you omit the icon, the title still appears. Use "
+            },
+            {
+              "kind": "code",
+              "text": "titleOnly"
+            },
+            {
+              "kind": "text",
+              "text": " in a text-dense area where the words already identify the item. This variant removes the icon even when one is supplied."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Choose "
+            },
+            {
+              "kind": "code",
+              "text": "iconOnly"
+            },
+            {
+              "kind": "text",
+              "text": " for a familiar action in a space where the picture remains recognizable. Supply both a meaningful title and a visible icon. The title stays in the document and is visually clipped. If you omit the icon in this variant, the pairing has no visible content."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "In this reading list, the bookmark button toggles one article. The adjacent text shows the result and the button exposes its pressed state. Keep the action name stable so a reader can tell what is toggled after each press."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "save-article"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Liquidify "
+            },
+            {
+              "kind": "code",
+              "text": "Button"
+            },
+            {
+              "kind": "text",
+              "text": " requires its own "
+            },
+            {
+              "kind": "code",
+              "text": "aria-label"
+            },
+            {
+              "kind": "text",
+              "text": ". Share the action string with the inner Label so the two names stay in step when you translate them. The button owns focus, keyboard activation and the interaction target. The application stores the saved state. This example keeps it for as long as the example is mounted."
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "guidelines"
+      ]
+    },
+    {
+      "id": "title-content",
+      "title": "Write and place the title",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "String and number titles render through "
+            },
+            {
+              "kind": "code",
+              "text": "Text"
+            },
+            {
+              "kind": "text",
+              "text": ". Use "
+            },
+            {
+              "kind": "code",
+              "text": "labelProps"
+            },
+            {
+              "kind": "text",
+              "text": " to adjust that text’s typography. Use a phrasing element such as "
+            },
+            {
+              "kind": "code",
+              "text": "strong"
+            },
+            {
+              "kind": "text",
+              "text": " with "
+            },
+            {
+              "kind": "code",
+              "text": "as"
+            },
+            {
+              "kind": "text",
+              "text": " when emphasis belongs in the markup. The outer element and the title wrapper are both spans, so use a separate Heading or Figure when the content needs a heading or figure caption."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "When you pass your own element or fragment as the title, Label inserts that content directly. Apply the semantics and typography to the content you supply. Here the two translations each own their emphasis."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "reading-direction"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The icon comes first in the markup. The inline flex row follows the surrounding reading direction, placing the bookmark on the left in English and on the right in Arabic. Its drawing keeps the same orientation. For directional artwork such as a “next” arrow, select a glyph appropriate to the local direction."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The root span presents content. A reader can encounter the title text in each variant, including the visually hidden title. The icon wrapper hides its entire subtree from assistive technology. Place any essential meaning in the title and keep focusable controls outside that decorative slot."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "For a field, put Label inside an HTML "
+            },
+            {
+              "kind": "code",
+              "text": "label"
+            },
+            {
+              "kind": "text",
+              "text": ". Give that native label an "
+            },
+            {
+              "kind": "code",
+              "text": "htmlFor"
+            },
+            {
+              "kind": "text",
+              "text": " matching the control’s "
+            },
+            {
+              "kind": "code",
+              "text": "id"
+            },
+            {
+              "kind": "text",
+              "text": ". The browser can then name the field from the title and move focus when someone clicks the words. Label has no "
+            },
+            {
+              "kind": "code",
+              "text": "htmlFor"
+            },
+            {
+              "kind": "text",
+              "text": " prop, and changing the inner title element with "
+            },
+            {
+              "kind": "code",
+              "text": "as"
+            },
+            {
+              "kind": "text",
+              "text": " cannot associate the outer span with a field."
+            }
+          ]
+        },
+        {
+          "kind": "figure",
+          "id": "field-association"
+        },
+        {
+          "kind": "example",
+          "id": "field-label"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Click “Collection name” and type a new name. The unique ID from "
+            },
+            {
+              "kind": "code",
+              "text": "useId"
+            },
+            {
+              "kind": "text",
+              "text": " keeps the association local if several editors appear together. The visible label stays in place when the input value changes."
+            }
+          ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "How this maps to SwiftUI Label",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "SwiftUI offers title-and-icon, title-only and icon-only styles. A SwiftUI container can choose or propagate a style. In Liquidify, set "
+                },
+                {
+                  "kind": "code",
+                  "text": "variant"
+                },
+                {
+                  "kind": "text",
+                  "text": " on each Label whose presentation should change. Window size and toolbar membership do not select a different variant automatically."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The required "
+            },
+            {
+              "kind": "code",
+              "text": "title"
+            },
+            {
+              "kind": "text",
+              "text": " supplies the words. Use "
+            },
+            {
+              "kind": "code",
+              "text": "icon"
+            },
+            {
+              "kind": "text",
+              "text": " for supplementary artwork and "
+            },
+            {
+              "kind": "code",
+              "text": "variant"
+            },
+            {
+              "kind": "text",
+              "text": " to choose which parts to display. The public ref targets the outer span in all three variants."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ],
+      "aliases": [
+        "api"
+      ]
+    },
+    {
+      "id": "customization",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The row takes its icon-to-title spacing from the shared spacing scale. The title uses body typography and the primary label color unless you supply other text settings. Set the size or tint on the icon itself. The enclosing row or control supplies its own background and surface."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ],
+      "aliases": [
+        "tokens"
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "basic",
+      "title": "Identify a collection",
+      "description": "Pair the Favorites title with a decorative bookmark.",
+      "source": "template-examples/basic.tsx"
+    },
+    {
+      "id": "save-article",
+      "title": "Save an article",
+      "description": "Activate the compact bookmark button to add or remove Coast by rail from the reading list.",
+      "source": "template-examples/save-article.tsx"
+    },
+    {
+      "id": "reading-direction",
+      "title": "Place the bookmark in two languages",
+      "description": "Use the same drawing at the leading edge of English and Arabic titles.",
+      "source": "template-examples/reading-direction.tsx"
+    },
+    {
+      "id": "field-label",
+      "title": "Name a collection field",
+      "description": "Click the visible title to focus the editable collection name.",
+      "source": "template-examples/field-label.tsx"
+    }
+  ],
+  "figures": [
+    {
+      "id": "field-association",
+      "title": "How a field gets its name",
+      "kind": "diagram",
+      "required": true,
+      "source": "figure-sources/field-association.mjs",
+      "assets": {
+        "light": {
+          "source": "template-assets/field-association-light.svg",
+          "width": 580,
+          "height": 130
+        },
+        "dark": {
+          "source": "template-assets/field-association-dark.svg",
+          "width": 580,
+          "height": 130
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/field-association-mobile-light.svg",
+          "width": 320,
+          "height": 222
+        },
+        "dark": {
+          "source": "template-assets/field-association-mobile-dark.svg",
+          "width": 320,
+          "height": 222
+        }
+      },
+      "provenance": "template-assets/field-association.receipt.json",
+      "alt": "An HTML label containing “Collection name” connects to the input rendered by TextField through matching htmlFor and id values.",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Label supplies the words inside the native label. The matching IDs connect those words to the input and make the title a click target for focusing it."
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "title",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Provide meaningful words in every presentation, including icon-only controls."
+        }
+      ]
+    },
+    {
+      "name": "icon",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Pass decorative artwork. Keep interactive descendants outside this slot."
+        }
+      ]
+    },
+    {
+      "name": "variant",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Choose which parts of the pairing are visible."
+        }
+      ]
+    },
+    {
+      "name": "as",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Choose a phrasing element for a string or number title."
+        }
+      ]
+    },
+    {
+      "name": "labelProps",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Set typography on a string or number title. Style caller-supplied elements directly."
+        }
+      ]
+    },
+    {
+      "name": "className",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Attach a class to the outer span."
+        }
+      ]
+    },
+    {
+      "name": "ref",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Read the outer span, including when the inner title uses another element."
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "--lq-space-8"
+    },
+    {
+      "name": "--lq-font-size-body"
+    },
+    {
+      "name": "--lq-line-height-body"
+    }
+  ],
+  "related": [
+    {
+      "title": "Icon",
+      "href": "/docs/building-blocks/components/icon",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for registered and custom glyphs"
+        }
+      ]
+    },
+    {
+      "title": "Button",
+      "href": "/docs/building-blocks/components/button",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for keyboard-operable actions and pressed state"
+        }
+      ]
+    },
+    {
+      "title": "Form",
+      "href": "/docs/building-blocks/components/form",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for grouping fields and connecting a form to submission"
+        }
+      ]
+    },
+    {
+      "sourceId": "apple-hig-icons",
+      "relationship": "direct",
+      "rationale": "Recognizable shapes and visual consistency inform when a compact icon can identify a familiar action.",
+      "adaptation": "The React author supplies a decorative node and a localized title, and selects the visible presentation.",
+      "headings": [
+        "Best practices"
+      ]
+    },
+    {
+      "sourceId": "apple-swiftui-label",
+      "relationship": "direct",
+      "rationale": "The overview explains the icon and title pairing and its three familiar presentations.",
+      "adaptation": "Liquidify takes React nodes and an explicit per-instance variant. HTML controls and native field labels supply interaction and form associations.",
+      "headings": [
+        "Overview"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ],
+  "figureBriefs": []
+}

@@ -8,7 +8,7 @@
       "url": "https://developer.apple.com/design/human-interface-guidelines/accessibility",
       "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/accessibility.md",
       "status": "retrieved",
-      "retrievedAt": "2026-11-27T04:26:25.695Z",
+      "retrievedAt": "2026-12-01T08:33:42.250Z",
       "headings": [
         "Accessibility",
         "Discussion",
@@ -25,13 +25,73 @@
         "Videos",
         "Change log"
       ],
-      "sha256": "f8c005133f7904491aa785510232389c77fed493fb1b3ae0fb00411a1005c873",
+      "sha256": "0c62c2421a5fb4c801de83a0454a96a2acf6867254db6056b51f367a5344e1a3",
       "review": {
         "reviewer": "Codex",
-        "reviewedAt": "2026-11-27T04:26:56.209Z",
-        "sha256": "f8c005133f7904491aa785510232389c77fed493fb1b3ae0fb00411a1005c873",
+        "reviewedAt": "2026-12-01T08:33:54.705Z",
+        "sha256": "0c62c2421a5fb4c801de83a0454a96a2acf6867254db6056b51f367a5344e1a3",
         "headings": [
           "Vision"
+        ]
+      }
+    },
+    {
+      "id": "apple-hig-action-sheets",
+      "kind": "apple-hig",
+      "title": "Action sheets",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/action-sheets",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/action-sheets.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-12-01T05:53:39.221Z",
+      "headings": [
+        "Action sheets",
+        "Discussion",
+        "Best practices",
+        "Platform considerations",
+        "iOS, iPadOS",
+        "watchOS",
+        "Resources",
+        "Related",
+        "Developer documentation"
+      ],
+      "sha256": "ccff443fd853ab08397cd0a2892c76055261a7c95a216a4875f43fc77cbe804d",
+      "review": {
+        "reviewer": "Codex (source-section review)",
+        "reviewedAt": "2026-12-01T05:53:54.308Z",
+        "sha256": "ccff443fd853ab08397cd0a2892c76055261a7c95a216a4875f43fc77cbe804d",
+        "headings": [
+          "Best practices",
+          "iOS, iPadOS"
+        ]
+      }
+    },
+    {
+      "id": "apple-hig-activity-views",
+      "kind": "apple-hig",
+      "title": "Activity views",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/activity-views",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/activity-views.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-12-01T13:16:52.781Z",
+      "headings": [
+        "Activity views",
+        "Discussion",
+        "Best practices",
+        "Share and action extensions",
+        "Platform considerations",
+        "Resources",
+        "Related",
+        "Developer documentation",
+        "Videos"
+      ],
+      "sha256": "0173cb6e8d67f65acdf0acca2d4304a22ff79bc6c5aa154d8a8bf60ec867d12f",
+      "review": {
+        "reviewer": "Codex source-section review",
+        "reviewedAt": "2026-12-01T13:17:12.862Z",
+        "sha256": "0173cb6e8d67f65acdf0acca2d4304a22ff79bc6c5aa154d8a8bf60ec867d12f",
+        "headings": [
+          "Discussion",
+          "Best practices"
         ]
       }
     },
@@ -42,8 +102,7 @@
       "url": "https://developer.apple.com/design/human-interface-guidelines/alerts",
       "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/alerts.md",
       "status": "retrieved",
-      "retrievedAt": "2026-11-21T05:48:18.022639+00:00",
-      "sha256": "f8e062d6f6ca59457b7aefbdb219ecc64b92ee5d816513e51dc817c5fd7acc32",
+      "retrievedAt": "2026-12-01T07:56:47.159Z",
       "headings": [
         "Alerts",
         "Discussion",
@@ -60,13 +119,47 @@
         "Developer documentation",
         "Change log"
       ],
+      "sha256": "6078b8a31c0a37cdc36c8b4bd3172d91470c2397d7fb8f3cc61693d9a0923933",
       "review": {
         "reviewer": "Codex",
-        "reviewedAt": "2026-11-21T05:50:30.669057+00:00",
-        "sha256": "f8e062d6f6ca59457b7aefbdb219ecc64b92ee5d816513e51dc817c5fd7acc32",
+        "reviewedAt": "2026-12-01T07:57:31.505Z",
+        "sha256": "6078b8a31c0a37cdc36c8b4bd3172d91470c2397d7fb8f3cc61693d9a0923933",
         "headings": [
           "Best practices",
-          "Content"
+          "Content",
+          "Buttons"
+        ]
+      }
+    },
+    {
+      "id": "apple-hig-boxes",
+      "kind": "apple-hig",
+      "title": "Boxes",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/boxes",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/boxes.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-12-01T09:27:18.061Z",
+      "headings": [
+        "Boxes",
+        "Discussion",
+        "Best practices",
+        "Content",
+        "Platform considerations",
+        "iOS, iPadOS",
+        "macOS",
+        "Resources",
+        "Related",
+        "Developer documentation"
+      ],
+      "sha256": "475e4c90e7716f5345b43b97a41a1486dfd2d1129a392ace5e3414d851e4eed9",
+      "review": {
+        "reviewer": "Codex (source-section review)",
+        "reviewedAt": "2026-12-01T09:27:41.571Z",
+        "sha256": "475e4c90e7716f5345b43b97a41a1486dfd2d1129a392ace5e3414d851e4eed9",
+        "headings": [
+          "Best practices",
+          "Content",
+          "iOS, iPadOS"
         ]
       }
     },
@@ -77,8 +170,7 @@
       "url": "https://developer.apple.com/design/human-interface-guidelines/buttons",
       "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/buttons.md",
       "status": "retrieved",
-      "retrievedAt": "2026-11-21T05:48:17.200842+00:00",
-      "sha256": "a7b9261fdb21bc6b18038d95ed8df547a718903fdb9dcf6817e774c14435b654",
+      "retrievedAt": "2026-12-01T06:44:56.651Z",
       "headings": [
         "Buttons",
         "Discussion",
@@ -100,14 +192,43 @@
         "Developer documentation",
         "Change log"
       ],
+      "sha256": "50fdcc199bc63886f3730e8691cad08a00804938a14846670552f9ca6f7c3f84",
       "review": {
         "reviewer": "Codex",
-        "reviewedAt": "2026-11-28T04:26:51.435Z",
-        "sha256": "a7b9261fdb21bc6b18038d95ed8df547a718903fdb9dcf6817e774c14435b654",
+        "reviewedAt": "2026-12-01T06:45:08.786Z",
+        "sha256": "50fdcc199bc63886f3730e8691cad08a00804938a14846670552f9ca6f7c3f84",
         "headings": [
           "Best practices",
           "Style",
           "Content"
+        ]
+      }
+    },
+    {
+      "id": "apple-hig-color-wells",
+      "kind": "apple-hig",
+      "title": "Color wells",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/color-wells",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/color-wells.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-12-01T07:15:29.640Z",
+      "headings": [
+        "Color wells",
+        "Discussion",
+        "Best practices",
+        "Platform considerations",
+        "macOS",
+        "Resources",
+        "Related",
+        "Developer documentation"
+      ],
+      "sha256": "92edaa95ae474c207d534c880a0cb8f7190b4785e5e5ef72bca7f2be485df8e6",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-12-01T07:16:00.425Z",
+        "sha256": "92edaa95ae474c207d534c880a0cb8f7190b4785e5e5ef72bca7f2be485df8e6",
+        "headings": [
+          "Best practices"
         ]
       }
     },
@@ -150,7 +271,7 @@
       "url": "https://developer.apple.com/design/human-interface-guidelines/dark-mode",
       "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/dark-mode.md",
       "status": "retrieved",
-      "retrievedAt": "2026-11-28T19:55:13.627Z",
+      "retrievedAt": "2026-12-01T16:10:34.309Z",
       "headings": [
         "Dark Mode",
         "Discussion",
@@ -166,11 +287,11 @@
         "Videos",
         "Change log"
       ],
-      "sha256": "8ea0eaf7931a210516f661797c5496e0cda9109c763f087ad82e44e257f60e72",
+      "sha256": "4ecc5191ea6983614fefb0f8cb553ab4fe81da31563b53220dd0ceade9bcfcc1",
       "review": {
         "reviewer": "Codex",
-        "reviewedAt": "2026-11-28T19:56:14.354Z",
-        "sha256": "8ea0eaf7931a210516f661797c5496e0cda9109c763f087ad82e44e257f60e72",
+        "reviewedAt": "2026-12-01T16:10:52.646Z",
+        "sha256": "4ecc5191ea6983614fefb0f8cb553ab4fe81da31563b53220dd0ceade9bcfcc1",
         "headings": [
           "Best practices",
           "Dark Mode colors"
@@ -184,7 +305,7 @@
       "url": "https://developer.apple.com/design/human-interface-guidelines/disclosure-controls",
       "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/disclosure-controls.md",
       "status": "retrieved",
-      "retrievedAt": "2026-11-28T04:21:31.308Z",
+      "retrievedAt": "2026-12-01T08:12:20.746Z",
       "headings": [
         "Disclosure controls",
         "Discussion",
@@ -198,14 +319,114 @@
         "Developer documentation",
         "Videos"
       ],
-      "sha256": "909666a23bcd05f68a3384f782f6fb8c6d1fa740ba87cbcb2714db60bd1ba879",
+      "sha256": "dc6cc5a138a7b47b83e577fec1e9b40eb7f7ca9c20b5c94e918a6a24358a6106",
       "review": {
         "reviewer": "Codex",
-        "reviewedAt": "2026-11-28T04:23:03.178Z",
-        "sha256": "909666a23bcd05f68a3384f782f6fb8c6d1fa740ba87cbcb2714db60bd1ba879",
+        "reviewedAt": "2026-12-01T08:12:48.806Z",
+        "sha256": "dc6cc5a138a7b47b83e577fec1e9b40eb7f7ca9c20b5c94e918a6a24358a6106",
         "headings": [
           "Best practices",
+          "Disclosure triangles",
           "Disclosure buttons"
+        ]
+      }
+    },
+    {
+      "id": "apple-hig-entering-data",
+      "kind": "apple-hig",
+      "title": "Entering data",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/entering-data",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/entering-data.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-12-01T08:53:21.301Z",
+      "headings": [
+        "Entering data",
+        "Discussion",
+        "Best practices",
+        "Platform considerations",
+        "macOS",
+        "Resources",
+        "Related",
+        "Developer documentation",
+        "Videos",
+        "Change log"
+      ],
+      "sha256": "96748d9ca68474da5000afaa35cd23bed744d4d8df8799a343b8e22e4f138cb9",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-12-01T08:54:01.051Z",
+        "sha256": "96748d9ca68474da5000afaa35cd23bed744d4d8df8799a343b8e22e4f138cb9",
+        "headings": [
+          "Best practices"
+        ]
+      }
+    },
+    {
+      "id": "apple-hig-feedback",
+      "kind": "apple-hig",
+      "title": "Feedback",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/feedback",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/feedback.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-12-01T06:28:19.435Z",
+      "headings": [
+        "Feedback",
+        "Discussion",
+        "Best practices",
+        "Platform considerations",
+        "watchOS",
+        "Resources",
+        "Related",
+        "Developer documentation",
+        "Videos"
+      ],
+      "sha256": "d03f94e36e719a5125b5f952ac1fe798556136639e24c976c56d3448e7bd9b33",
+      "review": {
+        "reviewer": "Codex (Banner source review)",
+        "reviewedAt": "2026-12-01T06:28:40.000Z",
+        "sha256": "d03f94e36e719a5125b5f952ac1fe798556136639e24c976c56d3448e7bd9b33",
+        "headings": [
+          "Best practices"
+        ]
+      }
+    },
+    {
+      "id": "apple-hig-icons",
+      "kind": "apple-hig",
+      "title": "Icons",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/icons",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/icons.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-12-01T09:54:04.781Z",
+      "headings": [
+        "Icons",
+        "Discussion",
+        "Best practices",
+        "Standard icons",
+        "Editing",
+        "Selection",
+        "Text formatting",
+        "Search",
+        "Sharing and exporting",
+        "Users and accounts",
+        "Ratings",
+        "Layer ordering",
+        "Other",
+        "Platform considerations",
+        "macOS",
+        "Document icons",
+        "Resources",
+        "Related",
+        "Videos",
+        "Change log"
+      ],
+      "sha256": "7cdee0a319cb820d4f08d9bc0c283e1794c17190ccf40701fad49ad2134428dd",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-12-01T09:54:34.119Z",
+        "sha256": "7cdee0a319cb820d4f08d9bc0c283e1794c17190ccf40701fad49ad2134428dd",
+        "headings": [
+          "Best practices"
         ]
       }
     },
@@ -216,7 +437,7 @@
       "url": "https://developer.apple.com/design/human-interface-guidelines/lists-and-tables",
       "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/lists-and-tables.md",
       "status": "retrieved",
-      "retrievedAt": "2026-11-28T16:19:34.002Z",
+      "retrievedAt": "2026-12-01T10:54:05.564Z",
       "headings": [
         "Lists and tables",
         "Discussion",
@@ -234,11 +455,11 @@
         "Videos",
         "Change log"
       ],
-      "sha256": "10b86160a2375526ffb255bbcbf54ec7fedcf080fecf82d4f333ed5a20b76f93",
+      "sha256": "1fec16e280a84ae0c6bee65f7588ff595304220c5152c3f407522fc2a5dee60d",
       "review": {
         "reviewer": "Codex",
-        "reviewedAt": "2026-11-28T16:22:09.339Z",
-        "sha256": "10b86160a2375526ffb255bbcbf54ec7fedcf080fecf82d4f333ed5a20b76f93",
+        "reviewedAt": "2026-12-01T10:55:12.995Z",
+        "sha256": "1fec16e280a84ae0c6bee65f7588ff595304220c5152c3f407522fc2a5dee60d",
         "headings": [
           "Best practices",
           "Content",
@@ -255,7 +476,7 @@
       "url": "https://developer.apple.com/design/human-interface-guidelines/materials",
       "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/materials.md",
       "status": "retrieved",
-      "retrievedAt": "2026-11-28T04:21:33.495Z",
+      "retrievedAt": "2026-12-01T12:18:01.178Z",
       "headings": [
         "Materials",
         "Discussion",
@@ -273,11 +494,11 @@
         "Videos",
         "Change log"
       ],
-      "sha256": "9af86a1221fe73906516edfc28d51d7290b39c03bd9275b9acac4783c0c8eb55",
+      "sha256": "bf79a800901b7551c5e1c69d41661c412c7b17c6b91e1d8a348b2c5b1b0f059d",
       "review": {
         "reviewer": "Codex",
-        "reviewedAt": "2026-11-28T04:23:03.589Z",
-        "sha256": "9af86a1221fe73906516edfc28d51d7290b39c03bd9275b9acac4783c0c8eb55",
+        "reviewedAt": "2026-12-01T12:18:20.349Z",
+        "sha256": "bf79a800901b7551c5e1c69d41661c412c7b17c6b91e1d8a348b2c5b1b0f059d",
         "headings": [
           "Liquid Glass"
         ]
@@ -290,7 +511,7 @@
       "url": "https://developer.apple.com/design/human-interface-guidelines/menus",
       "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/menus.md",
       "status": "retrieved",
-      "retrievedAt": "2026-11-28T04:07:17.403Z",
+      "retrievedAt": "2026-12-01T11:05:12.257Z",
       "headings": [
         "Menus",
         "Discussion",
@@ -308,11 +529,11 @@
         "Developer documentation",
         "Change log"
       ],
-      "sha256": "9c73373b7ba9f7573911e0e7a3037f8c74cff20ad94f1e7f1f85410ac9f6299e",
+      "sha256": "b19d86e867ef0210e080acf4e7a1235a78f2eca791e5c615c573f3cd60572746",
       "review": {
         "reviewer": "Codex Apple source reviewer",
-        "reviewedAt": "2026-11-28T04:07:55.155Z",
-        "sha256": "9c73373b7ba9f7573911e0e7a3037f8c74cff20ad94f1e7f1f85410ac9f6299e",
+        "reviewedAt": "2026-12-01T11:05:40.669Z",
+        "sha256": "b19d86e867ef0210e080acf4e7a1235a78f2eca791e5c615c573f3cd60572746",
         "headings": [
           "Discussion",
           "Labels",
@@ -329,8 +550,7 @@
       "url": "https://developer.apple.com/design/human-interface-guidelines/modality",
       "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/modality.md",
       "status": "retrieved",
-      "retrievedAt": "2026-11-21T05:48:18.022232+00:00",
-      "sha256": "d8d5df6a38b4d63325f7bec2dd3552ebc464bec0b1188a32d0199481b31df7da",
+      "retrievedAt": "2026-12-01T07:56:48.423Z",
       "headings": [
         "Modality",
         "Discussion",
@@ -342,12 +562,79 @@
         "Videos",
         "Change log"
       ],
+      "sha256": "3e63542fb91d5a29e4123110315734d60c609761cbd3b4384a9da2d81e53f4dd",
       "review": {
         "reviewer": "Codex",
-        "reviewedAt": "2026-11-21T05:50:30.669053+00:00",
-        "sha256": "d8d5df6a38b4d63325f7bec2dd3552ebc464bec0b1188a32d0199481b31df7da",
+        "reviewedAt": "2026-12-01T07:57:31.232Z",
+        "sha256": "3e63542fb91d5a29e4123110315734d60c609761cbd3b4384a9da2d81e53f4dd",
         "headings": [
           "Best practices"
+        ]
+      }
+    },
+    {
+      "id": "apple-hig-offering-help",
+      "kind": "apple-hig",
+      "title": "Offering help",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/offering-help",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/offering-help.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-12-01T16:29:22.252Z",
+      "headings": [
+        "Offering help",
+        "Discussion",
+        "Best practices",
+        "Creating tips",
+        "Platform considerations",
+        "macOS, visionOS",
+        "Resources",
+        "Related",
+        "Developer documentation",
+        "Videos",
+        "Change log"
+      ],
+      "sha256": "183647bf3f4b19feeffa87530bcae57d292a8a06bc6dd8e0f464e08baf27301e",
+      "review": {
+        "reviewer": "Codex (LQ-908AX source-section review)",
+        "reviewedAt": "2026-12-01T16:29:49.169Z",
+        "sha256": "183647bf3f4b19feeffa87530bcae57d292a8a06bc6dd8e0f464e08baf27301e",
+        "headings": [
+          "Best practices",
+          "macOS, visionOS"
+        ]
+      }
+    },
+    {
+      "id": "apple-hig-page-controls",
+      "kind": "apple-hig",
+      "title": "Page controls",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/page-controls",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/page-controls.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-12-01T12:08:45.610Z",
+      "headings": [
+        "Page controls",
+        "Discussion",
+        "Best practices",
+        "Customizing indicators",
+        "Platform considerations",
+        "iOS, iPadOS",
+        "tvOS",
+        "visionOS",
+        "watchOS",
+        "Resources",
+        "Related",
+        "Developer documentation",
+        "Change log"
+      ],
+      "sha256": "ed2655361c1dcc979a22271c1e5917f856fcf9914b00acb2e6927e5201814ed5",
+      "review": {
+        "reviewer": "Codex (source section review)",
+        "reviewedAt": "2026-12-01T12:09:30.327Z",
+        "sha256": "ed2655361c1dcc979a22271c1e5917f856fcf9914b00acb2e6927e5201814ed5",
+        "headings": [
+          "Best practices",
+          "iOS, iPadOS"
         ]
       }
     },
@@ -358,7 +645,7 @@
       "url": "https://developer.apple.com/design/human-interface-guidelines/pickers",
       "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/pickers.md",
       "status": "retrieved",
-      "retrievedAt": "2026-11-27T04:32:21.567Z",
+      "retrievedAt": "2026-12-01T07:45:04.146Z",
       "headings": [
         "Pickers",
         "Discussion",
@@ -373,16 +660,78 @@
         "Developer documentation",
         "Change log"
       ],
-      "sha256": "f766c54ddf592e75a216d109c2c43b2ce8ec7f5e77b39b3296791546877bd194",
+      "sha256": "98b7bb211b20063a7db4bf558c09909c7605959f0fd8a9d37e74a31507115925",
       "review": {
         "reviewer": "Codex",
-        "reviewedAt": "2026-11-27T04:35:02.923Z",
-        "sha256": "f766c54ddf592e75a216d109c2c43b2ce8ec7f5e77b39b3296791546877bd194",
+        "reviewedAt": "2026-12-01T07:45:20.238Z",
+        "sha256": "98b7bb211b20063a7db4bf558c09909c7605959f0fd8a9d37e74a31507115925",
         "headings": [
           "Discussion",
           "Best practices",
           "iOS, iPadOS",
           "macOS"
+        ]
+      }
+    },
+    {
+      "id": "apple-hig-popovers",
+      "kind": "apple-hig",
+      "title": "Popovers",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/popovers",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/popovers.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-12-01T12:37:40.835Z",
+      "headings": [
+        "Popovers",
+        "Discussion",
+        "Best practices",
+        "Platform considerations",
+        "iOS, iPadOS",
+        "macOS",
+        "Resources",
+        "Related",
+        "Developer documentation"
+      ],
+      "sha256": "df36e9db954a447302e966631a407b0dd42544e5c7ecba310cd766c6d737559a",
+      "review": {
+        "reviewer": "Codex source-section review",
+        "reviewedAt": "2026-12-01T12:37:58.645Z",
+        "sha256": "df36e9db954a447302e966631a407b0dd42544e5c7ecba310cd766c6d737559a",
+        "headings": [
+          "Best practices",
+          "iOS, iPadOS"
+        ]
+      }
+    },
+    {
+      "id": "apple-hig-progress-indicators",
+      "kind": "apple-hig",
+      "title": "Progress indicators",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/progress-indicators",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/progress-indicators.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-12-01T12:47:23.373Z",
+      "headings": [
+        "Progress indicators",
+        "Discussion",
+        "Best practices",
+        "Platform considerations",
+        "iOS, iPadOS",
+        "Refresh content controls",
+        "macOS",
+        "watchOS",
+        "Resources",
+        "Developer documentation",
+        "Change log"
+      ],
+      "sha256": "045d047072ead5de4f1fda3492b1518f26cf3ce690431a9513029a9c1a6ebadb",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-12-01T12:48:03.606Z",
+        "sha256": "045d047072ead5de4f1fda3492b1518f26cf3ce690431a9513029a9c1a6ebadb",
+        "headings": [
+          "Discussion",
+          "Best practices"
         ]
       }
     },
@@ -423,7 +772,7 @@
       "url": "https://developer.apple.com/design/human-interface-guidelines/right-to-left",
       "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/right-to-left.md",
       "status": "retrieved",
-      "retrievedAt": "2026-11-28T07:01:47.410Z",
+      "retrievedAt": "2026-12-01T12:01:00.104Z",
       "headings": [
         "Right to left",
         "Discussion",
@@ -438,14 +787,211 @@
         "Developer documentation",
         "Videos"
       ],
-      "sha256": "1856836029c70a19de55cf4f8c252949febfc3b67583754eed06a4d3af664f3d",
+      "sha256": "aab5ca56fde8340d18e8c0adb5251e850d4617aca806d5e7402614d4050c5472",
       "review": {
         "reviewer": "Codex",
-        "reviewedAt": "2026-11-28T07:02:09.798Z",
-        "sha256": "1856836029c70a19de55cf4f8c252949febfc3b67583754eed06a4d3af664f3d",
+        "reviewedAt": "2026-12-01T12:01:11.614Z",
+        "sha256": "aab5ca56fde8340d18e8c0adb5251e850d4617aca806d5e7402614d4050c5472",
         "headings": [
           "Controls",
           "Interface icons"
+        ]
+      }
+    },
+    {
+      "id": "apple-hig-sheets",
+      "kind": "apple-hig",
+      "title": "Sheets",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/sheets",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/sheets.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-12-01T13:27:00.128Z",
+      "headings": [
+        "Sheets",
+        "Discussion",
+        "Anatomy",
+        "Best practices",
+        "Platform considerations",
+        "iOS, iPadOS",
+        "macOS",
+        "visionOS",
+        "watchOS",
+        "Resources",
+        "Related",
+        "Developer documentation",
+        "Change log"
+      ],
+      "sha256": "55365c748779d5944509065cfa359cc5927d014562734010a28184339673df80",
+      "review": {
+        "reviewer": "Codex source-section review",
+        "reviewedAt": "2026-12-01T13:27:40.332Z",
+        "sha256": "55365c748779d5944509065cfa359cc5927d014562734010a28184339673df80",
+        "headings": [
+          "Best practices",
+          "iOS, iPadOS"
+        ]
+      }
+    },
+    {
+      "id": "apple-hig-sidebars",
+      "kind": "apple-hig",
+      "title": "Sidebars",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/sidebars",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/sidebars.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-12-01T13:36:00.890Z",
+      "headings": [
+        "Sidebars",
+        "Discussion",
+        "Best practices",
+        "Platform considerations",
+        "iOS, iPadOS",
+        "macOS",
+        "visionOS",
+        "Resources",
+        "Related",
+        "Developer documentation",
+        "Videos",
+        "Change log"
+      ],
+      "sha256": "642670d3b37db9160c977fb618bf331fdbdfc1945094deeaabb90498a6725e03",
+      "review": {
+        "reviewer": "Codex Apple source reviewer",
+        "reviewedAt": "2026-12-01T13:36:40.731Z",
+        "sha256": "642670d3b37db9160c977fb618bf331fdbdfc1945094deeaabb90498a6725e03",
+        "headings": [
+          "Best practices",
+          "iOS, iPadOS"
+        ]
+      }
+    },
+    {
+      "id": "apple-hig-sliders",
+      "kind": "apple-hig",
+      "title": "Sliders",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/sliders",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/sliders.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-12-01T13:44:14.703Z",
+      "headings": [
+        "Sliders",
+        "Discussion",
+        "Best practices",
+        "Platform considerations",
+        "iOS, iPadOS",
+        "macOS",
+        "visionOS",
+        "watchOS",
+        "Resources",
+        "Related",
+        "Developer documentation",
+        "Change log"
+      ],
+      "sha256": "3a0d3b2e7142eda46d7ede2c0965699dbebfddb82e608006e69690989e062774",
+      "review": {
+        "reviewer": "Codex \u00b7 Slider source-section review",
+        "reviewedAt": "2026-12-01T13:45:01.547Z",
+        "sha256": "3a0d3b2e7142eda46d7ede2c0965699dbebfddb82e608006e69690989e062774",
+        "headings": [
+          "Best practices"
+        ]
+      }
+    },
+    {
+      "id": "apple-hig-split-views",
+      "kind": "apple-hig",
+      "title": "Split views",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/split-views",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/split-views.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-12-01T11:47:55.780Z",
+      "headings": [
+        "Split views",
+        "Discussion",
+        "Best practices",
+        "Platform considerations",
+        "iOS",
+        "iPadOS",
+        "macOS",
+        "tvOS",
+        "visionOS",
+        "watchOS",
+        "Resources",
+        "Related",
+        "Developer documentation",
+        "Videos",
+        "Change log"
+      ],
+      "sha256": "783c7aae183963be9c3b618071b1f248bf02384c0e3f6fd13fcc60c20a9543bc",
+      "review": {
+        "reviewer": "Codex Apple source reviewer",
+        "reviewedAt": "2026-12-01T11:48:29.880Z",
+        "sha256": "783c7aae183963be9c3b618071b1f248bf02384c0e3f6fd13fcc60c20a9543bc",
+        "headings": [
+          "Discussion",
+          "Best practices",
+          "iOS"
+        ]
+      }
+    },
+    {
+      "id": "apple-hig-steppers",
+      "kind": "apple-hig",
+      "title": "Steppers",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/steppers",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/steppers.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-12-01T14:45:15.808Z",
+      "headings": [
+        "Steppers",
+        "Discussion",
+        "Best practices",
+        "Platform considerations",
+        "macOS",
+        "Resources",
+        "Related",
+        "Developer documentation"
+      ],
+      "sha256": "73319572f3489d6b7c30326317ac08ca5ee1ea8f6d77ed9feab2c342e84534df",
+      "review": {
+        "reviewer": "Codex source-section review",
+        "reviewedAt": "2026-12-01T14:45:28.792Z",
+        "sha256": "73319572f3489d6b7c30326317ac08ca5ee1ea8f6d77ed9feab2c342e84534df",
+        "headings": [
+          "Best practices"
+        ]
+      }
+    },
+    {
+      "id": "apple-hig-tab-bars",
+      "kind": "apple-hig",
+      "title": "Tab bars",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/tab-bars",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/tab-bars.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-12-01T15:05:57.653Z",
+      "headings": [
+        "Tab bars",
+        "Discussion",
+        "Best practices",
+        "Platform considerations",
+        "iOS",
+        "iPadOS",
+        "tvOS",
+        "visionOS",
+        "Resources",
+        "Related",
+        "Developer documentation",
+        "Videos",
+        "Change log"
+      ],
+      "sha256": "4ab422a19611136b87c4e7a644d6990835c769810f872957fd347c501382a4c6",
+      "review": {
+        "reviewer": "Codex source-section review",
+        "reviewedAt": "2026-12-01T15:06:37.832Z",
+        "sha256": "4ab422a19611136b87c4e7a644d6990835c769810f872957fd347c501382a4c6",
+        "headings": [
+          "Best practices"
         ]
       }
     },
@@ -456,8 +1002,7 @@
       "url": "https://developer.apple.com/design/human-interface-guidelines/text-fields",
       "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/text-fields.md",
       "status": "retrieved",
-      "retrievedAt": "2026-11-21T05:48:17.201207+00:00",
-      "sha256": "5464e0857dbdf8f1eae9b1ada032eb4eb500023e5693e46243c262b83cf43677",
+      "retrievedAt": "2026-12-01T16:02:36.436Z",
       "headings": [
         "Text fields",
         "Discussion",
@@ -471,12 +1016,14 @@
         "Developer documentation",
         "Change log"
       ],
+      "sha256": "bb71e693a976575c88004ac51500caf268617802ffd3b5e07d04d8c4e89b1db1",
       "review": {
         "reviewer": "Codex",
-        "reviewedAt": "2026-11-21T05:50:30.669046+00:00",
-        "sha256": "5464e0857dbdf8f1eae9b1ada032eb4eb500023e5693e46243c262b83cf43677",
+        "reviewedAt": "2026-12-01T16:03:01.338Z",
+        "sha256": "bb71e693a976575c88004ac51500caf268617802ffd3b5e07d04d8c4e89b1db1",
         "headings": [
-          "Best practices"
+          "Best practices",
+          "iOS, iPadOS"
         ]
       }
     },
@@ -511,13 +1058,48 @@
       }
     },
     {
+      "id": "apple-hig-toggles",
+      "kind": "apple-hig",
+      "title": "Toggles",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/toggles",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/toggles.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-12-01T16:19:20.517Z",
+      "headings": [
+        "Toggles",
+        "Discussion",
+        "Best practices",
+        "Platform considerations",
+        "iOS, iPadOS",
+        "macOS",
+        "Switches",
+        "Checkboxes",
+        "Radio buttons",
+        "Resources",
+        "Related",
+        "Developer documentation",
+        "Change log"
+      ],
+      "sha256": "f6d5b73ec3e2c8aabaf85eeb0207990f22aade117749facc5719f795c464b616",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-12-01T16:19:43.805Z",
+        "sha256": "f6d5b73ec3e2c8aabaf85eeb0207990f22aade117749facc5719f795c464b616",
+        "headings": [
+          "Best practices",
+          "Switches",
+          "Checkboxes"
+        ]
+      }
+    },
+    {
       "id": "apple-hig-toolbars",
       "kind": "apple-hig",
       "title": "Toolbars",
       "url": "https://developer.apple.com/design/human-interface-guidelines/toolbars",
       "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/toolbars.md",
       "status": "retrieved",
-      "retrievedAt": "2026-11-28T06:24:49.621Z",
+      "retrievedAt": "2026-12-01T07:35:43.735Z",
       "headings": [
         "Toolbars",
         "Discussion",
@@ -538,13 +1120,14 @@
         "Videos",
         "Change log"
       ],
-      "sha256": "d580816599cea411ccb2fa9b65723c5d9ae9ef2b020918216665b91c580bf937",
+      "sha256": "a109ea0f96ff400e2dd02a9ff0068622b2233da732a2aa8896ac192eb293e0cf",
       "review": {
         "reviewer": "Codex",
-        "reviewedAt": "2026-11-28T06:25:25.487Z",
-        "sha256": "d580816599cea411ccb2fa9b65723c5d9ae9ef2b020918216665b91c580bf937",
+        "reviewedAt": "2026-12-01T07:36:14.302Z",
+        "sha256": "a109ea0f96ff400e2dd02a9ff0068622b2233da732a2aa8896ac192eb293e0cf",
         "headings": [
-          "Best practices"
+          "Best practices",
+          "Item groupings"
         ]
       }
     },
@@ -574,6 +1157,32 @@
         "sha256": "c204c0134df669ad5db0935f5e04d9b291ca9e42467a913c97690dce6f9354e1",
         "headings": [
           "Best practices"
+        ]
+      }
+    },
+    {
+      "id": "apple-swiftui-accessibilityheadinglevel",
+      "kind": "apple-swiftui",
+      "title": "AccessibilityHeadingLevel",
+      "url": "https://developer.apple.com/documentation/swiftui/accessibilityheadinglevel",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/accessibilityheadinglevel.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-12-01T09:36:58.802Z",
+      "headings": [
+        "AccessibilityHeadingLevel",
+        "Overview",
+        "Topics",
+        "Getting the heading level",
+        "Relationships",
+        "Conforms To"
+      ],
+      "sha256": "d70ca7d10f8dde28b8e4c3489571be44fec876e9f7acf9a0292b69398524ef6c",
+      "review": {
+        "reviewer": "Codex (source-section review)",
+        "reviewedAt": "2026-12-01T09:37:19.361Z",
+        "sha256": "d70ca7d10f8dde28b8e4c3489571be44fec876e9f7acf9a0292b69398524ef6c",
+        "headings": [
+          "Overview"
         ]
       }
     },
@@ -634,6 +1243,32 @@
       }
     },
     {
+      "id": "apple-swiftui-colorpicker",
+      "kind": "apple-swiftui",
+      "title": "ColorPicker",
+      "url": "https://developer.apple.com/documentation/swiftui/colorpicker",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/colorpicker.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-12-01T07:15:30.917Z",
+      "headings": [
+        "ColorPicker",
+        "Overview",
+        "Topics",
+        "Creating a color picker",
+        "Relationships",
+        "Conforms To"
+      ],
+      "sha256": "5a80b656943929dba6cc7fd0d39160035201ac785cf96495d56a1c63be62192f",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-12-01T07:16:00.725Z",
+        "sha256": "5a80b656943929dba6cc7fd0d39160035201ac785cf96495d56a1c63be62192f",
+        "headings": [
+          "Overview"
+        ]
+      }
+    },
+    {
       "id": "apple-swiftui-content-unavailable-view",
       "kind": "apple-swiftui",
       "title": "ContentUnavailableView",
@@ -687,13 +1322,42 @@
       }
     },
     {
+      "id": "apple-swiftui-control-group",
+      "kind": "apple-swiftui",
+      "title": "ControlGroup",
+      "url": "https://developer.apple.com/documentation/swiftui/controlgroup",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/controlgroup.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-12-01T07:35:45.407Z",
+      "headings": [
+        "ControlGroup",
+        "Overview",
+        "Topics",
+        "Creating a control group",
+        "Creating a control group with an image",
+        "Creating a configured control group",
+        "Supporting types",
+        "Relationships",
+        "Conforms To"
+      ],
+      "sha256": "ca70ff1ad9323caf9dc9271cf05317dd6e50d2f8c73233c53025809222baab85",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-12-01T07:36:14.877Z",
+        "sha256": "ca70ff1ad9323caf9dc9271cf05317dd6e50d2f8c73233c53025809222baab85",
+        "headings": [
+          "Overview"
+        ]
+      }
+    },
+    {
       "id": "apple-swiftui-date-picker",
       "kind": "apple-swiftui",
       "title": "DatePicker",
       "url": "https://developer.apple.com/documentation/swiftui/datepicker",
       "markdownUrl": "https://developer.apple.com/documentation/swiftui/datepicker.md",
       "status": "retrieved",
-      "retrievedAt": "2026-11-27T04:32:25.424Z",
+      "retrievedAt": "2026-12-01T07:45:06.525Z",
       "headings": [
         "DatePicker",
         "Overview",
@@ -708,11 +1372,90 @@
       "sha256": "6aa8f85b20b85d80ed4b3a8c463a8b4a08076bc677044e629c0219711ee28c94",
       "review": {
         "reviewer": "Codex",
-        "reviewedAt": "2026-11-27T04:35:03.572Z",
+        "reviewedAt": "2026-12-01T07:45:20.850Z",
         "sha256": "6aa8f85b20b85d80ed4b3a8c463a8b4a08076bc677044e629c0219711ee28c94",
         "headings": [
           "Overview",
           "Styling date pickers"
+        ]
+      }
+    },
+    {
+      "id": "apple-swiftui-disclosure-group",
+      "kind": "apple-swiftui",
+      "title": "DisclosureGroup",
+      "url": "https://developer.apple.com/documentation/swiftui/disclosuregroup",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/disclosuregroup.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-12-01T08:12:21.985Z",
+      "headings": [
+        "DisclosureGroup",
+        "Overview",
+        "Topics",
+        "Creating a disclosure group",
+        "Relationships",
+        "Conforms To"
+      ],
+      "sha256": "400adb7fd3dd07ee01e94812cebb0a2e2b8b77dbfb0c063296b312cdd6244d8d",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-12-01T08:12:49.325Z",
+        "sha256": "400adb7fd3dd07ee01e94812cebb0a2e2b8b77dbfb0c063296b312cdd6244d8d",
+        "headings": [
+          "Overview"
+        ]
+      }
+    },
+    {
+      "id": "apple-swiftui-divider",
+      "kind": "apple-swiftui",
+      "title": "Divider",
+      "url": "https://developer.apple.com/documentation/swiftui/divider",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/divider.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-12-01T08:21:22.570Z",
+      "headings": [
+        "Divider",
+        "Overview",
+        "Topics",
+        "Creating a divider",
+        "Relationships",
+        "Conforms To"
+      ],
+      "sha256": "b1424481ff247e5e01275fa71ee809a029ce113f0f35264a8d0e4d4fe154dda8",
+      "review": {
+        "reviewer": "Codex (source-section review)",
+        "reviewedAt": "2026-12-01T08:21:39.528Z",
+        "sha256": "b1424481ff247e5e01275fa71ee809a029ce113f0f35264a8d0e4d4fe154dda8",
+        "headings": [
+          "Overview"
+        ]
+      }
+    },
+    {
+      "id": "apple-swiftui-form",
+      "kind": "apple-swiftui",
+      "title": "Form",
+      "url": "https://developer.apple.com/documentation/swiftui/form",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/form.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-12-01T08:53:22.968Z",
+      "headings": [
+        "Form",
+        "Overview",
+        "Topics",
+        "Creating a form",
+        "Creating a form from a configuration",
+        "Relationships",
+        "Conforms To"
+      ],
+      "sha256": "102420b7d0d70bb1b95e5691abe26e063b0366801a0aeb40d4883423bed4623f",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-12-01T08:54:03.071Z",
+        "sha256": "102420b7d0d70bb1b95e5691abe26e063b0366801a0aeb40d4883423bed4623f",
+        "headings": [
+          "Overview"
         ]
       }
     },
@@ -749,7 +1492,7 @@
       "url": "https://developer.apple.com/documentation/swiftui/gaugestyle",
       "markdownUrl": "https://developer.apple.com/documentation/swiftui/gaugestyle.md",
       "status": "retrieved",
-      "retrievedAt": "2026-11-28T04:24:22.986Z",
+      "retrievedAt": "2026-12-01T09:17:15.745Z",
       "headings": [
         "GaugeStyle",
         "Overview",
@@ -762,11 +1505,11 @@
         "Relationships",
         "Conforming Types"
       ],
-      "sha256": "6c200b44cb23ade1f1cc4e5b9d29b793969ffbad0eedb06fab4210935dd7b59c",
+      "sha256": "b1d2a661caf7efb09ba116f3018afd35374b536ba40b9680a9727ec98710e67f",
       "review": {
-        "reviewer": "Codex",
-        "reviewedAt": "2026-11-28T04:26:57.647Z",
-        "sha256": "6c200b44cb23ade1f1cc4e5b9d29b793969ffbad0eedb06fab4210935dd7b59c",
+        "reviewer": "Codex (source-section review)",
+        "reviewedAt": "2026-12-01T09:17:41.126Z",
+        "sha256": "b1d2a661caf7efb09ba116f3018afd35374b536ba40b9680a9727ec98710e67f",
         "headings": [
           "Getting circular gauge styles",
           "Getting linear gauge styles"
@@ -800,6 +1543,70 @@
       }
     },
     {
+      "id": "apple-swiftui-groupbox",
+      "kind": "apple-swiftui",
+      "title": "GroupBox",
+      "url": "https://developer.apple.com/documentation/swiftui/groupbox",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/groupbox.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-12-01T09:27:19.513Z",
+      "headings": [
+        "GroupBox",
+        "Overview",
+        "Topics",
+        "Creating a group box",
+        "Creating a group box from a configuration",
+        "Relationships",
+        "Conforms To"
+      ],
+      "sha256": "4a27e8e1a7e99e99b38b7ae5f7940bc8d56b6c3c016e153ce377efa54362337d",
+      "review": {
+        "reviewer": "Codex (source-section review)",
+        "reviewedAt": "2026-12-01T09:27:42.063Z",
+        "sha256": "4a27e8e1a7e99e99b38b7ae5f7940bc8d56b6c3c016e153ce377efa54362337d",
+        "headings": [
+          "Overview"
+        ]
+      }
+    },
+    {
+      "id": "apple-swiftui-image",
+      "kind": "apple-swiftui",
+      "title": "Image",
+      "url": "https://developer.apple.com/documentation/swiftui/image",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/image.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-12-01T09:54:08.078Z",
+      "headings": [
+        "Image",
+        "Overview",
+        "Making images accessible",
+        "Topics",
+        "Creating an image",
+        "Creating an image for use as a control",
+        "Creating an image for decorative use",
+        "Creating a system symbol image",
+        "Creating an image from another image",
+        "Creating an image from drawing instructions",
+        "Resizing images",
+        "Specifying rendering behavior",
+        "Specifying dynamic range",
+        "Instance Methods",
+        "Enumerations",
+        "Relationships",
+        "Conforms To"
+      ],
+      "sha256": "5a7525ec5a69d0f35db26227d01445e7b3e3b7a7fb80978673cfcef69f1810e3",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-12-01T09:54:34.656Z",
+        "sha256": "5a7525ec5a69d0f35db26227d01445e7b3e3b7a7fb80978673cfcef69f1810e3",
+        "headings": [
+          "Making images accessible"
+        ]
+      }
+    },
+    {
       "id": "apple-swiftui-inset-grouped-list-style",
       "kind": "apple-swiftui",
       "title": "InsetGroupedListStyle",
@@ -822,6 +1629,64 @@
         "sha256": "1d281f1e06dc3b3d4a756abbee74740e424a3ee805f217e30fb8da9d68183716",
         "headings": [
           "InsetGroupedListStyle"
+        ]
+      }
+    },
+    {
+      "id": "apple-swiftui-label",
+      "kind": "apple-swiftui",
+      "title": "Label",
+      "url": "https://developer.apple.com/documentation/swiftui/label",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/label.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-12-01T10:27:39.360Z",
+      "headings": [
+        "Label",
+        "Overview",
+        "Topics",
+        "Creating a label",
+        "Configuring a Label",
+        "Relationships",
+        "Conforms To"
+      ],
+      "sha256": "41a760b8175306f61a2d70e7fc552a6d5ae3cc66164217eeaf366761f8719066",
+      "review": {
+        "reviewer": "Codex (LQ-908X source-section review)",
+        "reviewedAt": "2026-12-01T10:28:00.397Z",
+        "sha256": "41a760b8175306f61a2d70e7fc552a6d5ae3cc66164217eeaf366761f8719066",
+        "headings": [
+          "Overview"
+        ]
+      }
+    },
+    {
+      "id": "apple-swiftui-labeled-content",
+      "kind": "apple-swiftui",
+      "title": "LabeledContent",
+      "url": "https://developer.apple.com/documentation/swiftui/labeledcontent",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/labeledcontent.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-12-01T10:35:46.374Z",
+      "headings": [
+        "LabeledContent",
+        "Overview",
+        "Custom view labels",
+        "Textual labeled content",
+        "Compositional elements",
+        "Controlling label visibility",
+        "Styling labeled content",
+        "Topics",
+        "Creating labeled content",
+        "Relationships",
+        "Conforms To"
+      ],
+      "sha256": "3b96caede0817da156e5eca3e42ee857b685149e1f0eda9573eeadadbd7190ae",
+      "review": {
+        "reviewer": "Codex (source-section review)",
+        "reviewedAt": "2026-12-01T10:36:01.539Z",
+        "sha256": "3b96caede0817da156e5eca3e42ee857b685149e1f0eda9573eeadadbd7190ae",
+        "headings": [
+          "Overview"
         ]
       }
     },
@@ -959,6 +1824,41 @@
       }
     },
     {
+      "id": "apple-swiftui-navigation-split-view",
+      "kind": "apple-swiftui",
+      "title": "NavigationSplitView",
+      "url": "https://developer.apple.com/documentation/swiftui/navigationsplitview",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/navigationsplitview.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-12-01T11:48:15.162Z",
+      "headings": [
+        "NavigationSplitView",
+        "Overview",
+        "Control column visibility",
+        "Collapsed split views",
+        "Customize a split view",
+        "Topics",
+        "Creating a navigation split view",
+        "Hiding columns in a navigation split view",
+        "Specifying a preferred compact column",
+        "Specifying a preferred compact column and column visibility",
+        "Relationships",
+        "Conforms To"
+      ],
+      "sha256": "ad1c0d686d5e3a180d02bd079f80eb0cc1c943a358f064f24a98c876b063b60b",
+      "review": {
+        "reviewer": "Codex Apple source reviewer",
+        "reviewedAt": "2026-12-01T11:48:30.366Z",
+        "sha256": "ad1c0d686d5e3a180d02bd079f80eb0cc1c943a358f064f24a98c876b063b60b",
+        "headings": [
+          "Overview",
+          "Control column visibility",
+          "Collapsed split views",
+          "Customize a split view"
+        ]
+      }
+    },
+    {
       "id": "apple-swiftui-navigation-stack",
       "kind": "apple-swiftui",
       "title": "NavigationStack",
@@ -985,6 +1885,117 @@
         "headings": [
           "Overview",
           "Manage navigation state"
+        ]
+      }
+    },
+    {
+      "id": "apple-swiftui-page-tab-view-style",
+      "kind": "apple-swiftui",
+      "title": "PageTabViewStyle",
+      "url": "https://developer.apple.com/documentation/swiftui/pagetabviewstyle",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/pagetabviewstyle.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-12-01T12:09:13.932Z",
+      "headings": [
+        "PageTabViewStyle",
+        "Overview",
+        "Topics",
+        "Creating a page tab view style",
+        "Relationships",
+        "Conforms To"
+      ],
+      "sha256": "da8e0620d0744f24b3887d217d6b8b566d8ba326f09dbf4920f95a32cd252c33",
+      "review": {
+        "reviewer": "Codex (source section review)",
+        "reviewedAt": "2026-12-01T12:09:30.813Z",
+        "sha256": "da8e0620d0744f24b3887d217d6b8b566d8ba326f09dbf4920f95a32cd252c33",
+        "headings": [
+          "Overview"
+        ]
+      }
+    },
+    {
+      "id": "apple-swiftui-presentation-detent",
+      "kind": "apple-swiftui",
+      "title": "PresentationDetent",
+      "url": "https://developer.apple.com/documentation/swiftui/presentationdetent",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/presentationdetent.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-12-01T13:27:01.483Z",
+      "headings": [
+        "PresentationDetent",
+        "Topics",
+        "Getting built-in detents",
+        "Creating custom detents",
+        "Relationships",
+        "Conforms To"
+      ],
+      "sha256": "5e71e917b755cbb09b08cf7c210db39f1b86d7b190b4267a2c9b817465d4abd4",
+      "review": {
+        "reviewer": "Codex source-section review",
+        "reviewedAt": "2026-12-01T13:27:40.859Z",
+        "sha256": "5e71e917b755cbb09b08cf7c210db39f1b86d7b190b4267a2c9b817465d4abd4",
+        "headings": [
+          "Getting built-in detents",
+          "Creating custom detents"
+        ]
+      }
+    },
+    {
+      "id": "apple-swiftui-progress-view",
+      "kind": "apple-swiftui",
+      "title": "ProgressView",
+      "url": "https://developer.apple.com/documentation/swiftui/progressview",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/progressview.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-12-01T12:47:24.729Z",
+      "headings": [
+        "ProgressView",
+        "Overview",
+        "Styling progress views",
+        "Topics",
+        "Creating an indeterminate progress view",
+        "Creating a determinate progress view",
+        "Create a progress view spanning a date range",
+        "Initializers",
+        "Relationships",
+        "Conforms To"
+      ],
+      "sha256": "4ed5f8f6a79c2c58a68e48e74e053b5a8cf04b4abccf8a211c955c48577cc3db",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-12-01T12:48:04.105Z",
+        "sha256": "4ed5f8f6a79c2c58a68e48e74e053b5a8cf04b4abccf8a211c955c48577cc3db",
+        "headings": [
+          "Overview",
+          "Styling progress views"
+        ]
+      }
+    },
+    {
+      "id": "apple-swiftui-radio-group-picker-style",
+      "kind": "apple-swiftui",
+      "title": "RadioGroupPickerStyle",
+      "url": "https://developer.apple.com/documentation/swiftui/radiogrouppickerstyle",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/radiogrouppickerstyle.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-12-01T12:26:56.573Z",
+      "headings": [
+        "RadioGroupPickerStyle",
+        "Overview",
+        "Topics",
+        "Creating the picker style",
+        "Relationships",
+        "Conforms To"
+      ],
+      "sha256": "7372817483679d94606f40a0707cdcb357d66406b628faa1dafa1b59db3da636",
+      "review": {
+        "reviewer": "Codex (source section review)",
+        "reviewedAt": "2026-12-01T12:27:17.721Z",
+        "sha256": "7372817483679d94606f40a0707cdcb357d66406b628faa1dafa1b59db3da636",
+        "headings": [
+          "RadioGroupPickerStyle",
+          "Overview"
         ]
       }
     },
@@ -1016,6 +2027,122 @@
         "headings": [
           "Overview",
           "Adding headers and footers"
+        ]
+      }
+    },
+    {
+      "id": "apple-swiftui-segmented-picker-style",
+      "kind": "apple-swiftui",
+      "title": "SegmentedPickerStyle",
+      "url": "https://developer.apple.com/documentation/swiftui/segmentedpickerstyle",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/segmentedpickerstyle.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-12-01T13:04:22.315Z",
+      "headings": [
+        "SegmentedPickerStyle",
+        "Overview",
+        "Topics",
+        "Creating the picker style",
+        "Relationships",
+        "Conforms To"
+      ],
+      "sha256": "9cdad75ad89fc61343f47316623356920a6f1e7860b2e8270904e9d5995ff653",
+      "review": {
+        "reviewer": "Codex (source section review)",
+        "reviewedAt": "2026-12-01T13:04:41.466Z",
+        "sha256": "9cdad75ad89fc61343f47316623356920a6f1e7860b2e8270904e9d5995ff653",
+        "headings": [
+          "SegmentedPickerStyle",
+          "Overview"
+        ]
+      }
+    },
+    {
+      "id": "apple-swiftui-sharelink",
+      "kind": "apple-swiftui",
+      "title": "ShareLink",
+      "url": "https://developer.apple.com/documentation/swiftui/sharelink",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/sharelink.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-12-01T13:17:04.059Z",
+      "headings": [
+        "ShareLink",
+        "Overview",
+        "Topics",
+        "Sharing an item",
+        "Sharing an item with a preview",
+        "Sharing items",
+        "Sharing items with a preview",
+        "Supporting types",
+        "Relationships",
+        "Conforms To"
+      ],
+      "sha256": "da942d42e894156bcc6c8974a82cb315f1d3ce2aec09c69c17fd87bcee767f4f",
+      "review": {
+        "reviewer": "Codex source-section review",
+        "reviewedAt": "2026-12-01T13:17:13.392Z",
+        "sha256": "da942d42e894156bcc6c8974a82cb315f1d3ce2aec09c69c17fd87bcee767f4f",
+        "headings": [
+          "Overview"
+        ]
+      }
+    },
+    {
+      "id": "apple-swiftui-slider",
+      "kind": "apple-swiftui",
+      "title": "Slider",
+      "url": "https://developer.apple.com/documentation/swiftui/slider",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/slider.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-12-01T13:44:16.170Z",
+      "headings": [
+        "Slider",
+        "Overview",
+        "Topics",
+        "Creating a slider",
+        "Creating a slider with labels",
+        "Adding ticks to a slider",
+        "Deprecated",
+        "Initializers",
+        "Relationships",
+        "Conforms To"
+      ],
+      "sha256": "80154bffcf4666791c77ee433b76a83f582cc9e8b1eaab4f8fc42cb539830117",
+      "review": {
+        "reviewer": "Codex \u00b7 Slider source-section review",
+        "reviewedAt": "2026-12-01T13:45:02.034Z",
+        "sha256": "80154bffcf4666791c77ee433b76a83f582cc9e8b1eaab4f8fc42cb539830117",
+        "headings": [
+          "Overview"
+        ]
+      }
+    },
+    {
+      "id": "apple-swiftui-stepper",
+      "kind": "apple-swiftui",
+      "title": "Stepper",
+      "url": "https://developer.apple.com/documentation/swiftui/stepper",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/stepper.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-12-01T14:45:17.269Z",
+      "headings": [
+        "Stepper",
+        "Overview",
+        "Topics",
+        "Creating a stepper",
+        "Creating a stepper over a range",
+        "Creating a stepper with change behavior",
+        "Deprecated",
+        "Relationships",
+        "Conforms To"
+      ],
+      "sha256": "db74bf68945b8f58d1c98b4b26111510cf6911a4cf3dc7e84857627765da68ae",
+      "review": {
+        "reviewer": "Codex source-section review",
+        "reviewedAt": "2026-12-01T14:45:29.270Z",
+        "sha256": "db74bf68945b8f58d1c98b4b26111510cf6911a4cf3dc7e84857627765da68ae",
+        "headings": [
+          "Overview"
         ]
       }
     },
@@ -1055,6 +2182,73 @@
           "Overview",
           "Supporting selection in tables",
           "Supporting sorting in tables"
+        ]
+      }
+    },
+    {
+      "id": "apple-swiftui-tabview",
+      "kind": "apple-swiftui",
+      "title": "TabView",
+      "url": "https://developer.apple.com/documentation/swiftui/tabview",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/tabview.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-12-01T15:06:12.337Z",
+      "headings": [
+        "TabView",
+        "Overview",
+        "Using tab sections",
+        "Changing tab structure between horizontal and regular size classes",
+        "Adding support for customization",
+        "Topics",
+        "Creating a tab view",
+        "Configuring search activation",
+        "Relationships",
+        "Conforms To"
+      ],
+      "sha256": "6ebc883d95c0ce1a3fb2d9b501b180b8041f42052d2c89c72b063e05615dc371",
+      "review": {
+        "reviewer": "Codex source-section review",
+        "reviewedAt": "2026-12-01T15:06:38.363Z",
+        "sha256": "6ebc883d95c0ce1a3fb2d9b501b180b8041f42052d2c89c72b063e05615dc371",
+        "headings": [
+          "Overview"
+        ]
+      }
+    },
+    {
+      "id": "apple-swiftui-text",
+      "kind": "apple-swiftui",
+      "title": "Text",
+      "url": "https://developer.apple.com/documentation/swiftui/text",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/text.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-12-01T15:13:53.800Z",
+      "headings": [
+        "Text",
+        "Overview",
+        "Localizing strings",
+        "Topics",
+        "Creating a text view",
+        "Choosing a font",
+        "Styling the view\u2019s text",
+        "Fitting text into available space",
+        "Localizing text",
+        "Configuring voiceover",
+        "Providing accessibility information",
+        "Combining text views",
+        "Structures",
+        "Instance Methods",
+        "Relationships",
+        "Conforms To"
+      ],
+      "sha256": "44e4d8e2f2669c3b2de19dc46e30a04506cdf3c60fb28a1641a0bb01a4ce8b41",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-12-01T15:14:15.565Z",
+        "sha256": "44e4d8e2f2669c3b2de19dc46e30a04506cdf3c60fb28a1641a0bb01a4ce8b41",
+        "headings": [
+          "Overview",
+          "Localizing strings"
         ]
       }
     },
@@ -1121,13 +2315,92 @@
       }
     },
     {
+      "id": "apple-swiftui-toggle",
+      "kind": "apple-swiftui",
+      "title": "Toggle",
+      "url": "https://developer.apple.com/documentation/swiftui/toggle",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/toggle.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-12-01T16:19:22.499Z",
+      "headings": [
+        "Toggle",
+        "Overview",
+        "Styling toggles",
+        "Topics",
+        "Creating a toggle",
+        "Creating a toggle for a collection",
+        "Creating a toggle from a configuration",
+        "Creating a toggle for an App Intent",
+        "Relationships",
+        "Conforms To"
+      ],
+      "sha256": "099ca73d59d58e35e6eed73787a01a425b85684b515694cf536495744c94de6f",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-12-01T16:19:44.287Z",
+        "sha256": "099ca73d59d58e35e6eed73787a01a425b85684b515694cf536495744c94de6f",
+        "headings": [
+          "Overview",
+          "Styling toggles"
+        ]
+      }
+    },
+    {
+      "id": "apple-swiftui-view-help",
+      "kind": "apple-swiftui",
+      "title": "help(_:)",
+      "url": "https://developer.apple.com/documentation/swiftui/view/help(_:)-6oiyb",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/view/help(_:)-6oiyb.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-12-01T16:29:23.676Z",
+      "headings": [
+        "help(_:)",
+        "Parameters",
+        "Discussion"
+      ],
+      "sha256": "a421861fda52afe57c12ac427969e6518e0852f43db8186900987f31b0de354d",
+      "review": {
+        "reviewer": "Codex (LQ-908AX source-section review)",
+        "reviewedAt": "2026-12-01T16:29:49.691Z",
+        "sha256": "a421861fda52afe57c12ac427969e6518e0852f43db8186900987f31b0de354d",
+        "headings": [
+          "Discussion"
+        ]
+      }
+    },
+    {
+      "id": "apple-swiftui-view-popover",
+      "kind": "apple-swiftui",
+      "title": "popover(isPresented:attachmentAnchor:arrowEdge:content:)",
+      "url": "https://developer.apple.com/documentation/swiftui/view/popover(ispresented:attachmentanchor:arrowedge:content:)",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/view/popover(ispresented:attachmentanchor:arrowedge:content:).md",
+      "status": "retrieved",
+      "retrievedAt": "2026-12-01T12:37:42.299Z",
+      "headings": [
+        "popover(isPresented:attachmentAnchor:arrowEdge:content:)",
+        "Parameters",
+        "Discussion",
+        "Breakthrough effect"
+      ],
+      "sha256": "8e6484e3c5f7f6170ab573cc51bc6803eaa424f9f2ccb3bfeae5353aea842958",
+      "review": {
+        "reviewer": "Codex source-section review",
+        "reviewedAt": "2026-12-01T12:37:59.177Z",
+        "sha256": "8e6484e3c5f7f6170ab573cc51bc6803eaa424f9f2ccb3bfeae5353aea842958",
+        "headings": [
+          "Parameters",
+          "Discussion"
+        ]
+      }
+    },
+    {
       "id": "figure-hig-layout",
       "kind": "apple-hig",
       "title": "Layout",
       "url": "https://developer.apple.com/design/human-interface-guidelines/layout",
       "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/layout.md",
       "status": "retrieved",
-      "retrievedAt": "2026-11-28T04:22:24.433Z",
+      "retrievedAt": "2026-12-01T06:03:09.702Z",
       "headings": [
         "Layout",
         "Discussion",
@@ -1155,11 +2428,11 @@
         "Videos",
         "Change log"
       ],
-      "sha256": "f879503cad6dfcf3890182b16f4528ad11789174ae6d2cf8f71b74daf7f3a67f",
+      "sha256": "f245fb8dcb91037eda8b5311eceedb74480b231ba7e8579a08e5cffd133083e9",
       "review": {
-        "reviewer": "Codex",
-        "reviewedAt": "2026-11-28T04:23:19.932Z",
-        "sha256": "f879503cad6dfcf3890182b16f4528ad11789174ae6d2cf8f71b74daf7f3a67f",
+        "reviewer": "Codex (source-section review)",
+        "reviewedAt": "2026-12-01T06:03:22.539Z",
+        "sha256": "f245fb8dcb91037eda8b5311eceedb74480b231ba7e8579a08e5cffd133083e9",
         "headings": [
           "Adaptability"
         ]
@@ -1172,7 +2445,7 @@
       "url": "https://developer.apple.com/design/human-interface-guidelines/typography",
       "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/typography.md",
       "status": "retrieved",
-      "retrievedAt": "2026-11-28T04:23:20.320Z",
+      "retrievedAt": "2026-12-01T06:56:02.299Z",
       "headings": [
         "Typography",
         "Discussion",
@@ -1225,11 +2498,11 @@
         "Videos",
         "Change log"
       ],
-      "sha256": "53e5383e159a513660aaee4ff9bd79a8da502f8ba50bb4f5d9c190e5d0a66a43",
+      "sha256": "fae53f6ee03afbed959afb1c80368e0be460fe08914f6d19bf024edb59fdfa2e",
       "review": {
         "reviewer": "Codex",
-        "reviewedAt": "2026-11-28T04:23:57.996Z",
-        "sha256": "53e5383e159a513660aaee4ff9bd79a8da502f8ba50bb4f5d9c190e5d0a66a43",
+        "reviewedAt": "2026-12-01T06:56:26.718Z",
+        "sha256": "fae53f6ee03afbed959afb1c80368e0be460fe08914f6d19bf024edb59fdfa2e",
         "headings": [
           "Ensuring legibility"
         ]
@@ -1242,7 +2515,7 @@
       "url": "https://developer.apple.com/design/human-interface-guidelines/segmented-controls",
       "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/segmented-controls.md",
       "status": "retrieved",
-      "retrievedAt": "2026-11-28T08:30:03.620Z",
+      "retrievedAt": "2026-12-01T12:26:53.926Z",
       "headings": [
         "Segmented controls",
         "Discussion",
@@ -1258,11 +2531,11 @@
         "Developer documentation",
         "Change log"
       ],
-      "sha256": "3a37681cd47aff4ea4fcebfebb23ee35f8e2a48bca410633b7593efa2e492051",
+      "sha256": "45e64391ecba0d9e197b68039c229ceaadb90747c95b1fb813830b9063c83d55",
       "review": {
-        "reviewer": "Codex",
-        "reviewedAt": "2026-11-28T08:30:29.484Z",
-        "sha256": "3a37681cd47aff4ea4fcebfebb23ee35f8e2a48bca410633b7593efa2e492051",
+        "reviewer": "Codex (source section review)",
+        "reviewedAt": "2026-12-01T12:27:17.182Z",
+        "sha256": "45e64391ecba0d9e197b68039c229ceaadb90747c95b1fb813830b9063c83d55",
         "headings": [
           "Best practices",
           "Content"

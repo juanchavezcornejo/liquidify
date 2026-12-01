@@ -1,4 +1,5 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
+import { Dialog } from "@liquidify/react/dialog"
 import { Menu } from "@liquidify/react/menu"
 import { Text } from "@liquidify/react/text"
 import "@liquidify/tokens/variables.css"
@@ -7,14 +8,19 @@ import "@liquidify/react/styles.css"
 import "./preview.css"
 export default function Example() {
   const [result, setResult] = useState("Choose a related command.")
+  const [confirming, setConfirming] = useState(false)
+  const [archived, setArchived] = useState(false)
+  const trigger = useRef<HTMLButtonElement>(null)
   return (
-    <div className="menu-anatomy" data-doc-example data-preview="overlay">
+    <div className="menu-anatomy" data-doc-example="menu" data-preview="overlay">
       <div className="menu-anatomy-demo">
         <Text as="p" variant="caption">
           1 · Visible trigger
         </Text>
         <Menu
+          style="button"
           label="Project actions"
+          ref={trigger}
           defaultOpen
           items={[
             {
@@ -49,7 +55,8 @@ export default function Example() {
                   id: "archive",
                   label: "Archive project…",
                   role: "destructive",
-                  onClick: () => setResult("The application would ask for confirmation before archiving."),
+                  disabled: archived,
+                  onClick: () => setConfirming(true),
                 },
               ],
             },
@@ -57,13 +64,36 @@ export default function Example() {
         />
       </div>
       <div className="menu-anatomy-key">
-        <Text as="p">2 · Section labels group related commands.</Text>
-        <Text as="p">3 · Export opens a submenu on the same surface.</Text>
-        <Text as="p">4 · A separator sets the destructive command apart.</Text>
+        <Text as="p">2 · Organize groups related commands.</Text>
+        <Text as="p">3 · Export reveals the available formats.</Text>
+        <Text as="p">4 · A separator sets Archive project apart.</Text>
         <Text as="p" role="status">
           {result}
         </Text>
       </div>
+      <Dialog
+        size="small"
+        title="Archive project?"
+        description="This example will mark the project as archived."
+        descriptionProps={{ color: "primary" }}
+        open={confirming}
+        onOpenChange={(next) => {
+          setConfirming(next)
+          if (!next) requestAnimationFrame(() => trigger.current?.focus())
+        }}
+        actions={[
+          { id: "cancel", role: "cancel", label: "Cancel" },
+          {
+            id: "confirm",
+            role: "destructive",
+            label: "Archive project",
+            onClick: () => {
+              setArchived(true)
+              setResult("Project archived.")
+            },
+          },
+        ]}
+      />
     </div>
   )
 }

@@ -1,0 +1,625 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 4,
+  "slug": "page-control",
+  "status": "draft",
+  "header": {
+    "description": "Show the current position in an ordered collection and let people move between its pages.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "Use a page control for a set of peers, such as stops on a walking tour or exposures on a film roll. The dots select a position. Your application supplies the content at that position. If people choose destinations by name, visible tabs or a list make those choices easier to find."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Center the indicators in a predictable place near the content they navigate. In this tour, the stops stay in route order. Selecting the third dot switches the title, description and position to Signal tower."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "basic"
+        }
+      ],
+      "aliases": [
+        "overview",
+        "basic-usage"
+      ]
+    },
+    {
+      "id": "selection",
+      "title": "Keep the page and its indicator together",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use one index for the visible content and the selected dot. Derive "
+            },
+            {
+              "kind": "code",
+              "text": "count"
+            },
+            {
+              "kind": "text",
+              "text": " from the same collection, pass its current index as "
+            },
+            {
+              "kind": "code",
+              "text": "value"
+            },
+            {
+              "kind": "text",
+              "text": ", and update it in "
+            },
+            {
+              "kind": "code",
+              "text": "onChange"
+            },
+            {
+              "kind": "text",
+              "text": ". In controlled mode the callback requests a zero-based position. The committed selection follows the value your application passes back."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "defaultValue"
+            },
+            {
+              "kind": "text",
+              "text": " to seed a locally managed indicator. Later changes to that seed do not navigate. When another input can select a page, such as a thumbnail strip or a swipe on a gallery, share a controlled index instead. PageControl handles gestures on its row. Scrolling the gallery, loading its pages and synchronizing its position belong to the application."
+            }
+          ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "Handle a changing collection",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "A valid count is a finite, nonnegative integer. Zero and invalid counts produce no indicators. With a nonempty collection, integer indices outside its bounds display the nearest endpoint. Fractional and nonfinite indices resolve to zero. If a filter removes the current item, choose a surviving index before using it to read your own array. Render an empty state when there are no pages."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "controlled-uncontrolled"
+      ]
+    },
+    {
+      "id": "windowed-collections",
+      "title": "Read a long sequence in a small space",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The row shows up to seven indicators around the current page. Available width and hit-target size can reduce that number. A smaller dot at an outer edge signifies more pages on that side. Its accessible name and its action still refer to its original position in the collection."
+            }
+          ]
+        },
+        {
+          "kind": "figure",
+          "id": "page-window"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Narrow the film roll below. Exposure 12 stays selected as fewer neighbors fit. With focus on the selected dot, press End to reach exposure 24, then Home to return to exposure 1. When finding a specific item matters more than moving through the sequence, give people a named list or a grid of thumbnails."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "window"
+        }
+      ],
+      "aliases": [
+        "long-lists-and-localization"
+      ]
+    },
+    {
+      "id": "presentation",
+      "title": "Choose when the indicators and backing appear",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "A single stop rarely needs an indicator. The automatic index display normally omits its dot. Use "
+            },
+            {
+              "kind": "code",
+              "text": "hidesForSinglePage={false}"
+            },
+            {
+              "kind": "text",
+              "text": " to keep that dot, or "
+            },
+            {
+              "kind": "code",
+              "text": "indexDisplay=\"always\""
+            },
+            {
+              "kind": "text",
+              "text": " to show the row for any collection size. An empty collection still has no dots. Use "
+            },
+            {
+              "kind": "code",
+              "text": "indexDisplay=\"never\""
+            },
+            {
+              "kind": "text",
+              "text": " when another visible control supplies navigation."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Choose "
+            },
+            {
+              "kind": "code",
+              "text": "backgroundDisplay=\"always\""
+            },
+            {
+              "kind": "text",
+              "text": " for a persistent frosted plate. Choose "
+            },
+            {
+              "kind": "code",
+              "text": "\"interacting\""
+            },
+            {
+              "kind": "text",
+              "text": " to reveal the plate during a press and horizontal drag, until release or cancellation. A stationary tap selects a dot without revealing this plate. Both "
+            },
+            {
+              "kind": "code",
+              "text": "\"automatic\""
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "\"never\""
+            },
+            {
+              "kind": "text",
+              "text": " omit the plate."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Scrubbing can request several pages in one gesture. Keep each update quick and avoid starting a long transition for every request. Set "
+            },
+            {
+              "kind": "code",
+              "text": "allowsContinuousInteraction={false}"
+            },
+            {
+              "kind": "text",
+              "text": " for discrete activation by pointer or keyboard. With scrubbing off, the interacting plate stays hidden."
+            }
+          ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "Compare the native page style",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "SwiftUI’s PageTabViewStyle applies to a scrolling TabView and can configure its index display. In React, PageControl supplies the indicator separately. Place it alongside your own content and choose its visibility and backing independently."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "guidelines"
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "list",
+          "items": [
+            [
+              {
+                "kind": "text",
+                "text": "Name the horizontal tablist with a nonblank "
+              },
+              {
+                "kind": "code",
+                "text": "aria-label"
+              },
+              {
+                "kind": "text",
+                "text": ", or use "
+              },
+              {
+                "kind": "code",
+                "text": "aria-labelledby"
+              },
+              {
+                "kind": "text",
+                "text": " to reference an existing visible label. The browser resolves the referenced ID. The required "
+              },
+              {
+                "kind": "code",
+                "text": "getPageLabel"
+              },
+              {
+                "kind": "text",
+                "text": " callback supplies a complete, nonblank name for every visible tab. Give it a pure formatter that uses the original index and total count, including pages outside the window."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Give the displayed content a meaningful name. In the tour, a unique instance ID passed as "
+              },
+              {
+                "kind": "code",
+                "text": "id"
+              },
+              {
+                "kind": "text",
+                "text": " gives the selected tab an ID ending in "
+              },
+              {
+                "kind": "code",
+                "text": "-tab-"
+              },
+              {
+                "kind": "text",
+                "text": " plus its zero-based index. The application uses that ID for the active panel’s "
+              },
+              {
+                "kind": "code",
+                "text": "aria-labelledby"
+              },
+              {
+                "kind": "text",
+                "text": ". The component exposes no per-dot prop for "
+              },
+              {
+                "kind": "code",
+                "text": "aria-controls"
+              },
+              {
+                "kind": "text",
+                "text": ". It does not create the panel or a tab-to-panel link."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Tab reaches the selected dot. Left and Right move focus and activate a page, wrapping at the ends. Home and End select the first and last page in the whole collection. Enter and Space activate the focused dot. Disabled controls suppress activation and remove the dots from sequential focus."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Direction follows the surrounding element. Left moves physically left and Right moves physically right. On a right-to-left row Left advances the index. Set "
+              },
+              {
+                "kind": "code",
+                "text": "dir"
+              },
+              {
+                "kind": "text",
+                "text": " and "
+              },
+              {
+                "kind": "code",
+                "text": "lang"
+              },
+              {
+                "kind": "text",
+                "text": " on a wrapper and localize the group name and every page name. The selected indicator changes size as well as appearance."
+              }
+            ]
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "In the Arabic city guide, the selected market chapter starts second in reading order. Focus its dot and press Left to open the tower chapter. The name of each dot includes its chapter title and position in Arabic."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "rtl"
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ],
+      "aliases": [
+        "api"
+      ]
+    },
+    {
+      "id": "customization-and-tokens",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Choose "
+            },
+            {
+              "kind": "code",
+              "text": "regular"
+            },
+            {
+              "kind": "text",
+              "text": " for a compact row or "
+            },
+            {
+              "kind": "code",
+              "text": "large"
+            },
+            {
+              "kind": "text",
+              "text": " when the indicators need more prominence. Size changes the geometry. The control keeps the same tab semantics and index in both sizes. When adjusting dot spacing, try the resulting row in its narrowest container and with a touch pointer, where larger hit targets can reduce the number of visible dots."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ],
+      "aliases": [
+        "tokens"
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "basic",
+      "title": "Follow a walking tour",
+      "description": "Use the same index to select a stop, render its description and name its panel.",
+      "source": "template-examples/basic.tsx"
+    },
+    {
+      "id": "window",
+      "title": "Resize a film roll",
+      "description": "Switch the available width while preserving the selected exposure and its original number.",
+      "source": "template-examples/window.tsx"
+    },
+    {
+      "id": "rtl",
+      "title": "Read a guide from right to left",
+      "description": "Use a visible Arabic heading and localized chapter names with the effective text direction.",
+      "source": "template-examples/rtl.tsx"
+    }
+  ],
+  "figures": [
+    {
+      "id": "page-window",
+      "title": "Original positions across two row widths",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/page-window.mjs",
+      "alt": "With exposure 12 selected, seven slots show exposures 9 through 15. Three slots show exposures 11 through 13. Both use zero-based index 11.",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The film roll has 24 exposures at either width. Shrinking the window removes neighbors while exposure 12 keeps its original name and index."
+        }
+      ],
+      "provenance": "template-assets/page-window.receipt.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/page-window-light.svg",
+          "width": 620,
+          "height": 222
+        },
+        "dark": {
+          "source": "template-assets/page-window-dark.svg",
+          "width": 620,
+          "height": 222
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/page-window-mobile-light.svg",
+          "width": 320,
+          "height": 266
+        },
+        "dark": {
+          "source": "template-assets/page-window-mobile-dark.svg",
+          "width": 320,
+          "height": 266
+        }
+      }
+    }
+  ],
+  "props": [
+    {
+      "name": "count"
+    },
+    {
+      "name": "value"
+    },
+    {
+      "name": "defaultValue"
+    },
+    {
+      "name": "onChange"
+    },
+    {
+      "name": "getPageLabel"
+    },
+    {
+      "name": "aria-label"
+    },
+    {
+      "name": "aria-labelledby"
+    },
+    {
+      "name": "id"
+    },
+    {
+      "name": "indexDisplay"
+    },
+    {
+      "name": "hidesForSinglePage"
+    },
+    {
+      "name": "backgroundDisplay"
+    },
+    {
+      "name": "allowsContinuousInteraction"
+    },
+    {
+      "name": "size"
+    },
+    {
+      "name": "disabled"
+    },
+    {
+      "name": "className"
+    },
+    {
+      "name": "ref"
+    }
+  ],
+  "tokens": [
+    {
+      "name": "--lq-hit-target-touch"
+    },
+    {
+      "name": "--lq-radius-pill"
+    }
+  ],
+  "related": [
+    {
+      "title": "List",
+      "href": "/docs/building-blocks/components/list",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for choosing among named items"
+        }
+      ]
+    },
+    {
+      "title": "NavigationStack",
+      "href": "/docs/building-blocks/components/navigation-stack",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for moving deeper into a hierarchy"
+        }
+      ]
+    },
+    {
+      "sourceId": "apple-hig-page-controls",
+      "relationship": "direct",
+      "rationale": "Explains the role of ordered peer pages, edge indicators and feedback while scrubbing.",
+      "adaptation": "React renders a measured indicator window and exposes explicit background modes. Applications provide page content and transitions.",
+      "headings": [
+        "Best practices",
+        "iOS, iPadOS"
+      ]
+    },
+    {
+      "sourceId": "apple-swiftui-page-tab-view-style",
+      "relationship": "related",
+      "rationale": "Describes the native paged tab-view style and its index visibility setting.",
+      "adaptation": "The React export renders a row of indicators independently of any scrollable content.",
+      "headings": [
+        "Overview"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ]
+}

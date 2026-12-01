@@ -1,0 +1,23 @@
+.code-example {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 36rem;
+  margin-inline: auto;
+  padding: 1rem;
+  background-color: Canvas;
+  color: CanvasText;
+  font-family: var(--lq-font-family-sans);
+  font-size: var(--lq-font-size-body);
+  line-height: var(--lq-line-height-body);
+}
+
+.code-example p {
+  margin: 0;
+}
+
+.code-example-language {
+  display: grid;
+  gap: 0.5rem;
+  margin-block-end: 1rem;
+}

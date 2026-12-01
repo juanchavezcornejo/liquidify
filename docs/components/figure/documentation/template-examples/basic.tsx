@@ -1,6 +1,14 @@
-import { Figure } from "@liquidify/react/figure"
-import "@liquidify/react/styles.css"
-import "./examples.css"
+import { Figure } from "@liquidify/react/figure";
+import "@liquidify/tokens/variables.css";
+import { LayoutDiagram } from "./layout-diagram";
+import "./examples.css";
+
 export default function Example() {
-  return <div className="figure-example"><Figure caption="Two regions arranged beside each other."><svg viewBox="0 0 240 100" role="img" aria-label="A narrow sidebar beside a larger content region"><rect x="4" y="4" width="52" height="92" rx="8" fill="currentColor" /><rect x="64" y="4" width="172" height="92" rx="8" fill="currentColor" /></svg></Figure></div>
+  return (
+    <div data-doc-example className="figure-example">
+      <Figure caption="The section list stays in view while you read.">
+        <LayoutDiagram label="A narrow navigation column to the left of a wider document pane" />
+      </Figure>
+    </div>
+  );
 }

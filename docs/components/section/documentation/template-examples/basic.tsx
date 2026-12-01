@@ -1,22 +1,22 @@
-import { IncreaseContrast } from "@liquidify/glass"
-import { Form, Section } from "@liquidify/react"
-import "@liquidify/react/styles.css"
-import "./examples.css"
+import { IncreaseContrast } from "@liquidify/glass";
+import { Form, LabeledContent, Section } from "@liquidify/react";
+import "@liquidify/react/styles.css";
+import "./examples.css";
 
 export default function Example() {
   return (
     <div data-doc-example className="section-example">
       <IncreaseContrast level="on">
         <Form>
-          <Section title="Profile" footer="Your profile is visible to your team.">
-            <div className="section-example-row"><span>Name</span><strong>Ada Lovelace</strong></div>
-            <div className="section-example-row"><span>Role</span><span>Administrator</span></div>
+          <Section key="profile" title="Profile" footer="Your team can see these details.">
+            <LabeledContent label="Name" value="Ada Lovelace" />
+            <LabeledContent label="Role" value="Administrator" />
           </Section>
-          <Section title="Workspace">
-            <div className="section-example-row"><span>Region</span><span>Europe</span></div>
-          </Section>
+          <Form.Section key="workspace" title="Workspace">
+            <LabeledContent label="Region" value="Europe" />
+          </Form.Section>
         </Form>
       </IncreaseContrast>
     </div>
-  )
+  );
 }

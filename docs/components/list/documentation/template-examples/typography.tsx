@@ -5,22 +5,44 @@ import "./layout.css"
 
 export default function App() {
   return (
-    <main data-doc-example>
+    <main data-doc-example="list">
       <List aria-label="Account details">
         <List.Section
+          key="account"
           header="Account"
           labelProps={{ color: "primary", weight: "bold" }}
           footer="Your changes stay on this device."
           footerProps={{ variant: "body", color: "primary", weight: "medium" }}
         >
-          <List.Item label="Display name" detail="Ada Lovelace" labelProps={{ weight: "semibold" }} detailProps={{ color: "primary" }} />
+          <List.Item
+            key="display-name"
+            label="Display name"
+            detail="Ada Lovelace"
+            labelProps={{ weight: "semibold" }}
+            detailProps={{ color: "primary" }}
+          />
         </List.Section>
         <List.Section
+          key="rich-content"
           header="Rich content"
-          footer={<Text color="primary" weight="bold">This Text keeps its own typography.</Text>}
+          labelProps={{ color: "primary" }}
+          footer={
+            <Text color="primary" weight="bold">
+              This Text keeps its own typography.
+            </Text>
+          }
           footerProps={{ color: "secondary" }}
         >
-          <List.Item label={<Text color="primary" italic>Research workspace</Text>} detail="Personal" />
+          <List.Item
+            key="workspace"
+            label={
+              <Text color="primary" italic>
+                Research workspace
+              </Text>
+            }
+            detail="Personal"
+            detailProps={{ color: "primary" }}
+          />
         </List.Section>
       </List>
     </main>
