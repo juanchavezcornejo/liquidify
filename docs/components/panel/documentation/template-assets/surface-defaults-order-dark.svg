@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="598" height="253" viewBox="0 0 598 253">
+    <rect width="598" height="253" rx="14" fill="#182923"/>
+    <g font-family="system-ui, sans-serif">
+      <text x="24" y="35" fill="#ebf1ed" font-size="22" font-weight="650">Read each column from the top</text>
+      <rect x="24" y="60" width="269" height="151" rx="12" fill="#243a31"/>
+      <text x="40" y="89" fill="#ebf1ed" font-size="19" font-weight="650">Material</text>
+      <path d="M51 120v68" stroke="#61786e" stroke-width="2"/><circle cx="51" cy="120" r="11" fill="#182923" stroke="#61786e"/>
+        <text x="47" y="125" fill="#c1d1c8" font-size="14" font-weight="600">1</text>
+        <text x="73" y="125" fill="#ebf1ed" font-size="16" font-weight="400">Panel material</text><circle cx="51" cy="154" r="11" fill="#182923" stroke="#61786e"/>
+        <text x="47" y="159" fill="#c1d1c8" font-size="14" font-weight="600">2</text>
+        <text x="73" y="159" fill="#ebf1ed" font-size="16" font-weight="400">Nearest Material default</text><circle cx="51" cy="188" r="11" fill="#182923" stroke="#61786e"/>
+        <text x="47" y="193" fill="#c1d1c8" font-size="14" font-weight="600">3</text>
+        <text x="73" y="193" fill="#ebf1ed" font-size="16" font-weight="400">regular</text><rect x="305" y="60" width="269" height="151" rx="12" fill="#243a31"/>
+      <text x="321" y="89" fill="#ebf1ed" font-size="19" font-weight="650">Rendering budget</text>
+      <path d="M332 120v68" stroke="#61786e" stroke-width="2"/><circle cx="332" cy="120" r="11" fill="#182923" stroke="#61786e"/>
+        <text x="328" y="125" fill="#c1d1c8" font-size="14" font-weight="600">1</text>
+        <text x="354" y="125" fill="#ebf1ed" font-size="16" font-weight="400">Panel perf</text><circle cx="332" cy="154" r="11" fill="#182923" stroke="#61786e"/>
+        <text x="328" y="159" fill="#c1d1c8" font-size="14" font-weight="600">2</text>
+        <text x="354" y="159" fill="#ebf1ed" font-size="16" font-weight="400">Enclosing Backdrop type*</text><circle cx="332" cy="188" r="11" fill="#182923" stroke="#61786e"/>
+        <text x="328" y="193" fill="#c1d1c8" font-size="14" font-weight="600">3</text>
+        <text x="354" y="193" fill="#ebf1ed" font-size="16" font-weight="400">low</text><text x="24" y="235" fill="#c1d1c8" font-size="15" font-weight="400">* A high backdrop selects high. Other backdrop types select low.</text>
+    </g></svg>

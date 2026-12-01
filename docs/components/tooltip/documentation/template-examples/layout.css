@@ -1,0 +1,23 @@
+@import "@liquidify/tokens/variables.css";
+
+.tooltip-example {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--lq-space-12);
+  padding: var(--lq-space-24) var(--lq-space-12);
+  color: CanvasText;
+  font-family: var(--lq-font-family-sans);
+}
+
+.tooltip-example p {
+  margin: 0;
+}
+
+.tooltip-result {
+  padding-block-start: var(--lq-space-32);
+}
+
+.tooltip-field-label {
+  padding-block-end: var(--lq-space-24);
+}

@@ -8,7 +8,7 @@
     "introduction": [
       {
         "kind": "text",
-        "text": "Trigger an action with a clear label and the right visual emphasis."
+        "text": "Choose the action, its label, and where activation should take the user. A native button can submit a form, while a button-styled anchor can take the reader to a destination."
       }
     ]
   },
@@ -70,7 +70,7 @@
             },
             {
               "kind": "link",
-              "href": "/components/toggle",
+              "href": "/docs/building-blocks/components/toggle",
               "content": [
                 {
                   "kind": "text",
@@ -85,8 +85,21 @@
           ]
         },
         {
-          "kind": "example",
-          "id": "basic"
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "In the form below, edit the title and select Save title or press Enter in the text field. The form owns the submitted value and the progress message. The example keeps the saved title in memory."
+            }
+          ]
+        },
+        {
+          "kind": "examples",
+          "id": "preview-basic",
+          "ids": [
+            "save-title",
+            "basic"
+          ]
         }
       ]
     },
@@ -444,7 +457,40 @@
           "content": [
             {
               "kind": "text",
-              "text": "Start with the action people will take, such as “Save changes” or “Add account.” Keep labels concise while preserving enough context to predict the result."
+              "text": "Start with an action such as “Save changes” or “Add account.” Pass a nonblank "
+            },
+            {
+              "kind": "code",
+              "text": "aria-label"
+            },
+            {
+              "kind": "text",
+              "text": " on every Button, including visible-text, anchor, and slotted controls. Include the visible words in that name so someone can use them with voice control. A valid "
+            },
+            {
+              "kind": "code",
+              "text": "aria-labelledby"
+            },
+            {
+              "kind": "text",
+              "text": " reference takes precedence in the browser, and the component still requires "
+            },
+            {
+              "kind": "code",
+              "text": "aria-label"
+            },
+            {
+              "kind": "text",
+              "text": "."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The leading and trailing slots follow the inline direction of the content. In a right-to-left layout the leading icon sits on the right. Choose directional artwork for the intended action and check its orientation in context."
             }
           ]
         },
@@ -490,7 +536,40 @@
                 },
                 {
                   "kind": "text",
-                  "text": " for the primary action. It receives the native React click event, which the handler may ignore. Calling preventDefault() cancels navigation, the glass click animation and the slotted child’s click handler."
+                  "text": " for a completed activation. Its React event targets the rendered element through "
+                },
+                {
+                  "kind": "code",
+                  "text": "currentTarget"
+                },
+                {
+                  "kind": "text",
+                  "text": ". Calling "
+                },
+                {
+                  "kind": "code",
+                  "text": "preventDefault()"
+                },
+                {
+                  "kind": "text",
+                  "text": " cancels native navigation or form submission, the glass click animation, and the slotted child’s click handler."
+                }
+              ]
+            },
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "A held pointer or key puts the button in its pressed state. Releasing or cancelling the press ends that state. Use "
+                },
+                {
+                  "kind": "code",
+                  "text": "onHover"
+                },
+                {
+                  "kind": "text",
+                  "text": " to observe pointer entry and exit. Touch does not report hover. Disabling the control or starting loading ends any active observations."
                 }
               ]
             },
@@ -569,7 +648,7 @@
               "content": [
                 {
                   "kind": "text",
-                  "text": "The comparison uses the same "
+                  "text": "The state figure uses the same "
                 },
                 {
                   "kind": "code",
@@ -586,7 +665,7 @@
               "content": [
                 {
                   "kind": "text",
-                  "text": "The application must set and clear "
+                  "text": "Set and clear "
                 },
                 {
                   "kind": "code",
@@ -594,15 +673,15 @@
                 },
                 {
                   "kind": "text",
-                  "text": "; "
+                  "text": " in the application. A native button or explicit anchor also needs a nonblank "
                 },
                 {
                   "kind": "code",
-                  "text": "onClick"
+                  "text": "loadingLabel"
                 },
                 {
                   "kind": "text",
-                  "text": " does not await a returned promise or manage errors. Keep outcome and failure feedback near the task. Preserve an informative label while waiting, such as “Saving changes,” and restore an available action when recovery is possible. A spinner indicates progress, not success."
+                  "text": " when its spinner can appear. Name the work in the current language, such as “Saving title.” Keep the control’s name stable while it is busy. Show the outcome near the task and restore the action if a request fails."
                 }
               ]
             }
@@ -714,7 +793,7 @@
               "content": [
                 {
                   "kind": "text",
-                  "text": "The default native button is the starting point for actions. If a destination needs button appearance, use "
+                  "text": "Start with a native button for actions. Choose "
                 },
                 {
                   "kind": "code",
@@ -722,7 +801,7 @@
                 },
                 {
                   "kind": "text",
-                  "text": " with "
+                  "text": " and supply "
                 },
                 {
                   "kind": "code",
@@ -730,7 +809,7 @@
                 },
                 {
                   "kind": "text",
-                  "text": "; it remains a link with native link keyboard behavior. A disabled anchor receives "
+                  "text": " for a destination that needs button appearance. An anchor with a destination activates with Enter. Space retains the browser’s scrolling behavior. When disabled, the anchor exposes "
                 },
                 {
                   "kind": "code",
@@ -738,7 +817,7 @@
                 },
                 {
                   "kind": "text",
-                  "text": " and suppresses click activation, but remains in the tab order. Loading also suppresses click activation. Neither state removes the destination from the anchor, so do not use these states as access control."
+                  "text": ", stays in its usual tab position, and cancels click navigation. Loading also cancels click navigation. The destination remains in the markup, so enforce access permissions at the destination."
                 }
               ]
             },
@@ -755,13 +834,23 @@
                 },
                 {
                   "kind": "text",
-                  "text": " only when integrating a single semantic element that must own the rendered root. The child must forward the supplied attributes, event handlers, and ref. Its props can override merged attributes, so verify the final accessible name and disabled behavior. Button does not add its content wrapper, icon slots, or spinner in this mode; supply the child's content and progress feedback yourself. Do not use a generic element and assume it gains native button keyboard behavior."
+                  "text": " with one semantic element that owns its root. A custom child must forward attributes, handlers, and its ref to that element. Text, fragments, and arrays are rejected. Explicit child attributes can override merged values such as the accessible name. The child owns its label, icons, and progress indicator. Its native element determines how keyboard activation works."
+                }
+              ]
+            },
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Both links below have a destination. Read summary works immediately. Read notes can receive focus while disabled. Add note supplies the content and enables its link. Activate either available link to focus and outline its destination."
                 }
               ]
             },
             {
               "kind": "examples",
               "ids": [
+                "reading-notes",
                 "as-child"
               ],
               "id": "preview-as-child"
@@ -790,7 +879,7 @@
                 },
                 {
                   "kind": "link",
-                  "href": "/components/control-group",
+                  "href": "/docs/building-blocks/components/control-group",
                   "content": [
                     {
                       "kind": "text",
@@ -800,7 +889,7 @@
                 },
                 {
                   "kind": "text",
-                  "text": ". The group can also supply size, tint, and disabled state. This documented context does not imply SwiftUI-style adaptation to arbitrary parent containers."
+                  "text": ". An explicit size or tint overrides the group value. A disabled group still disables its Buttons even if the child requests an enabled state."
                 }
               ]
             }
@@ -1074,56 +1163,68 @@
     {
       "id": "basic",
       "title": "A simple action",
-      "description": "Start with a native button and a clear action label.",
+      "description": "Inspect the visible label and accessible name on a prominent native button. This sample shows its initial appearance.",
       "source": "template-examples/basic.jsx"
     },
     {
       "id": "styles",
-      "title": "Styles",
-      "description": "Seven Button variants are compared here; the eighth, translucent, has a separate example. An omitted variant becomes plain inside ControlGroup.",
+      "title": "Compare surfaces",
+      "description": "In reading order the seven samples use automatic, plain, bordered, borderedProminent, borderless, glass, and glassProminent. The translucent sample follows separately.",
       "source": "template-examples/styles.jsx"
     },
     {
       "id": "sizes",
-      "title": "Sizes",
-      "description": "Three controlSize steps — small, regular, large — applied to bordered; capsule height and font scale together.",
+      "title": "Compare control sizes",
+      "description": "Compare small, regular, and large on the same blue glassProminent surface.",
       "source": "template-examples/sizes.jsx"
     },
     {
       "id": "roles",
-      "title": "Roles",
-      "description": "An ordinary action omits role; destructive and cancel express intent. The application supplies the operation.",
+      "title": "Compare action roles",
+      "description": "Compare an ordinary action with destructive and cancel intent. The three samples show how roles affect a bordered surface.",
       "source": "template-examples/roles.jsx"
     },
     {
       "id": "states-content",
-      "title": "States & Content",
-      "description": "borderedProminent across enabled, disabled, and icon+label — disabled desaturates fill and lowers opacity.",
+      "title": "Availability and icon placement",
+      "description": "Compare an enabled prominent button, a disabled one, and a leading bookmark icon with a label. The save form in Usage demonstrates loading.",
       "source": "template-examples/states-content.jsx"
     },
     {
       "id": "tint-palette",
-      "title": "Tint palette",
-      "description": "All 13 system tints on borderedProminent — fill colour and label colour both track the active tint token.",
+      "title": "System tint palette",
+      "description": "Compare the thirteen system tints on the same borderedProminent surface. The fill changes with the tint. Check the label against each fill.",
       "source": "template-examples/tint-palette.jsx"
     },
     {
       "id": "translucent",
-      "title": "Translucent",
-      "description": "The translucent ButtonVariant — a tint-accent capsule mixed toward transparent so the engine glass refracts through it.",
+      "title": "Translucent surface",
+      "description": "Inspect the translucent variant against a checkered background in each theme.",
       "source": "template-examples/translucent.jsx"
     },
     {
       "id": "as-child",
-      "title": "As Child",
-      "description": "A disabled Button composed with an anchor remains focusable and suppresses click activation. Its href remains present; this is not access control.",
+      "title": "Disabled slotted link",
+      "description": "Focus the disabled anchor and try Enter. The URL stays in place and the anchor retains its destination.",
       "source": "template-examples/as-child.jsx"
     },
     {
       "id": "icons",
-      "title": "Icons",
-      "description": "Leading, trailing, and icon-only slots — glyphs inherit the label colour through the Button content.",
+      "title": "Compare icon positions",
+      "description": "Compare a leading checkmark, a trailing sort icon, and an icon-only button with an accessible name.",
       "source": "template-examples/icons.jsx"
+    },
+    {
+      "id": "save-title",
+      "title": "Save a study title",
+      "description": "Submit a title, observe loading, and read the saved value. An empty title disables submission.",
+      "source": "template-examples/save-title.tsx"
+    },
+    {
+      "id": "reading-notes",
+      "title": "Navigate to reading notes",
+      "description": "Follow an explicit anchor, then add a note to enable a slotted anchor. Both destinations are in this example.",
+      "source": "template-examples/reading-notes.tsx"
     }
   ],
   "figures": [
@@ -1273,11 +1374,15 @@
       "note": [
         {
           "kind": "text",
-          "text": "Reports held state as true/false, including boundary exit/re-entry and cancellation. Use onClick for the action."
+          "text": "Observe a held pointer or key. Leaving or re-entering while held, releasing, or cancelling changes the reported state. Use "
+        },
+        {
+          "kind": "code",
+          "text": "onClick"
         },
         {
           "kind": "text",
-          "text": "Element blur ends the observation without cancelling native pointer activation."
+          "text": " for the action."
         }
       ]
     },
@@ -1385,7 +1490,15 @@
       "note": [
         {
           "kind": "text",
-          "text": "Reference an existing element that names the action. Native naming precedence is preserved; the aria-label prop remains required."
+          "text": "Reference an existing label by ID. The browser gives a valid reference precedence. Also supply the required "
+        },
+        {
+          "kind": "code",
+          "text": "aria-label"
+        },
+        {
+          "kind": "text",
+          "text": "."
         }
       ]
     },
@@ -1394,7 +1507,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Required when the built-in loading spinner can render. Complete consumer-owned status name; no default text."
+          "text": "Name the built-in spinner on a native button or explicit anchor when loading can occur. A slotted child supplies its own progress feedback."
         }
       ]
     }

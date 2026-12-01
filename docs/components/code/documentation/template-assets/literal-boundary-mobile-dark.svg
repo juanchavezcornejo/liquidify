@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="328" height="166" viewBox="0 0 328 166">
+    <title>Where the code fragment ends</title>
+    <desc>The identifier config.port includes its internal dot. The full stop that ends the sentence is outside the code fragment.</desc>
+    <rect width="328" height="166" rx="12" fill="#18202a"/>
+    <g transform="translate(43 0)" font-family="system-ui, sans-serif">
+      <text x="60" y="34" font-size="16" font-weight="600" fill="#a8d7ff">Code fragment</text>
+      <path d="M 60 64 v -13 h 132 v 13" fill="none" stroke="#a8d7ff" stroke-width="2"/>
+      <g y="0" font-family="monospace" font-size="20">
+        <text x="0" y="92" textLength="48" lengthAdjust="spacingAndGlyphs" fill="#f1f4f9">Read</text>
+        <text x="60" y="92" textLength="132" lengthAdjust="spacingAndGlyphs" font-weight="bold" fill="#a8d7ff">config.port</text>
+        <text x="192" y="92" textLength="12" lengthAdjust="spacingAndGlyphs" fill="#ffca9e">.</text>
+      </g>
+      <path d="M 198 100 v 15 h -25" fill="none" stroke="#ffca9e" stroke-width="2"/>
+      <text x="198" y="142" text-anchor="end" font-size="15" fill="#ffca9e">Sentence punctuation</text>
+    </g>
+  </svg>

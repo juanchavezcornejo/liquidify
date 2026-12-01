@@ -7,19 +7,36 @@ import "./layout.css"
 export default function App() {
   const [appearance, setAppearance] = useState<string | null>("system")
   return (
-    <main data-doc-example>
+    <main data-doc-example="list">
       <List selectionMode="single" value={appearance} onChange={setAppearance} aria-label="Appearance">
-        <List.Section header="Automatic">
-          <List.Item label="Use system appearance" value="system" />
+        <List.Section key="automatic" header="Automatic" labelProps={{ color: "primary" }}>
+          <List.Item key="system" label="Use system appearance" value="system" />
         </List.Section>
-        <List.Section header="Choose an appearance" footer="The parent owns the selected value across both sections.">
-          <List.Item label="Light" value="light" />
-          <List.Item label="Dark" value="dark" />
-          <List.Item label="Managed appearance" value="managed" disabled />
+        <List.Section
+          key="manual"
+          header="Choose an appearance"
+          footer="The parent owns the selected value across both sections."
+          labelProps={{ color: "primary" }}
+          footerProps={{ color: "primary" }}
+        >
+          <List.Item key="light" label="Light" value="light" />
+          <List.Item key="dark" label="Dark" value="dark" />
+          <List.Item key="managed" label="Managed appearance" value="managed" disabled />
         </List.Section>
       </List>
-      <div className="list-doc-actions"><Button aria-label="Clear selection" onClick={() => setAppearance(null)}>Clear selection</Button></div>
-      <p className="list-doc-status" role="status">Selected: {appearance ?? "none"}</p>
+      <div className="list-doc-actions">
+        <Button
+          variant="bordered"
+          tint="indigo"
+          aria-label="Clear selection"
+          onClick={() => setAppearance(null)}
+        >
+          Clear selection
+        </Button>
+      </div>
+      <p className="list-doc-status" role="status">
+        Selected: {appearance ?? "none"}
+      </p>
     </main>
   )
 }

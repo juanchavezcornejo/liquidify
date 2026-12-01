@@ -1,0 +1,28 @@
+.icon-example {
+  min-inline-size: 0;
+  padding: var(--lq-space-12);
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+  background-color: light-dark(var(--lq-color-bg-primary), var(--lq-color-system-gray-6-default-dark));
+}
+
+.icon-stack,
+.icon-matches {
+  display: grid;
+  gap: var(--lq-space-12);
+  min-inline-size: 0;
+}
+
+.icon-matches {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.icon-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--lq-space-8);
+  overflow-wrap: anywhere;
+}

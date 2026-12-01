@@ -1,0 +1,465 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 4,
+  "slug": "adaptive-layout-provider",
+  "status": "draft",
+  "header": {
+    "description": "Share one layout controller across a custom React shell, its controls, and its portals.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "Use AdaptiveLayoutProvider when you own the markup for a layout and several descendants need to read or change its presentation. NavigationSplitView already supplies this context to its children."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Create the controller in the component that owns the layout. Import "
+            },
+            {
+              "kind": "code",
+              "text": "useNavigationSplitView"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "AdaptiveLayoutProvider"
+            },
+            {
+              "kind": "text",
+              "text": " from "
+            },
+            {
+              "kind": "code",
+              "text": "@liquidify/react"
+            },
+            {
+              "kind": "text",
+              "text": ". Both are also available from the navigation-split-view entry point."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The reading desk starts with its notes hidden. A descendant reads the shared controller with "
+            },
+            {
+              "kind": "code",
+              "text": "useAdaptiveLayoutContext()"
+            },
+            {
+              "kind": "text",
+              "text": " and requests a visibility change. The owner renders the notes and keeps the disclosure state in sync."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "reading-list"
+        }
+      ]
+    },
+    {
+      "id": "root-and-scroll-surface",
+      "title": "Connect the root and scroll surface",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Give the controller stable "
+            },
+            {
+              "kind": "code",
+              "text": "rootRef"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "scrollRef"
+            },
+            {
+              "kind": "text",
+              "text": " objects. Connect "
+            },
+            {
+              "kind": "code",
+              "text": "getRootProps()"
+            },
+            {
+              "kind": "text",
+              "text": " to the element whose width defines the available space. Connect "
+            },
+            {
+              "kind": "code",
+              "text": "getScrollProps()"
+            },
+            {
+              "kind": "text",
+              "text": " to the element that scrolls the content. Constrain its height and allow vertical overflow so that it can scroll independently."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The controller observes the root and scroll surface after mount. Its compact measurement uses the root’s width, so a narrow panel inside a wide browser can have its own compact layout. Automatic bar changes follow scroll events from the connected element. Scrolling the document or a nested list is a separate interaction."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The provider forwards its controller through React context without adding an HTML element. Keep labels, classes, refs and event handlers on the elements they describe. Pass handlers and additional refs through the controller’s prop getters so its own handlers stay connected."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "portal-interactions",
+      "title": "Keep tools available while editing",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "A note editor may appear outside the scroll surface through a React portal. Mount it as a descendant of the provider and call "
+            },
+            {
+              "kind": "code",
+              "text": "useAdaptiveLayoutInteraction"
+            },
+            {
+              "kind": "text",
+              "text": " while it is active. Registering the interaction requests expansion and suspends automatic scroll transitions for the chosen bar. Closing the editor releases its registration."
+            }
+          ]
+        },
+        {
+          "kind": "figure",
+          "id": "editor-scope"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Scroll partway down the transcript to hide its footer. Open the editor, then scroll farther. The tools stay available while you type. Close the editor and scroll down again to resume automatic hiding."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "portal-editor"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Set "
+            },
+            {
+              "kind": "code",
+              "text": "target"
+            },
+            {
+              "kind": "text",
+              "text": " to "
+            },
+            {
+              "kind": "code",
+              "text": "\"top\""
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "code",
+              "text": "\"bottom\""
+            },
+            {
+              "kind": "text",
+              "text": ", or "
+            },
+            {
+              "kind": "code",
+              "text": "\"both\""
+            },
+            {
+              "kind": "text",
+              "text": " when the affected tools are known. With the target omitted, the hook uses the surrounding AppBar placement, or both bars outside an AppBar. You can also keep an editor mounted and pass its active state to the hook."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "controller-scope",
+      "title": "Choose the controller scope",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "A consumer reads the nearest enclosing provider. Nest providers with separate controllers when two workspaces have independent scroll surfaces. For a control that can render on its own, handle the "
+            },
+            {
+              "kind": "code",
+              "text": "null"
+            },
+            {
+              "kind": "text",
+              "text": " result of "
+            },
+            {
+              "kind": "code",
+              "text": "useAdaptiveLayoutContext()"
+            },
+            {
+              "kind": "text",
+              "text": ". The notes toggle in the example omits itself until a controller is available."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "useNavigationSplitViewContext()"
+            },
+            {
+              "kind": "text",
+              "text": " when a control needs split-view capabilities such as selecting the compact column. It returns null when those capabilities are unavailable. Selection, application data and navigation history stay with the application."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use a native button for a disclosure. Connect its "
+            },
+            {
+              "kind": "code",
+              "text": "aria-controls"
+            },
+            {
+              "kind": "text",
+              "text": " to the panel and derive "
+            },
+            {
+              "kind": "code",
+              "text": "aria-expanded"
+            },
+            {
+              "kind": "text",
+              "text": " from the committed visibility. Keep the control available when the panel is hidden. In a custom shell, provide a keyboard-focusable scroll region with a useful accessible name."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "An interaction registration only coordinates bar presentation. Give a portalled editor its own accessible label and an accessible way to close it. For a modal editor, use a dialog that also manages focus."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Allow translated labels to wrap and use logical CSS properties for layout. Check the same controls at narrow widths, with enlarged text and in right-to-left content. Keeping the same React controller lets those presentations expose the same actions."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ]
+    },
+    {
+      "id": "customization-and-tokens",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Apply spacing, direction and sizing to the elements in your shell. Configure bar behavior on the controller, and style or hide the rendered bar to reflect its state."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "reading-list",
+      "title": "Toggle reading notes from a child control",
+      "description": "Open or close the notes while keeping the excerpt available.",
+      "source": "template-examples/reading-list.tsx"
+    },
+    {
+      "id": "portal-editor",
+      "title": "Keep transcript tools visible while editing a note",
+      "description": "Scroll the transcript with the note editor closed, then compare the footer while the editor is open.",
+      "source": "template-examples/portal-editor.tsx"
+    }
+  ],
+  "figures": [
+    {
+      "id": "editor-scope",
+      "kind": "diagram",
+      "required": true,
+      "title": "A portalled editor",
+      "source": "figure-sources/editor-scope.mjs",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The note editor reads the controller through its React parent. Its input appears at the DOM element passed to createPortal."
+        }
+      ],
+      "alt": "The React tree places NoteEditor under AdaptiveLayoutProvider. The DOM tree places the draft note input inside the portal destination.",
+      "provenance": "template-assets/editor-scope.receipt.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/editor-scope-light.svg",
+          "width": 720,
+          "height": 134
+        },
+        "dark": {
+          "source": "template-assets/editor-scope-dark.svg",
+          "width": 720,
+          "height": 134
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/editor-scope-mobile-light.svg",
+          "width": 344,
+          "height": 254
+        },
+        "dark": {
+          "source": "template-assets/editor-scope-mobile-dark.svg",
+          "width": 344,
+          "height": 254
+        }
+      }
+    }
+  ],
+  "props": [
+    {
+      "name": "controller",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Supply the controller owned by this layout."
+        }
+      ]
+    },
+    {
+      "name": "children",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Descendants, including React portals, can read the controller."
+        }
+      ]
+    }
+  ],
+  "tokens": [],
+  "related": [
+    {
+      "sourceId": "figure-hig-layout",
+      "relationship": "related",
+      "rationale": "Adaptability guidance informs preserving familiar controls across changes of space, text size and language direction.",
+      "adaptation": "A web shell connects an element-sized controller to its own scroll surface and retains responsibility for CSS layout, accessible names and focus targets.",
+      "headings": [
+        "Adaptability"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "kind": "link",
+      "title": "Provider and context hooks",
+      "href": "https://github.com/juanchavezcornejo/liquidify/blob/main/packages/@liquidify/react/src/shared/adaptive-layout-context.tsx"
+    }
+  ]
+}

@@ -8,7 +8,7 @@
     "introduction": [
       {
         "kind": "text",
-        "text": "Use Picker to keep a single choice in context. Select a presentation that fits the number and length of the choices, provide a clear name, and keep saving and validation in your application."
+        "text": "Keep the choice near the field it affects. A pickup desk can fit in a menu, a delivery window can sit on a wheel, and a preference can show all its alternatives at once."
       }
     ]
   },
@@ -23,7 +23,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "Give each item a stable, unique string value and a useful visible label. Connect a visible heading with aria-labelledby, or use aria-label when nearby content already makes the purpose clear. Use value and onChange when the application owns the selection."
+              "text": "Give each item a stable string key and a visible label. In this example, picking a desk updates its closing time. The menu button’s accessible name includes the field heading and the selected desk, so someone can refer to it by the text on the button."
             }
           ]
         },
@@ -43,7 +43,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "All four variants select one value. Choose a compact menu when space is limited, a wheel when the ordered values benefit from scrolling, segments for a short set of closely related choices, or radioGroup to show choices as vertical checkmark rows."
+              "text": "Choose the presentation explicitly. Picker keeps the supplied item order and variant across viewport sizes. Think about which alternatives people need to see before they can decide."
             }
           ]
         },
@@ -59,7 +59,7 @@
             [
               {
                 "kind": "text",
-                "text": "Use it for"
+                "text": "When it helps"
               }
             ]
           ],
@@ -74,7 +74,7 @@
               [
                 {
                   "kind": "text",
-                  "text": "A compact current-value trigger with a popover list."
+                  "text": "Space is tight. A button displays the choice and opens a list of alternatives, as in a pickup field."
                 }
               ]
             ],
@@ -88,7 +88,7 @@
               [
                 {
                   "kind": "text",
-                  "text": "An ordered scrollable set with the accepted value in the center band."
+                  "text": "Values follow a familiar sequence, such as delivery windows. The center band marks the selected row."
                 }
               ]
             ],
@@ -102,7 +102,7 @@
               [
                 {
                   "kind": "text",
-                  "text": "A few short choices whose selected state should stay visible."
+                  "text": "A few short, related labels fit side by side. The moving indicator keeps the active view visible."
                 }
               ]
             ],
@@ -116,7 +116,7 @@
               [
                 {
                   "kind": "text",
-                  "text": "Visible vertical choices with a checkmark on the selected row."
+                  "text": "People need to compare visible rows, read longer labels or see which choices are unavailable."
                 }
               ]
             ]
@@ -127,13 +127,116 @@
           "content": [
             {
               "kind": "text",
-              "text": "Keep the order predictable and segment labels short and similar in length. Picker does not automatically switch variants with the platform or viewport, and it does not provide searchable or virtualized lists."
+              "text": "The four calendars below start on Week and change independently. Keep segments similar in length. If the choices need filtering or indexing, provide a searchable list in the application."
             }
           ]
         },
         {
           "kind": "example",
           "id": "variants"
+        }
+      ]
+    },
+    {
+      "id": "radio-group",
+      "title": "Show choices as checkmark rows",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "variant=\"radioGroup\""
+            },
+            {
+              "kind": "text",
+              "text": " for a single preference whose alternatives should stay in view. Each divided row labels a native radio input. The selected row carries a trailing checkmark that changes immediately. The list has a flat surface and uses no sliding indicator."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "A previously saved choice can become unavailable. The dispatch form keeps that row checked, moves the Tab entry to the first enabled choice and explains why a replacement is needed. Choosing a new channel enables Save preference. Only submitting the form updates the saved result."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "radio-group"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Picker exposes no public "
+            },
+            {
+              "kind": "code",
+              "text": "name"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "code",
+              "text": "form"
+            },
+            {
+              "kind": "text",
+              "text": " or "
+            },
+            {
+              "kind": "code",
+              "text": "required"
+            },
+            {
+              "kind": "text",
+              "text": " prop. Segments and checkmark rows use generated native radio names. Menu and wheel have no named input. For a predictable submission field, mirror the controlled key in a named hidden input, validate it against the available options and read that field explicitly from "
+            },
+            {
+              "kind": "code",
+              "text": "FormData"
+            },
+            {
+              "kind": "text",
+              "text": ". For a reset action, restore the controlled key in your form handler."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "For a settings row, put the visible field name in "
+            },
+            {
+              "kind": "code",
+              "text": "LabeledContent"
+            },
+            {
+              "kind": "text",
+              "text": " and point Picker’s "
+            },
+            {
+              "kind": "code",
+              "text": "aria-labelledby"
+            },
+            {
+              "kind": "text",
+              "text": " at that text. The visible choice labels belong to the individual radios."
+            }
+          ]
         }
       ]
     },
@@ -147,7 +250,48 @@
           "content": [
             {
               "kind": "text",
-              "text": "Use defaultValue to seed an uncontrolled selection once. Later changes to defaultValue do not reset it. Use value with onChange to keep the application in charge: a request does not replace the controlled value until the application accepts it. Reselecting the current value emits no new change request."
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "defaultValue"
+            },
+            {
+              "kind": "text",
+              "text": " to give an uncontrolled Picker its initial selection. Without a seed it starts with the first item, even if that item is disabled. Later changes to "
+            },
+            {
+              "kind": "code",
+              "text": "defaultValue"
+            },
+            {
+              "kind": "text",
+              "text": " do not reset the choice."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "With "
+            },
+            {
+              "kind": "code",
+              "text": "value"
+            },
+            {
+              "kind": "text",
+              "text": ", your application decides when a change takes effect. A different enabled item sends its string key to "
+            },
+            {
+              "kind": "code",
+              "text": "onChange"
+            },
+            {
+              "kind": "text",
+              "text": ". Choosing the current item sends no request. In the booking below, the requested window appears beside the wheel. Confirm change moves the band to the new booking, while Keep booking discards the request."
             }
           ]
         },
@@ -160,7 +304,15 @@
           "content": [
             {
               "kind": "text",
-              "text": "For the wheel, scrolling requests the enabled row nearest the center after scrolling settles. The center band then follows the accepted value. Keeping the previous value returns the wheel to it; a later accepted value moves the wheel again. onChange does not wait for promises, save data, or submit a form."
+              "text": "When scrolling settles, the wheel requests the enabled option nearest the center. If the owner keeps the previous value, the wheel returns to it. A later update to "
+            },
+            {
+              "kind": "code",
+              "text": "value"
+            },
+            {
+              "kind": "text",
+              "text": " moves the wheel to the accepted row."
             }
           ]
         },
@@ -170,14 +322,14 @@
         },
         {
           "kind": "note",
-          "title": "Keep identity separate from labels",
+          "title": "When the options change",
           "blocks": [
             {
               "kind": "prose",
               "content": [
                 {
                   "kind": "text",
-                  "text": "Use stable item values when translating or reordering choices. Updating the accessible name or visible text does not replace the wheel listbox or its focus. If a selected key is removed, Picker does not silently select a replacement; the application decides the next value."
+                  "text": "Keep keys unique across changes in order or language. If the selected key disappears, the menu’s value label is empty, neither radio presentation has a checked row, and the wheel has no selected option. Choose a replacement explicitly when the application needs one."
                 }
               ]
             }
@@ -195,7 +347,23 @@
           "content": [
             {
               "kind": "text",
-              "text": "Disable individual items to keep unavailable choices visible while skipping them during selection. Disable the whole control to suppress interaction and remove its enabled keyboard entry. The selected value and the first enabled focus target are separate, so a disabled selected item does not force a new application value."
+              "text": "Keep a sold-out choice visible with an explanation in its label. Set the item’s "
+            },
+            {
+              "kind": "code",
+              "text": "disabled"
+            },
+            {
+              "kind": "text",
+              "text": " flag to skip it during navigation. Set "
+            },
+            {
+              "kind": "code",
+              "text": "disabled"
+            },
+            {
+              "kind": "text",
+              "text": " on Picker to lock the entire field. Neither operation chooses a replacement value."
             }
           ]
         },
@@ -208,7 +376,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "Disabling a wheel cancels an unfinished scroll-settle request and returns to the accepted value. Re-enabling does not replay that request. Changing the selected value externally, or changing option keys, order or availability, also cancels the unfinished request; translating labels alone does not."
+              "text": "Disabling the wheel cancels an unfinished scroll request and recenters the accepted row. Re-enabling it does not replay that request. Changing the accepted key or the keys, order or availability of the items also cancels it. Editing only the labels preserves the pending scroll."
             }
           ]
         },
@@ -217,7 +385,39 @@
           "content": [
             {
               "kind": "text",
-              "text": "The menu owns its open state by default. Use open and onOpenChange to control it, or defaultOpen to seed it. A disabled menu stays closed. placement chooses the trigger corner; viewport collision handling can adjust the final panel position."
+              "text": "Menu visibility is separate from selection. Use "
+            },
+            {
+              "kind": "code",
+              "text": "defaultOpen"
+            },
+            {
+              "kind": "text",
+              "text": " to start the list open or pair "
+            },
+            {
+              "kind": "code",
+              "text": "open"
+            },
+            {
+              "kind": "text",
+              "text": " with "
+            },
+            {
+              "kind": "code",
+              "text": "onOpenChange"
+            },
+            {
+              "kind": "text",
+              "text": " to own it. A disabled menu stays closed. A top corner in "
+            },
+            {
+              "kind": "code",
+              "text": "placement"
+            },
+            {
+              "kind": "text",
+              "text": " opens below the trigger and a bottom corner opens above it. Start and end alignment mirror under RTL, and a viewport edge can change the final position."
             }
           ]
         },
@@ -230,7 +430,7 @@
               "content": [
                 {
                   "kind": "text",
-                  "text": "Picker is related to SwiftUI’s mutually exclusive selection control and its styles. The React API uses string keys, explicit variants and controlled or uncontrolled ownership. Native automatic styling, multi-selection and platform-specific input features are not implied."
+                  "text": "SwiftUI Picker binds its selection to tagged values and can adopt a style from context. React Picker takes string keys and an explicit variant. The application supplies localized labels, order and any saving or validation."
                 }
               ]
             }
@@ -244,44 +444,120 @@
       "role": "accessibility",
       "blocks": [
         {
-          "kind": "list",
-          "items": [
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Supply either a meaningful "
+            },
+            {
+              "kind": "code",
+              "text": "aria-label"
+            },
+            {
+              "kind": "text",
+              "text": " or an "
+            },
+            {
+              "kind": "code",
+              "text": "aria-labelledby"
+            },
+            {
+              "kind": "text",
+              "text": " reference to visible text. The menu uses that name on the button and the open listbox. The wheel uses it on the listbox, and the radio presentations use it on the group. Give each option readable text, including an accessible equivalent for a custom icon-only label. Include the visible selected label in the menu trigger’s accessible name, and update the name when the selection changes."
+            }
+          ]
+        },
+        {
+          "kind": "table",
+          "columns": [
             [
               {
                 "kind": "text",
-                "text": "Provide an accessible name for every Picker. A visible item label names that option; it does not replace the group or trigger name."
+                "text": "Presentation"
               }
             ],
             [
               {
                 "kind": "text",
-                "text": "Menu uses a button and listbox options. ArrowDown opens it; arrows and Home/End move the active option, Enter/Space select it, and Escape dismisses it."
-              }
-            ],
-            [
-              {
-                "kind": "text",
-                "text": "Wheel uses one focusable listbox with exposed options and aria-activedescendant. Up/Down and Home/End request an enabled value. The public ref points to the outer wrapper, not the listbox."
-              }
-            ],
-            [
-              {
-                "kind": "text",
-                "text": "Segmented and radioGroup use native radios. Arrow keys move focus and request selection; Space selects the focused option. Navigation skips disabled options and clamps at the ends."
-              }
-            ],
-            [
-              {
-                "kind": "text",
-                "text": "Keep string labels readable in both themes and under user preferences. Supply accessible text for icon-only ReactNode labels. Test your complete interface with the browser and assistive technology you support."
-              }
-            ],
-            [
-              {
-                "kind": "text",
-                "text": "Picker has no public name, form or required prop. Handle form data and validation explicitly in the application rather than treating it as a native select."
+                "text": "Keyboard and focus"
               }
             ]
+          ],
+          "rows": [
+            [
+              [
+                {
+                  "kind": "text",
+                  "text": "Menu"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Arrow Down opens the list and focuses the selected enabled option or the first enabled option. Up, Down, Home and End move focus. Enter or Space chooses the focused option and returns focus to the trigger. Escape dismisses the list."
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "text",
+                  "text": "Wheel"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Tab reaches a single listbox. Up, Down, Home and End request an enabled option. Focus stays on the listbox, which identifies the active row with aria-activedescendant."
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "text",
+                  "text": "Segments"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "One enabled radio is in the Tab order. Arrows move focus and request selection. Left and Right follow the visual direction in RTL. Up and Down follow the item order. Home and End go to the enabled ends. Space selects the focused radio."
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "text",
+                  "text": "Checkmark rows"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "The same radio keys work here. Down and Right advance in item order, including in RTL. Up and Left go back. Both radio presentations skip disabled items and stop at the ends."
+                }
+              ]
+            ]
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Focus and selection have separate roles. A selected disabled radio stays checked while the first enabled radio provides the Tab stop. If every item is disabled, the groups and the wheel have no enabled option to receive keyboard input. The public "
+            },
+            {
+              "kind": "code",
+              "text": "ref"
+            },
+            {
+              "kind": "text",
+              "text": " points to the outer div for each presentation."
+            }
           ]
         }
       ]
@@ -296,7 +572,31 @@
           "content": [
             {
               "kind": "text",
-              "text": "The generated reference describes the current exported contract. items defines the options; value/defaultValue/onChange define selection ownership. Open-state and placement props affect the menu presentation."
+              "text": "Supply options through "
+            },
+            {
+              "kind": "code",
+              "text": "items"
+            },
+            {
+              "kind": "text",
+              "text": ". "
+            },
+            {
+              "kind": "code",
+              "text": "PickerItem"
+            },
+            {
+              "kind": "text",
+              "text": " carries the stable key, label, optional availability flag and an optional leading "
+            },
+            {
+              "kind": "code",
+              "text": "icon"
+            },
+            {
+              "kind": "text",
+              "text": " used by segments. Menu placement and open-state props apply only to the menu."
             }
           ]
         },
@@ -316,7 +616,15 @@
           "content": [
             {
               "kind": "text",
-              "text": "Use labelProps for token-backed typography on string and number labels. React element labels pass through without another text wrapper. Use className for scoped --lq-* token overrides; Picker does not expose a style, material, size or tint prop."
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "labelProps"
+            },
+            {
+              "kind": "text",
+              "text": " to adjust the typography of string and number labels. If you pass a React element as the label, it keeps its own typography. Picker fixes the glass treatment for each variant. The public contract has no size, tint or material axis."
             }
           ]
         },
@@ -345,197 +653,132 @@
   "examples": [
     {
       "id": "basic",
-      "title": "Choose a workspace",
-      "description": "Keep the selected workspace in application state.",
+      "title": "Pick a desk for collection",
+      "description": "Choose a desk to see when it closes.",
       "source": "template-examples/basic.tsx"
     },
     {
       "id": "variants",
-      "title": "Compare the four presentations",
-      "description": "Choose independently in menu, wheel, segmented and radioGroup presentations.",
+      "title": "Compare calendar intervals",
+      "description": "Try the same three intervals in four independently owned controls.",
       "source": "template-examples/variants.tsx"
     },
     {
       "id": "ownership",
-      "title": "Accept or keep a requested value",
-      "description": "Compare immediate acceptance, rejection and a delayed application update.",
+      "title": "Confirm a delivery-window change",
+      "description": "Request a different window, then confirm it or keep the existing booking.",
       "source": "template-examples/ownership.tsx"
     },
     {
       "id": "disabled",
-      "title": "Control availability",
-      "description": "Skip an unavailable choice and disable the whole wheel without replaying pending input.",
+      "title": "Lock a shipment",
+      "description": "Skip the sold-out service and lock further changes.",
       "source": "template-examples/disabled.tsx"
+    },
+    {
+      "id": "radio-group",
+      "title": "Replace an unavailable notification channel",
+      "description": "Choose an enabled delivery channel and submit the preference under a stable form field name.",
+      "source": "template-examples/radio-group.tsx"
     }
   ],
   "figures": [
     {
       "id": "wheel-anatomy",
-      "title": "The wheel’s accepted selection",
+      "title": "Read the booked delivery window",
       "caption": [
         {
           "kind": "text",
-          "text": "The center band shows the accepted value; neighboring rows remain available for the next selection. A change request and the application’s accepted value can differ."
+          "text": "Afternoon is the booked window in the center band. An adjacent row requests a new window. The booking changes when the application confirms it."
         }
       ],
-      "alt": "A delivery-window wheel with Afternoon in the center band, Morning and Evening as neighboring choices, and visible explanations of the accepted value and selection requests.",
+      "alt": "A delivery wheel centers Afternoon between Morning and Evening. The adjacent text identifies Afternoon as booked and shows no outstanding request.",
       "kind": "capture",
       "example": "ownership",
       "required": true,
       "assets": {
         "light": {
           "source": "template-assets/wheel-anatomy-light.png",
-          "width": 760,
-          "height": 440
+          "width": 640,
+          "height": 365
         },
         "dark": {
           "source": "template-assets/wheel-anatomy-dark.png",
-          "width": 760,
-          "height": 440
+          "width": 640,
+          "height": 365
         }
       },
       "provenance": "template-assets/wheel-anatomy.receipt.json",
-      "brief": "Capture the actual ownership example with its wheel, center-band explanation and accepted-value status visible in both themes."
+      "brief": "Capture the owner-confirmed wheel with its accepted value, separate request and confirmation controls.",
+      "mobile": {
+        "light": {
+          "source": "template-assets/wheel-anatomy-mobile-light.png",
+          "width": 320,
+          "height": 459
+        },
+        "dark": {
+          "source": "template-assets/wheel-anatomy-mobile-dark.png",
+          "width": 320,
+          "height": 459
+        }
+      }
     }
   ],
   "props": [
     {
-      "name": "items",
-      "note": [
-        {
-          "kind": "text",
-          "text": "Values must be unique stable keys. Labels can be text or React nodes; disabled items stay visible but cannot be selected."
-        }
-      ]
+      "name": "items"
     },
     {
-      "name": "variant",
-      "note": [
-        {
-          "kind": "text",
-          "text": "Explicit presentation choice; it does not change automatically with the platform."
-        }
-      ]
+      "name": "variant"
     },
     {
-      "name": "value",
-      "note": [
-        {
-          "kind": "text",
-          "text": "The accepted controlled key. The application decides whether to accept a request."
-        }
-      ]
+      "name": "value"
     },
     {
-      "name": "defaultValue",
-      "note": [
-        {
-          "kind": "text",
-          "text": "Seeds uncontrolled state once; later changes do not reset the selection."
-        }
-      ]
+      "name": "defaultValue"
     },
     {
-      "name": "onChange",
-      "note": [
-        {
-          "kind": "text",
-          "text": "Receives the next enabled item’s string value, not a native change event. Same-value requests are suppressed."
-        }
-      ]
+      "name": "onChange"
     },
     {
-      "name": "disabled",
-      "note": [
-        {
-          "kind": "text",
-          "text": "Also cancels any unfinished wheel scroll request; re-enabling does not replay it."
-        }
-      ]
+      "name": "disabled"
     },
     {
-      "name": "aria-label",
-      "note": [
-        {
-          "kind": "text",
-          "text": "Name the trigger/listbox/group when a visible heading is not connected."
-        }
-      ]
+      "name": "aria-label"
     },
     {
-      "name": "aria-labelledby",
-      "note": [
-        {
-          "kind": "text",
-          "text": "Reference the visible text that describes the selection’s purpose."
-        }
-      ]
+      "name": "aria-labelledby"
     },
     {
-      "name": "labelProps",
-      "note": [
-        {
-          "kind": "text",
-          "text": "Applies to string and number labels, not caller-created React elements."
-        }
-      ]
+      "name": "labelProps"
     },
     {
-      "name": "open",
-      "note": [
-        {
-          "kind": "text",
-          "text": "Controls menu presentation only."
-        }
-      ]
+      "name": "open"
     },
     {
-      "name": "defaultOpen",
-      "note": [
-        {
-          "kind": "text",
-          "text": "Initial menu presentation only; disabled suppresses opening."
-        }
-      ]
+      "name": "defaultOpen"
     },
     {
-      "name": "onOpenChange",
-      "note": [
-        {
-          "kind": "text",
-          "text": "Notifies menu open/close requests without overriding a controlled open prop."
-        }
-      ]
+      "name": "onOpenChange"
     },
     {
-      "name": "placement",
-      "note": [
-        {
-          "kind": "text",
-          "text": "Menu trigger-corner preference; collision handling may adjust the final panel position."
-        }
-      ]
+      "name": "placement"
     },
     {
-      "name": "className",
-      "note": [
-        {
-          "kind": "text",
-          "text": "Scoped token customization on the outer root."
-        }
-      ]
+      "name": "className"
     },
     {
-      "name": "ref",
-      "note": [
-        {
-          "kind": "text",
-          "text": "Receives the outer HTMLDivElement. The wheel listbox and menu trigger are internal elements."
-        }
-      ]
+      "name": "ref"
     }
   ],
-  "tokens": [],
+  "tokens": [
+    {
+      "name": "--lq-color-accent"
+    },
+    {
+      "name": "--lq-color-separator"
+    }
+  ],
   "related": [
     {
       "title": "DatePicker",
@@ -548,12 +791,12 @@
       ]
     },
     {
-      "title": "SegmentedControl",
-      "href": "/docs/building-blocks/components/segmented-control",
+      "title": "LabeledContent",
+      "href": "/docs/building-blocks/components/labeled-content",
       "description": [
         {
           "kind": "text",
-          "text": "for a dedicated segmented selection surface"
+          "text": "for pairing a settings field with its visible label"
         }
       ]
     },
@@ -583,6 +826,16 @@
       "rationale": "The selection binding and named set of mutually exclusive values supply the conceptual analogue.",
       "adaptation": "React uses stable string item keys and value/onChange or defaultValue; SwiftUI generic tags and native modifiers are not web props.",
       "headings": [
+        "Overview"
+      ]
+    },
+    {
+      "sourceId": "apple-swiftui-radio-group-picker-style",
+      "relationship": "related",
+      "rationale": "Identifies the native style for a visible group of mutually exclusive choices.",
+      "adaptation": "The React presentation uses native radio semantics and divided rows with a trailing checkmark.",
+      "headings": [
+        "RadioGroupPickerStyle",
         "Overview"
       ]
     }

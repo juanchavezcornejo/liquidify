@@ -1,10 +1,10 @@
 /** Ownership and migration identities only. Callable contracts come from TypeScript. */
-const react = (slug, name, members) => ({
+const react = (slug, name, members, documentationUrl = `/components/${slug}`) => ({
   packageName: "@liquidify/react",
   slug,
   name,
   importPath: `@liquidify/react/${slug}`,
-  documentationUrl: `/components/${slug}`,
+  documentationUrl,
   members: members.map(([member, sourceSlug = slug, relationship = "owned", canonicalSlug]) => ({
     member,
     relationship,
@@ -28,15 +28,30 @@ const react = (slug, name, members) => ({
   })),
 })
 export const componentFamilies = [
-  react("sidebar", "Sidebar", [["Header"], ["Footer"], ["Section"], ["Group"], ["Item"]]),
-  react("form", "Form", [["Header"], ["Body"], ["Footer"], ["Section", "form", "shared", "section"]]),
-  react("list", "List", [["Section"], ["Item"]]),
-  react("tabs", "Tabs", [["Item"]]),
-  react("segmented-control", "SegmentedControl", [["Item"]]),
-  react("app-bar", "AppBar", [
-    ["MinimizableRegion", "minimizable-bar-region"],
-    ["ExpandableRegion", "expandable-bar-region"],
-  ]),
+  react(
+    "sidebar",
+    "Sidebar",
+    [["Header"], ["Footer"], ["Section"], ["Group"], ["Item"]],
+    "/docs/building-blocks/components/sidebar",
+  ),
+  react(
+    "form",
+    "Form",
+    [["Header"], ["Body"], ["Footer"], ["Section", "form", "shared", "section"]],
+    "/docs/building-blocks/components/form",
+  ),
+  react("list", "List", [["Section"], ["Item"]], "/docs/building-blocks/components/list"),
+  react("tabs", "Tabs", [["Item"]], "/docs/building-blocks/components/tabs"),
+  react("segmented-control", "SegmentedControl", [["Item"]], "/docs/building-blocks/components/segmented-control"),
+  react(
+    "app-bar",
+    "AppBar",
+    [
+      ["MinimizableRegion", "minimizable-bar-region"],
+      ["ExpandableRegion", "expandable-bar-region"],
+    ],
+    "/docs/building-blocks/components/app-bar",
+  ),
   {
     packageName: "@liquidify/motion",
     slug: "glass-effect-container",

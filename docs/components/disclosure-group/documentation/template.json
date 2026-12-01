@@ -1,0 +1,566 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 4,
+  "slug": "disclosure-group",
+  "status": "draft",
+  "header": {
+    "description": "Reveal optional details in place under a named header.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "Use a DisclosureGroup when someone can continue with the visible summary and open a specific detail when they need it. The surrounding page moves down to make room."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Keep the information everyone needs in view. Here the collection status stays on screen, while the pickup instructions open directly below their label. Click anywhere in the header to reveal them."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "collection"
+        }
+      ],
+      "aliases": [
+        "overview"
+      ]
+    },
+    {
+      "id": "choose-details",
+      "title": "Choose what to disclose",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Give each group a subject people can recognize before opening it. A tour time belongs in the summary because everyone needs it. Directions and access information answer separate questions, so each gets its own header."
+            }
+          ]
+        },
+        {
+          "kind": "figure",
+          "id": "visit-details"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Set "
+            },
+            {
+              "kind": "code",
+              "text": "defaultExpanded"
+            },
+            {
+              "kind": "text",
+              "text": " to show the meeting point on the first render. The two groups manage their own expansion. Open Step-free access while Meeting point is visible to compare both sets of directions."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "visit"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Nested groups work the same way. Closing the outer group eventually unmounts the inner one. An uncontrolled inner group starts from its own initial state the next time it mounts. For one-open-at-a-time behavior, store the open group’s ID in their common parent and pass an "
+            },
+            {
+              "kind": "code",
+              "text": "expanded"
+            },
+            {
+              "kind": "text",
+              "text": " value to each sibling."
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "guidelines"
+      ]
+    },
+    {
+      "id": "keep-a-draft",
+      "title": "Keep an edit across collapse",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Expansion and the field value have different lifetimes. Give the parent an "
+            },
+            {
+              "kind": "code",
+              "text": "expanded"
+            },
+            {
+              "kind": "text",
+              "text": " boolean and accept header requests through "
+            },
+            {
+              "kind": "code",
+              "text": "onExpandedChange"
+            },
+            {
+              "kind": "text",
+              "text": ". A Done editing button can then close the same group directly. The owner can also leave the group open by keeping the current value."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "delivery"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Type an instruction, activate Done editing, then reopen Delivery note. The text survives because the parent keeps the draft in React state. An uncontrolled field inside the group loses its DOM value once collapse finishes. Keep values needed for form submission in the form owner as well."
+            }
+          ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "How this maps to SwiftUI",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "SwiftUI’s DisclosureGroup pairs a label and content with an optional binding to the expanded state. In React, "
+                },
+                {
+                  "kind": "code",
+                  "text": "expanded"
+                },
+                {
+                  "kind": "text",
+                  "text": " supplies that value and "
+                },
+                {
+                  "kind": "code",
+                  "text": "onExpandedChange"
+                },
+                {
+                  "kind": "text",
+                  "text": " reports the requested next value. For a group that owns its state, "
+                },
+                {
+                  "kind": "code",
+                  "text": "defaultExpanded"
+                },
+                {
+                  "kind": "text",
+                  "text": " sets the starting point on mount."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The header is a native button. Its visible "
+            },
+            {
+              "kind": "code",
+              "text": "label"
+            },
+            {
+              "kind": "text",
+              "text": " supplies the accessible name, and "
+            },
+            {
+              "kind": "code",
+              "text": "aria-expanded"
+            },
+            {
+              "kind": "text",
+              "text": " exposes its current state. Keep links, checkboxes and other actions inside the revealed content or beside the group. A custom header label still needs readable text. The indicator is decorative and contributes no name."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Tab to the header and press Enter or Space to toggle it. Opening leaves focus on the header when activated from the keyboard. Tab then reaches any focusable children in document order. If the parent collapses the group while focus is inside, the component returns focus to the available header."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Collapse immediately makes the content inert and hides it from assistive technology. With ordinary motion the same content node stays mounted during the closing animation and unmounts at the end. With reduced motion, collapse unmounts it immediately and the chevron changes direction without a transition. Setting "
+            },
+            {
+              "kind": "code",
+              "text": "animated={false}"
+            },
+            {
+              "kind": "text",
+              "text": " separately removes the content roll, while the chevron still follows the system motion preference."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The header’s "
+            },
+            {
+              "kind": "code",
+              "text": "aria-controls"
+            },
+            {
+              "kind": "text",
+              "text": " identifies the content when mounted. A group with no children omits this attribute. Use Button for a command with no content to reveal. Setting "
+            },
+            {
+              "kind": "code",
+              "text": "disabled"
+            },
+            {
+              "kind": "text",
+              "text": " removes the header from the tab order and prevents user toggles. Controls inside an already expanded group keep their own enabled state."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ],
+      "aliases": [
+        "api"
+      ]
+    },
+    {
+      "id": "customization",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "variant=\"plain\""
+            },
+            {
+              "kind": "text",
+              "text": " to place a group within an existing surface. Choose "
+            },
+            {
+              "kind": "code",
+              "text": "variant=\"translucent\""
+            },
+            {
+              "kind": "text",
+              "text": " when the group needs a glass background and inset of its own. The header and content keep the same interaction in either treatment. The root div receives "
+            },
+            {
+              "kind": "code",
+              "text": "className"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "ref"
+            },
+            {
+              "kind": "text",
+              "text": "."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "For a text or numeric label, "
+            },
+            {
+              "kind": "code",
+              "text": "labelProps"
+            },
+            {
+              "kind": "text",
+              "text": " can change its typography. A label supplied as an element keeps its own styling. The built-in chevron points right in left-to-right text, left in right-to-left text and down when expanded. A custom "
+            },
+            {
+              "kind": "code",
+              "text": "icon"
+            },
+            {
+              "kind": "text",
+              "text": " rotates on expansion but keeps its original collapsed orientation in either direction. Set the writing direction on a containing element."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ],
+      "aliases": [
+        "tokens"
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "collection",
+      "title": "Reveal pickup instructions",
+      "description": "Open the header to find the collection location. The order status stays visible.",
+      "source": "template-examples/collection.tsx"
+    },
+    {
+      "id": "visit",
+      "title": "Compare directions for a visit",
+      "description": "Expand the second group and leave both sets of directions open.",
+      "source": "template-examples/visit.tsx"
+    },
+    {
+      "id": "delivery",
+      "title": "Keep a delivery note",
+      "description": "Enter a note, finish editing and open the group again to recover the draft.",
+      "source": "template-examples/delivery.tsx"
+    }
+  ],
+  "figures": [
+    {
+      "id": "visit-details",
+      "title": "A visible summary and two independent headers",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The time stays visible. Meeting point shows its directions beneath a downward chevron, while Step-free access occupies a single header row. On a narrow screen, the directions wrap within the open group."
+        }
+      ],
+      "alt": "The studio tour is Saturday at 10 am. Meeting point is expanded with directions to the garden entrance. Step-free access is collapsed beneath it.",
+      "kind": "capture",
+      "required": true,
+      "example": "visit",
+      "assets": {
+        "light": {
+          "source": "figures/visit-details-light.png",
+          "width": 560,
+          "height": 186
+        },
+        "dark": {
+          "source": "figures/visit-details-dark.png",
+          "width": 560,
+          "height": 186
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "figures/visit-details-mobile-light.png",
+          "width": 320,
+          "height": 210
+        },
+        "dark": {
+          "source": "figures/visit-details-mobile-dark.png",
+          "width": 320,
+          "height": 210
+        }
+      },
+      "provenance": "template-assets/visit-details.receipt.json"
+    }
+  ],
+  "props": [
+    {
+      "name": "label",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Names the header button."
+        }
+      ]
+    },
+    {
+      "name": "labelProps"
+    },
+    {
+      "name": "children"
+    },
+    {
+      "name": "defaultExpanded"
+    },
+    {
+      "name": "expanded",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Use with a parent-owned boolean."
+        }
+      ]
+    },
+    {
+      "name": "onExpandedChange",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Receives the next state requested by header activation."
+        }
+      ]
+    },
+    {
+      "name": "disabled",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Disables the header."
+        }
+      ]
+    },
+    {
+      "name": "animated",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Controls the content roll and deferred unmount."
+        }
+      ]
+    },
+    {
+      "name": "icon",
+      "note": [
+        {
+          "kind": "text",
+          "text": "A decorative glyph in the rotating wrapper."
+        }
+      ]
+    },
+    {
+      "name": "variant"
+    },
+    {
+      "name": "className"
+    },
+    {
+      "name": "ref",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Targets the outer div."
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "--lq-space-8"
+    }
+  ],
+  "related": [
+    {
+      "title": "Button",
+      "href": "/docs/building-blocks/components/button",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for commands that perform an action."
+        }
+      ]
+    },
+    {
+      "sourceId": "apple-hig-disclosure-controls",
+      "relationship": "direct",
+      "headings": [
+        "Best practices",
+        "Disclosure triangles"
+      ],
+      "rationale": "Keep frequent information visible and name optional details so people can predict what they will reveal.",
+      "adaptation": "The React component places a decorative indicator at the trailing edge of a native button and reveals its children inline."
+    },
+    {
+      "sourceId": "apple-swiftui-disclosure-group",
+      "relationship": "direct",
+      "headings": [
+        "Overview"
+      ],
+      "rationale": "A nested disclosure can have its own state, and an application can own the outer group’s expansion.",
+      "adaptation": "React passes a boolean and a change callback. A completed collapse unmounts the child subtree."
+    },
+    {
+      "title": "WAI-ARIA disclosure pattern",
+      "href": "https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/"
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ]
+}

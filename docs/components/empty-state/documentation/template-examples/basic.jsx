@@ -1,6 +1,7 @@
 import { EmptyState } from "@liquidify/react/empty-state";
 import { Icon } from "@liquidify/react/icon";
 import "@liquidify/tokens/variables.css";
+import "./preview.css";
 
 export default function App() {
   return (

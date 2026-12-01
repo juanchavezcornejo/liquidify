@@ -10,18 +10,23 @@ export default function Example() {
 
   return (
     <div className="dialog-example" data-doc-example data-preview="overlay">
-      <Button aria-label="Delete draft" variant="bordered" onClick={() => setOpen(true)}>Delete draft</Button>
+      <Button aria-label="Delete draft" variant="bordered" onClick={() => setOpen(true)}>
+        Delete draft
+      </Button>
       <p role="status">{result}</p>
       <Dialog
         size="small"
         title="Delete this draft?"
+        descriptionProps={{ color: "primary" }}
         description="This draft will be permanently removed. You cannot undo this action."
         open={open}
         onOpenChange={setOpen}
         actions={[
           { id: "keep", label: "Keep draft", role: "cancel" },
           {
-            id: "delete", label: "Delete draft", role: "destructive",
+            id: "delete",
+            label: "Delete draft",
+            role: "destructive",
             onClick: () => setResult("Draft deleted."),
           },
         ]}

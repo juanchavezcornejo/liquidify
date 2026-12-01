@@ -1,0 +1,554 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 4,
+  "slug": "heading",
+  "status": "draft",
+  "header": {
+    "description": "Give a page or section a title that readers can find in the document outline.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "Choose the heading level from the content around it. A short event title can take up most of the screen and still belong one level below the page title."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "Heading"
+            },
+            {
+              "kind": "text",
+              "text": " to introduce a passage of content. Write a title that tells people what they will find there, even when they read it in a list of headings. Use "
+            },
+            {
+              "kind": "code",
+              "text": "Text"
+            },
+            {
+              "kind": "text",
+              "text": " for a sentence, caption or emphasized phrase within a passage."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "basic"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "“Meeting point” labels a section within a trip page. Its visible text also names the region through "
+            },
+            {
+              "kind": "code",
+              "text": "aria-labelledby"
+            },
+            {
+              "kind": "text",
+              "text": ". Supply a unique "
+            },
+            {
+              "kind": "code",
+              "text": "id"
+            },
+            {
+              "kind": "text",
+              "text": " on the heading for each region you name."
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "overview",
+        "basic-usage"
+      ]
+    },
+    {
+      "id": "document-outline",
+      "title": "Build a document outline",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Give the page its main title with "
+            },
+            {
+              "kind": "code",
+              "text": "as=\"h1\""
+            },
+            {
+              "kind": "text",
+              "text": ". Move down one level when a section introduces a narrower topic. Give sibling topics the same level. When a subsection ends, return to the level of the next topic’s peers."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "field-guide"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "“Reed beds” belongs to “Wetlands”, so it uses "
+            },
+            {
+              "kind": "code",
+              "text": "h3"
+            },
+            {
+              "kind": "text",
+              "text": ". “Coast” starts another habitat and returns to "
+            },
+            {
+              "kind": "code",
+              "text": "h2"
+            },
+            {
+              "kind": "text",
+              "text": ". Nesting a heading inside a section does not choose its level. If this guide becomes part of a larger document, adjust the levels to fit the new parent."
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "guidelines"
+      ]
+    },
+    {
+      "id": "visual-emphasis",
+      "title": "Choose the visual emphasis",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The "
+            },
+            {
+              "kind": "code",
+              "text": "variant"
+            },
+            {
+              "kind": "text",
+              "text": " prop selects a responsive type treatment. With no explicit variant, the page title uses the title treatment, a second-level heading uses the section treatment, and deeper headings share the subsection treatment. Set a variant explicitly when the design calls for a different emphasis."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "featured-walk"
+        },
+        {
+          "kind": "figure",
+          "id": "walk-outline"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "hero"
+            },
+            {
+              "kind": "text",
+              "text": " for a prominent title and "
+            },
+            {
+              "kind": "code",
+              "text": "display"
+            },
+            {
+              "kind": "text",
+              "text": " for a short title with generous space. Both use bold type and request balanced wrapping. The display recipe also uses tighter line height and letter spacing. Give a long or translated title enough room to wrap."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The title, section, subsection and hero sizes step up at a viewport width of 48rem. Display scales up when the viewport is at least 48rem wide and 40rem tall, then again at 64rem wide and 48rem tall. A narrow column on a large screen still gets the larger treatment."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The rendered "
+            },
+            {
+              "kind": "code",
+              "text": "h1"
+            },
+            {
+              "kind": "text",
+              "text": " through "
+            },
+            {
+              "kind": "code",
+              "text": "h6"
+            },
+            {
+              "kind": "text",
+              "text": " elements expose their levels to heading navigation. Keep the visible words meaningful and avoid overriding the native level with "
+            },
+            {
+              "kind": "code",
+              "text": "aria-level"
+            },
+            {
+              "kind": "text",
+              "text": ". A heading adds no Tab stop by default. In the walk example, the link receives keyboard focus and its fragment points to the heading’s "
+            },
+            {
+              "kind": "code",
+              "text": "id"
+            },
+            {
+              "kind": "text",
+              "text": "."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use the language and direction of the content on the page or its containing region. "
+            },
+            {
+              "kind": "code",
+              "text": "lang"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "dir"
+            },
+            {
+              "kind": "text",
+              "text": " can also be applied directly to an individual heading. Keep the same logical order in a right-to-left layout. At narrow widths or increased zoom, check that every line remains visible and the heading still sits with its section."
+            }
+          ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "How this maps to SwiftUI",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "SwiftUI exposes heading levels to assistive technologies. On the web, "
+                },
+                {
+                  "kind": "code",
+                  "text": "as"
+                },
+                {
+                  "kind": "text",
+                  "text": " supplies that information by choosing a native HTML heading. Liquidify’s visual recipes use CSS media queries. Native Dynamic Type settings and platform point sizes are separate from this web scale."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ],
+      "aliases": [
+        "api"
+      ]
+    },
+    {
+      "id": "customization",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Heading inherits its font family and foreground color from its container. Set the surrounding text color for a readable title on the chosen surface in both themes. Use layout spacing between the title and its content. The heading’s own margin is zero."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Responsive sizes use the shared Text typography tokens. Changes to those tokens can affect other text in the same scope. Check both short and tall viewports when adjusting a display title."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ],
+      "aliases": [
+        "tokens"
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "basic",
+      "title": "Name a meeting point",
+      "description": "Use a visible section heading to name the region that contains its directions.",
+      "source": "template-examples/basic.tsx"
+    },
+    {
+      "id": "field-guide",
+      "title": "Organize a field guide",
+      "description": "Nest a habitat detail under its parent and return to the same level for the next habitat.",
+      "source": "template-examples/field-guide.tsx"
+    },
+    {
+      "id": "featured-walk",
+      "title": "Feature a walk within a listing",
+      "description": "Give one section visual prominence and link directly to its sibling packing list.",
+      "source": "template-examples/featured-walk.tsx"
+    }
+  ],
+  "figures": [
+    {
+      "id": "walk-outline",
+      "title": "Heading levels in the walk listing",
+      "kind": "diagram",
+      "required": true,
+      "source": "figure-sources/walk-outline.mjs",
+      "assets": {
+        "light": {
+          "source": "template-assets/walk-outline-light.svg",
+          "width": 512,
+          "height": 182
+        },
+        "dark": {
+          "source": "template-assets/walk-outline-dark.svg",
+          "width": 512,
+          "height": 182
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/walk-outline-mobile-light.svg",
+          "width": 320,
+          "height": 232
+        },
+        "dark": {
+          "source": "template-assets/walk-outline-mobile-dark.svg",
+          "width": 320,
+          "height": 232
+        }
+      },
+      "provenance": "template-assets/walk-outline.receipt.json",
+      "alt": "Evening walks is an h1 with the title recipe. Its two h2 children are After dusk with display and What to bring with section.",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Heading navigation places both parts of the walk listing at level two, even though the featured walk uses a larger visual recipe."
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "as",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Choose the next level in the document outline."
+        }
+      ]
+    },
+    {
+      "name": "variant",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Change the visual treatment independently of the native level."
+        }
+      ]
+    },
+    {
+      "name": "children",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Supply a descriptive visible title."
+        }
+      ]
+    },
+    {
+      "name": "id",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Use a unique target for a fragment link or a region’s accessible name."
+        }
+      ]
+    },
+    {
+      "name": "lang",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Specify the language when this title differs from its surroundings."
+        }
+      ]
+    },
+    {
+      "name": "dir",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Specify the reading direction when this title differs from its surroundings."
+        }
+      ]
+    },
+    {
+      "name": "ref",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Access the rendered native heading element."
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "--lq-font-size-large-title"
+    },
+    {
+      "name": "--lq-font-size-title1"
+    },
+    {
+      "name": "--lq-font-size-title2"
+    },
+    {
+      "name": "--lq-font-size-title3"
+    }
+  ],
+  "related": [
+    {
+      "title": "Text",
+      "href": "/docs/building-blocks/components/text",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for paragraph text, captions and inline emphasis"
+        }
+      ]
+    },
+    {
+      "title": "GroupBox",
+      "href": "/docs/building-blocks/components/group-box",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for grouping related details under a visible title"
+        }
+      ]
+    },
+    {
+      "title": "W3C WAI: Headings",
+      "href": "https://www.w3.org/WAI/tutorials/page-structure/headings/"
+    },
+    {
+      "sourceId": "figure-hig-typography",
+      "relationship": "direct",
+      "rationale": "Testing type size, weight and contrast in context informs the guidance on title length, available space and host color.",
+      "adaptation": "Heading uses shared web typography tokens and CSS viewport conditions. Legibility depends on the actual document surface and available space.",
+      "headings": [
+        "Ensuring legibility"
+      ]
+    },
+    {
+      "sourceId": "apple-swiftui-accessibilityheadinglevel",
+      "relationship": "direct",
+      "rationale": "The overview shows how heading ranks expose parent and child topics to assistive navigation.",
+      "adaptation": "The React component emits a native HTML heading with a specific level. HTML section nesting does not select it for the author.",
+      "headings": [
+        "Overview"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ],
+  "figureBriefs": []
+}

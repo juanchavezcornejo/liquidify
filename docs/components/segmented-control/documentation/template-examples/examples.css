@@ -1,0 +1,20 @@
+.segment-demo {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 40rem;
+  padding: var(--lq-space-16);
+  background: light-dark(var(--lq-color-bg-primary), var(--lq-color-system-gray-6-default-dark));
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+  font-family: var(--lq-font-family-sans);
+}
+.segment-stack,
+.segment-layouts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.segment-stack {
+  gap: var(--lq-space-8);
+}
+.segment-layouts {
+  gap: var(--lq-space-24);
+}

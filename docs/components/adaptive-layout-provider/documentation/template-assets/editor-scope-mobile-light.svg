@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="344" height="254" viewBox="0 0 344 254">
+    <rect width="344" height="254" fill="#f1f5f8"/>
+    <rect x="12" y="12" width="320" height="110" rx="10" fill="#ffffff"/>
+      <g font-family="Arial, sans-serif" fill="#172a39">
+        <text x="29" y="38" font-size="17" font-weight="700">React ancestry</text>
+        <text x="29" y="70" font-size="17">AdaptiveLayoutProvider</text>
+        <path d="M 35 78 v16 h15" fill="none" stroke="#327891" stroke-width="2"/>
+        <text x="59" y="100" font-size="17">NoteEditor</text>
+      </g>
+    <rect x="12" y="132" width="320" height="110" rx="10" fill="#ffffff"/>
+      <g font-family="Arial, sans-serif" fill="#172a39">
+        <text x="29" y="158" font-size="17" font-weight="700">DOM placement</text>
+        <text x="29" y="190" font-size="17">Portal destination</text>
+        <path d="M 35 198 v16 h15" fill="none" stroke="#327891" stroke-width="2"/>
+        <text x="59" y="220" font-size="17">Draft note input</text>
+      </g>
+  </svg>

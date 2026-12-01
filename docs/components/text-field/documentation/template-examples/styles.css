@@ -42,7 +42,7 @@ body {
 
 .docs-text-field-group label { font-weight: var(--lq-font-weight-semibold); }
 .docs-text-field-example p { margin: 0; }
-.docs-text-field-help { color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark)); }
+.docs-text-field-help { color: light-dark(var(--lq-color-label-secondary-ic-light), var(--lq-color-label-secondary-dark)); }
 
 .docs-text-field-anatomy {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -51,7 +51,7 @@ body {
   gap: var(--lq-space-32);
 }
 .docs-text-field-stage {
-  color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
+  color: light-dark(var(--lq-color-label-secondary-ic-light), var(--lq-color-label-secondary-dark));
   font-size: var(--lq-font-size-footnote);
 }
 @media (max-width: 36rem) {

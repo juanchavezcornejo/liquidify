@@ -8,7 +8,7 @@
     "introduction": [
       {
         "kind": "text",
-        "text": "Use Menu for actions that belong to the current content or task. Keep frequent actions visible; let the menu hold the related commands that people need less often."
+        "text": "Keep the main action visible. Use Menu for related commands that people need less often, such as duplicating a project or exporting a report."
       }
     ]
   },
@@ -23,7 +23,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "Give the trigger a clear label and supply stable IDs for command items. A command runs its onClick callback once and normally closes the menu. Menu does not store a selected value; use Picker for a choice that represents a value."
+              "text": "Name the trigger for its context and each command for its result. Give every node a stable ID. In this example, duplicating increments a count and pinning changes the next command to Unpin. For a persistent choice among values, use Picker."
             }
           ]
         },
@@ -43,7 +43,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "Use labelled sections to group related commands and an unlabelled section for a separator. A submenu drills into the same surface; keep the hierarchy shallow so people can find commands quickly. Keep unavailable commands understandable, and put destructive actions in a distinct group. The application owns confirmation before an irreversible action."
+              "text": "Make the most useful actions easy to scan. A labelled section names a group and keeps its rows in the current keyboard order. An unlabelled section begins with a separator. A submenu replaces the visible rows on the same surface. Use it when one label, such as Export, helps people predict the commands inside."
             }
           ]
         },
@@ -54,6 +54,15 @@
         {
           "kind": "figure",
           "id": "grouped-anatomy"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use a clear verb for a destructive command. The destructive role changes its appearance. The application decides when to ask for confirmation. Here, choosing Archive project… opens a dialog, and Cancel leaves the project available."
+            }
+          ]
         }
       ]
     },
@@ -67,7 +76,31 @@
           "content": [
             {
               "kind": "text",
-              "text": "Use defaultOpen to seed an uncontrolled menu. Use open with onOpenChange when the parent owns presentation, and accept the close request when dismissal should take effect. Changing defaultOpen later does not reset the menu. There is no value or selection binding."
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "defaultOpen"
+            },
+            {
+              "kind": "text",
+              "text": " for the initial uncontrolled state. When another control needs to open the menu, pass "
+            },
+            {
+              "kind": "code",
+              "text": "open"
+            },
+            {
+              "kind": "text",
+              "text": " and handle "
+            },
+            {
+              "kind": "code",
+              "text": "onOpenChange"
+            },
+            {
+              "kind": "text",
+              "text": " in the same parent. An outside press, Escape or a completed command requests dismissal. The parent decides whether to accept it. Changing the uncontrolled seed after mount has no effect."
             }
           ]
         },
@@ -87,7 +120,31 @@
           "content": [
             {
               "kind": "text",
-              "text": "Command items receive a React click event whose currentTarget is the menu row. Pointer activation, Enter and Space use the same click path. Call event.preventDefault() to keep the menu open after the action. A thrown callback skips automatic dismissal; a returned promise is not awaited. The application owns asynchronous work, errors and success feedback."
+              "text": "Pointer activation, Enter and Space call the command’s "
+            },
+            {
+              "kind": "code",
+              "text": "onClick"
+            },
+            {
+              "kind": "text",
+              "text": " with a React click event. Its "
+            },
+            {
+              "kind": "code",
+              "text": "currentTarget"
+            },
+            {
+              "kind": "text",
+              "text": " is the row. Call "
+            },
+            {
+              "kind": "code",
+              "text": "event.preventDefault()"
+            },
+            {
+              "kind": "text",
+              "text": " synchronously to keep the menu open. A promise returned by the handler does not delay dismissal. Keep pending state, failure feedback and retries in the application."
             }
           ]
         },
@@ -107,7 +164,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "After an ordinary command closes the menu, focus returns to its connected, enabled trigger. A command that deliberately focuses an editor or opens another presentation keeps that new focus. Tab and Shift+Tab leave relative to the trigger rather than the portalled panel. An enclosing modal keeps ownership of its focus boundary."
+              "text": "An ordinary command returns focus to the connected, enabled trigger when the menu closes. A command can move focus to an editor or open a dialog. In that case the follow-up task keeps focus. Tab and Shift+Tab leave relative to the trigger, and an enclosing modal retains its focus boundary."
             }
           ]
         },
@@ -120,7 +177,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "This example also gives the application an explicit return target when its follow-up Dialog closes. Keep caller-owned drafts outside the menu; command dismissal does not commit or reset them."
+              "text": "Rename document… opens a separate draft. Cancel discards edits, and Save commits a nonempty name. On dialog dismissal, the application explicitly returns focus to the menu trigger through its ref."
             }
           ]
         }
@@ -136,13 +193,66 @@
           "content": [
             {
               "kind": "text",
-              "text": "The menu style uses a plain accent-text trigger. The button style uses a glass capsule in small or regular size. The command panel owns a fixed frosted material. Disable the whole trigger when no command should open; disable an individual item when its availability needs to remain visible."
+              "text": "Use the plain accent-text trigger for an inline command group or the button style for a glass capsule. Size applies to the capsule. Keep an unavailable command visible with its item-level "
+            },
+            {
+              "kind": "code",
+              "text": "disabled"
+            },
+            {
+              "kind": "text",
+              "text": " flag so people can find it. Disable the trigger itself only when the whole menu should be inaccessible. Disabling an open trigger also closes its panel."
             }
           ]
         },
         {
           "kind": "example",
           "id": "styles-states"
+        }
+      ]
+    },
+    {
+      "id": "direction-and-placement",
+      "title": "Direction and placement",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The panel opens in a portal and follows the trigger’s computed writing direction. Use "
+            },
+            {
+              "kind": "code",
+              "text": "placement=\"start\""
+            },
+            {
+              "kind": "text",
+              "text": " or "
+            },
+            {
+              "kind": "code",
+              "text": "\"end\""
+            },
+            {
+              "kind": "text",
+              "text": " to request a side relative to that direction. If that side has too little space, the panel can flip or shift. In this example, switch layout direction and open Report actions to compare. On a narrow screen, the example places the trigger near the opposite edge to leave room. If neither side fits next to your trigger, use a top or bottom placement."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "direction"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Submenu keys remain physical in either direction. Right Arrow opens the highlighted submenu and Left Arrow returns to its parent. The collapsed chevron also points right in RTL. When localizing menus, provide the command strings and set the document language for the portalled text. A local change in direction is copied to the panel, while a local language attribute stays on the trigger’s ancestors."
+            }
+          ]
         }
       ]
     },
@@ -156,7 +266,15 @@
           "content": [
             {
               "kind": "text",
-              "text": "Use a visible trigger label or a meaningful aria-label for an icon-only label. The panel takes its name from the trigger unless aria-label overrides it; decorative icons do not provide the name."
+              "text": "The trigger is a button with a menu popup. Its visible text names the panel through a label relationship. For an icon-only trigger, supply a localized "
+            },
+            {
+              "kind": "code",
+              "text": "aria-label"
+            },
+            {
+              "kind": "text",
+              "text": " to name both. Leading icons are decorative. Use text labels for every command, including destructive actions."
             }
           ]
         },
@@ -166,33 +284,42 @@
             [
               {
                 "kind": "text",
-                "text": "Enter, Space or ArrowDown on the trigger opens at the first enabled command; ArrowUp opens at the last."
+                "text": "Enter, Space and Down Arrow on the trigger open at the first enabled row. Up Arrow opens at the last."
               }
             ],
             [
               {
                 "kind": "text",
-                "text": "ArrowUp and ArrowDown move among enabled rows. Home and End reach the current level’s boundaries."
+                "text": "Up and Down Arrow move through the current level and skip disabled commands. Home and End reach its first and last enabled rows."
               }
             ],
             [
               {
                 "kind": "text",
-                "text": "ArrowRight enters a submenu. ArrowLeft returns one level. Escape closes and returns to the trigger."
+                "text": "Enter, Space or Right Arrow opens a focused submenu. Left Arrow returns one level and focuses its parent. Escape closes the entire menu."
               }
             ],
             [
               {
                 "kind": "text",
-                "text": "Tab and Shift+Tab close and continue from the trigger’s position. A controlled parent still owns whether the menu actually closes."
+                "text": "If a level has no enabled commands, the panel can receive focus so people can still leave. With dynamic items, keep IDs unique across the visible level, including rows inside sections. Reordering keeps the active ID, while removing an open branch returns to its nearest surviving ancestor."
               }
             ],
             [
               {
                 "kind": "text",
-                "text": "Use clear destructive labels as well as color. Test the real page with zoom, user preferences and assistive technology; a screenshot or automated scan does not certify accessibility."
+                "text": "Tab and Shift+Tab request dismissal and continue from the trigger’s position. Announce application results in a status region when there is no visible focus change."
               }
             ]
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Check the trigger against its actual background. At normal text size, the default plain accent label measured 4.01:1 on white and 4.23:1 on the example’s dark gray background. Both fall below the WCAG AA target of 4.5:1. The examples use the button style for their main commands. The style comparison includes the plain trigger so you can evaluate it on your own surface."
+            }
           ]
         }
       ]
@@ -207,7 +334,63 @@
           "content": [
             {
               "kind": "text",
-              "text": "The ref targets the native trigger button, including while the menu is closed. Command node callbacks use onClick(event); replace older onSelect callbacks when migrating."
+              "text": "The ref targets the native trigger button while open or closed. The exported "
+            },
+            {
+              "kind": "code",
+              "text": "MenuNode"
+            },
+            {
+              "kind": "text",
+              "text": " union describes the "
+            },
+            {
+              "kind": "code",
+              "text": "items"
+            },
+            {
+              "kind": "text",
+              "text": " array. Use "
+            },
+            {
+              "kind": "code",
+              "text": "kind: \"item\""
+            },
+            {
+              "kind": "text",
+              "text": " for a command, "
+            },
+            {
+              "kind": "code",
+              "text": "kind: \"section\""
+            },
+            {
+              "kind": "text",
+              "text": " for grouping, and "
+            },
+            {
+              "kind": "code",
+              "text": "kind: \"submenu\""
+            },
+            {
+              "kind": "text",
+              "text": " for a drill-in level. Use "
+            },
+            {
+              "kind": "code",
+              "text": "onClick"
+            },
+            {
+              "kind": "text",
+              "text": " on the item object when migrating older "
+            },
+            {
+              "kind": "code",
+              "text": "onSelect"
+            },
+            {
+              "kind": "text",
+              "text": " examples."
             }
           ]
         },
@@ -227,7 +410,54 @@
           "content": [
             {
               "kind": "text",
-              "text": "Use labelProps to adjust row typography through the documented Text options. Use className for supported token overrides on the trigger. Menu has a fixed trigger element and does not support asChild, tint, material or perf props. Keep layout styles in the application stylesheet."
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "labelProps"
+            },
+            {
+              "kind": "text",
+              "text": " to change row typography and "
+            },
+            {
+              "kind": "code",
+              "text": "icon"
+            },
+            {
+              "kind": "text",
+              "text": " for a decorative leading symbol on the trigger. The trigger’s "
+            },
+            {
+              "kind": "code",
+              "text": "className"
+            },
+            {
+              "kind": "text",
+              "text": " stays on its button. Apply shared theme tokens where the portalled panel can inherit them. The panel uses a fixed frosted material."
+            }
+          ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "Adapting a SwiftUI menu",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Build the command tree with "
+                },
+                {
+                  "kind": "code",
+                  "text": "items"
+                },
+                {
+                  "kind": "text",
+                  "text": " and supply text in the application’s language. A press always opens the React menu. If a native design has a separate primary action, give it its own button. The command tree accepts string row labels and an optional leading icon."
+                }
+              ]
             }
           ]
         },
@@ -289,6 +519,12 @@
       "title": "Choose a trigger style",
       "description": "Compare plain and capsule triggers, supported sizes and disabled state.",
       "source": "template-examples/styles-states.tsx"
+    },
+    {
+      "id": "direction",
+      "title": "Position an export menu in both directions",
+      "description": "Switch the local layout, enter the submenu and request a format.",
+      "source": "template-examples/direction.tsx"
     }
   ],
   "figures": [
@@ -308,17 +544,29 @@
       "assets": {
         "light": {
           "source": "template-assets/grouped-anatomy-light.png",
-          "width": 760,
-          "height": 440
+          "width": 680,
+          "height": 320
         },
         "dark": {
           "source": "template-assets/grouped-anatomy-dark.png",
-          "width": 760,
-          "height": 440
+          "width": 680,
+          "height": 320
         }
       },
-      "brief": "Capture the actual open grouped example in both themes, with the menu and numbered explanatory key fully visible.",
-      "provenance": "template-assets/grouped-anatomy.receipt.json"
+      "brief": "Capture the live grouped example. Place the explanation beside the open panel on wide screens and below it on narrow screens.",
+      "provenance": "template-assets/grouped-anatomy.receipt.json",
+      "mobile": {
+        "light": {
+          "source": "template-assets/grouped-anatomy-mobile-light.png",
+          "width": 320,
+          "height": 450
+        },
+        "dark": {
+          "source": "template-assets/grouped-anatomy-mobile-dark.png",
+          "width": 320,
+          "height": 450
+        }
+      }
     }
   ],
   "props": [
@@ -353,10 +601,22 @@
       "name": "placement"
     },
     {
-      "name": "aria-label"
+      "name": "aria-label",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Supplies the accessible name for both the trigger and its panel."
+        }
+      ]
     },
     {
-      "name": "labelProps"
+      "name": "labelProps",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Applies to command and submenu row labels. The trigger label and section captions are separate."
+        }
+      ]
     },
     {
       "name": "className"
@@ -365,8 +625,51 @@
       "name": "ref"
     }
   ],
-  "tokens": [],
+  "tokens": [
+    {
+      "name": "--lq-color-accent"
+    },
+    {
+      "name": "--lq-color-action-destructive"
+    },
+    {
+      "name": "--lq-color-separator"
+    },
+    {
+      "name": "--lq-hit-target-touch"
+    }
+  ],
   "related": [
+    {
+      "title": "Dialog",
+      "href": "/docs/building-blocks/components/dialog",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for follow-up input or confirmation."
+        }
+      ]
+    },
+    {
+      "title": "Picker",
+      "href": "/docs/building-blocks/components/picker",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for a control that stores one selected value."
+        }
+      ]
+    },
+    {
+      "title": "ContextMenu",
+      "href": "/docs/building-blocks/components/context-menu",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for commands attached to an existing content target."
+        }
+      ]
+    },
     {
       "sourceId": "apple-hig-menus",
       "relationship": "direct",

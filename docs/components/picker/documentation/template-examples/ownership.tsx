@@ -1,35 +1,51 @@
-import { useEffect, useId, useRef, useState } from "react"
+import { useId, useState } from "react"
+import { Button } from "@liquidify/react/button"
 import { Picker } from "@liquidify/react/picker"
+import { Text } from "@liquidify/react/text"
+import "@liquidify/react/styles.css"
 import "./layout.css"
-const items = [{ value: "morning", label: "Morning" }, { value: "afternoon", label: "Afternoon" }, { value: "evening", label: "Evening" }]
-export default function PickerOwnership() {
+
+const windows = [
+  { value: "Morning", label: "Morning" },
+  { value: "Afternoon", label: "Afternoon" },
+  { value: "Evening", label: "Evening" },
+]
+export default function DeliveryWindow() {
   const heading = useId()
-  const [value, setValue] = useState("afternoon")
-  const [requested, setRequested] = useState("")
-  const [policy, setPolicy] = useState("accept")
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  useEffect(() => () => clearTimeout(timer.current), [])
-  return <div data-doc-example="picker">
-    <h3 id={heading}>Delivery window</h3>
-    <label className="picker-example-policy">Apply a requested selection
-      <select value={policy} onChange={event => { clearTimeout(timer.current); setPolicy(event.target.value) }}>
-        <option value="accept">Immediately</option>
-        <option value="keep">Keep the current value</option>
-        <option value="delay">After a short delay</option>
-      </select>
-    </label>
-    <div className="picker-example-ownership">
-      <div className="picker-example-wheel"><Picker variant="wheel" aria-labelledby={heading} items={items} value={value} onChange={next => {
-        clearTimeout(timer.current)
-        setRequested(next)
-        if (policy === "accept") setValue(next)
-        else if (policy === "delay") timer.current = setTimeout(() => setValue(next), 700)
-      }} /></div>
-      <div className="picker-example-key">
-        <p><strong>Center band</strong><br />Shows the value accepted by the application.</p>
-        <p><strong>Neighbor rows</strong><br />Scroll or use the arrow keys to request a different value.</p>
-        <p>Accepted: {value}<br />Last request: {requested || "none"}</p>
+  const [booked, setBooked] = useState("Afternoon")
+  const [requested, setRequested] = useState<string | null>(null)
+  return (
+    <div data-doc-example="picker" className="picker-demo">
+      <Text as="h3" id={heading} variant="title2">
+        Delivery window
+      </Text>
+      <div className="picker-ownership">
+        <div className="picker-wheel">
+          <Picker variant="wheel" aria-labelledby={heading} items={windows} value={booked} onChange={setRequested} />
+        </div>
+        <div className="picker-cell">
+          <Text as="p" variant="headline">
+            Booked · {booked}
+          </Text>
+          <Text as="p">The center band marks the booked window.</Text>
+          <Text as="p">Requested · {requested ?? "None"}</Text>
+        </div>
+      </div>
+      <div className="picker-actions">
+        <Button
+          aria-label="Confirm change"
+          disabled={requested === null}
+          onClick={() => {
+            if (requested !== null) setBooked(requested)
+            setRequested(null)
+          }}
+        >
+          Confirm change
+        </Button>
+        <Button aria-label="Keep booking" disabled={requested === null} onClick={() => setRequested(null)}>
+          Keep booking
+        </Button>
       </div>
     </div>
-  </div>
+  )
 }

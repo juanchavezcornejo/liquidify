@@ -4,11 +4,11 @@
   "slug": "sidebar",
   "status": "draft",
   "header": {
-    "description": "A reusable single-selection navigation sidebar, preserving the visual language of liquidify-page's docs sidebar without depending on Fumadocs or a router.",
+    "description": "Give people a persistent place to switch between destinations or collections.",
     "introduction": [
       {
         "kind": "text",
-        "text": "Use Sidebar for navigation links and selectable destinations. Its members share selection context and define headers, footers, sections, and disclosure groups."
+        "text": "A sidebar works well when people return to the same places throughout a task. Use links for destinations with URLs and selection buttons for views that change in place. A disclosure can reveal more rows while the current destination stays selected."
       }
     ]
   },
@@ -23,13 +23,310 @@
           "content": [
             {
               "kind": "text",
-              "text": "Use Sidebar for navigation links and selectable destinations. Its members share selection context and define headers, footers, sections, and disclosure groups."
+              "text": "Give each "
+            },
+            {
+              "kind": "code",
+              "text": "Sidebar.Item"
+            },
+            {
+              "kind": "text",
+              "text": " a stable, unique "
+            },
+            {
+              "kind": "code",
+              "text": "value"
+            },
+            {
+              "kind": "text",
+              "text": ". In this library, choosing Favorites filters the books shown beside the sidebar. Choosing a shelf filters by collection. The application reads the same selection to render the heading and the book list."
             }
           ]
         },
         {
           "kind": "example",
           "id": "basic"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Pass "
+            },
+            {
+              "kind": "code",
+              "text": "value"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "onChange"
+            },
+            {
+              "kind": "text",
+              "text": " when another part of the interface needs the current selection. Use "
+            },
+            {
+              "kind": "code",
+              "text": "null"
+            },
+            {
+              "kind": "text",
+              "text": " to clear it. For a highlight that only the sidebar needs to remember, seed it once with "
+            },
+            {
+              "kind": "code",
+              "text": "defaultValue"
+            },
+            {
+              "kind": "text",
+              "text": ". Activating the current item again leaves the value alone and skips the change callback."
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "overview",
+        "basic-usage"
+      ]
+    },
+    {
+      "id": "destinations",
+      "title": "Link to a destination",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Supply "
+            },
+            {
+              "kind": "code",
+              "text": "href"
+            },
+            {
+              "kind": "text",
+              "text": " when a destination can be bookmarked, shared or opened in another tab. The row renders an anchor. For full pages, derive the sidebar’s controlled value from the active route so direct visits and browser history show the correct current row."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "handbook"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The handbook links to headings within the example. Its location listener reads the URL fragment on mount and after navigation, including Back and Forward. A new tab or modified click keeps native link behavior and leaves the original sidebar selection alone."
+            }
+          ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "Links that open another browsing context",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Use "
+                },
+                {
+                  "kind": "code",
+                  "text": "target"
+                },
+                {
+                  "kind": "text",
+                  "text": " and "
+                },
+                {
+                  "kind": "code",
+                  "text": "rel"
+                },
+                {
+                  "kind": "text",
+                  "text": " on a link row. The sidebar adds "
+                },
+                {
+                  "kind": "code",
+                  "text": "noopener noreferrer"
+                },
+                {
+                  "kind": "text",
+                  "text": " to a blank target. A plain primary activation in the current browsing context can request local selection through "
+                },
+                {
+                  "kind": "code",
+                  "text": "onChange"
+                },
+                {
+                  "kind": "text",
+                  "text": "; a link aimed at another context leaves it alone. The host manages routing and browser history."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grouping",
+      "title": "Organize sections and disclosures",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "Sidebar.Section"
+            },
+            {
+              "kind": "text",
+              "text": " for destinations people should always see together. Its visible label names the section. Use "
+            },
+            {
+              "kind": "code",
+              "text": "Sidebar.Group"
+            },
+            {
+              "kind": "text",
+              "text": " for a short, related list that people can expand, such as the shelves in the library. If each group needs several more levels, give the next level a content column of its own."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Each group has its own expansion state. Use "
+            },
+            {
+              "kind": "code",
+              "text": "defaultExpanded"
+            },
+            {
+              "kind": "text",
+              "text": " to start it open or "
+            },
+            {
+              "kind": "code",
+              "text": "expanded"
+            },
+            {
+              "kind": "text",
+              "text": " with "
+            },
+            {
+              "kind": "code",
+              "text": "onExpandedChange"
+            },
+            {
+              "kind": "text",
+              "text": " when the application controls it. Collapsing the group hides its descendants and keeps them mounted. Selecting Fieldwork and then closing Shelves leaves the Fieldwork books on screen."
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "guidelines"
+      ]
+    },
+    {
+      "id": "scrolling",
+      "title": "Keep context while rows scroll",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Place "
+            },
+            {
+              "kind": "code",
+              "text": "Sidebar.Header"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "Sidebar.Footer"
+            },
+            {
+              "kind": "text",
+              "text": " directly under the root. Fragments can organize those children. Wrapping a slot in a custom component leaves it in the scrolling body. Put persistent context such as a library name in the header and account information in the footer."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Give the containing column a bounded height when its rows should scroll. With "
+            },
+            {
+              "kind": "code",
+              "text": "scrollArea=\"content\""
+            },
+            {
+              "kind": "text",
+              "text": ", the header and footer stay visible. With "
+            },
+            {
+              "kind": "code",
+              "text": "scrollArea=\"sidebar\""
+            },
+            {
+              "kind": "text",
+              "text": ", they move with the rows. Add "
+            },
+            {
+              "kind": "code",
+              "text": "sticky"
+            },
+            {
+              "kind": "text",
+              "text": " to the header in that second layout to keep it visible while the footer still scrolls."
+            }
+          ]
+        },
+        {
+          "kind": "figure",
+          "id": "scroll-areas"
+        },
+        {
+          "kind": "disclosure",
+          "title": "Adapting the layout to a narrow window",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "The host chooses column width, visibility and access to the detail view. A SwiftUI NavigationSplitView can choose a compact column as the window narrows. When composing the web layout, provide the navigation control or stacked layout your application needs."
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -43,7 +340,106 @@
           "content": [
             {
               "kind": "text",
-              "text": "Follow the existing parent composition, naming, focus, and keyboard contracts. Member refs and native attribute targets are documented separately below."
+              "text": "Name the navigation landmark with "
+            },
+            {
+              "kind": "code",
+              "text": "aria-label"
+            },
+            {
+              "kind": "text",
+              "text": " or point "
+            },
+            {
+              "kind": "code",
+              "text": "aria-labelledby"
+            },
+            {
+              "kind": "text",
+              "text": " to a visible heading. Link text names a destination. Give every selection button and disclosure trigger an "
+            },
+            {
+              "kind": "code",
+              "text": "aria-label"
+            },
+            {
+              "kind": "text",
+              "text": " that includes its visible label. The optional leading icons are decorative."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use Tab and Shift+Tab to move among the available controls. Enter follows a focused link. Enter or Space activates a selection button or toggles a disclosure. The selected link exposes "
+            },
+            {
+              "kind": "code",
+              "text": "aria-current=\"page\""
+            },
+            {
+              "kind": "text",
+              "text": "; a selected button exposes "
+            },
+            {
+              "kind": "code",
+              "text": "aria-current=\"true\""
+            },
+            {
+              "kind": "text",
+              "text": ". The disclosure announces expansion separately through "
+            },
+            {
+              "kind": "code",
+              "text": "aria-expanded"
+            },
+            {
+              "kind": "text",
+              "text": " and points to its content with "
+            },
+            {
+              "kind": "code",
+              "text": "aria-controls"
+            },
+            {
+              "kind": "text",
+              "text": "."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Collapsed descendants leave the tab order. When a group closes while focus is still inside its content, it moves focus to its trigger. A disabled button uses native disabled behavior. A disabled link keeps its URL and tab stop, exposes "
+            },
+            {
+              "kind": "code",
+              "text": "aria-disabled"
+            },
+            {
+              "kind": "text",
+              "text": " and suppresses click and auxiliary-click navigation."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Inherit the document’s direction or pass "
+            },
+            {
+              "kind": "code",
+              "text": "dir"
+            },
+            {
+              "kind": "text",
+              "text": " to the sidebar. Nested labels indent from the reading edge. A closed disclosure points toward the content in that direction and an open one points down. Row order and keyboard activation stay the same. Allow long translated labels to wrap when sizing the column."
             }
           ]
         }
@@ -58,6 +454,9 @@
           "kind": "reference",
           "reference": "props"
         }
+      ],
+      "aliases": [
+        "api"
       ]
     },
     {
@@ -66,9 +465,37 @@
       "role": "customization",
       "blocks": [
         {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Set "
+            },
+            {
+              "kind": "code",
+              "text": "tint"
+            },
+            {
+              "kind": "text",
+              "text": " on the sidebar to coordinate the selection fill, leading icons and focus outline. The host supplies the column dimensions. Use "
+            },
+            {
+              "kind": "code",
+              "text": "labelProps"
+            },
+            {
+              "kind": "text",
+              "text": " on sections, groups or items for typography on text or numeric labels."
+            }
+          ]
+        },
+        {
           "kind": "reference",
           "reference": "tokens"
         }
+      ],
+      "aliases": [
+        "tokens"
       ]
     },
     {
@@ -88,6 +515,12 @@
     }
   ],
   "props": [
+    {
+      "name": "aria-label"
+    },
+    {
+      "name": "aria-labelledby"
+    },
     {
       "name": "children"
     },
@@ -135,6 +568,12 @@
         {
           "name": "sticky"
         }
+      ],
+      "description": [
+        {
+          "kind": "text",
+          "text": "Frames the top of the navigation column. Its ref targets the header wrapper."
+        }
       ]
     },
     {
@@ -148,6 +587,12 @@
         },
         {
           "name": "ref"
+        }
+      ],
+      "description": [
+        {
+          "kind": "text",
+          "text": "Holds content after the navigation rows. Its ref targets the footer wrapper."
         }
       ]
     },
@@ -168,6 +613,12 @@
         },
         {
           "name": "ref"
+        }
+      ],
+      "description": [
+        {
+          "kind": "text",
+          "text": "Groups always-visible content under a visible label. Its ref targets the section element."
         }
       ]
     },
@@ -203,6 +654,12 @@
         },
         {
           "name": "ref"
+        }
+      ],
+      "description": [
+        {
+          "kind": "text",
+          "text": "Reveals nested rows while preserving their state. Its ref targets the outer wrapper."
         }
       ]
     },
@@ -242,20 +699,121 @@
         {
           "name": "value"
         }
+      ],
+      "description": [
+        {
+          "kind": "text",
+          "text": "Renders an anchor for a URL or a button for local selection. Its ref targets the interactive element."
+        }
       ]
     }
   ],
   "examples": [
     {
       "id": "basic",
-      "title": "Compose a sidebar",
-      "description": "Combine named slots and selectable destinations.",
+      "title": "Browse a library",
+      "description": "Select a shelf, then collapse Shelves. The book list keeps the selected collection.",
       "source": "template-examples/basic.tsx"
+    },
+    {
+      "id": "handbook",
+      "title": "Navigate a reader handbook",
+      "description": "Follow Borrowing and Returns, then go Back. The current link follows the URL fragment.",
+      "source": "template-examples/handbook.tsx"
     }
   ],
-  "figures": [],
+  "figures": [
+    {
+      "id": "scroll-areas",
+      "title": "Choose the scroll owner",
+      "alt": "Two column diagrams. In the first an arrow spans only Rows, between Header and Footer. In the second the arrow spans all three regions.",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The arrow marks the part that scrolls inside a bounded column. The whole-sidebar diagram shows a header with "
+        },
+        {
+          "kind": "code",
+          "text": "sticky"
+        },
+        {
+          "kind": "text",
+          "text": " omitted."
+        }
+      ],
+      "kind": "diagram",
+      "source": "figure-sources/scroll-areas.mjs",
+      "required": true,
+      "provenance": "template-assets/scroll-areas.receipt.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/scroll-areas-light.svg",
+          "width": 620,
+          "height": 162
+        },
+        "dark": {
+          "source": "template-assets/scroll-areas-dark.svg",
+          "width": 620,
+          "height": 162
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/scroll-areas-mobile-light.svg",
+          "width": 320,
+          "height": 310
+        },
+        "dark": {
+          "source": "template-assets/scroll-areas-mobile-dark.svg",
+          "width": 320,
+          "height": 310
+        }
+      }
+    }
+  ],
   "tokens": [],
-  "related": [],
+  "related": [
+    {
+      "title": "NavigationSplitView",
+      "href": "/docs/building-blocks/components/navigation-split-view",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for laying out a sidebar beside a content or detail column"
+        }
+      ]
+    },
+    {
+      "title": "Link",
+      "href": "/docs/building-blocks/components/link",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for an individual destination outside a sidebar"
+        }
+      ]
+    },
+    {
+      "sourceId": "apple-hig-sidebars",
+      "relationship": "direct",
+      "rationale": "Short labels and disclosures keep a shallow destination hierarchy easy to scan.",
+      "adaptation": "The web host chooses column size and compact navigation. The React rows provide native anchors, buttons and independent disclosures.",
+      "headings": [
+        "Best practices",
+        "iOS, iPadOS"
+      ]
+    },
+    {
+      "sourceId": "apple-swiftui-navigation-split-view",
+      "relationship": "related",
+      "rationale": "A selection in the leading column can determine which detail appears beside it.",
+      "adaptation": "The application connects Sidebar selection to its detail content and chooses the compact layout. Sidebar alone does not collapse multiple columns into a stack.",
+      "headings": [
+        "Overview",
+        "Collapsed split views"
+      ]
+    }
+  ],
   "resources": [
     {
       "kind": "source"
@@ -263,8 +821,5 @@
     {
       "kind": "storybook"
     }
-  ],
-  "researchException": {
-    "reason": "Focused consolidation of existing component APIs. This draft reuses shipped behavior and does not claim new Apple research or editorial review."
-  }
+  ]
 }

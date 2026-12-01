@@ -1,7 +1,30 @@
-[data-doc-example] { box-sizing: border-box; inline-size: 100%; max-inline-size: 100%; padding: 1rem; }
-.gauge-example-stack { display: grid; gap: 1rem; min-inline-size: 0; }
-.gauge-example-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; }
-.gauge-example-grid > section { min-inline-size: 0; }
-.gauge-example-grid p { margin-block: .5rem; }
-.gauge-example-stack input[type="range"] { inline-size: 100%; }
-.gauge-example-scope { max-inline-size: 24rem; margin-inline: auto; }
+.gauge-example-stack,
+.gauge-example-grid {
+  box-sizing: border-box;
+  display: grid;
+  min-inline-size: 0;
+  inline-size: 100%;
+  padding: var(--lq-space-16);
+  gap: var(--lq-space-16);
+  background-color: light-dark(var(--lq-color-bg-primary), var(--lq-color-system-gray-6-default-dark));
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+}
+
+.gauge-example-scope {
+  max-inline-size: 26rem;
+  margin-inline: auto;
+}
+
+.gauge-example-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+
+.gauge-example-grid > section,
+.gauge-example-field {
+  min-inline-size: 0;
+}
+
+.gauge-example-field {
+  display: grid;
+  gap: var(--lq-space-8);
+}

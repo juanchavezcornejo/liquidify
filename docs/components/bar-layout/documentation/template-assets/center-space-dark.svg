@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="696" height="202" viewBox="0 0 696 202">
+    <title>BarLayout center sizing with unequal side controls</title>
+    <desc>The same side controls occupy the physical edges in both rows. A natural-width center sits at the midpoint of the bar. A growing center occupies the space between those controls.</desc>
+    <rect width="696" height="202" rx="12" fill="#171c20"/>
+    <g font-family="system-ui, sans-serif" fill="#f2f4ed">
+      <text x="28" y="29" font-size="17" font-weight="650">Natural-width center</text>
+      <g transform="translate(28 40)">
+      <rect width="640" height="36" rx="4" fill="#333f47"/>
+      <rect x="0" width="160" height="36" rx="4" fill="#596a76"/><rect x="237" width="166" height="36" rx="4" fill="#b2dfce"/><rect x="563" width="77" height="36" rx="4" fill="#596a76"/>
+      <text x="320" y="23" text-anchor="middle" fill="#173d31" font-size="14" font-weight="600">center</text>
+    </g>
+      <text x="28" y="109" font-size="17" font-weight="650">Growing center</text>
+      <g transform="translate(28 120)">
+      <rect width="640" height="36" rx="4" fill="#333f47"/>
+      <rect x="0" width="160" height="36" rx="4" fill="#596a76"/><rect x="169" width="385" height="36" rx="4" fill="#b2dfce"/><rect x="563" width="77" height="36" rx="4" fill="#596a76"/>
+      <text x="361.5" y="23" text-anchor="middle" fill="#173d31" font-size="14" font-weight="600">center</text>
+    </g>
+      <text x="28" y="185" fill="#bdc7cc" font-size="13">Wider left control</text>
+      <text x="668" y="185" text-anchor="end" fill="#bdc7cc" font-size="13">Narrower right control</text>
+    </g>
+  </svg>

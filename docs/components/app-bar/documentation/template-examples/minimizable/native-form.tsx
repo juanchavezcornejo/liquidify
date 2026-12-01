@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { GlassPrimitive } from "@liquidify/glass"
-import { Button, AppBar } from "@liquidify/react"
+import { AppBar, Button, TextField } from "@liquidify/react"
 import "@liquidify/tokens/variables.css"
 import "@liquidify/glass/glass.css"
 import "@liquidify/react/styles.css"
@@ -66,10 +66,10 @@ export default function NativeForm() {
             content: (
               <GlassPrimitive className="example-surface">
                 <label>
-                  Title <input name="title" required defaultValue="" />
+                  Title <TextField name="title" required defaultValue="" />
                 </label>
                 <label>
-                  Recipient <input name="recipient" type="email" required defaultValue="" />
+                  Recipient <TextField name="recipient" type="email" required defaultValue="" />
                 </label>
               </GlassPrimitive>
             ),

@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Button, AppBar } from "@liquidify/react"
+import { AppBar, Button, TextField, Toggle } from "@liquidify/react"
 import "@liquidify/tokens/variables.css"
 import "@liquidify/glass/glass.css"
 import "@liquidify/react/styles.css"
@@ -11,10 +11,9 @@ export default function Controlled() {
   const [request, setRequest] = useState("None")
   return (
     <div data-doc-example className="expandable-example">
-      <label>
-        <input type="checkbox" checked={accept} onChange={(event) => setAccept(event.target.checked)} />{" "}
+      <Toggle variant="button" aria-label="Accept disclosure requests" checked={accept} onChange={setAccept}>
         Accept disclosure requests
-      </label>
+      </Toggle>
       <Button aria-label="Change from parent" onClick={() => setOpen((value) => !value)}>
         Change from parent
       </Button>
@@ -29,7 +28,7 @@ export default function Controlled() {
           items={[
             {
               id: "filter",
-              content: <input type="text" aria-label="Filter draft" defaultValue="All projects" />,
+              content: <TextField aria-label="Filter draft" defaultValue="All projects" />,
             },
             {
               id: "done",

@@ -1,5 +1,5 @@
 import { useRef, useState } from "react"
-import { Button, AppBar } from "@liquidify/react"
+import { AppBar, Button, TextField, Toggle } from "@liquidify/react"
 import "@liquidify/tokens/variables.css"
 import "@liquidify/glass/glass.css"
 import "@liquidify/react/styles.css"
@@ -10,10 +10,9 @@ export default function CloseFocus() {
   const [redirect, setRedirect] = useState(true)
   return (
     <div data-doc-example className="expandable-example">
-      <label>
-        <input type="checkbox" checked={redirect} onChange={(event) => setRedirect(event.target.checked)} />{" "}
+      <Toggle variant="button" aria-label="Choose the next focus destination" checked={redirect} onChange={setRedirect}>
         Choose the next focus destination
-      </label>
+      </Toggle>
       <div className="disclosure-stage">
         <AppBar.ExpandableRegion actionLabels={{expand:"Expand actions",close:"Close actions"}}
           label="Editor"
@@ -26,7 +25,7 @@ export default function CloseFocus() {
           items={[
             {
               id: "draft",
-              content: <input type="text" aria-label="Focus example draft" defaultValue="Keep this draft" />,
+              content: <TextField aria-label="Focus example draft" defaultValue="Keep this draft" />,
             },
             {
               id: "finish",

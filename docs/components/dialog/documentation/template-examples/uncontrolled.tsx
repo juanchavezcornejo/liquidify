@@ -10,13 +10,16 @@ export default function Example() {
 
   return (
     <div className="dialog-example" data-doc-example data-preview="overlay">
-      <Button aria-label="Show reminder" variant="bordered" onClick={() => setMounted(true)}>Show reminder</Button>
+      <Button aria-label="Show reminder" variant="bordered" onClick={() => setMounted(true)}>
+        Show reminder
+      </Button>
       <p role="status">{result}</p>
       {mounted && (
         <Dialog
-        size="small"
+          size="small"
           defaultOpen
           title="Your session expires soon"
+          descriptionProps={{ color: "primary" }}
           description="Save your work before leaving this device."
           onOpenChange={(next) => {
             if (!next) {

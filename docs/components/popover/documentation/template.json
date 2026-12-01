@@ -1,0 +1,592 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 4,
+  "slug": "popover",
+  "status": "draft",
+  "header": {
+    "description": "Show details or a short editing task beside the control that opens it.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "An audio guide can keep its track list visible while someone checks a recording or edits its title. A Popover anchors that temporary content to its trigger, leaving the surrounding page available."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use one focusable element as the "
+            },
+            {
+              "kind": "code",
+              "text": "trigger"
+            },
+            {
+              "kind": "text",
+              "text": ". Give it a label people can act on, such as “Show details”. Put the information or controls in "
+            },
+            {
+              "kind": "code",
+              "text": "children"
+            },
+            {
+              "kind": "text",
+              "text": ". Name the panel separately. Here, "
+            },
+            {
+              "kind": "code",
+              "text": "aria-labelledby"
+            },
+            {
+              "kind": "text",
+              "text": " points to the visible “Recording details” heading."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "basic"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "A button provides pointer, Enter and Space activation. A custom trigger must pass the injected event handlers, attributes and ref through to one focusable DOM element. Text, fragments and arrays cannot provide that anchor. Keep essential information visible in the page if readers need it throughout their task."
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "overview",
+        "basic-usage"
+      ]
+    },
+    {
+      "id": "editing",
+      "title": "Keep a draft across dismissal",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "A click elsewhere can close the editor midway through a change. Keep the draft and the committed value above Popover when someone should be able to return to unfinished work. The panel eventually unmounts on close, so child-local state and uncontrolled fields start over the next time it opens."
+            }
+          ]
+        },
+        {
+          "kind": "figure",
+          "id": "recording-draft"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "This example starts with an unfinished title. Edit it, press Escape, then open the editor again. Save trims the title, updates the track and closes the panel. Cancel restores the last saved title. Both actions return focus to Edit title. Calling a server or reporting a failed save would be application work."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "edit-title"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "For read-only details, omit "
+            },
+            {
+              "kind": "code",
+              "text": "open"
+            },
+            {
+              "kind": "text",
+              "text": " and let the trigger manage visibility. "
+            },
+            {
+              "kind": "code",
+              "text": "defaultOpen"
+            },
+            {
+              "kind": "text",
+              "text": " sets the initial state once. For a controlled editor, pass "
+            },
+            {
+              "kind": "code",
+              "text": "open"
+            },
+            {
+              "kind": "text",
+              "text": " and handle the next Boolean from "
+            },
+            {
+              "kind": "code",
+              "text": "onOpenChange"
+            },
+            {
+              "kind": "text",
+              "text": ". The callback requests a presentation change. It supplies neither a dismissal reason nor an edited value. Handle explicit Save and Cancel in their own handlers."
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "guidelines"
+      ]
+    },
+    {
+      "id": "placement",
+      "title": "Place content beside its source",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Choose the preferred side with "
+            },
+            {
+              "kind": "code",
+              "text": "placement"
+            },
+            {
+              "kind": "text",
+              "text": ". Use "
+            },
+            {
+              "kind": "code",
+              "text": "start"
+            },
+            {
+              "kind": "text",
+              "text": " or "
+            },
+            {
+              "kind": "code",
+              "text": "end"
+            },
+            {
+              "kind": "text",
+              "text": " for a reading-direction-relative side, or a physical side when the layout requires it. The panel follows the trigger’s effective direction, including a locally scoped "
+            },
+            {
+              "kind": "code",
+              "text": "dir=\"rtl\""
+            },
+            {
+              "kind": "text",
+              "text": ". On a top or bottom placement, "
+            },
+            {
+              "kind": "code",
+              "text": "align=\"start\""
+            },
+            {
+              "kind": "text",
+              "text": " follows the inline start edge. On a left or right placement it aligns the top edges."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "direction"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The example requests the inline end of Show credits. On a wide screen, switching direction moves the preferred side across the button. Near a viewport edge the panel can flip, shift and shrink to available space. The position updates when the anchor scrolls or the viewport resizes."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Ordinary long text can wrap. When vertical content overflows, the inner body becomes a keyboard-focusable scroll area. Size wide tables, images and preformatted content in your own layout so they fit. If the task needs more room, choose a Sheet or a dedicated page in your responsive layout."
+            }
+          ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "How this differs from SwiftUI",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "SwiftUI’s popover modifier takes a presentation binding, attachment anchor and content closure. On iPhone it can adapt to a sheet. Liquidify takes a trigger element and React children, and keeps its anchored panel at compact widths. The requested placement describes the side of the trigger. The browser resolves the final position against available space."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "list",
+          "items": [
+            [
+              {
+                "kind": "text",
+                "text": "Supply a nonblank "
+              },
+              {
+                "kind": "code",
+                "text": "aria-label"
+              },
+              {
+                "kind": "text",
+                "text": " or an "
+              },
+              {
+                "kind": "code",
+                "text": "aria-labelledby"
+              },
+              {
+                "kind": "text",
+                "text": " that resolves to meaningful text. Localize the trigger label, dialog name and field labels in the application. The trigger exposes "
+              },
+              {
+                "kind": "code",
+                "text": "aria-haspopup=\"dialog\""
+              },
+              {
+                "kind": "text",
+                "text": ", its expanded state and a reference to the panel while open."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Opening moves focus to the first eligible tab stop inside the panel, or to the panel when it contains only text. Hidden, inert or disabled controls are skipped. A child that already received focus keeps it. Place the most useful first control early in the content."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Tab and Shift+Tab follow browser focus order. Focus can leave this nonmodal dialog. Moving to another page control dismisses it and preserves that destination. A pointer press outside also requests closure. Ordinary Escape from the active panel returns focus to the trigger. Escape during input-method composition stays with the editor."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "The server renders the trigger. The panel attaches under the document body on the client, so its DOM position can differ from its trigger’s. Keep labels and IDs stable, avoid assuming a particular next tab stop after the panel, and explicitly choose a focus destination when an application action closes it."
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ],
+      "aliases": [
+        "api"
+      ]
+    },
+    {
+      "id": "customization-and-tokens",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The panel uses frosted glass unless you choose another "
+            },
+            {
+              "kind": "code",
+              "text": "material"
+            },
+            {
+              "kind": "text",
+              "text": ". "
+            },
+            {
+              "kind": "code",
+              "text": "perf"
+            },
+            {
+              "kind": "text",
+              "text": " selects a rendering budget for that surface. Check labels and editing controls against the real background in both color schemes. Style your own content wrapper for spacing and responsive widths."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Apply a panel-level "
+            },
+            {
+              "kind": "code",
+              "text": "className"
+            },
+            {
+              "kind": "text",
+              "text": " directly to Popover. A CSS selector scoped under the trigger’s DOM ancestor cannot reach the body portal. The public "
+            },
+            {
+              "kind": "code",
+              "text": "ref"
+            },
+            {
+              "kind": "text",
+              "text": " points to the mounted panel div, including a retained exit animation, and clears on unmount. Attach a separate ref to the trigger for application-directed focus."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ],
+      "aliases": [
+        "tokens"
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "basic",
+      "title": "Inspect a recording",
+      "description": "Open a read-only panel named by its visible heading.",
+      "source": "template-examples/basic.tsx"
+    },
+    {
+      "id": "edit-title",
+      "title": "Resume an unfinished title",
+      "description": "Save a draft, dismiss it temporarily, or cancel its changes.",
+      "source": "template-examples/edit-title.tsx"
+    },
+    {
+      "id": "direction",
+      "title": "Place recording credits at the inline end",
+      "description": "Change the local direction and reopen the credits to compare the two placements.",
+      "source": "template-examples/direction.tsx"
+    }
+  ],
+  "figures": [
+    {
+      "id": "recording-draft",
+      "title": "A draft beside the saved title",
+      "kind": "capture",
+      "example": "edit-title",
+      "required": true,
+      "alt": "The track is titled East pier. The open editor contains East pier at dawn in the Draft title field, with Save and Cancel below.",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The track still displays “East pier” while the field holds “East pier at dawn”. Closing and reopening preserves the draft. Save replaces the displayed title."
+        }
+      ],
+      "brief": "Show the saved track and its open editor together, with the explanation below at narrow widths.",
+      "assets": {
+        "light": {
+          "source": "template-assets/recording-draft-light.png",
+          "width": 626,
+          "height": 320
+        },
+        "dark": {
+          "source": "template-assets/recording-draft-dark.png",
+          "width": 626,
+          "height": 320
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/recording-draft-mobile-light.png",
+          "width": 320,
+          "height": 485
+        },
+        "dark": {
+          "source": "template-assets/recording-draft-mobile-dark.png",
+          "width": 320,
+          "height": 485
+        }
+      },
+      "provenance": "template-assets/recording-draft.receipt.json"
+    }
+  ],
+  "props": [
+    {
+      "name": "trigger"
+    },
+    {
+      "name": "children"
+    },
+    {
+      "name": "aria-label"
+    },
+    {
+      "name": "aria-labelledby"
+    },
+    {
+      "name": "open"
+    },
+    {
+      "name": "defaultOpen"
+    },
+    {
+      "name": "onOpenChange"
+    },
+    {
+      "name": "placement"
+    },
+    {
+      "name": "align"
+    },
+    {
+      "name": "material",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Popover supplies "
+        },
+        {
+          "kind": "code",
+          "text": "frosted"
+        },
+        {
+          "kind": "text",
+          "text": " to its glass surface when this prop is omitted. Pass a material explicitly to change the panel."
+        }
+      ]
+    },
+    {
+      "name": "perf"
+    },
+    {
+      "name": "className"
+    },
+    {
+      "name": "ref"
+    }
+  ],
+  "tokens": [
+    {
+      "name": "--lq-space-16"
+    },
+    {
+      "name": "--lq-radius-22"
+    }
+  ],
+  "related": [
+    {
+      "title": "Menu",
+      "href": "/docs/building-blocks/components/menu",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for a list of commands."
+        }
+      ]
+    },
+    {
+      "title": "Dialog",
+      "href": "/docs/building-blocks/components/dialog",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for a task that must keep focus inside until dismissal."
+        }
+      ]
+    },
+    {
+      "title": "Alert",
+      "href": "/docs/building-blocks/components/alert",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for a warning that requires attention."
+        }
+      ]
+    },
+    {
+      "title": "Browser support",
+      "href": "/docs/getting-started/developing/browser-support",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for the supported browser versions and rendering fallbacks."
+        }
+      ]
+    },
+    {
+      "sourceId": "apple-hig-popovers",
+      "relationship": "direct",
+      "headings": [
+        "Best practices",
+        "iOS, iPadOS"
+      ],
+      "rationale": "Informs limiting a popover to one short task, placing it near its source, preserving work on incidental dismissal and considering available space.",
+      "adaptation": "The application retains edited values and chooses whether to save or discard them. Liquidify constrains the anchored panel and scrolls overflow. Applications choose any compact sheet layout."
+    },
+    {
+      "sourceId": "apple-swiftui-view-popover",
+      "relationship": "direct",
+      "headings": [
+        "Parameters",
+        "Discussion"
+      ],
+      "rationale": "Connects Boolean presentation ownership and anchor-relative free-form content to the SwiftUI modifier.",
+      "adaptation": "Liquidify accepts one React trigger and children, exposes a requested side, and resolves collisions in browser geometry. It does not implement SwiftUI attachment-anchor selection or automatic compact adaptation."
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ]
+}

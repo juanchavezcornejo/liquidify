@@ -1,0 +1,13 @@
+.code-block-example {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 44rem;
+  margin-inline: auto;
+  padding: 1rem;
+  background-color: Canvas;
+  color: CanvasText;
+  font-family: var(--lq-font-family-sans);
+  font-size: var(--lq-font-size-body);
+  line-height: var(--lq-line-height-body);
+}

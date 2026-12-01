@@ -1,0 +1,508 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 4,
+  "slug": "alert",
+  "status": "draft",
+  "header": {
+    "description": "Ask for a decision when a consequence deserves someone’s full attention.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "Use an Alert to confirm an irreversible change or resolve a problem with a short, specific response. An undo action or an inline message can handle routine feedback while someone keeps working."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Open the alert from the action that needs confirmation. Name the affected item in the title, explain the consequence in the optional message, and give each button a label that describes its result. Supply those strings in the user’s language."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Keep the original action pending until the person confirms. The recorder below holds its unsaved take when someone cancels. Only the destructive button discards it."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "discard"
+        }
+      ],
+      "aliases": [
+        "overview",
+        "basic-usage"
+      ]
+    },
+    {
+      "id": "actions",
+      "title": "Choose and order the actions",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Give each action a stable, unique "
+            },
+            {
+              "kind": "code",
+              "text": "id"
+            },
+            {
+              "kind": "text",
+              "text": " so labels can change with the locale. List the actions in the intended reading and focus order. With two actions, the footer uses a row. Other counts use a column. Check long translated labels at the narrowest supported width."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use the "
+            },
+            {
+              "kind": "code",
+              "text": "cancel"
+            },
+            {
+              "kind": "text",
+              "text": " role for a way back and "
+            },
+            {
+              "kind": "code",
+              "text": "destructive"
+            },
+            {
+              "kind": "text",
+              "text": " for an action that removes or loses work. The role styles the button. Its handler performs the operation. Include the consequence in the visible wording so color is never the only clue."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Leave at least one enabled way to finish or cancel. A disabled action cannot receive focus or activate. A cancel action can omit its handler when closing is all it needs to do."
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "guidelines"
+      ]
+    },
+    {
+      "id": "presentation",
+      "title": "Own the open state",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Supply "
+            },
+            {
+              "kind": "code",
+              "text": "open"
+            },
+            {
+              "kind": "text",
+              "text": " and update it from "
+            },
+            {
+              "kind": "code",
+              "text": "onOpenChange"
+            },
+            {
+              "kind": "text",
+              "text": " to open from an external button, close from another part of your application, or keep a draft value outside the alert. For an alert that should open once on mount and manage its own dismissal, use "
+            },
+            {
+              "kind": "code",
+              "text": "defaultOpen"
+            },
+            {
+              "kind": "text",
+              "text": ". Changing that initial value later does not reopen the mounted component."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "An enabled action runs its "
+            },
+            {
+              "kind": "code",
+              "text": "onClick"
+            },
+            {
+              "kind": "text",
+              "text": " first, then requests closure. Call "
+            },
+            {
+              "kind": "code",
+              "text": "event.preventDefault()"
+            },
+            {
+              "kind": "text",
+              "text": " during the handler to keep the alert open for a correction. When saving remotely, the application owns pending state, error messages, and the decision to close after success."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Escape and a press on the backdrop ordinarily request closure. Set "
+            },
+            {
+              "kind": "code",
+              "text": "dismissible"
+            },
+            {
+              "kind": "text",
+              "text": " to "
+            },
+            {
+              "kind": "code",
+              "text": "false"
+            },
+            {
+              "kind": "text",
+              "text": " when the decision must come from a button. The action buttons still request closure unless their click is canceled."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessory",
+      "title": "Collect one short answer",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Place a labeled control in "
+            },
+            {
+              "kind": "code",
+              "text": "children"
+            },
+            {
+              "kind": "text",
+              "text": " when one answer resolves the interruption. Keep a draft separate from the saved value. Here, a blank name leaves the alert open with an error, Cancel preserves the original name, and Rename applies a trimmed value to local state."
+            }
+          ]
+        },
+        {
+          "kind": "figure",
+          "id": "rename-anatomy"
+        },
+        {
+          "kind": "example",
+          "id": "rename"
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The card exposes a modal "
+            },
+            {
+              "kind": "code",
+              "text": "dialog"
+            },
+            {
+              "kind": "text",
+              "text": ". Its title supplies the accessible name and its message supplies the description when present. Write a meaningful nonblank title, and give each accessory input its own visible label."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "On opening, the overlay moves focus to the first focusable control or to the panel when none is available. In a destructive confirmation, put a safe choice first. An accessory field precedes the actions and can receive initial focus. Tab and Shift+Tab cycle through the modal while the background is inert."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Closing restores focus to the previously focused element when it is still available. If completing an action removes that element, arrange a suitable destination in the application. Escape during IME composition leaves the alert open. Check keyboard access, translated action labels, and right-to-left reading order with the actual content you ship."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ],
+      "aliases": [
+        "api"
+      ]
+    },
+    {
+      "id": "customization-and-tokens",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "labelProps"
+            },
+            {
+              "kind": "text",
+              "text": " for title typography and "
+            },
+            {
+              "kind": "code",
+              "text": "messageProps"
+            },
+            {
+              "kind": "text",
+              "text": " for supporting text. A title alone is centered. Adding a message aligns the text block to the start of the reading direction. The "
+            },
+            {
+              "kind": "code",
+              "text": "material"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "perf"
+            },
+            {
+              "kind": "text",
+              "text": " choices apply to the card. Use "
+            },
+            {
+              "kind": "code",
+              "text": "className"
+            },
+            {
+              "kind": "text",
+              "text": " for a scoped card customization and the generated token reference for supported design values."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ],
+      "aliases": [
+        "customization",
+        "tokens"
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "discard",
+      "title": "Confirm discarding an unsaved take",
+      "description": "Compare canceling the interruption with discarding the recording.",
+      "source": "template-examples/discard.tsx"
+    },
+    {
+      "id": "rename",
+      "title": "Validate a collection name",
+      "description": "Try an empty name, then enter a new one. Reopen the alert to see the saved value.",
+      "source": "template-examples/rename.tsx"
+    }
+  ],
+  "figures": [
+    {
+      "id": "rename-anatomy",
+      "kind": "capture",
+      "example": "rename",
+      "title": "One field before the decision",
+      "required": true,
+      "alt": "Rename collection alert with explanatory text, a labeled Collection name field, and Cancel and Rename actions.",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The title names the decision. The message explains where the result will appear. The field has its own label, and its value remains editable before either action is chosen."
+        }
+      ],
+      "assets": {
+        "light": {
+          "source": "template-assets/rename-light.png",
+          "width": 520,
+          "height": 440
+        },
+        "dark": {
+          "source": "template-assets/rename-dark.png",
+          "width": 520,
+          "height": 440
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/rename-mobile-light.png",
+          "width": 320,
+          "height": 480
+        },
+        "dark": {
+          "source": "template-assets/rename-mobile-dark.png",
+          "width": 320,
+          "height": 480
+        }
+      },
+      "provenance": "template-assets/rename-anatomy.receipt.json"
+    }
+  ],
+  "props": [
+    {
+      "name": "title"
+    },
+    {
+      "name": "message"
+    },
+    {
+      "name": "actions"
+    },
+    {
+      "name": "children"
+    },
+    {
+      "name": "open"
+    },
+    {
+      "name": "defaultOpen"
+    },
+    {
+      "name": "onOpenChange"
+    },
+    {
+      "name": "dismissible"
+    },
+    {
+      "name": "labelProps"
+    },
+    {
+      "name": "messageProps"
+    },
+    {
+      "name": "material"
+    },
+    {
+      "name": "perf"
+    },
+    {
+      "name": "className"
+    },
+    {
+      "name": "ref"
+    }
+  ],
+  "tokens": [],
+  "related": [
+    {
+      "title": "ActionSheet",
+      "href": "/docs/building-blocks/components/action-sheet",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for choices anchored to the control that started an action."
+        }
+      ]
+    },
+    {
+      "title": "Dialog",
+      "href": "/docs/building-blocks/components/dialog",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for a modal task with more content or a longer form."
+        }
+      ]
+    },
+    {
+      "sourceId": "apple-hig-alerts",
+      "relationship": "direct",
+      "rationale": "Reserve interruption for an actionable consequence; use a specific title, concise supporting text and a small number of clear choices.",
+      "adaptation": "The web implementation uses a modal dialog with explicit action IDs, application-owned callbacks and an optional labeled React accessory. The component accepts an action collection without a fixed maximum.",
+      "headings": [
+        "Best practices",
+        "Content"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ]
+}

@@ -1,0 +1,502 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 4,
+  "slug": "progress-indicator",
+  "status": "draft",
+  "header": {
+    "description": "Show how much work is complete, or indicate that a task with an unknown total is still running.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "Place the indicator near the operation it describes. An upload can report the bytes it has sent. A search for available audio inputs can only tell you that it is still looking. Choose a label and a visual form that communicate what you know."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "For a measured task, divide completed work by the total in the same units. This upload starts with 16 of 25 MB sent, so its bar is 64% full. Send the remaining data to see the application replace the bar with a completion message. In a real transfer, update the count from upload events."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "basic"
+        }
+      ],
+      "aliases": [
+        "overview",
+        "basic-usage"
+      ]
+    },
+    {
+      "id": "unknown-duration",
+      "title": "Show activity when the total is unknown",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use the circular spinner for a search or another operation that has no useful fraction to display. Keep the task name visible so the message still makes sense when animation stops. The discovery example uses primary label text to keep its task name legible on a light background. The button simulates a device response."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "search"
+        },
+        {
+          "kind": "disclosure",
+          "title": "Choosing the visual form",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "When both variant and value are omitted, the indicator selects the circular spinner. Passing a number selects a linear bar unless you explicitly choose a variant. A circular spinner always represents unknown progress, even if you supply a value."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "guidelines"
+      ]
+    },
+    {
+      "id": "measuring-work",
+      "title": "Keep the same track as measurements arrive",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "When a task starts by discovering how much work it has, set "
+            },
+            {
+              "kind": "code",
+              "text": "variant=\"linear\""
+            },
+            {
+              "kind": "text",
+              "text": " from the start. Omit "
+            },
+            {
+              "kind": "code",
+              "text": "value"
+            },
+            {
+              "kind": "text",
+              "text": " while discovering the total. Once it is known and greater than zero, pass the fraction. Zero means the amount is measurable and none is finished. For an empty collection, show the empty or completed result directly."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "import"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The three tracks below show why substituting zero for an unknown total can mislead. The first two have completed no measurable work, yet only one has a known starting value. The figure shows reduced motion, where the unknown-total segment rests in the middle."
+            }
+          ]
+        },
+        {
+          "kind": "figure",
+          "id": "reading-the-track"
+        },
+        {
+          "kind": "example",
+          "id": "states"
+        },
+        {
+          "kind": "disclosure",
+          "title": "Normalize a measurement",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "A finite linear fraction is clamped to the interval from zero to one. A nonfinite number, such as the result of dividing zero by zero, gives the linear bar an unknown state. Guard the denominator in your application and derive the visible label from the same measurement as the fill. The component has no total or formatting callback."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "Compare SwiftUI ProgressView",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "SwiftUI can take a value and a separate total, or update a timer interval. ProgressIndicator reads one fraction each time React renders it. The React circular form always shows activity. Use the linear form for measurable work."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "results",
+      "title": "Report the outcome of the work",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The indicator reads the value you pass. It does not schedule work or emit progress, cancellation, or completion callbacks. A value of one leaves a full track on screen. Replace it when the operation finishes. If sending bytes is followed by server processing, name that phase and keep showing activity until the server confirms the result."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "If an operation stalls or fails, say what happened and provide a recovery action where available. Place Retry, Pause or Cancel on a separate button beside the status. The application handles those actions and decides whether partial work can resume."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "list",
+          "items": [
+            [
+              {
+                "kind": "text",
+                "text": "Give the read-only progressbar a nonblank "
+              },
+              {
+                "kind": "code",
+                "text": "aria-label"
+              },
+              {
+                "kind": "text",
+                "text": ", or point "
+              },
+              {
+                "kind": "code",
+                "text": "aria-labelledby"
+              },
+              {
+                "kind": "text",
+                "text": " to existing visible text with a unique ID. A visible child does not name it automatically. Keep the name stable as the quantity changes. In the upload example, the heading names the bar and the percentage is its visible label."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "For measurable progress, the component exposes a minimum of 0, a maximum of 100 and a current value rounded to a whole percentage. Indeterminate bars and spinners omit these range attributes. The visual track and spinner are decorative. The indicator itself stays out of the tab order."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "The progressbar has no built-in live region. Use a separate, already mounted status region for a meaningful change such as completion. Keep routine quantity updates on the bar. The application supplies names, status messages and localized number formatting."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "The linear fill starts at the leading edge. Its animated unknown-total segment reverses in a right-to-left container. In the comparison example, switch the local track direction to inspect both layouts. Reduced motion freezes the spinner at its resting pose, centers the unknown segment and removes the width transition on measured updates."
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ],
+      "aliases": [
+        "api"
+      ]
+    },
+    {
+      "id": "customization-and-tokens",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "size"
+            },
+            {
+              "kind": "text",
+              "text": " for the circular spinner and "
+            },
+            {
+              "kind": "code",
+              "text": "tint"
+            },
+            {
+              "kind": "text",
+              "text": " for the linear fill, including its moving segment. The spinner keeps its neutral color. Changing size leaves the linear rail’s geometry alone. Neither form adds a glass surface."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "A text or numeric child appears below a spinner or above a linear track. Use "
+            },
+            {
+              "kind": "code",
+              "text": "labelProps"
+            },
+            {
+              "kind": "text",
+              "text": " to style that label. When you supply a React element, it keeps its own typography and IDs. Set the wrapper’s direction and language for localized content."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ],
+      "aliases": [
+        "tokens"
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "basic",
+      "title": "Report an upload in megabytes",
+      "description": "Advance the byte count and format its fraction as a percentage.",
+      "source": "template-examples/basic.tsx"
+    },
+    {
+      "id": "search",
+      "title": "Find an audio input",
+      "description": "Keep the spinner visible until a simulated device response arrives.",
+      "source": "template-examples/search.tsx"
+    },
+    {
+      "id": "import",
+      "title": "Move from discovery to a known total",
+      "description": "Read the track list, then import the three tracks on the same rail.",
+      "source": "template-examples/import.tsx"
+    },
+    {
+      "id": "states",
+      "title": "Compare unknown, empty and measured tracks",
+      "description": "Switch the direction of all three tracks and compare where each fill begins.",
+      "source": "template-examples/states.tsx"
+    }
+  ],
+  "figures": [
+    {
+      "id": "reading-the-track",
+      "title": "Three readings of a linear track",
+      "kind": "capture",
+      "example": "states",
+      "required": true,
+      "alt": "With reduced motion, the unknown-total track shows a centered segment. Zero of five has an empty rail. Two of five fills the first two fifths.",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "A centered segment represents an unknown total with reduced motion. When the total is known, the fill grows from the leading edge as each track finishes."
+        }
+      ],
+      "provenance": "template-assets/reading-the-track.receipt.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/reading-the-track-light.png",
+          "width": 716,
+          "height": 222
+        },
+        "dark": {
+          "source": "template-assets/reading-the-track-dark.png",
+          "width": 716,
+          "height": 222
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/reading-the-track-mobile-light.png",
+          "width": 320,
+          "height": 480
+        },
+        "dark": {
+          "source": "template-assets/reading-the-track-mobile-dark.png",
+          "width": 320,
+          "height": 480
+        }
+      }
+    }
+  ],
+  "props": [
+    {
+      "name": "value"
+    },
+    {
+      "name": "variant"
+    },
+    {
+      "name": "aria-label"
+    },
+    {
+      "name": "aria-labelledby"
+    },
+    {
+      "name": "children",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Supply the accessible name separately. Plain labels use primary text above the linear rail and secondary text beneath the spinner."
+        }
+      ]
+    },
+    {
+      "name": "labelProps"
+    },
+    {
+      "name": "size"
+    },
+    {
+      "name": "tint"
+    },
+    {
+      "name": "className",
+      "note": [
+        {
+          "kind": "text",
+          "text": "The class is added to the progressbar root. The indicator draws no glass surface."
+        }
+      ]
+    },
+    {
+      "name": "ref",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Points to the root HTML div for either visual form."
+        }
+      ]
+    }
+  ],
+  "tokens": [],
+  "related": [
+    {
+      "title": "Gauge",
+      "href": "/docs/building-blocks/components/gauge",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for showing a current measurement within a range."
+        }
+      ]
+    },
+    {
+      "title": "Button",
+      "href": "/docs/building-blocks/components/button",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for actions such as retrying or canceling a task."
+        }
+      ]
+    },
+    {
+      "title": "Browser support",
+      "href": "/docs/getting-started/developing/browser-support",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for supported browser versions and rendering fallbacks."
+        }
+      ]
+    },
+    {
+      "sourceId": "apple-hig-progress-indicators",
+      "relationship": "direct",
+      "headings": [
+        "Discussion",
+        "Best practices"
+      ],
+      "rationale": "Informs reporting measured work honestly, keeping a linear bar through discovery and replacing it with an outcome.",
+      "adaptation": "The React application provides counts, names and outcomes. An indeterminate linear bar can become determinate on the same root. Reduced motion gives ongoing work a stationary presentation."
+    },
+    {
+      "sourceId": "apple-swiftui-progress-view",
+      "relationship": "related",
+      "headings": [
+        "Overview",
+        "Styling progress views"
+      ],
+      "rationale": "Explains determinate and indeterminate progress, separate totals, timer intervals and the two native presentation styles.",
+      "adaptation": "React accepts one normalized fraction and an explicit or value-selected shape. Its circular form always stays indeterminate and its updates come from application state."
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ]
+}

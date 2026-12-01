@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="376" viewBox="0 0 320 376">
+    <title>Names and description in the email digest example</title>
+    <desc>The adjacent header and footer label the body group. The switch inside the body has its own accessible name.</desc>
+    <rect width="320" height="376" rx="12" fill="#eaf2f2"/>
+    <g font-family="system-ui, sans-serif"><g transform="translate(12,12)">
+      <rect width="296" height="112" rx="9" fill="#ffffff"/>
+      <text x="16" y="28" font-size="17" font-weight="600" fill="#142e33">Form.Header</text>
+      <text x="16" y="56" font-size="14" font-weight="600" fill="#21675e">Group name</text>
+      <text x="16" y="81" font-size="17" fill="#142e33">Email digest</text>
+    </g><g transform="translate(12,132)">
+      <rect width="296" height="112" rx="9" fill="#ffffff"/>
+      <text x="16" y="28" font-size="17" font-weight="600" fill="#142e33">Form.Body → Toggle</text>
+      <text x="16" y="56" font-size="14" font-weight="600" fill="#21675e">Switch name</text>
+      <text x="16" y="81" font-size="17" fill="#142e33">Send digest</text>
+    </g><g transform="translate(12,252)">
+      <rect width="296" height="112" rx="9" fill="#ffffff"/>
+      <text x="16" y="28" font-size="17" font-weight="600" fill="#142e33">Form.Footer</text>
+      <text x="16" y="56" font-size="14" font-weight="600" fill="#21675e">Group description</text>
+      <text x="16" y="81" font-size="17" fill="#142e33">Uses the account email.</text>
+    </g></g>
+  </svg>

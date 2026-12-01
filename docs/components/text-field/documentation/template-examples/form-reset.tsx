@@ -16,7 +16,7 @@ export default function Example() {
         <label htmlFor="reset-description">Short description</label>
         <TextField id="reset-description" name="description" multiline minLines={2} maxLines={4} defaultValue="A short introduction." />
       </div>
-      <div><Button aria-label="Reset form" type="reset">Reset form</Button></div>
+      <div><Button variant="plain" aria-label="Reset form" type="reset">Reset form</Button></div>
     </form>
   );
 }

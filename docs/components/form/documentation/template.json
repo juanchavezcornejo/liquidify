@@ -4,11 +4,11 @@
   "slug": "form",
   "status": "draft",
   "header": {
-    "description": "Lay out a settings-style screen as sections of related controls, each with an optional heading and explanatory footnote — \"Profile\" (name, theme), \"Preferences\" (notifications, volume) — without hand-building the grouped-card chrome per screen.",
+    "description": "Group related settings and fields into labeled sections.",
     "introduction": [
       {
         "kind": "text",
-        "text": "Use Form to group settings and data-entry controls. Form.Header, Form.Body, and Form.Footer compose associated section content. Standalone Section is also available as Form.Section."
+        "text": "Use a Form when several controls belong to one task. Each section can explain what its controls affect. A native HTML form can surround the layout when people need to submit their entries."
       }
     ]
   },
@@ -23,14 +23,249 @@
           "content": [
             {
               "kind": "text",
-              "text": "Use Form to group settings and data-entry controls. Form.Header, Form.Body, and Form.Footer compose associated section content. Standalone Section is also available as Form.Section."
+              "text": "Give each group a title people can recognize while scanning. Put instructions that apply to the whole group in its footer. In this example the device-specific note applies to both alert switches, while the account plan sits in its own section."
             }
           ]
         },
         {
           "kind": "example",
           "id": "basic"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "Form.Section"
+            },
+            {
+              "kind": "text",
+              "text": " or import the same component as "
+            },
+            {
+              "kind": "code",
+              "text": "Section"
+            },
+            {
+              "kind": "text",
+              "text": ". Both place the title above an opaque card and the footer below it. Use "
+            },
+            {
+              "kind": "code",
+              "text": "header"
+            },
+            {
+              "kind": "text",
+              "text": " for a heading element or other rich content. When you supply both, a non-null "
+            },
+            {
+              "kind": "code",
+              "text": "header"
+            },
+            {
+              "kind": "text",
+              "text": " takes precedence over "
+            },
+            {
+              "kind": "code",
+              "text": "title"
+            },
+            {
+              "kind": "text",
+              "text": "."
+            }
+          ]
         }
+      ],
+      "aliases": [
+        "anatomy-and-composition"
+      ]
+    },
+    {
+      "id": "separate-regions",
+      "title": "Connect a header and footer to a body",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Choose "
+            },
+            {
+              "kind": "code",
+              "text": "Form.Header"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "code",
+              "text": "Form.Body"
+            },
+            {
+              "kind": "text",
+              "text": ", and "
+            },
+            {
+              "kind": "code",
+              "text": "Form.Footer"
+            },
+            {
+              "kind": "text",
+              "text": " when the regions are easier to compose as siblings. Place them directly inside Form in reading order. A Body takes its accessible name from the immediately preceding Header and its description from the immediately following Footer."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "digest"
+        },
+        {
+          "kind": "figure",
+          "id": "group-labels"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Each nonempty direct child inside Body or Section counts as one row. Turning on the digest adds a second row and a single separator. Put a field and its help text in the same wrapper when they should share a row. A fragment inside a card counts as one row, even if it contains two controls."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "At the outer Form level, keep sections and slots visible as direct children. A wrapper or fragment between slots interrupts their association. Unsupported direct children still render and produce a development diagnostic. A Body can stand alone, with explicit label or description references if it needs them."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "submission",
+      "title": "Submit through the native form",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Wrap Form in a native "
+            },
+            {
+              "kind": "code",
+              "text": "form"
+            },
+            {
+              "kind": "text",
+              "text": " and place a "
+            },
+            {
+              "kind": "code",
+              "text": "Button"
+            },
+            {
+              "kind": "text",
+              "text": " with "
+            },
+            {
+              "kind": "code",
+              "text": "type=\"submit\""
+            },
+            {
+              "kind": "text",
+              "text": " after the section stack. The browser checks the required field before invoking the form handler. Press Enter in the field or activate Review profile to preview the current value."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "review"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use the form handler as the single entry point. A TextField Enter callback or a Button click handler that performs the same operation can dispatch it twice. Interactive examples with React state and handlers need a client boundary in React Server Components applications."
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "connect-submission-deliberately"
+      ]
+    },
+    {
+      "id": "values",
+      "title": "Read and save values",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "A named "
+            },
+            {
+              "kind": "code",
+              "text": "TextField"
+            },
+            {
+              "kind": "text",
+              "text": " or "
+            },
+            {
+              "kind": "code",
+              "text": "TextEditor"
+            },
+            {
+              "kind": "text",
+              "text": " contributes its native value to "
+            },
+            {
+              "kind": "code",
+              "text": "FormData"
+            },
+            {
+              "kind": "text",
+              "text": ". For a Toggle, Slider, Stepper, or Picker, build the payload from application state. Picker uses internal input names that can change between instances."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The review example reads local data. For a remote save, preserve the draft while waiting, apply pending or read-only behavior to the relevant controls, and report success only after the request succeeds. Keep errors near the affected field and allow another attempt. Form supplies no aggregate loading or disabled state."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "For a reset, update each controlled value in application state. An uncontrolled TextField handles an uncanceled native reset by restoring its initial value."
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "behavior-and-states"
       ]
     },
     {
@@ -43,10 +278,55 @@
           "content": [
             {
               "kind": "text",
-              "text": "Follow the existing parent composition, naming, focus, and keyboard contracts. Member refs and native attribute targets are documented separately below."
+              "text": "Form and the inner cards render as groups. Their containers add no tab stops. Tab reaches the row controls in DOM order, and each control needs its own accessible name. Name a surrounding landmark when the entire task needs a name. A section title identifies its group. Use a visible field label and connect it to the input, as the review example does."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "A plain header is styled text. Supply a heading element when readers need heading navigation. Use an explicit "
+            },
+            {
+              "kind": "code",
+              "text": "id"
+            },
+            {
+              "kind": "text",
+              "text": " on Header or Footer when another element needs a stable reference. Body preserves existing "
+            },
+            {
+              "kind": "code",
+              "text": "aria-labelledby"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "aria-describedby"
+            },
+            {
+              "kind": "text",
+              "text": " references first, appending the adjacent slot’s ID only if missing."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Set the language and direction on the surrounding DOM. Form uses logical insets and keeps its vertical reading order in right-to-left layouts. Check translated row labels alongside their controls at the narrowest supported width."
             }
           ]
         }
+      ],
+      "aliases": [
+        "content-and-accessibility"
       ]
     },
     {
@@ -58,6 +338,9 @@
           "kind": "reference",
           "reference": "props"
         }
+      ],
+      "aliases": [
+        "api-and-examples"
       ]
     },
     {
@@ -65,6 +348,32 @@
       "title": "Customization and tokens",
       "role": "customization",
       "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The root supplies the vertical spacing. Section and Body supply the card and separators. Adjust the surrounding layout for the available width. Choose appearance and interaction options on individual controls."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "labelProps"
+            },
+            {
+              "kind": "text",
+              "text": " for the typography of a plain Header or Footer. On Section it applies to the plain header only. Give rich header and footer content its own typography. The examples select primary text for labels on their light and dark surfaces. Check the resulting contrast against the actual page background."
+            }
+          ]
+        },
         {
           "kind": "reference",
           "reference": "tokens"
@@ -77,6 +386,21 @@
       "role": "related",
       "blocks": [
         {
+          "kind": "disclosure",
+          "title": "How this relates to SwiftUI Form",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "SwiftUI adapts its form presentation and contained controls to the platform. Liquidify uses a grouped stack on the web. Choose the controls, their state, and their labels explicitly."
+                }
+              ]
+            }
+          ]
+        },
+        {
           "kind": "reference",
           "reference": "related"
         },
@@ -84,18 +408,39 @@
           "kind": "reference",
           "reference": "resources"
         }
+      ],
+      "aliases": [
+        "further-reading"
       ]
     }
   ],
   "props": [
     {
-      "name": "children"
+      "name": "children",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Supply direct Section, Header, Body, or Footer slots."
+        }
+      ]
     },
     {
-      "name": "className"
+      "name": "className",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Applies to the outer stack."
+        }
+      ]
     },
     {
-      "name": "ref"
+      "name": "ref",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Targets the outer group div."
+        }
+      ]
     }
   ],
   "linkedComponents": [
@@ -106,16 +451,40 @@
           "name": "children"
         },
         {
-          "name": "className"
+          "name": "className",
+          "note": [
+            {
+              "kind": "text",
+              "text": "Applies to the header wrapper."
+            }
+          ]
         },
         {
-          "name": "id"
+          "name": "id",
+          "note": [
+            {
+              "kind": "text",
+              "text": "Provides the identifier used by the adjacent Body."
+            }
+          ]
         },
         {
           "name": "labelProps"
         },
         {
-          "name": "ref"
+          "name": "ref",
+          "note": [
+            {
+              "kind": "text",
+              "text": "Targets the header wrapper."
+            }
+          ]
+        }
+      ],
+      "description": [
+        {
+          "kind": "text",
+          "text": "Places a label immediately before its Body."
         }
       ]
     },
@@ -123,19 +492,49 @@
       "member": "Body",
       "props": [
         {
-          "name": "aria-describedby"
+          "name": "aria-describedby",
+          "note": [
+            {
+              "kind": "text",
+              "text": "Use for additional group instructions."
+            }
+          ]
         },
         {
-          "name": "aria-labelledby"
+          "name": "aria-labelledby",
+          "note": [
+            {
+              "kind": "text",
+              "text": "Use for additional elements that name the group."
+            }
+          ]
         },
         {
           "name": "children"
         },
         {
-          "name": "className"
+          "name": "className",
+          "note": [
+            {
+              "kind": "text",
+              "text": "Applies to the group card."
+            }
+          ]
         },
         {
-          "name": "ref"
+          "name": "ref",
+          "note": [
+            {
+              "kind": "text",
+              "text": "Targets the group card."
+            }
+          ]
+        }
+      ],
+      "description": [
+        {
+          "kind": "text",
+          "text": "Groups direct rows in a card and connects to adjacent Header and Footer siblings."
         }
       ]
     },
@@ -146,16 +545,40 @@
           "name": "children"
         },
         {
-          "name": "className"
+          "name": "className",
+          "note": [
+            {
+              "kind": "text",
+              "text": "Applies to the footer wrapper."
+            }
+          ]
         },
         {
-          "name": "id"
+          "name": "id",
+          "note": [
+            {
+              "kind": "text",
+              "text": "Provides the identifier used by the adjacent Body."
+            }
+          ]
         },
         {
           "name": "labelProps"
         },
         {
-          "name": "ref"
+          "name": "ref",
+          "note": [
+            {
+              "kind": "text",
+              "text": "Targets the footer wrapper."
+            }
+          ]
+        }
+      ],
+      "description": [
+        {
+          "kind": "text",
+          "text": "Places supporting instructions immediately after its Body."
         }
       ]
     },
@@ -166,7 +589,13 @@
           "name": "children"
         },
         {
-          "name": "className"
+          "name": "className",
+          "note": [
+            {
+              "kind": "text",
+              "text": "Applies to the outer section wrapper."
+            }
+          ]
         },
         {
           "name": "footer"
@@ -175,13 +604,31 @@
           "name": "header"
         },
         {
-          "name": "labelProps"
+          "name": "labelProps",
+          "note": [
+            {
+              "kind": "text",
+              "text": "Adjusts the primitive header label only."
+            }
+          ]
         },
         {
-          "name": "ref"
+          "name": "ref",
+          "note": [
+            {
+              "kind": "text",
+              "text": "Targets the outer wrapper around all three regions."
+            }
+          ]
         },
         {
           "name": "title"
+        }
+      ],
+      "description": [
+        {
+          "kind": "text",
+          "text": "The same exported component as standalone Section. Owns its header, row card, and footer in one wrapper."
         }
       ]
     }
@@ -189,14 +636,125 @@
   "examples": [
     {
       "id": "basic",
-      "title": "Basic Form",
-      "description": "A focused starting point showing Form with its essential configuration.",
+      "title": "Group alert settings by topic",
+      "description": "Change the two device alerts independently. The account card uses the standalone Section export.",
       "source": "template-examples/basic.tsx"
+    },
+    {
+      "id": "digest",
+      "title": "Reveal a related setting",
+      "description": "Turn on Send digest to see its delivery frequency. The header and footer identify the same group as rows appear and disappear.",
+      "source": "template-examples/digest.tsx"
+    },
+    {
+      "id": "review",
+      "title": "Review a required profile field",
+      "description": "Try submitting an empty field, then enter a display name and review the local result. Editing the field clears the previous preview.",
+      "source": "template-examples/review.tsx"
     }
   ],
-  "figures": [],
+  "figures": [
+    {
+      "id": "group-labels",
+      "title": "What names each part of the digest?",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The header names the group, the footer describes it, and the switch identifies its own action."
+        }
+      ],
+      "alt": "Form.Header supplies the group name “Email digest”. The Toggle inside Form.Body has the switch name “Send digest”. Form.Footer supplies the group description “Uses the account email.”",
+      "kind": "diagram",
+      "required": true,
+      "source": "figure-sources/group-labels.mjs",
+      "assets": {
+        "light": {
+          "source": "template-assets/group-labels-light.svg",
+          "width": 600,
+          "height": 256
+        },
+        "dark": {
+          "source": "template-assets/group-labels-dark.svg",
+          "width": 600,
+          "height": 256
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/group-labels-mobile-light.svg",
+          "width": 320,
+          "height": 376
+        },
+        "dark": {
+          "source": "template-assets/group-labels-mobile-dark.svg",
+          "width": 320,
+          "height": 376
+        }
+      },
+      "provenance": "template-assets/group-labels.receipt.json"
+    }
+  ],
   "tokens": [],
-  "related": [],
+  "related": [
+    {
+      "title": "Section",
+      "href": "/docs/building-blocks/components/section",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for the standalone form of the grouped card."
+        }
+      ]
+    },
+    {
+      "title": "Forms",
+      "href": "/docs/building-blocks/patterns/forms",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for a save flow with pending and failure states."
+        }
+      ]
+    },
+    {
+      "title": "Read-only states",
+      "href": "/docs/building-blocks/patterns/read-only-states",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for keeping values available during a task."
+        }
+      ]
+    },
+    {
+      "title": "TextField",
+      "href": "/docs/building-blocks/components/text-field",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for labeling, native constraints, and form values."
+        }
+      ]
+    },
+    {
+      "sourceId": "apple-hig-entering-data",
+      "relationship": "related",
+      "rationale": "Apple recommends making requested information clear, minimizing unnecessary entry and giving feedback on incorrect values.",
+      "adaptation": "Persistent labels and native field constraints support entry; the application chooses requirements and handles results.",
+      "headings": [
+        "Best practices"
+      ]
+    },
+    {
+      "sourceId": "apple-swiftui-form",
+      "relationship": "direct",
+      "rationale": "The SwiftUI example groups notification and profile settings into sections and describes platform-specific styling.",
+      "adaptation": "Liquidify composes static groups and explicit row controls in HTML; the native form element supplies browser submission behavior.",
+      "headings": [
+        "Overview"
+      ]
+    }
+  ],
   "resources": [
     {
       "kind": "source"
@@ -204,8 +762,5 @@
     {
       "kind": "storybook"
     }
-  ],
-  "researchException": {
-    "reason": "Focused consolidation of existing component APIs. This draft reuses shipped behavior and does not claim new Apple research or editorial review."
-  }
+  ]
 }

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="310" viewBox="0 0 320 310">
+    <rect width="320" height="310" fill="#f6f8fb"/>
+    <g fill="#152b3e" font-family="Arial, Helvetica, sans-serif">
+      <text x="20" y="29" font-size="17" font-weight="700">Only rows scroll</text><rect x="20" y="43" width="280" height="30" rx="3" fill="#e3e8ef"/><text x="32" y="64" font-size="15" font-weight="400">Header</text><rect x="20" y="75" width="280" height="30" rx="3" fill="#c9ebe7"/><text x="32" y="96" font-size="15" font-weight="400">Rows</text><rect x="20" y="107" width="280" height="30" rx="3" fill="#e3e8ef"/><text x="32" y="128" font-size="15" font-weight="400">Footer</text>
+      <path d="M282 80V99 M278 84L282 80l4 4 M278 95l4 4 4 -4" stroke="#14665e" stroke-width="2.5" fill="none"/><text x="20" y="182" font-size="17" font-weight="700">Whole sidebar scrolls</text><rect x="20" y="196" width="280" height="30" rx="3" fill="#c9ebe7"/><text x="32" y="217" font-size="15" font-weight="400">Header</text><rect x="20" y="228" width="280" height="30" rx="3" fill="#c9ebe7"/><text x="32" y="249" font-size="15" font-weight="400">Rows</text><rect x="20" y="260" width="280" height="30" rx="3" fill="#c9ebe7"/><text x="32" y="281" font-size="15" font-weight="400">Footer</text>
+      <path d="M282 201V284 M278 205L282 201l4 4 M278 280l4 4 4 -4" stroke="#14665e" stroke-width="2.5" fill="none"/>
+    </g></svg>

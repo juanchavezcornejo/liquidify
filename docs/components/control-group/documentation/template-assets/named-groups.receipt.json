@@ -1,0 +1,34 @@
+{
+  "format": "liquidify-template-figure",
+  "schemaVersion": 1,
+  "package": "0.0.0",
+  "evidence": "52ce8dd6bba439f36676d9f831a2c2aa48d1486ae90fce0092126f1cab503f9e",
+  "source": "fa4df943c4e35985500b60472f8a4b02fd538952f7bce5a69701f64d69dc0bae",
+  "browser": "159.0.8154.6",
+  "assets": {
+    "assets/light": {
+      "path": "figures/named-groups-light.png",
+      "width": 536,
+      "height": 156,
+      "sha256": "a4bf4d230c8e16695fdce8e23be5969084340a13d0523679ba1315c2783bd8d7"
+    },
+    "assets/dark": {
+      "path": "figures/named-groups-dark.png",
+      "width": 536,
+      "height": 156,
+      "sha256": "8d62bf5955c4c8b316bbb32e31113473ce0bebba18fad00c328c9f058502c996"
+    },
+    "mobile/light": {
+      "path": "figures/named-groups-mobile-light.png",
+      "width": 320,
+      "height": 255,
+      "sha256": "9527cb00323a646a1884e511be9c1f91c0c6b84b0c332bec05f9fd2782fb9e29"
+    },
+    "mobile/dark": {
+      "path": "figures/named-groups-mobile-dark.png",
+      "width": 320,
+      "height": 255,
+      "sha256": "7d654af05086c28c3d907157a21a1e240aa6e3c57db6392e9c9d1b6ab9036843"
+    }
+  }
+}

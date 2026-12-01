@@ -11,15 +11,36 @@ export default function Example() {
   return (
     <div className="dialog-example" data-doc-example data-preview="overlay">
       <div className="dialog-example-actions">
-        <Button aria-label="Allow Escape and outside click" variant="bordered" onClick={() => { setDismissible(true); setOpen(true) }}>Allow Escape and outside click</Button>
-        <Button aria-label="Require an action" variant="bordered" onClick={() => { setDismissible(false); setOpen(true) }}>Require an action</Button>
+        <Button
+          aria-label="Allow dismissal"
+          variant="bordered"
+          onClick={() => {
+            setDismissible(true)
+            setOpen(true)
+          }}
+        >
+          Allow dismissal
+        </Button>
+        <Button
+          aria-label="Require an action"
+          variant="bordered"
+          onClick={() => {
+            setDismissible(false)
+            setOpen(true)
+          }}
+        >
+          Require an action
+        </Button>
       </div>
       <Dialog
         size="small"
         title="Leave the workspace?"
-        description={dismissible
-          ? "Try Escape, clicking outside, or choosing an action."
-          : "Escape and outside clicks stay here. Choose an action to close."}
+        descriptionProps={{ color: "primary" }}
+        description={
+          dismissible
+            ? "Try Escape, clicking outside, or choosing an action."
+            : "Escape and outside clicks stay here. Choose an action to close."
+        }
         dismissible={dismissible}
         open={open}
         onOpenChange={setOpen}

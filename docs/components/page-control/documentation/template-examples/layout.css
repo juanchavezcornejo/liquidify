@@ -1,0 +1,27 @@
+html, body {
+  margin: 0;
+  font-family: var(--lq-font-family-sans);
+}
+html[data-theme="light"] { color-scheme: light; }
+html[data-theme="dark"] { color-scheme: dark; }
+.tour-example {
+  min-inline-size: 0;
+  box-sizing: border-box;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--lq-space-12);
+  padding: var(--lq-space-16);
+  text-align: center;
+}
+.tour-panel {
+  display: grid;
+  justify-items: center;
+  gap: var(--lq-space-4);
+}
+.film-window {
+  inline-size: 100%;
+  display: flex;
+  justify-content: center;
+}
+.film-window-narrow { inline-size: 5.5rem; }

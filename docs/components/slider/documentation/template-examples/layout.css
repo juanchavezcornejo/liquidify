@@ -1,0 +1,28 @@
+.slider-example {
+  display: grid;
+  justify-items: start;
+  gap: var(--lq-space-12);
+  inline-size: min(100%, 22rem);
+  box-sizing: border-box;
+  padding: var(--lq-space-16);
+  text-align: start;
+  background: light-dark(var(--lq-color-bg-primary), var(--lq-color-system-gray-6-default-dark));
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+}
+
+.slider-readout,
+.brightness-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--lq-space-12);
+}
+
+.stamp-preview {
+  display: grid;
+  inline-size: 100%;
+  min-block-size: 6rem;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: var(--lq-space-8);
+}

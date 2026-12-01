@@ -4,11 +4,11 @@
   "slug": "tabs",
   "status": "draft",
   "header": {
-    "description": "A control that presents several mutually-exclusive views and lets the user switch between them by tapping a labelled tab — the canonical glass tab bar.",
+    "description": "Switch between related panels or move between destinations in a horizontal bar of labeled icons.",
     "introduction": [
       {
         "kind": "text",
-        "text": "Use Tabs.Item to describe each tab or navigation destination. The parent owns selection and renders the supported item descriptors."
+        "text": "Use tabs for peer sections that people revisit, such as Profile and Security. Keep their order stable and choose short names that describe what people will find. An action such as saving a profile belongs inside the panel."
       }
     ]
   },
@@ -23,13 +23,309 @@
           "content": [
             {
               "kind": "text",
-              "text": "Use Tabs.Item to describe each tab or navigation destination. The parent owns selection and renders the supported item descriptors."
+              "text": "Give each direct "
+            },
+            {
+              "kind": "code",
+              "text": "Tabs.Item"
+            },
+            {
+              "kind": "text",
+              "text": " a unique string "
+            },
+            {
+              "kind": "code",
+              "text": "value"
+            },
+            {
+              "kind": "text",
+              "text": ", a visible "
+            },
+            {
+              "kind": "code",
+              "text": "label"
+            },
+            {
+              "kind": "text",
+              "text": ", and an "
+            },
+            {
+              "kind": "code",
+              "text": "icon"
+            },
+            {
+              "kind": "text",
+              "text": ". Place that tab’s content inside the item. This account page opens Profile and puts the panel below the bar so readers encounter the choices first."
             }
           ]
         },
         {
           "kind": "example",
           "id": "basic"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The Security badge counts devices that need attention. Its text contributes to the tab’s accessible name. Explain what the count means in the panel, and omit the badge when there is nothing to report."
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "overview",
+        "basic-usage"
+      ]
+    },
+    {
+      "id": "choose-the-items",
+      "title": "Choose the items",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use panel items for views of the current page. Use link items when people should be able to bookmark or open each destination in another tab. Keep every item in a bar in the same mode. The first item determines the mode, and Tabs drops items of the other kind."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "When building a collection from data, map directly to "
+            },
+            {
+              "kind": "code",
+              "text": "Tabs.Item"
+            },
+            {
+              "kind": "text",
+              "text": " and give each element a stable React "
+            },
+            {
+              "kind": "code",
+              "text": "key"
+            },
+            {
+              "kind": "text",
+              "text": ". Wrappers and fragments around the items are ignored. Tabs resolves identity by "
+            },
+            {
+              "kind": "code",
+              "text": "value"
+            },
+            {
+              "kind": "text",
+              "text": " for panels and by "
+            },
+            {
+              "kind": "code",
+              "text": "value ?? href"
+            },
+            {
+              "kind": "text",
+              "text": " for links. A repeated identity keeps only its first item."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Keep frequently used sections available when they are empty. Show an explanation in the empty panel. If access is temporarily restricted, an individual item can be "
+            },
+            {
+              "kind": "code",
+              "text": "disabled"
+            },
+            {
+              "kind": "text",
+              "text": ". Check the longest translated labels at your smallest width. The bar stays horizontal and has no overflow menu. The shipped selection indicator is sized for one through eight items."
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "guidelines",
+        "tabitem",
+        "composition-recipe"
+      ]
+    },
+    {
+      "id": "selection-and-panel-state",
+      "title": "Keep selection and panel state separate",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "defaultValue"
+            },
+            {
+              "kind": "text",
+              "text": " to choose the initial tab and let Tabs track subsequent selections. Without a seed, Tabs starts from the first item. Use "
+            },
+            {
+              "kind": "code",
+              "text": "value"
+            },
+            {
+              "kind": "text",
+              "text": " with "
+            },
+            {
+              "kind": "code",
+              "text": "onChange"
+            },
+            {
+              "kind": "text",
+              "text": " when the application owns the selection. The callback receives a requested identity. Pass the accepted value back to Tabs. Activating the current value again leaves it unchanged."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Tabs mounts one panel keyed by its selected value. Switching away unmounts that panel and discards any state inside it. Keep unfinished edits above Tabs if people should find them when they return. In the example, edit the installation note, read Brief, then return to Notes."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "project-notes"
+        },
+        {
+          "kind": "figure",
+          "id": "panel-lifetime"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Reordering items preserves a selection with the same value. Removing the selected value or passing an unknown value leaves the bar without a selected panel. If the selected item becomes disabled, Tabs looks for an enabled item after it, then before it. Choose an explicit replacement in application state when other parts of the page need the same selection."
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "controlled-uncontrolled",
+        "behavior-and-states"
+      ]
+    },
+    {
+      "id": "link-destinations",
+      "title": "Navigate to destinations",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Give every item an "
+            },
+            {
+              "kind": "code",
+              "text": "href"
+            },
+            {
+              "kind": "text",
+              "text": " and omit its children. Tabs renders a navigation landmark with real links. Route content belongs outside the bar. Supply "
+            },
+            {
+              "kind": "code",
+              "text": "value"
+            },
+            {
+              "kind": "text",
+              "text": " from your router and handle "
+            },
+            {
+              "kind": "code",
+              "text": "onChange"
+            },
+            {
+              "kind": "text",
+              "text": " by navigating. Here the address fragment identifies the guide section, so Back and Forward also update the current link."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "venue-guide"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "A matching enabled link receives "
+            },
+            {
+              "kind": "code",
+              "text": "aria-current=\"page\""
+            },
+            {
+              "kind": "text",
+              "text": ". An unknown route leaves every link unmarked. Omit both "
+            },
+            {
+              "kind": "code",
+              "text": "value"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "onChange"
+            },
+            {
+              "kind": "text",
+              "text": " for ordinary browser navigation. Supplying either causes Tabs to intercept an unmodified primary click, so a controlled bar needs a handler that completes the route change. Modified clicks on enabled links retain browser behavior."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Each enabled link is a separate keyboard stop. An individually disabled link retains its "
+            },
+            {
+              "kind": "code",
+              "text": "href"
+            },
+            {
+              "kind": "text",
+              "text": " and tab stop, exposes "
+            },
+            {
+              "kind": "code",
+              "text": "aria-disabled"
+            },
+            {
+              "kind": "text",
+              "text": ", and suppresses ordinary activation. Disabling the whole bar removes its links from the tab order. Enforce access restrictions at the destination."
+            }
+          ]
         }
       ]
     },
@@ -43,10 +339,81 @@
           "content": [
             {
               "kind": "text",
-              "text": "Follow the existing parent composition, naming, focus, and keyboard contracts. Member refs and native attribute targets are documented separately below."
+              "text": "Name the tablist with "
+            },
+            {
+              "kind": "code",
+              "text": "aria-labelledby"
+            },
+            {
+              "kind": "text",
+              "text": " pointing to visible text or provide a nonblank "
+            },
+            {
+              "kind": "code",
+              "text": "aria-label"
+            },
+            {
+              "kind": "text",
+              "text": ". Use these props to distinguish navigation landmarks too. Item icons are hidden from assistive technology. Supply meaningful visible labels in the application’s language."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "One enabled tab is in the tab order. With focus on a tab, Right Arrow selects and focuses the next enabled item in declaration order and Left Arrow the previous one. Both stop at the ends. Home and End select the first and last enabled tabs. Enter and Space activate the focused tab. In RTL the visual order mirrors, while Right Arrow still advances in declaration order."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The selected tab identifies its panel with "
+            },
+            {
+              "kind": "code",
+              "text": "aria-controls"
+            },
+            {
+              "kind": "text",
+              "text": ", and the panel’s "
+            },
+            {
+              "kind": "code",
+              "text": "aria-labelledby"
+            },
+            {
+              "kind": "text",
+              "text": " points back to that tab. The panel itself is a keyboard stop. With "
+            },
+            {
+              "kind": "code",
+              "text": "contentPlacement=\"bottom\""
+            },
+            {
+              "kind": "text",
+              "text": ", Tab moves from the bar into the panel. The default places the panel first in both reading and focus order. Changing tabs with the arrow keys leaves focus on the newly selected tab."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "People can click a tab or drag from the selected indicator toward another enabled tab. Keep essential content reachable using the keyboard as well. The selected state remains distinct from focus when forced colors are active."
             }
           ]
         }
+      ],
+      "aliases": [
+        "content-and-accessibility",
+        "browser-notes"
       ]
     },
     {
@@ -55,20 +422,87 @@
       "role": "api",
       "blocks": [
         {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The root owns the bar, selection and active panel. Each "
+            },
+            {
+              "kind": "code",
+              "text": "Tabs.Item"
+            },
+            {
+              "kind": "text",
+              "text": " describes one cell and renders through its parent. Use a client component when your application supplies event handlers or state."
+            }
+          ]
+        },
+        {
           "kind": "reference",
           "reference": "props"
         }
+      ],
+      "aliases": [
+        "api",
+        "props"
       ]
     },
     {
-      "id": "customization",
+      "id": "customization-and-tokens",
       "title": "Customization and tokens",
       "role": "customization",
       "blocks": [
         {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "tint"
+            },
+            {
+              "kind": "text",
+              "text": " for the selected accent. Use "
+            },
+            {
+              "kind": "code",
+              "text": "labelProps"
+            },
+            {
+              "kind": "text",
+              "text": " to adjust typography consistently across string or number labels. If you supply your own label element, it keeps its own typography. The outer "
+            },
+            {
+              "kind": "code",
+              "text": "className"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "ref"
+            },
+            {
+              "kind": "text",
+              "text": " apply to the layout wrapper. Check the bar and badges against the surrounding content in both color schemes."
+            }
+          ]
+        },
+        {
           "kind": "reference",
           "reference": "tokens"
         }
+      ],
+      "aliases": [
+        "tokens",
+        "customization",
+        "fidelity-notes"
       ]
     },
     {
@@ -84,6 +518,9 @@
           "kind": "reference",
           "reference": "resources"
         }
+      ],
+      "aliases": [
+        "further-reading"
       ]
     }
   ],
@@ -95,13 +532,25 @@
       "name": "aria-labelledby"
     },
     {
-      "name": "children"
+      "name": "children",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Supply direct item descriptors. Put the content for each panel inside its item."
+        }
+      ]
     },
     {
       "name": "className"
     },
     {
-      "name": "contentPlacement"
+      "name": "contentPlacement",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Describes the panel’s position relative to the bar and determines the DOM order. Applies in panel mode."
+        }
+      ]
     },
     {
       "name": "defaultValue"
@@ -113,13 +562,25 @@
       "name": "labelProps"
     },
     {
-      "name": "onChange"
+      "name": "onChange",
+      "note": [
+        {
+          "kind": "text",
+          "text": "A controlled link bar intercepts an ordinary click even if the handler is absent. Supply the route transition when controlling its value."
+        }
+      ]
     },
     {
       "name": "orientation"
     },
     {
-      "name": "ref"
+      "name": "ref",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Targets the outer div. Find the active tab or link inside it when restoring focus."
+        }
+      ]
     },
     {
       "name": "tint"
@@ -131,15 +592,33 @@
   "linkedComponents": [
     {
       "member": "Item",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Declare one panel with a stable value and children, or one destination with an href. The root reads these markers and creates the actual buttons, links and panel."
+        }
+      ],
       "props": [
         {
-          "name": "badge"
+          "name": "badge",
+          "note": [
+            {
+              "kind": "text",
+              "text": "Badge text joins the visible label in the accessible name."
+            }
+          ]
         },
         {
           "name": "children"
         },
         {
-          "name": "disabled"
+          "name": "disabled",
+          "note": [
+            {
+              "kind": "text",
+              "text": "A disabled panel button is skipped. An individually disabled destination link remains focusable and suppresses ordinary activation."
+            }
+          ]
         },
         {
           "name": "href"
@@ -151,7 +630,13 @@
           "name": "label"
         },
         {
-          "name": "value"
+          "name": "value",
+          "note": [
+            {
+              "kind": "text",
+              "text": "Required for a panel. On a link it overrides the href as the identity passed to onChange."
+            }
+          ]
         }
       ]
     }
@@ -159,14 +644,115 @@
   "examples": [
     {
       "id": "basic",
-      "title": "Basic Tabs",
-      "description": "A focused starting point showing Tabs with its essential configuration.",
+      "title": "Review account settings",
+      "description": "Switch between Profile and Security to see which devices need review.",
       "source": "template-examples/basic.tsx"
+    },
+    {
+      "id": "project-notes",
+      "title": "Preserve an installation note",
+      "description": "Edit the note, switch to the exhibition brief and return to the note.",
+      "source": "template-examples/project-notes.tsx"
+    },
+    {
+      "id": "venue-guide",
+      "title": "Follow the visitor guide",
+      "description": "Choose Admission or Hours. Each link updates the address fragment and the guide text.",
+      "source": "template-examples/venue-guide.tsx"
     }
   ],
-  "figures": [],
-  "tokens": [],
-  "related": [],
+  "figures": [
+    {
+      "id": "panel-lifetime",
+      "kind": "diagram",
+      "title": "Where the draft lives",
+      "source": "figure-sources/panel-lifetime.mjs",
+      "required": true,
+      "alt": "The draft stays in the parent for three selections. The first Notes panel unmounts at Brief. A new Notes panel reads the same draft when selected again.",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The exhibition project keeps the note for as long as its parent is mounted. Returning to Notes creates a fresh field with the text that the parent still holds."
+        }
+      ],
+      "provenance": "template-assets/panel-lifetime.receipt.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/panel-lifetime-light.svg",
+          "width": 640,
+          "height": 150
+        },
+        "dark": {
+          "source": "template-assets/panel-lifetime-dark.svg",
+          "width": 640,
+          "height": 150
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/panel-lifetime-mobile-light.svg",
+          "width": 320,
+          "height": 250
+        },
+        "dark": {
+          "source": "template-assets/panel-lifetime-mobile-dark.svg",
+          "width": 320,
+          "height": 250
+        }
+      }
+    }
+  ],
+  "tokens": [
+    {
+      "name": "--lq-color-accent"
+    },
+    {
+      "name": "--lq-hit-target-touch"
+    },
+    {
+      "name": "--lq-radius-pill"
+    }
+  ],
+  "related": [
+    {
+      "title": "SegmentedControl",
+      "href": "/docs/building-blocks/components/segmented-control",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for choosing a setting or filter within one view"
+        }
+      ]
+    },
+    {
+      "title": "Sidebar",
+      "href": "/docs/building-blocks/components/sidebar",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for organizing a larger set of destinations"
+        }
+      ]
+    },
+    {
+      "sourceId": "apple-hig-tab-bars",
+      "relationship": "direct",
+      "rationale": "Stable peer destinations, recognizable labels and sparing use of badges help people locate a section.",
+      "adaptation": "The React bar has explicit panel and anchor modes, stays horizontal, and relies on authors to fit their localized labels.",
+      "headings": [
+        "Best practices"
+      ]
+    },
+    {
+      "sourceId": "apple-swiftui-tabview",
+      "relationship": "related",
+      "rationale": "The declarative association of each view with a distinct selection value informs panel composition and selection ownership.",
+      "adaptation": "Tabs.Item describes a React panel or a native link. The React parent preserves drafts across keyed panel unmounts and owns route transitions.",
+      "headings": [
+        "Overview"
+      ]
+    }
+  ],
   "resources": [
     {
       "kind": "source"
@@ -174,8 +760,5 @@
     {
       "kind": "storybook"
     }
-  ],
-  "researchException": {
-    "reason": "Focused consolidation of existing component APIs. This draft reuses shipped behavior and does not claim new Apple research or editorial review."
-  }
+  ]
 }

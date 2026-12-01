@@ -1,0 +1,378 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 4,
+  "slug": "code",
+  "status": "draft",
+  "header": {
+    "description": "Mark a short piece of source code within a sentence.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "Use "
+      },
+      {
+        "kind": "code",
+        "text": "Code"
+      },
+      {
+        "kind": "text",
+        "text": " for the exact characters a reader needs to recognize, such as a configuration key, a file path or an HTML tag. The surrounding prose explains what to do with them."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "aliases": [
+        "overview",
+        "basic-usage"
+      ],
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Wrap the smallest meaningful fragment. In this instruction, the dot between the object and property belongs to the key. The period at the end of the sentence belongs to the paragraph."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "port"
+        }
+      ]
+    },
+    {
+      "id": "literal-text",
+      "title": "Write literal text",
+      "role": "topic",
+      "aliases": [
+        "guidelines"
+      ],
+      "blocks": [
+        {
+          "kind": "figure",
+          "id": "literal-boundary"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "For characters with meaning in JSX, pass a string as the child. The browser displays the angle brackets in this example, so the reader sees the tag exactly as written."
+            }
+          ]
+        },
+        {
+          "kind": "code",
+          "language": "tsx",
+          "code": "<p>Locate the <Code>{\"<main>\"}</Code> element.</p>"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "CodeBlock"
+            },
+            {
+              "kind": "text",
+              "text": " for a listing where indentation or line breaks carry meaning, or when readers need a copy action. Inline code shares the paragraph’s normal whitespace handling."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "direction-and-wrapping",
+      "title": "Keep paths readable across languages",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Translate the instruction and preserve the spelling of its path. For a known left-to-right path inside right-to-left prose, set "
+            },
+            {
+              "kind": "code",
+              "text": "dir=\"ltr\""
+            },
+            {
+              "kind": "text",
+              "text": " on the fragment and set the sentence’s own language and direction on its parent. "
+            },
+            {
+              "kind": "code",
+              "text": "translate=\"no\""
+            },
+            {
+              "kind": "text",
+              "text": " identifies the literal as content to leave untranslated."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "localized-path"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Give the paragraph room to wrap. When space is tight, the stylesheet allows a long fragment to break across lines. Leave the source string intact so someone selecting the path gets the original characters."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "A native "
+            },
+            {
+              "kind": "code",
+              "text": "code"
+            },
+            {
+              "kind": "text",
+              "text": " element identifies a fragment of computer code. Describe its purpose in the sentence so the instruction also makes sense when read aloud, regardless of how the reader’s software announces punctuation."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Leave a static fragment in the normal reading order. When an identifier leads somewhere, put the fragment inside an anchor with an informative link label and a visible underline. The anchor supplies keyboard focus and activation."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Check the full instruction at larger text sizes and in both color schemes. Keep the word before the fragment and the punctuation after it readable when they fall on different lines."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "aliases": [
+        "api"
+      ],
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Pass source as children. Native attributes and the ref target the rendered "
+            },
+            {
+              "kind": "code",
+              "text": "code"
+            },
+            {
+              "kind": "text",
+              "text": " element."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ]
+    },
+    {
+      "id": "customization-and-tokens",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The fragment inherits its surrounding font size, weight, letter spacing and line height. Its monospaced face, adaptive primary label color and rounded background distinguish source from prose. Set the type size on the surrounding paragraph to scale the two together."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "port",
+      "title": "Document a configuration key",
+      "description": "Read a connection instruction with the exact setting marked inline.",
+      "source": "template-examples/port.tsx"
+    },
+    {
+      "id": "localized-path",
+      "title": "Read a path in two languages",
+      "description": "Switch between English and Arabic. The instruction changes direction and the path keeps its spelling and order.",
+      "source": "template-examples/localized-path.tsx"
+    }
+  ],
+  "figures": [
+    {
+      "id": "literal-boundary",
+      "title": "Where the code fragment ends",
+      "kind": "diagram",
+      "required": true,
+      "caption": [
+        {
+          "kind": "text",
+          "text": "In “Read config.port.” the first dot selects a property. The final dot closes the sentence."
+        }
+      ],
+      "alt": "A bracket spans config.port, including the dot between the words. A separate line points to the period after port.",
+      "source": "figure-sources/literal-boundary.mjs",
+      "assets": {
+        "light": {
+          "source": "template-assets/literal-boundary-light.svg",
+          "width": 640,
+          "height": 166
+        },
+        "dark": {
+          "source": "template-assets/literal-boundary-dark.svg",
+          "width": 640,
+          "height": 166
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/literal-boundary-mobile-light.svg",
+          "width": 328,
+          "height": 166
+        },
+        "dark": {
+          "source": "template-assets/literal-boundary-mobile-dark.svg",
+          "width": 328,
+          "height": 166
+        }
+      },
+      "provenance": "template-assets/literal-boundary.receipt.json"
+    }
+  ],
+  "props": [
+    {
+      "name": "children"
+    },
+    {
+      "name": "dir"
+    },
+    {
+      "name": "lang"
+    },
+    {
+      "name": "translate"
+    },
+    {
+      "name": "id"
+    },
+    {
+      "name": "className"
+    },
+    {
+      "name": "ref"
+    }
+  ],
+  "tokens": [
+    {
+      "name": "--lq-color-label-primary-light"
+    },
+    {
+      "name": "--lq-color-label-primary-dark"
+    },
+    {
+      "name": "--lq-color-bg-secondary"
+    },
+    {
+      "name": "--lq-color-system-gray-5-default-dark"
+    },
+    {
+      "name": "--lq-radius-4"
+    },
+    {
+      "name": "--lq-space-2"
+    }
+  ],
+  "related": [
+    {
+      "title": "CodeBlock",
+      "href": "/docs/building-blocks/components/code-block",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for multiline source and a copy action."
+        }
+      ]
+    },
+    {
+      "title": "The HTML code element",
+      "href": "https://html.spec.whatwg.org/multipage/text-level-semantics.html#the-code-element"
+    },
+    {
+      "sourceId": "figure-hig-typography",
+      "relationship": "related",
+      "rationale": "Ensuring legibility recommends testing type size, weight and contrast in context.",
+      "adaptation": "Liquidify inherits web type metrics and applies an adaptive label color. HTML supplies code semantics and the surrounding sentence supplies context.",
+      "headings": [
+        "Ensuring legibility"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ]
+}

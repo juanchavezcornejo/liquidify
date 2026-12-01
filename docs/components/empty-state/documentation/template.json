@@ -23,7 +23,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "Show EmptyState when a collection has no items, a search has no matches, or content could not be loaded. Describe the specific situation instead of presenting every empty screen as an error. Keep loading feedback separate from an empty result."
+              "text": "Show an empty state once you know why the content area is empty. A new collection can explain what belongs there. A completed search can suggest changing the query. While a request is pending, keep showing loading feedback. If it fails, describe the failure and offer a retry when the application can repeat the request."
             }
           ]
         },
@@ -36,10 +36,13 @@
           "content": [
             {
               "kind": "text",
-              "text": "The application decides whether to render EmptyState. Supply a useful title and add a description or decorative icon when it helps explain what people can do next. The component has a transparent background and adds no glass surface."
+              "text": "The application decides when to render EmptyState. Start with a title that identifies the missing content. In this example the bookmarks come from another part of the app, so the description tells readers where saved pages will appear. Put instructions people still need after saving above or beside the changing region."
             }
           ]
         }
+      ],
+      "aliases": [
+        "overview"
       ]
     },
     {
@@ -52,9 +55,13 @@
           "content": [
             {
               "kind": "text",
-              "text": "Give the title one clear message. Use the description for context and the children slot for actions that can resolve the situation. Keep labels specific: Add bookmark, Retry, or Clear search."
+              "text": "Choose an action that changes the cause of the empty view. Adding a bookmark makes sense when the collection itself is empty. If saved pages are hidden by a search, keep them and offer to clear the query. A completed task list may need only a message saying everything is done."
             }
           ]
+        },
+        {
+          "kind": "figure",
+          "id": "bookmark-results"
         },
         {
           "kind": "example",
@@ -65,7 +72,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "In this example, Add bookmark updates a local list and the application replaces the empty state with that list. EmptyState does not create items, wait for requests, save data, or decide whether an operation succeeded."
+              "text": "Add bookmark inserts the named guide in a local list. The application then renders the saved title and moves focus to the persistent Reading list heading. When saving to a server, show the saved item after the request succeeds. If saving fails, keep the person’s input available for another attempt."
             }
           ]
         },
@@ -78,12 +85,15 @@
               "content": [
                 {
                   "kind": "text",
-                  "text": "EmptyState is related to ContentUnavailableView: a title, an optional description, and caller-composed actions explain unavailable content. React props and children replace SwiftUI view builders. The application owns mounting and localized strings; EmptyState has no built-in search variant or automatic search behavior."
+                  "text": "SwiftUI’s ContentUnavailableView combines a label with an optional description and actions. Its search presentation can supply standard copy. With EmptyState, the application writes and localizes the title, description and action labels, filters the results, and decides which view to mount."
                 }
               ]
             }
           ]
         }
+      ],
+      "aliases": [
+        "guidelines"
       ]
     },
     {
@@ -96,7 +106,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "For no-results screens, show enough of the query to explain the result and offer a way to change it. Titles and descriptions wrap long URLs and unbroken strings within the available width. Keep ordinary copy short and test translations and enlarged text in the smallest supported container."
+              "text": "Keep the search field available when a query returns no matches. In the example, two saved pages are temporarily hidden by a search for a URL. Clear search reveals both. Enter “screen reader” to narrow the list to one page, or enter another unmatched title to bring the empty state back."
             }
           ]
         },
@@ -109,7 +119,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "Clear search changes local state in this example; it does not make a network request. A custom description can contain React content such as a link. Its surrounding text inherits wrapping, while any deliberate fixed-width layout or scrolling content inside it remains the caller’s responsibility."
+              "text": "Clear search returns focus to the field, so someone using a keyboard can immediately refine the query. The title and description can wrap long words or URLs in a narrow pane. Test custom links, fixed-width content and action labels at larger text sizes and with the document direction set to RTL."
             }
           ]
         }
@@ -125,7 +135,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "The root is a named section whose accessible name comes from the title. Select a heading level that fits the surrounding document without changing the title’s visual treatment."
+              "text": "The visible title names the native section, making it a region landmark. Choose a distinct title for each empty region on a page. Changing the heading level preserves its visual treatment."
             }
           ]
         },
@@ -164,37 +174,31 @@
             [
               {
                 "kind": "text",
-                "text": "Use a meaningful, nonempty title and distinguish multiple empty-state landmarks on the same page."
+                "text": "Place decorative artwork in icon. Its wrapper is hidden from assistive technology. Keep meaningful text in the title or description, and put buttons in children so their names and actions remain available."
               }
             ],
             [
               {
                 "kind": "text",
-                "text": "Keep icons decorative. The icon wrapper is hidden from assistive technology; place essential information in the title or description and interactive content in children."
+                "text": "When a description is present, the section references its container with aria-describedby. Omit the description or pass null when there is nothing to explain. Numeric content such as 0 still renders."
               }
             ],
             [
               {
                 "kind": "text",
-                "text": "Give every recovery action an accessible name, and retain native keyboard behavior. EmptyState does not manage focus or add a tab stop."
+                "text": "Tab reaches the controls you supply. The root adds no tab stop and does not move focus. If an action removes its own button, move focus to a control or heading that survives the update."
               }
             ],
             [
               {
                 "kind": "text",
-                "text": "The description is associated with the region. Omitted or null descriptions create no description reference; numeric content such as 0 remains visible."
+                "text": "The empty state is a static region. When a changing result count needs an announcement, keep a separate status region mounted and update its text. Localize the announcement along with the visible copy."
               }
             ],
             [
               {
                 "kind": "text",
-                "text": "EmptyState is not an alert or live region. If changing results need an announcement, the application supplies appropriate status feedback and manages focus when it replaces the view."
-              }
-            ],
-            [
-              {
-                "kind": "text",
-                "text": "Check actual foreground/background contrast, increased-contrast presentations, RTL, narrow widths, and enlarged text. A transparent component depends on its host background; this guidance is not accessibility certification."
+                "text": "Check text and control contrast against the host background in both themes. Read the title, description and actions in order at a narrow width and with text enlarged."
               }
             ]
           ]
@@ -210,6 +214,9 @@
           "kind": "reference",
           "reference": "props"
         }
+      ],
+      "aliases": [
+        "api"
       ]
     },
     {
@@ -222,7 +229,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "Add a CSS class through "
+              "text": "EmptyState sits directly on the host background. The root is a transparent section and accepts a "
             },
             {
               "kind": "code",
@@ -230,7 +237,7 @@
             },
             {
               "kind": "text",
-              "text": " to customize supported token values. EmptyState has no size, tint, material, or Slot-composition prop. Its native title and description use the documented typography tokens rather than a separate labelProps seam."
+              "text": " for per-instance styling. It exposes no size, tint or material selector."
             }
           ]
         },
@@ -239,7 +246,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "Use logical sizing and keep text wrapping available. Custom styling should not hide, truncate, or impose a minimum width on the title or explanation."
+              "text": "Content appears in a centered column. The title and description form one group, with a larger gap before the actions. Text and custom React content share the same description wrapper. Use logical sizing for custom content so translated labels and long text can wrap."
             }
           ]
         },
@@ -247,6 +254,9 @@
           "kind": "reference",
           "reference": "tokens"
         }
+      ],
+      "aliases": [
+        "tokens"
       ]
     },
     {
@@ -275,17 +285,57 @@
     {
       "id": "recovery",
       "title": "Add the first bookmark",
-      "description": "Let the application replace the placeholder after a local recovery action.",
+      "description": "Save the first page in a local reading list and keep keyboard focus in that list.",
       "source": "template-examples/recovery.tsx"
     },
     {
       "id": "search",
       "title": "Clear a search with no results",
-      "description": "Wrap a long query, choose an appropriate heading level, and clear caller-owned search state.",
-      "source": "template-examples/search.jsx"
+      "description": "Clear a query to reveal both saved pages, then type a title to narrow the results.",
+      "source": "template-examples/search.tsx"
     }
   ],
-  "figures": [],
+  "figures": [
+    {
+      "id": "bookmark-results",
+      "title": "Choose the action from the underlying collection",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Both views initially show zero bookmarks. Adding a first page changes how many are saved. Clearing a search changes only how many are visible."
+        }
+      ],
+      "alt": "An empty collection grows from zero saved pages to one after Add bookmark. With two pages already saved, Clear search reveals both without changing the saved count.",
+      "kind": "diagram",
+      "required": true,
+      "source": "figure-sources/bookmark-results.mjs",
+      "provenance": "template-assets/bookmark-results.receipt.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/bookmark-results-light.svg",
+          "width": 600,
+          "height": 174
+        },
+        "dark": {
+          "source": "template-assets/bookmark-results-dark.svg",
+          "width": 600,
+          "height": 174
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/bookmark-results-mobile-light.svg",
+          "width": 320,
+          "height": 320
+        },
+        "dark": {
+          "source": "template-assets/bookmark-results-mobile-dark.svg",
+          "width": 320,
+          "height": 320
+        }
+      }
+    }
+  ],
   "props": [
     {
       "name": "title"
@@ -294,7 +344,13 @@
       "name": "headingAs"
     },
     {
-      "name": "description"
+      "name": "description",
+      "note": [
+        {
+          "kind": "text",
+          "text": "The section associates the description with its own wrapper, including when you pass a React element."
+        }
+      ]
     },
     {
       "name": "icon"
@@ -303,10 +359,22 @@
       "name": "children"
     },
     {
-      "name": "className"
+      "name": "className",
+      "note": [
+        {
+          "kind": "text",
+          "text": "On EmptyState the additional class belongs to the transparent section."
+        }
+      ]
     },
     {
-      "name": "ref"
+      "name": "ref",
+      "note": [
+        {
+          "kind": "text",
+          "text": "The ref resolves to the section. Use a persistent element outside the changing view as a focus destination after recovery."
+        }
+      ]
     }
   ],
   "tokens": [],
@@ -323,7 +391,7 @@
     },
     {
       "title": "Button",
-      "href": "/components/button",
+      "href": "/docs/building-blocks/components/button",
       "description": [
         {
           "kind": "text",

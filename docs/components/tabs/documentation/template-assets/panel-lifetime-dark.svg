@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="150" viewBox="0 0 640 150">
+    <rect width="640" height="150" fill="#18242b"/>
+    <rect x="12" y="12" width="616" height="42" rx="8" fill="#243b3a"/>
+    <g font-family="Arial, Helvetica, sans-serif" fill="#f0f6f5">
+      <text x="22" y="39" fill="#95dfca" font-size="17" font-weight="700">Parent keeps the installation note</text>
+      
+      <path d="M22 69h166" stroke="#76938f" stroke-width="2"/><text x="22" y="98" font-weight="700" font-size="17">Open Notes</text>
+      <text x="22" y="120" font-size="15">Field mounts</text><path d="M229 69h166" stroke="#76938f" stroke-width="2"/><text x="229" y="98" font-weight="700" font-size="17">Open Brief</text>
+      <text x="229" y="120" font-size="15">Field unmounts</text><path d="M436 69h166" stroke="#76938f" stroke-width="2"/><text x="436" y="98" font-weight="700" font-size="17">Return to Notes</text>
+      <text x="436" y="120" font-size="15">New field reads the draft</text>
+    </g></svg>

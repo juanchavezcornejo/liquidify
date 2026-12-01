@@ -4,11 +4,11 @@
   "slug": "gauge",
   "status": "draft",
   "header": {
-    "description": "Display a measured value within a finite range.",
+    "description": "Show a measured level within a finite range.",
     "introduction": [
       {
         "kind": "text",
-        "text": "Use Gauge for levels such as battery charge, available storage, load, or heart rate. Choose a filled capacity or a marker to express how the current reading relates to its bounds."
+        "text": "A partly filled battery and a thermometer both report a level. Use a fill when the question is “How much is left?” and a marker when the question is “Where does this reading fall?”"
       }
     ]
   },
@@ -23,7 +23,40 @@
           "content": [
             {
               "kind": "text",
-              "text": "Supply a meaningful label and a reading from your application. Gauge is read-only: it does not accept input, poll a device, or own an editable value. Use Slider when people need to adjust a value, and ProgressIndicator for task completion."
+              "text": "Choose "
+            },
+            {
+              "kind": "code",
+              "text": "Gauge"
+            },
+            {
+              "kind": "text",
+              "text": " for a reading that can rise or fall, such as battery charge or room temperature. Choose "
+            },
+            {
+              "kind": "code",
+              "text": "ProgressIndicator"
+            },
+            {
+              "kind": "text",
+              "text": " for the completion of a task. When people can change a setting, give them an input such as "
+            },
+            {
+              "kind": "code",
+              "text": "Slider"
+            },
+            {
+              "kind": "text",
+              "text": "."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Supply the reading and its formatted text from the same application state. Adjust the slider below to simulate a new battery reading. The meter updates immediately and keyboard focus stays on the slider."
             }
           ]
         },
@@ -36,7 +69,15 @@
           "content": [
             {
               "kind": "text",
-              "text": "Import @liquidify/react/styles.css once at the application root. The example imports it so the same code also runs independently. Keep server and initial client readings consistent when rendering on the server."
+              "text": "Import "
+            },
+            {
+              "kind": "code",
+              "text": "@liquidify/react/styles.css"
+            },
+            {
+              "kind": "text",
+              "text": " at your application root. When rendering on the server, use the same initial reading and formatted text on the client. The initial markup includes the normalized level before the browser measures any labels."
             }
           ]
         }
@@ -52,7 +93,31 @@
           "content": [
             {
               "kind": "text",
-              "text": "Choose linearCapacity for a horizontal filled bar and accessoryCircularCapacity for a filled ring. Tint affects these two capacity styles. The primary label is visible above the bar or inside the ring; currentValueLabel supplies accessible value text without adding a normal-mode visible readout."
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "linearCapacity"
+            },
+            {
+              "kind": "text",
+              "text": " for a filled bar with its label above the track, or "
+            },
+            {
+              "kind": "code",
+              "text": "accessoryCircularCapacity"
+            },
+            {
+              "kind": "text",
+              "text": " for a filled ring with a short center label. These styles accept "
+            },
+            {
+              "kind": "code",
+              "text": "tint"
+            },
+            {
+              "kind": "text",
+              "text": ". Put an exact reading in the visible label or next to the meter when people need to read it at a glance."
             }
           ]
         },
@@ -61,7 +126,23 @@
           "content": [
             {
               "kind": "text",
-              "text": "Choose accessoryLinear for a marker along a line, or accessoryCircular for a marker on an open arc. These two styles use the primary monochrome color and ignore tint. Their main label remains available as an accessible name while currentValueLabel is visible. Only accessoryCircular shows the minimumValueLabel and maximumValueLabel captions."
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "accessoryLinear"
+            },
+            {
+              "kind": "text",
+              "text": " for a point on a line, or "
+            },
+            {
+              "kind": "code",
+              "text": "accessoryCircular"
+            },
+            {
+              "kind": "text",
+              "text": " for a point on an open arc. Both show the current value and draw the marker in monochrome. Their primary label is visually hidden, so give the meter a visible heading or surrounding context. Only the open arc displays endpoint captions such as “Off” and “Max”."
             }
           ]
         },
@@ -81,7 +162,31 @@
           "content": [
             {
               "kind": "text",
-              "text": "Keep value in the same units as min and max. The default range is zero to one. Values outside the range clamp to the nearest bound. Reversed bounds normalize to ascending order; non-finite values fall back to the lower bound. Equal bounds display that single value at the minimum position."
+              "text": "Keep "
+            },
+            {
+              "kind": "code",
+              "text": "value"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "code",
+              "text": "min"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "max"
+            },
+            {
+              "kind": "text",
+              "text": " in the same units. With a 10–30 °C range, 21 °C sits just beyond the midpoint. Passing 0.55 as the value in that range would place the marker at its minimum."
             }
           ]
         },
@@ -90,7 +195,16 @@
           "content": [
             {
               "kind": "text",
-              "text": "Update value when new readings arrive. Gauge animates the graphical change and follows the reduced-motion preference. It does not announce every update as a live region; the application decides when a reading warrants separate status feedback."
+              "text": "Gauge sorts reversed bounds and clamps the reading to the resulting interval. Equal bounds put the marker at the starting position. A non-finite reading falls back to the lower bound. These rules govern the graphic and numeric meter attributes. Gauge displays your formatted text verbatim, so normalize the reading before formatting it."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "If a device stops sending data, show a “Reading unavailable” message until a fresh reading arrives. Passing an invalid number would display the lower bound, which could be mistaken for an actual measurement."
             }
           ]
         }
@@ -106,7 +220,23 @@
           "content": [
             {
               "kind": "text",
-              "text": "Format values in the application. A plain string or number currentValueLabel supplies aria-valuetext automatically. For rich content, provide an explicit aria-valuetext with units and context. The explicit value takes precedence over the plain-label fallback."
+              "text": "A nonblank string in "
+            },
+            {
+              "kind": "code",
+              "text": "currentValueLabel"
+            },
+            {
+              "kind": "text",
+              "text": " also supplies the meter’s accessible value. For a number, a React element, or an omitted current label, supply a nonblank "
+            },
+            {
+              "kind": "code",
+              "text": "aria-valuetext"
+            },
+            {
+              "kind": "text",
+              "text": ". An explicit value text takes precedence. Format units, language and precision in the application."
             }
           ]
         },
@@ -115,11 +245,40 @@
           "id": "formatted-value"
         },
         {
+          "kind": "figure",
+          "id": "battery-reading"
+        },
+        {
           "kind": "prose",
           "content": [
             {
               "kind": "text",
-              "text": "Allow localized labels to wrap. Circular capacity rings grow to fit their label. At narrow widths or enlarged text sizes, a label that cannot fit moves below the circular graphic. Circular bounds use separate columns below the arc. Keep essential information in text and avoid relying on tint to explain the reading."
+              "text": "Leave room for translated labels and enlarged type. The circular capacity gauge measures its label and can place it below the ring when the text grows taller than the available width. Bound captions on the open arc wrap in separate columns."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Set "
+            },
+            {
+              "kind": "code",
+              "text": "dir"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "lang"
+            },
+            {
+              "kind": "text",
+              "text": " on the surrounding content. In RTL the capacity bar fills from the right. The linear marker still measures its position from the left edge of its track, and the circular sweep keeps its physical direction. Avoid using left/right captions to explain either marker."
             }
           ]
         },
@@ -140,25 +299,73 @@
             [
               {
                 "kind": "text",
-                "text": "Gauge exposes a named meter with the normalized numeric minimum, maximum, and current value. It is not focusable or editable."
+                "text": "The root exposes "
+              },
+              {
+                "kind": "code",
+                "text": "role=\"meter\""
+              },
+              {
+                "kind": "text",
+                "text": ", numeric "
+              },
+              {
+                "kind": "code",
+                "text": "aria-valuemin"
+              },
+              {
+                "kind": "text",
+                "text": ", "
+              },
+              {
+                "kind": "code",
+                "text": "aria-valuemax"
+              },
+              {
+                "kind": "text",
+                "text": ", and the clamped "
+              },
+              {
+                "kind": "code",
+                "text": "aria-valuenow"
+              },
+              {
+                "kind": "text",
+                "text": ". It stays outside the tab order. Put any interactive control beside it."
               }
             ],
             [
               {
                 "kind": "text",
-                "text": "Use a meaningful label. A visually empty or decorative label also needs aria-label. On accessory styles, the accessible name combines the primary label and current visible value unless aria-label overrides it."
+                "text": "Capacity styles take their accessible name from the primary label. Marker styles include the current label in that name when provided. Supply "
+              },
+              {
+                "kind": "code",
+                "text": "aria-label"
+              },
+              {
+                "kind": "text",
+                "text": " for an icon-only label or to keep a name stable as the value changes."
               }
             ],
             [
               {
                 "kind": "text",
-                "text": "Use aria-valuetext for a meaningful formatted announcement, especially for rich value labels or units. Numeric ARIA bounds remain present even when a style does not show bound captions; omitted visual caption content is not synthesized into the accessible value."
+                "text": "In forced colors, the graphic gives way to text. The displayed reading is the same string used for "
+              },
+              {
+                "kind": "code",
+                "text": "aria-valuetext"
+              },
+              {
+                "kind": "text",
+                "text": ". Include the units and any essential bounds in that string. The numeric bounds remain available on the meter."
               }
             ],
             [
               {
                 "kind": "text",
-                "text": "Forced colors replaces the graphical display with a textual current reading and numeric bounds. Reduced motion stops the value transition. Test the reading in the surrounding application with the screen readers and system preferences you support."
+                "text": "The graphical transition respects reduced motion. A changing meter is not a live region. Reserve separate status announcements for events that matter, such as a battery reaching a critical threshold."
               }
             ]
           ]
@@ -168,7 +375,15 @@
           "content": [
             {
               "kind": "text",
-              "text": "IncreaseContrast can strengthen the palette for a subtree without adding a glass surface. The example uses the real provider and leaves the OS preference in control when the application option is off."
+              "text": "Try the contrast switch to strengthen the blue fill in this example. The "
+            },
+            {
+              "kind": "code",
+              "text": "IncreaseContrast"
+            },
+            {
+              "kind": "text",
+              "text": " provider applies to its subtree. Switching it off here restores the system preference. Use a textual reading alongside tint wherever color conveys a threshold."
             }
           ]
         },
@@ -185,7 +400,7 @@
               "content": [
                 {
                   "kind": "text",
-                  "text": "SwiftUI Gauge supplies the value-within-range concept and multiple independent labels. On the web, React props carry the reading and HTML meter semantics expose the numeric range. Native label and formatting behavior is not implied: provide explicit accessible value text when visible content needs additional context."
+                  "text": "SwiftUI Gauge separates the measurement, its range, and its labels. Liquidify offers four explicit presentations and exposes the result as a web meter. Choose the variant and supply the words for each reading in React. Gradients and native automatic style selection have no corresponding Gauge prop."
                 }
               ]
             }
@@ -214,7 +429,23 @@
           "content": [
             {
               "kind": "text",
-              "text": "Use labelProps for the visible primary label on capacity styles and valueProps for the visible current value on accessory styles. Both are token-backed typography options. A caller-supplied React element passes through without an extra Text wrapper and owns its own typography."
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "labelProps"
+            },
+            {
+              "kind": "text",
+              "text": " for a capacity style’s visible primary label and "
+            },
+            {
+              "kind": "code",
+              "text": "valueProps"
+            },
+            {
+              "kind": "text",
+              "text": " for a marker style’s visible reading. Pass a React element when its content needs its own typography. The two endpoint captions use the component’s caption styling."
             }
           ]
         },
@@ -223,7 +454,23 @@
           "content": [
             {
               "kind": "text",
-              "text": "Use className and documented token customization for layout. Preserve text wrapping and the range/value relationship when changing ring size or spacing. Gauge has no material, size, orientation, or free-form style prop."
+              "text": "The forwarded "
+            },
+            {
+              "kind": "code",
+              "text": "ref"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "className"
+            },
+            {
+              "kind": "text",
+              "text": " target the meter’s outer div. Gauge draws flat graphics and exposes no material or size selector. Allow the surrounding layout to grow with labels and preserve the shape of circular graphics."
             }
           ]
         },
@@ -253,35 +500,75 @@
     {
       "id": "basic",
       "title": "Display a battery reading",
-      "description": "Use application state to update a read-only meter.",
+      "description": "Move the independent slider to simulate an incoming battery reading.",
       "source": "template-examples/basic.tsx"
     },
     {
       "id": "styles",
       "title": "Compare the four presentations",
-      "description": "Choose a capacity fill or a marker and compare visible label slots.",
+      "description": "Read a capacity as a fill, then compare two measurements shown as marker positions.",
       "source": "template-examples/styles.tsx"
     },
     {
       "id": "formatted-value",
       "title": "Describe a rich formatted value",
-      "description": "Provide meaningful accessible value text independently of rich visible content.",
+      "description": "Pair a rich marker label with a stable name and a value that includes remaining time.",
       "source": "template-examples/formatted-value.tsx"
     },
     {
       "id": "expanded-labels",
       "title": "Keep translated labels readable",
-      "description": "Allow long labels and bound captions to wrap; inherit local text direction.",
+      "description": "Compare a German ring label, wrapping endpoint captions, and an Arabic right-to-left battery bar.",
       "source": "template-examples/expanded-labels.tsx"
     },
     {
       "id": "contrast",
       "title": "Apply increased contrast to a subtree",
-      "description": "Change the application preference through IncreaseContrast.",
+      "description": "Switch between the system contrast preference and a stronger palette for one meter.",
       "source": "template-examples/contrast.tsx"
     }
   ],
-  "figures": [],
+  "figures": [
+    {
+      "id": "battery-reading",
+      "title": "Where each part of a battery reading appears",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The same 68 percent reading has three representations. The rich label supplies the ordinary visible value. The application supplies the longer text used in forced colors and as the accessible value."
+        }
+      ],
+      "alt": "The backup battery meter exposes a numeric value of 68 between 0 and 100, shows 68% in the standard marker, and uses “68 percent, about six hours remaining” as its accessible value and forced-colors reading.",
+      "kind": "diagram",
+      "required": true,
+      "source": "figure-sources/battery-reading.mjs",
+      "assets": {
+        "light": {
+          "source": "template-assets/battery-reading-light.svg",
+          "width": 600,
+          "height": 252
+        },
+        "dark": {
+          "source": "template-assets/battery-reading-dark.svg",
+          "width": 600,
+          "height": 252
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/battery-reading-mobile-light.svg",
+          "width": 320,
+          "height": 362
+        },
+        "dark": {
+          "source": "template-assets/battery-reading-mobile-dark.svg",
+          "width": 320,
+          "height": 362
+        }
+      },
+      "provenance": "template-assets/battery-reading.receipt.json"
+    }
+  ],
   "props": [
     {
       "name": "value"
@@ -303,7 +590,15 @@
       "note": [
         {
           "kind": "text",
-          "text": "Consumer-owned visible value; a string can also supply aria-valuetext and the forced-colors fallback."
+          "text": "A nonblank string can supply the accessible value by itself. Pair a numeric or rich React value with explicit "
+        },
+        {
+          "kind": "code",
+          "text": "aria-valuetext"
+        },
+        {
+          "kind": "text",
+          "text": "."
         }
       ]
     },
@@ -321,7 +616,15 @@
       "note": [
         {
           "kind": "text",
-          "text": "Required unless currentValueLabel is a string. Supplies the complete forced-colors fallback without generated range text."
+          "text": "Use a nonblank localized string. It takes precedence over "
+        },
+        {
+          "kind": "code",
+          "text": "currentValueLabel"
+        },
+        {
+          "kind": "text",
+          "text": " and supplies the visible reading in forced colors."
         }
       ]
     },
@@ -335,17 +638,29 @@
       "name": "valueProps"
     },
     {
-      "name": "className"
+      "name": "className",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Applies to the outer meter div."
+        }
+      ]
     },
     {
-      "name": "ref"
+      "name": "ref",
+      "note": [
+        {
+          "kind": "text",
+          "text": "References the outer meter div."
+        }
+      ]
     }
   ],
   "tokens": [],
   "related": [
     {
       "title": "Slider",
-      "href": "/components/slider",
+      "href": "/docs/building-blocks/components/slider",
       "description": [
         {
           "kind": "text",
@@ -355,7 +670,7 @@
     },
     {
       "title": "ProgressIndicator",
-      "href": "/components/progress-indicator",
+      "href": "/docs/building-blocks/components/progress-indicator",
       "description": [
         {
           "kind": "text",
@@ -364,10 +679,20 @@
       ]
     },
     {
+      "title": "Browser support",
+      "href": "/docs/getting-started/developing/browser-support",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for the browser versions supported by the packages."
+        }
+      ]
+    },
+    {
       "sourceId": "apple-swiftui-gauge",
       "relationship": "direct",
       "rationale": "Overview explains finite levels, independent labels and styles.",
-      "adaptation": "Readonly React props and HTML meter semantics implement the web value/range contract; explicit aria-valuetext supplies meaningful rich formatting.",
+      "adaptation": "The React application provides a finite reading and independent label content. A div with the ARIA meter role exposes the normalized range and consumer-formatted text.",
       "headings": [
         "Overview"
       ]
@@ -376,7 +701,7 @@
       "sourceId": "apple-swiftui-gauge-style",
       "relationship": "direct",
       "rationale": "Circular and linear style sections distinguish capacity fills from position markers.",
-      "adaptation": "Gauge supports four explicit variants; native default styles, gradients and extra styles are not inferred.",
+      "adaptation": "The four explicit variants select capacity fills or monochrome markers and determine which labels appear. SwiftUI automatic styles and gradient tints are outside this API.",
       "headings": [
         "Getting circular gauge styles",
         "Getting linear gauge styles"
@@ -386,7 +711,7 @@
       "sourceId": "apple-hig-accessibility",
       "relationship": "related",
       "rationale": "Vision supports larger text, adapted colors and meaningful descriptions.",
-      "adaptation": "Content-sized rings, wrapping captions, real contrast scopes and a forced-colors textual presentation retain the web reading; contextual screen-reader testing is still required.",
+      "adaptation": "Content-sized rings and wrapping endpoint captions accommodate enlargements. The consumer supplies value text for forced colors and meaning beyond tint.",
       "headings": [
         "Vision"
       ]

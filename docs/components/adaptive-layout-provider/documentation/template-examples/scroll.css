@@ -1,0 +1,4 @@
+.reading-surface {
+  block-size: 8rem;
+  overflow-y: auto;
+}

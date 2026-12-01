@@ -1,1 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440"><rect width="1200" height="440" rx="20" fill="#f4f6f9"/><g font-family="system-ui, sans-serif"><text x="38" y="52" fill="#182330" font-size="28" font-weight="650">First choose the purpose. Then choose a surface.</text><text x="270" y="110" fill="#075ea8" font-size="22">INLINE</text><text x="744" y="110" fill="#075ea8" font-size="22">GLASS VARIANT</text><text x="38" y="184" fill="#182330" font-size="22">href</text><text x="38" y="216" fill="#53667b" font-size="20">Navigate</text><rect x="238" y="136" width="430" height="106" rx="16" fill="#ffffff" stroke="#9bafc4"/><text x="262" y="176" fill="#182330" font-size="26" font-weight="650">Native anchor</text><text x="262" y="211" fill="#53667b" font-size="20">Text in a passage</text><rect x="712" y="136" width="430" height="106" rx="16" fill="#ffffff" stroke="#9bafc4"/><text x="736" y="176" fill="#182330" font-size="26" font-weight="650">Native anchor</text><text x="736" y="211" fill="#53667b" font-size="20">Control surface</text><text x="38" y="318" fill="#182330" font-size="22">No href</text><text x="38" y="350" fill="#53667b" font-size="20">Act</text><rect x="238" y="270" width="430" height="106" rx="16" fill="#ffffff" stroke="#9bafc4"/><text x="262" y="310" fill="#182330" font-size="26" font-weight="650">Native button</text><text x="262" y="345" fill="#53667b" font-size="20">Inline action</text><rect x="712" y="270" width="430" height="106" rx="16" fill="#ffffff" stroke="#9bafc4"/><text x="736" y="310" fill="#182330" font-size="26" font-weight="650">Native button</text><text x="736" y="345" fill="#53667b" font-size="20">Control surface</text><text x="238" y="412" fill="#53667b" font-size="18">The element owns navigation, activation, forms and refs.</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="266" viewBox="0 0 640 266">
+    <title>Semantics and appearance are separate choices</title>
+    <desc>The href determines the element and keyboard behavior on both surfaces.</desc>
+    <rect width="640" height="266" rx="12" fill="#f4f6f9"/>
+    <g font-family="system-ui, sans-serif">
+      <text x="16" y="28" font-size="20" fill="#182330" font-weight="650">Choose a purpose, then a surface</text>
+      <text x="203" y="62" font-size="15" fill="#075ea8" font-weight="600">Inline</text><text x="420" y="62" font-size="15" fill="#075ea8" font-weight="600">Button surface</text><rect x="9" y="73" width="622" height="86" rx="10" fill="#ffffff" stroke="#9bafc4"/>
+      <text x="22" y="99" font-size="18" fill="#182330" font-weight="650">Navigate</text>
+      <text x="22" y="122" font-size="15" fill="#075ea8" font-weight="600">href supplied</text>
+      <text x="203" y="110" font-size="16" fill="#182330" font-weight="650">Native anchor</text>
+      <text x="420" y="110" font-size="16" fill="#182330" font-weight="650">Native anchor</text>
+      <text x="203" y="132" font-size="14" fill="#43576a" font-weight="450">Text in a passage</text>
+      <text x="420" y="132" font-size="14" fill="#43576a" font-weight="450">Standalone link</text>
+      <text x="22" y="144" font-size="14" fill="#43576a" font-weight="450">Enter</text>
+      <rect x="9" y="169" width="622" height="86" rx="10" fill="#ffffff" stroke="#9bafc4"/>
+      <text x="22" y="195" font-size="18" fill="#182330" font-weight="650">Act</text>
+      <text x="22" y="218" font-size="15" fill="#075ea8" font-weight="600">href omitted</text>
+      <text x="203" y="206" font-size="16" fill="#182330" font-weight="650">Native button</text>
+      <text x="420" y="206" font-size="16" fill="#182330" font-weight="650">Native button</text>
+      <text x="203" y="228" font-size="14" fill="#43576a" font-weight="450">Inline action</text>
+      <text x="420" y="228" font-size="14" fill="#43576a" font-weight="450">Standalone action</text>
+      <text x="22" y="240" font-size="14" fill="#43576a" font-weight="450">Enter or Space</text>
+    </g>
+  </svg>

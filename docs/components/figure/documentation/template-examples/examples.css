@@ -1,7 +1,13 @@
 .figure-example {
   display: grid;
-  gap: var(--lq-space-16);
   min-inline-size: 0;
+  gap: var(--lq-space-24);
+  padding: var(--lq-space-16);
+  background-color: light-dark(var(--lq-color-bg-primary), var(--lq-color-system-gray-6-default-dark));
   color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
 }
-.figure-example p { margin: 0; }
+
+.figure-layout-diagram {
+  display: block;
+  margin-inline: auto;
+}

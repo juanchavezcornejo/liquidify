@@ -1,0 +1,675 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 4,
+  "slug": "slider",
+  "status": "draft",
+  "header": {
+    "description": "Adjust one numeric value along a horizontal track and show the effect as it changes.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "Use a slider when people can judge a setting by its effect, such as the size of an image. Show the result nearby so they can try several values. For a task that starts with a known number, offer numeric entry."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Give the setting a visible name. In this example, dragging the thumb scales the mountain stamp. The readout and accessible value text use the same percentage as the image."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "basic"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "In a React Server Components application, put the state and event handlers in a client component. A single Slider edits one number. Use separate controls if people must specify both ends of an interval."
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "overview",
+        "basic-usage"
+      ]
+    },
+    {
+      "id": "anatomy-and-presentations",
+      "title": "Choose a track and scale",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The thumb marks the current value and the filled part extends from the minimum to that value. Choose "
+            },
+            {
+              "kind": "code",
+              "text": "plain"
+            },
+            {
+              "kind": "text",
+              "text": " for an unlabelled track, or "
+            },
+            {
+              "kind": "code",
+              "text": "bounds"
+            },
+            {
+              "kind": "text",
+              "text": " to flank the track with short endpoint labels. The setting itself needs a name in either presentation."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Choose finite, ordered bounds in the units your application stores. Leave "
+            },
+            {
+              "kind": "code",
+              "text": "step"
+            },
+            {
+              "kind": "text",
+              "text": " at zero for continuous pointer adjustment. Supply a positive step for discrete settings with any presentation. The "
+            },
+            {
+              "kind": "code",
+              "text": "stepped"
+            },
+            {
+              "kind": "text",
+              "text": " variant takes the same increment and draws a track without tick marks."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Steps start at the minimum. A scale from 10 to 30 in steps of 5 includes 10, 15, 20, 25 and 30. If the maximum is 27 instead, a request for 27 snaps to 25. Choose a step that divides the span when both endpoints matter."
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "guidelines"
+      ]
+    },
+    {
+      "id": "connect-a-value",
+      "title": "Connect a value",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "value"
+            },
+            {
+              "kind": "text",
+              "text": " with "
+            },
+            {
+              "kind": "code",
+              "text": "onChange"
+            },
+            {
+              "kind": "text",
+              "text": " when a preview, form or another control needs the current value. The callback receives the next clamped and snapped number. Keep the parent’s value within the same range and step grid so the readout agrees with the thumb. If the parent declines a change, the thumb settles on the parent’s value when interaction ends."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "defaultValue"
+            },
+            {
+              "kind": "text",
+              "text": " to seed a slider that manages its own value. You can still observe changes with "
+            },
+            {
+              "kind": "code",
+              "text": "onChange"
+            },
+            {
+              "kind": "text",
+              "text": ". Keep the same ownership mode after mounting. If an uncontrolled range shrinks past its current value, the slider adjusts the value and reports the change."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "behavior-and-states",
+      "title": "Pointer and keyboard adjustments",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Press the track to jump to a position, then drag to adjust it. The effective reading direction determines which end holds the maximum. Set "
+            },
+            {
+              "kind": "code",
+              "text": "dir"
+            },
+            {
+              "kind": "text",
+              "text": " on an ancestor for right-to-left content."
+            }
+          ]
+        },
+        {
+          "kind": "figure",
+          "id": "pointer-direction"
+        },
+        {
+          "kind": "table",
+          "columns": [
+            [
+              {
+                "kind": "text",
+                "text": "Key"
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Change"
+              }
+            ]
+          ],
+          "rows": [
+            [
+              [
+                {
+                  "kind": "text",
+                  "text": "Right Arrow or Up Arrow"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Increase by one step, or 1% of the span for a continuous slider."
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "text",
+                  "text": "Left Arrow or Down Arrow"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Decrease by the same increment."
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "text",
+                  "text": "Home or End"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Request the minimum or maximum. Step snapping still applies."
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "text",
+                  "text": "Page Up or Page Down"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Move by 10% of a continuous span. With a positive step, round that distance up to whole steps, using at least two steps. The result stays within the bounds."
+                }
+              ]
+            ]
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "onEditingChanged"
+            },
+            {
+              "kind": "text",
+              "text": " for feedback that lasts for a pointer gesture. It reports the start and end, including cancellation. Keyboard adjustments call "
+            },
+            {
+              "kind": "code",
+              "text": "onChange"
+            },
+            {
+              "kind": "text",
+              "text": " without starting a pointer edit. Apply a live preview in the value-change path, and use a separate Save action for a setting that needs confirmation."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "submit-and-reset-a-value",
+      "title": "Submit and reset a value",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Slider renders a focusable "
+            },
+            {
+              "kind": "code",
+              "text": "div"
+            },
+            {
+              "kind": "text",
+              "text": " with "
+            },
+            {
+              "kind": "code",
+              "text": "role=\"slider\""
+            },
+            {
+              "kind": "text",
+              "text": ". A form collects successful native fields, so keep a named hidden input in sync with the controlled number. To implement Reset, restore the initial value in the form’s "
+            },
+            {
+              "kind": "code",
+              "text": "onReset"
+            },
+            {
+              "kind": "text",
+              "text": " handler."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "form-reset"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Save reads the current value through "
+            },
+            {
+              "kind": "code",
+              "text": "FormData"
+            },
+            {
+              "kind": "text",
+              "text": ", including changes made with the keyboard. Reset restores the editable value and preserves the last saved result until the next submission. This example stores the result locally. Your application owns validation, persistence and feedback if saving fails."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Reference a visible setting name with "
+            },
+            {
+              "kind": "code",
+              "text": "aria-labelledby"
+            },
+            {
+              "kind": "text",
+              "text": ", or provide a meaningful "
+            },
+            {
+              "kind": "code",
+              "text": "aria-label"
+            },
+            {
+              "kind": "text",
+              "text": ". The root exposes the current number, bounds and horizontal orientation. Supply "
+            },
+            {
+              "kind": "code",
+              "text": "aria-valuetext"
+            },
+            {
+              "kind": "text",
+              "text": " when a number needs a unit or a named setting. Format the visible and spoken values for your application’s locale."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The endpoint labels are decorative and hidden from assistive technology. Keep their wording brief and put any essential context in the accessible name or value text. A nearby readout helps people see an exact value. Reserve a live announcement for a separate outcome such as a completed save."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Tab focuses the enabled control. Disabling a focused slider blurs it, removes it from the tab order and suppresses adjustments. Put a reason for an unavailable setting beside it. For a read-only value, present the formatted value as text."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Check the visible focus indicator and readout at narrow widths, with zoom and in both themes. Increased contrast changes the rail and thumb boundaries. In forced colors the control uses system colors so its shape and keyboard focus remain distinguishable."
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "content-and-accessibility"
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ],
+      "aliases": [
+        "api-and-examples",
+        "api"
+      ]
+    },
+    {
+      "id": "customization-and-tokens",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "tint"
+            },
+            {
+              "kind": "text",
+              "text": " for the minimum-track fill. In the bounds presentation, "
+            },
+            {
+              "kind": "code",
+              "text": "labelProps"
+            },
+            {
+              "kind": "text",
+              "text": " styles text or numeric endpoint labels. Supplied elements keep their own appearance. The control has one horizontal thumb geometry. Use the surrounding layout for the readout, preview and actions."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ],
+      "aliases": [
+        "customization",
+        "tokens"
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ],
+      "aliases": [
+        "further-reading"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "basic",
+      "title": "Resize a stamp preview",
+      "description": "Move the slider to change the stamp size in five-percentage-point steps.",
+      "source": "template-examples/basic.tsx"
+    },
+    {
+      "id": "form-reset",
+      "title": "Save a brightness setting",
+      "description": "Change the value with the arrow keys, then save. Reset restores the editing value to 50%.",
+      "source": "template-examples/form-reset.tsx"
+    }
+  ],
+  "figures": [
+    {
+      "id": "pointer-direction",
+      "kind": "diagram",
+      "title": "Where higher values fall on the track",
+      "source": "figure-sources/pointer-direction.mjs",
+      "required": true,
+      "alt": "Two number lines. From left to right the first reads 0%, 50%, 100% and the second reads 100%, 50%, 0%. Each arrow points toward 100%.",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Follow the arrow to raise the value with a pointer. Right Arrow and Up Arrow increase the number in both reading directions."
+        }
+      ],
+      "provenance": "template-assets/pointer-direction.receipt.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/pointer-direction-light.svg",
+          "width": 620,
+          "height": 124
+        },
+        "dark": {
+          "source": "template-assets/pointer-direction-dark.svg",
+          "width": 620,
+          "height": 124
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/pointer-direction-mobile-light.svg",
+          "width": 320,
+          "height": 236
+        },
+        "dark": {
+          "source": "template-assets/pointer-direction-mobile-dark.svg",
+          "width": 320,
+          "height": 236
+        }
+      }
+    }
+  ],
+  "props": [
+    {
+      "name": "aria-label"
+    },
+    {
+      "name": "aria-labelledby"
+    },
+    {
+      "name": "aria-valuetext"
+    },
+    {
+      "name": "className"
+    },
+    {
+      "name": "defaultValue"
+    },
+    {
+      "name": "disabled"
+    },
+    {
+      "name": "labelProps"
+    },
+    {
+      "name": "max"
+    },
+    {
+      "name": "maxLabel"
+    },
+    {
+      "name": "min"
+    },
+    {
+      "name": "minLabel"
+    },
+    {
+      "name": "onChange"
+    },
+    {
+      "name": "onEditingChanged"
+    },
+    {
+      "name": "ref"
+    },
+    {
+      "name": "step"
+    },
+    {
+      "name": "tint"
+    },
+    {
+      "name": "value"
+    },
+    {
+      "name": "variant"
+    }
+  ],
+  "tokens": [
+    {
+      "name": "--lq-color-accent"
+    },
+    {
+      "name": "--lq-hit-target-touch"
+    }
+  ],
+  "related": [
+    {
+      "title": "Number input",
+      "href": "/docs/building-blocks/components/number-input",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for entering a known numeric value"
+        }
+      ]
+    },
+    {
+      "title": "Forms",
+      "href": "/docs/building-blocks/patterns/forms",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for grouping inputs and presenting submission feedback"
+        }
+      ]
+    },
+    {
+      "sourceId": "apple-hig-sliders",
+      "relationship": "direct",
+      "rationale": "Endpoint cues explain scale and direction. A separate input supports exact entry.",
+      "adaptation": "The React control exposes one horizontal track. Its pointer mapping mirrors with inherited direction and numeric key increments stay stable.",
+      "headings": [
+        "Best practices"
+      ]
+    },
+    {
+      "sourceId": "apple-swiftui-slider",
+      "relationship": "related",
+      "rationale": "The value binding, endpoints and pointer editing callback explain distinct responsibilities.",
+      "adaptation": "React consumers own the formatted readout, keyboard-inclusive value updates, form serialization and reset.",
+      "headings": [
+        "Overview"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ]
+}

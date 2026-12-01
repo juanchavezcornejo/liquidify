@@ -8,7 +8,7 @@
     "introduction": [
       {
         "kind": "text",
-        "text": "Use DatePicker when browsing nearby days helps people choose a date. Give the calendar a clear name, constrain available days when needed, and keep confirmation and saving in your application."
+        "text": "Use DatePicker when people need to see where a day falls in the week or browse nearby dates. Place the calendar beside the appointment, delivery or other task it affects."
       }
     ]
   },
@@ -23,13 +23,54 @@
           "content": [
             {
               "kind": "text",
-              "text": "Provide a visible heading and connect it with aria-labelledby, or supply an aria-label when the purpose is clear from nearby content. Use defaultValue for an initial selection that the calendar can update itself."
+              "text": "Give the calendar a visible heading and reference its ID with "
+            },
+            {
+              "kind": "code",
+              "text": "aria-labelledby"
+            },
+            {
+              "kind": "text",
+              "text": ". When nearby content already makes its purpose clear, supply the group name through "
+            },
+            {
+              "kind": "code",
+              "text": "aria-label"
+            },
+            {
+              "kind": "text",
+              "text": ". Pass an initial local date with "
+            },
+            {
+              "kind": "code",
+              "text": "defaultValue"
+            },
+            {
+              "kind": "text",
+              "text": " to let the calendar manage later selections."
             }
           ]
         },
         {
           "kind": "example",
           "id": "basic"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The example’s "
+            },
+            {
+              "kind": "code",
+              "text": "calendar-text.ts"
+            },
+            {
+              "kind": "text",
+              "text": " module supplies the action names and date formatters used throughout the calendar. Reuse the same labels and formatters across pickers that share a language."
+            }
+          ]
         }
       ]
     },
@@ -43,7 +84,31 @@
           "content": [
             {
               "kind": "text",
-              "text": "Use value and onChange when another part of the interface needs the selected date. onChange receives a Date for each day commitment, including reselecting the current day. Browsing months or years does not change the selection."
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "value"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "onChange"
+            },
+            {
+              "kind": "text",
+              "text": " when a summary, form or another control needs the selection. A click or keyboard activation requests a date, including when the user chooses the selected day again. Update "
+            },
+            {
+              "kind": "code",
+              "text": "value"
+            },
+            {
+              "kind": "text",
+              "text": " to accept the request. Changing the visible month or moving focus leaves the selection in place."
             }
           ]
         },
@@ -52,11 +117,15 @@
           "id": "controlled"
         },
         {
+          "kind": "figure",
+          "id": "date-commitment"
+        },
+        {
           "kind": "prose",
           "content": [
             {
               "kind": "text",
-              "text": "The example confirms a date in local state. DatePicker does not submit a form, save to a server, wait for a request, or decide whether a reservation succeeded. Keep those actions and their validation feedback in your application."
+              "text": "The example keeps the confirmed date separately so a new selection can be edited before confirmation. If a form submits the date, serialize the intended local year, month and day in the application. The calendar renders a group and has no native form value. Validate and report any server response as part of the submission."
             }
           ]
         },
@@ -69,7 +138,15 @@
               "content": [
                 {
                   "kind": "text",
-                  "text": "Supply the same value or defaultValue on server and client. Without a supplied date, the initial selection follows today at mount; the server and browser can disagree around day or time-zone boundaries. Changing defaultValue later does not reset an uncontrolled selection. Avoid changing between controlled and uncontrolled ownership."
+                  "text": "Supply the same local calendar day on the server and client. An ISO instant can fall on different local days across time zones. Without an explicit seed the calendar selects today at initialization. Choose controlled or uncontrolled ownership for the lifetime of the instance. Changing "
+                },
+                {
+                  "kind": "code",
+                  "text": "defaultValue"
+                },
+                {
+                  "kind": "text",
+                  "text": " later leaves the current selection in place."
                 }
               ]
             }
@@ -87,7 +164,23 @@
           "content": [
             {
               "kind": "text",
-              "text": "Set min and max to bound selectable calendar days, inclusively. Time-of-day fields do not exclude the same local calendar day. Keyboard movement stops at an enabled boundary; navigation and focus repair do not emit onChange."
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "min"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "max"
+            },
+            {
+              "kind": "text",
+              "text": " for the first and last bookable dates. Both endpoints are included. A time such as noon on the first day still makes that whole local day available. Show the allowed window beside the control so users can tell why earlier or later dates are dimmed."
             }
           ]
         },
@@ -100,7 +193,24 @@
           "content": [
             {
               "kind": "text",
-              "text": "Month chevrons and the month/year wheels can browse months without available dates. Such a month has no day in the Tab sequence. If new bounds remove all days from a focused month, focus returns to the month/year control. Bounds do not silently replace a caller-owned value. A reversed range leaves no selectable dates."
+              "text": "Grid keys stop at the permitted dates. The month arrows and month/year wheels can still browse into a month with no available day. Such a month has no day in the Tab order. When updated bounds remove every available day from a grid that holds focus, focus returns to the month/year button."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "If an existing selection falls outside a revised range, decide how the application should handle it. Changing bounds or repairing focus does not emit "
+            },
+            {
+              "kind": "code",
+              "text": "onChange"
+            },
+            {
+              "kind": "text",
+              "text": ". A reversed range leaves every day unavailable."
             }
           ]
         }
@@ -116,7 +226,23 @@
           "content": [
             {
               "kind": "text",
-              "text": "Supply every labels field and all seven formatters callbacks. The consumer owns date names, numerals, punctuation and action text. Set firstDayOfWeek explicitly to choose week order; its default is 0. Home and End follow that displayed week."
+              "text": "Set the language on the surrounding content. Supply names for both navigation buttons, the month/year group and its two wheels through "
+            },
+            {
+              "kind": "code",
+              "text": "labels"
+            },
+            {
+              "kind": "text",
+              "text": ". Pass nonblank strings from all seven "
+            },
+            {
+              "kind": "code",
+              "text": "formatters"
+            },
+            {
+              "kind": "text",
+              "text": " callbacks. Use a short weekday for the visible heading and a full weekday and full date for assistive technology."
             }
           ]
         },
@@ -129,7 +255,23 @@
           "content": [
             {
               "kind": "text",
-              "text": "The required formatters object supplies the month/year heading, month-wheel names, abbreviated and full weekday names, day numerals, year-wheel labels and complete accessible date names. No callback is optional; output is used verbatim."
+              "text": "The French example sets "
+            },
+            {
+              "kind": "code",
+              "text": "lang=\"fr\""
+            },
+            {
+              "kind": "text",
+              "text": " and starts the week on Monday with "
+            },
+            {
+              "kind": "code",
+              "text": "firstDayOfWeek={1}"
+            },
+            {
+              "kind": "text",
+              "text": ". Formatting text does not set the week order. Sunday is index 0 and Saturday is 6. Home and End follow the chosen week."
             }
           ]
         },
@@ -138,20 +280,28 @@
           "content": [
             {
               "kind": "text",
-              "text": "monthYearLabel receives year and zero-based month. monthName receives zero-based month and the visible year. Weekday callbacks receive Sunday 0 through Saturday 6. yearLabel receives the numeric year; dayLabel and fullDateLabel receive defensive Date copies. Return strings rather than markup and keep callbacks free of side effects."
+              "text": "The month heading callback receives year then month. The month-name callback receives month then year. Months start at zero. The weekday callbacks take a weekday index, and "
+            },
+            {
+              "kind": "code",
+              "text": "yearLabel"
+            },
+            {
+              "kind": "text",
+              "text": " takes a year. Both day callbacks receive separate copies of the date."
             }
           ]
         },
         {
           "kind": "note",
-          "title": "Formatting does not change the calendar",
+          "title": "Calendar and language",
           "blocks": [
             {
               "kind": "prose",
               "content": [
                 {
                   "kind": "text",
-                  "text": "The library has no locale or calendar formatting option. The consumer may format its text with Intl. Arithmetic, ISO identity and month/year navigation remain Gregorian."
+                  "text": "The component performs Gregorian date arithmetic with local JavaScript dates. Choose formatting that describes the same calendar day. The example explicitly requests the Gregorian calendar from Intl while letting the chosen language determine month names, numerals and date order."
                 }
               ]
             }
@@ -169,7 +319,16 @@
           "content": [
             {
               "kind": "text",
-              "text": "The graphical calendar reduces horizontal padding and spacing as its container narrows. Desktop day cells keep their normal size; touch cells retain the touch-target minimum. Below the minimum usable grid width, horizontal scrolling stays inside the card and focused days are brought into view."
+              "text": "Move one month with the two navigation buttons, or open the month/year heading to jump farther. The heading swaps the day grid and navigation buttons for a pair of wheels inside the same card. Pick a month and year, then close the heading to return to days. The selected date stays in place until someone chooses a day."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "On a narrow surface the card reduces horizontal spacing while keeping seven day targets. If the available width is too small, the card scrolls horizontally and brings a newly focused day into view. Touch devices with a coarse pointer and no hover use the larger target."
             }
           ]
         },
@@ -182,7 +341,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "Open the month/year header to replace the grid with two selection wheels. Picking a month or year changes the visible month only. Close the header to return to days. Long caller text can wrap in the header; wheel labels retain their full accessible text."
+              "text": "Long month headings can wrap. Wheel options can truncate visually, so provide full names for each option."
             }
           ]
         },
@@ -195,7 +354,7 @@
               "content": [
                 {
                   "kind": "text",
-                  "text": "DatePicker is related to SwiftUI’s graphical DatePicker with date-only selection. React value/defaultValue/onChange replace a binding. This component does not provide compact/time/countdown styles or alternate-calendar navigation. Application-provided labels and formatters make localized text explicit."
+                  "text": "The closest SwiftUI configuration is a graphical DatePicker with date-only selection. This release of Liquidify supports one Gregorian day at a time in an inline graphical calendar. Native time entry, countdowns, compact popovers and automatic platform styles are outside its API."
                 }
               ]
             }
@@ -214,31 +373,55 @@
             [
               {
                 "kind": "text",
-                "text": "Give the group a meaningful accessible name with aria-labelledby or aria-label. A visible heading helps everyone understand what date is being selected."
+                "text": "Name the calendar for its purpose, such as “Delivery date.” Give each instance its own heading ID. The month and year name the grid inside that group."
               }
             ],
             [
               {
                 "kind": "text",
-                "text": "Tab enters the grid at one enabled day. Arrow keys move by day/week; Home/End use the rendered week; PageUp/PageDown browse months while preserving a valid bounded focus date. Enter/Space commit the focused enabled day."
+                "text": "Tab enters the grid at one enabled day. Left and Right move to the preceding and following date respectively, including in right-to-left content. Up and Down move by a week. Home and End move to the first and last day of the displayed week, within the allowed bounds."
               }
             ],
             [
               {
                 "kind": "text",
-                "text": "Do not use a short numeral as the only complete accessible date name. Keep full weekday names meaningful when overriding abbreviated labels."
+                "text": "Page Up and Page Down move focus by a month, keeping the day number when possible. Enter or Space chooses the focused day. Test navigation separately from selection when you integrate the calendar."
               }
             ],
             [
               {
                 "kind": "text",
-                "text": "Selection is exposed through aria-selected; unavailable dates expose aria-disabled. Test the actual containing form or overlay, its reading order and focus behavior."
+                "text": "The chosen day exposes "
+              },
+              {
+                "kind": "code",
+                "text": "aria-selected"
+              },
+              {
+                "kind": "text",
+                "text": " and dates outside the range expose "
+              },
+              {
+                "kind": "code",
+                "text": "aria-disabled"
+              },
+              {
+                "kind": "text",
+                "text": ". Setting "
+              },
+              {
+                "kind": "code",
+                "text": "disabled"
+              },
+              {
+                "kind": "text",
+                "text": " on the whole picker disables navigation and removes all days from the Tab order."
               }
             ],
             [
               {
                 "kind": "text",
-                "text": "Normal, increased-contrast and forced-colors presentations preserve selection and focus. Verify custom accent/text token pairs against their actual background rather than assuming all overrides retain contrast. Screen-reader and real-device checks remain application responsibilities."
+                "text": "Use the selected fill and keyboard outline to distinguish selection from focus. Check both against your actual surface in light, dark, increased-contrast and forced-colors modes. In an embedding form or overlay, also check reading order, focus and announcements with your target assistive technologies."
               }
             ]
           ]
@@ -266,7 +449,15 @@
           "content": [
             {
               "kind": "text",
-              "text": "Use labelProps for month/year typography, labels and formatters for application-owned text, and a className-scoped token override for visual customization. Keep selected foreground/background pairs readable in both themes and avoid reducing day targets to fit a container."
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "labelProps"
+            },
+            {
+              "kind": "text",
+              "text": " to adjust the month/year heading’s typography. Keep the day targets usable when space is tight and check selected text against its fill in both themes. The token reference below lists dependencies used by the calendar and its composed controls."
             }
           ]
         },
@@ -324,7 +515,47 @@
       "source": "template-examples/narrow.tsx"
     }
   ],
-  "figures": [],
+  "figures": [
+    {
+      "id": "date-commitment",
+      "title": "From browsing to a confirmed date",
+      "kind": "diagram",
+      "required": true,
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Browsing changes the view. Choosing December 2 requests a new value. The delivery example records that date only when the user confirms it."
+        }
+      ],
+      "alt": "Starting with November 27 selected, browsing December keeps the November selection. Choosing December 2 updates the selection. Confirming stores December 2 in the application.",
+      "source": "figure-sources/date-commitment.mjs",
+      "assets": {
+        "light": {
+          "source": "template-assets/date-commitment-light.svg",
+          "width": 680,
+          "height": 204
+        },
+        "dark": {
+          "source": "template-assets/date-commitment-dark.svg",
+          "width": 680,
+          "height": 204
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/date-commitment-mobile-light.svg",
+          "width": 328,
+          "height": 360
+        },
+        "dark": {
+          "source": "template-assets/date-commitment-mobile-dark.svg",
+          "width": 328,
+          "height": 360
+        }
+      },
+      "provenance": "template-assets/date-commitment.receipt.json"
+    }
+  ],
   "props": [
     {
       "name": "value"
@@ -346,7 +577,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Week-start column, Sunday 0 through Saturday 6. Defaults to 0 without locale inference."
+          "text": "Choose the first weekday column for this audience independently of the text language."
         }
       ]
     },
@@ -355,7 +586,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Required complete consumer-owned action names; no defaults."
+          "text": "Name both month navigation buttons, the wheel group and each wheel."
         }
       ]
     },
@@ -364,7 +595,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Required complete set of seven consumer date-text callbacks; no locale or calendar formatting."
+          "text": "Provide every date-text callback, including spoken weekday and date names."
         }
       ]
     },

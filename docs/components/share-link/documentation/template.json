@@ -1,0 +1,648 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 4,
+  "slug": "share-link",
+  "status": "draft",
+  "header": {
+    "description": "Let someone share a URL or a passage of text using their device’s share chooser.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "Place ShareLink beside the content someone may want to pass along. The browser supplies the available destinations. Your app supplies the item, the button’s name and a useful alternative when sharing is unavailable."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "aliases": [
+        "overview"
+      ],
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Give a reader a stable address they can send to someone else. This button shares the guide’s public URL and supplies a title and short introduction. If the browser cannot share it, the reader gets the address to copy."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "basic"
+        }
+      ]
+    },
+    {
+      "id": "share-content",
+      "title": "Choose the shared content",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use an absolute URL for a page the recipient can open. A relative path such as "
+            },
+            {
+              "kind": "code",
+              "text": "/events/saturday"
+            },
+            {
+              "kind": "text",
+              "text": " becomes literal text. Resolve it against the intended public site before passing it as "
+            },
+            {
+              "kind": "code",
+              "text": "item"
+            },
+            {
+              "kind": "text",
+              "text": "."
+            }
+          ]
+        },
+        {
+          "kind": "table",
+          "columns": [
+            [
+              {
+                "kind": "text",
+                "text": "Item"
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Native share payload"
+              }
+            ]
+          ],
+          "rows": [
+            [
+              [
+                {
+                  "kind": "text",
+                  "text": "Absolute URL"
+                }
+              ],
+              [
+                {
+                  "kind": "code",
+                  "text": "url"
+                },
+                {
+                  "kind": "text",
+                  "text": " contains the original item. An optional "
+                },
+                {
+                  "kind": "code",
+                  "text": "message"
+                },
+                {
+                  "kind": "text",
+                  "text": " supplies "
+                },
+                {
+                  "kind": "code",
+                  "text": "text"
+                },
+                {
+                  "kind": "text",
+                  "text": "."
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "text",
+                  "text": "Plain text or relative path"
+                }
+              ],
+              [
+                {
+                  "kind": "code",
+                  "text": "text"
+                },
+                {
+                  "kind": "text",
+                  "text": " contains the item. With a "
+                },
+                {
+                  "kind": "code",
+                  "text": "message"
+                },
+                {
+                  "kind": "text",
+                  "text": ", the text starts with the message, followed by a blank line and the item."
+                }
+              ]
+            ]
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "subject"
+            },
+            {
+              "kind": "text",
+              "text": " for the payload’s title. The receiving app decides which fields it uses. ShareLink accepts one string. To share a document through this control, supply a URL the intended recipients can access."
+            }
+          ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "Coming from SwiftUI",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "SwiftUI can share transferable values and offer a custom preview. Liquidify builds a Web Share payload from a string. The browser and operating system choose the share interface, available targets and preview."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "activation",
+      "title": "Respond to activation",
+      "role": "topic",
+      "aliases": [
+        "guidelines"
+      ],
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Web Share requires a secure context and a user gesture. Keep the item ready when the person presses the button. An embedding page’s permissions policy can also restrict sharing."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "code",
+              "text": "onClick"
+            },
+            {
+              "kind": "text",
+              "text": " receives the button event before ShareLink checks for Web Share. Call "
+            },
+            {
+              "kind": "code",
+              "text": "event.preventDefault()"
+            },
+            {
+              "kind": "text",
+              "text": " during that handler to take over the action. Returning a promise from the handler does not delay sharing."
+            }
+          ]
+        },
+        {
+          "kind": "figure",
+          "id": "share-outcomes"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "code",
+              "text": "onShare"
+            },
+            {
+              "kind": "text",
+              "text": " receives the original item on both paths shown above. It carries no recipient or delivery receipt. When the native promise rejects with an "
+            },
+            {
+              "kind": "code",
+              "text": "AbortError"
+            },
+            {
+              "kind": "text",
+              "text": " DOMException, ShareLink leaves the page quiet. For other rejections, use "
+            },
+            {
+              "kind": "code",
+              "text": "onError"
+            },
+            {
+              "kind": "text",
+              "text": " to provide a recovery action. Without an error handler the rejection goes to "
+            },
+            {
+              "kind": "code",
+              "text": "globalThis.reportError"
+            },
+            {
+              "kind": "text",
+              "text": "."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "If Web Share is missing, omitting "
+            },
+            {
+              "kind": "code",
+              "text": "onShare"
+            },
+            {
+              "kind": "text",
+              "text": " leaves the button with no fallback action. Supply a fallback there or take over in "
+            },
+            {
+              "kind": "code",
+              "text": "onClick"
+            },
+            {
+              "kind": "text",
+              "text": "."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "copy-fallback",
+      "title": "Offer a copy action",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The museum directions below remain selectable. If sharing is unavailable, the click handler cancels the share and offers a separate Copy directions button. The same button appears after a native share error. The copy action writes only the directions and announces success after the clipboard promise resolves."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "directions"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Clipboard access can also be unavailable or denied. Catch the clipboard failure in your own action and leave the text available for manual copying. Dismissing the system chooser leaves the directions in place."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Supply a nonblank "
+            },
+            {
+              "kind": "code",
+              "text": "aria-label"
+            },
+            {
+              "kind": "text",
+              "text": " on every ShareLink, including buttons with visible text. Include the visible wording in the accessible name. For a glyph alone, name both the action and its object, as in “Share meeting directions.” Supply these names, instructions and status messages in the reader’s language."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Without children or either icon slot, the button shows only a decorative share glyph. Adding children replaces it. To show the glyph beside a visible label, supply it through "
+            },
+            {
+              "kind": "code",
+              "text": "leadingIcon"
+            },
+            {
+              "kind": "text",
+              "text": ". The leading edge follows the surrounding text direction."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Keyboard users can focus the native button and activate it with Enter or Space. It keeps its button behavior inside forms. A disabled ShareLink leaves the tab order and suppresses activation. Keep any reason for an unavailable action visible nearby."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Keep a status region mounted so the application can announce copy results or a recovery instruction without moving focus. A person who dismisses the chooser can continue reading without an error message."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "aliases": [
+        "api"
+      ],
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ]
+    },
+    {
+      "id": "customization",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "aliases": [
+        "tokens"
+      ],
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "ShareLink uses the Link button surface. Choose "
+            },
+            {
+              "kind": "code",
+              "text": "variant"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "code",
+              "text": "size"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "tint"
+            },
+            {
+              "kind": "text",
+              "text": " to fit the surrounding actions, and check the label and focus ring against the actual backdrop in each theme. The examples use the primary label color from the plain variant. On a white background the automatic blue label measured 3.52:1 at the regular size. The device draws its own share chooser."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "basic",
+      "title": "Share a reading guide",
+      "description": "Share the guide’s address or reveal it for manual copying.",
+      "source": "template-examples/basic.tsx"
+    },
+    {
+      "id": "directions",
+      "title": "Share meeting directions",
+      "description": "Give someone plain-text directions and offer an explicit copy action if sharing fails or is unavailable.",
+      "source": "template-examples/directions.tsx"
+    }
+  ],
+  "figures": [
+    {
+      "id": "share-outcomes",
+      "title": "Share outcomes",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "An unavailable API and a fulfilled native share both reach "
+        },
+        {
+          "kind": "code",
+          "text": "onShare"
+        },
+        {
+          "kind": "text",
+          "text": ". The timing differs, and only the unavailable path needs an alternative action."
+        }
+      ],
+      "alt": "After onClick allows sharing, a missing Web Share API calls onShare immediately. A fulfilled native promise calls it later. AbortError calls neither handler. Other rejections reach onError when supplied.",
+      "kind": "diagram",
+      "source": "template-assets/share-outcomes.mjs",
+      "required": true,
+      "assets": {
+        "light": {
+          "source": "template-assets/share-outcomes-light.svg",
+          "width": 640,
+          "height": 264
+        },
+        "dark": {
+          "source": "template-assets/share-outcomes-dark.svg",
+          "width": 640,
+          "height": 264
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/share-outcomes-mobile-light.svg",
+          "width": 320,
+          "height": 384
+        },
+        "dark": {
+          "source": "template-assets/share-outcomes-mobile-dark.svg",
+          "width": 320,
+          "height": 384
+        }
+      },
+      "provenance": "template-assets/share-outcomes.receipt.json"
+    }
+  ],
+  "props": [
+    {
+      "name": "item"
+    },
+    {
+      "name": "subject"
+    },
+    {
+      "name": "message",
+      "note": [
+        {
+          "kind": "text",
+          "text": "For a text item, the message precedes the item with a blank line between them."
+        }
+      ]
+    },
+    {
+      "name": "aria-label",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Supply a nonblank name for every ShareLink, including the default glyph and text-only labels."
+        }
+      ]
+    },
+    {
+      "name": "children"
+    },
+    {
+      "name": "leadingIcon"
+    },
+    {
+      "name": "trailingIcon"
+    },
+    {
+      "name": "onClick"
+    },
+    {
+      "name": "onShare",
+      "note": [
+        {
+          "kind": "text",
+          "text": "The original item is the only argument. This handler also runs synchronously when Web Share is unavailable."
+        }
+      ]
+    },
+    {
+      "name": "onError"
+    },
+    {
+      "name": "disabled"
+    },
+    {
+      "name": "variant"
+    },
+    {
+      "name": "size"
+    },
+    {
+      "name": "tint"
+    },
+    {
+      "name": "className"
+    },
+    {
+      "name": "ref",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Targets the native button."
+        }
+      ]
+    }
+  ],
+  "tokens": [],
+  "related": [
+    {
+      "title": "Link",
+      "href": "/docs/building-blocks/components/link",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for taking the reader to a destination."
+        }
+      ]
+    },
+    {
+      "title": "Button",
+      "href": "/docs/building-blocks/components/button",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for a dedicated action such as copying to the clipboard."
+        }
+      ]
+    },
+    {
+      "sourceId": "apple-hig-activity-views",
+      "relationship": "direct",
+      "rationale": "Connects an item in context with the familiar share action and a descriptive label.",
+      "adaptation": "The web app invokes the browser’s native share interface and supplies its own fallback. Native activity extensions and presentation controls are outside this contract.",
+      "headings": [
+        "Discussion",
+        "Best practices"
+      ]
+    },
+    {
+      "sourceId": "apple-swiftui-sharelink",
+      "relationship": "direct",
+      "rationale": "Explains sharing an item with optional descriptive fields and a custom trigger label.",
+      "adaptation": "Liquidify accepts one string and maps its fields to Web Share. SwiftUI transferable values and custom previews are outside the React contract.",
+      "headings": [
+        "Overview"
+      ]
+    },
+    {
+      "title": "W3C Web Share API",
+      "href": "https://www.w3.org/TR/web-share/"
+    },
+    {
+      "title": "W3C Clipboard API and events",
+      "href": "https://www.w3.org/TR/clipboard-apis/"
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ]
+}

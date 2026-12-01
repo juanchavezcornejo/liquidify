@@ -589,7 +589,17 @@ async function buildComponents(
 
   return components.map(component => {
     const shared = components.flatMap(parent => parent.linkedComponents ?? []).find(member => member.canonicalSlug === component.slug)
-    return shared ? {...component, sourcePath: shared.sourcePath, specPath: shared.specPath, documentationUrl: `/components/${component.slug}`} : component
+    if (!shared) return component
+    const template = reactPackage.exports.some(entry =>
+      entry.subpath === `./documentation/${component.slug}.json` &&
+      entry.runtimePath === `./dist/documentation/templates/${component.slug}.json`,
+    )
+    return {
+      ...component,
+      sourcePath: shared.sourcePath,
+      specPath: shared.specPath,
+      documentationUrl: template ? `/docs/building-blocks/components/${component.slug}` : `/components/${component.slug}`,
+    }
   }).sort((left, right) => compareText(left.slug, right.slug))
 }
 

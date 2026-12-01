@@ -1,0 +1,502 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 4,
+  "slug": "group-box",
+  "status": "draft",
+  "header": {
+    "description": "Give related content a shared surface and an optional title.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "Show how often a backup runs and at what time under a single title. The group helps people read the two details together."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use "
+            },
+            {
+              "kind": "code",
+              "text": "GroupBox"
+            },
+            {
+              "kind": "text",
+              "text": " when a short title explains what a few rows or controls have in common. Put the title in "
+            },
+            {
+              "kind": "code",
+              "text": "label"
+            },
+            {
+              "kind": "text",
+              "text": " and the details in "
+            },
+            {
+              "kind": "code",
+              "text": "children"
+            },
+            {
+              "kind": "text",
+              "text": ". For a single name and value, a "
+            },
+            {
+              "kind": "code",
+              "text": "LabeledContent"
+            },
+            {
+              "kind": "text",
+              "text": " row may be enough on its own."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "basic"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The box supplies an opaque background, rounded corners and an inset around the content. Arrange the children inside it when you need space between rows. Each child keeps its own layout and the order you give it."
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "overview"
+      ]
+    },
+    {
+      "id": "titles",
+      "title": "Choosing a title",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Choose words that identify the subject, such as “Delivery updates”. A string label gets the built-in title treatment. Use "
+            },
+            {
+              "kind": "code",
+              "text": "labelProps"
+            },
+            {
+              "kind": "text",
+              "text": " to change its typography or color. A string title names the group without adding a heading to the page outline."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "When the title also belongs in heading navigation, pass a "
+            },
+            {
+              "kind": "code",
+              "text": "Heading"
+            },
+            {
+              "kind": "text",
+              "text": " with the level appropriate to its place on the page. A React element supplies its own typography. Keep readable text in a composite label and give each child control its own name."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "delivery-updates"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Each checkbox in this example owns its checked state. To save a preference, connect the child control to your application state and persistence logic."
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "guidelines"
+      ]
+    },
+    {
+      "id": "nested-groups",
+      "title": "Grouping within a box",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use spacing or alignment for rows people read together. Add an inner box when the contents have a distinct subject of their own. Here the outer group summarizes storage use and the inner group identifies a particular backup."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "nested-storage"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "A descendant box gets a second opaque fill in both color schemes. Additional nesting reuses that same fill, so a third box cannot express another level through color alone. Use clear labels or flatten deep groups."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "A group with a visible title links its "
+            },
+            {
+              "kind": "code",
+              "text": "role=\"group\""
+            },
+            {
+              "kind": "text",
+              "text": " container to the label region with "
+            },
+            {
+              "kind": "code",
+              "text": "aria-labelledby"
+            },
+            {
+              "kind": "text",
+              "text": ". Omitting the label leaves the group unnamed. An empty string, a boolean or "
+            },
+            {
+              "kind": "code",
+              "text": "null"
+            },
+            {
+              "kind": "text",
+              "text": " also removes the label region and its gap. Choose an unnamed group only when the surrounding context already explains the relationship."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Keyboard focus moves to interactive descendants in source order. In the delivery example, press Tab to reach the first checkbox, Space to change it, and Tab again to reach the second. The title remains available through heading navigation."
+            }
+          ]
+        },
+        {
+          "kind": "figure",
+          "id": "group-and-focus"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Set "
+            },
+            {
+              "kind": "code",
+              "text": "dir=\"rtl\""
+            },
+            {
+              "kind": "text",
+              "text": " on the page or a surrounding element for right-to-left content. The inset is equal on both inline edges, and the title stays above the children. Keep controls in reading order in the source and let translated titles wrap."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ],
+      "aliases": [
+        "api"
+      ]
+    },
+    {
+      "id": "customization",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The box uses the same inset on all four edges. Its padding and the gap below a title grow together at viewport widths of 48rem and 80rem. On a wide screen a narrow column still receives the wider viewport’s inset. Check the space available to long titles and nested content in that layout."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The inset follows "
+            },
+            {
+              "kind": "code",
+              "text": "--lq-space-20"
+            },
+            {
+              "kind": "text",
+              "text": " below 48rem, "
+            },
+            {
+              "kind": "code",
+              "text": "--lq-space-24"
+            },
+            {
+              "kind": "text",
+              "text": " from 48rem and "
+            },
+            {
+              "kind": "code",
+              "text": "--lq-space-32"
+            },
+            {
+              "kind": "text",
+              "text": " from 80rem. The label gap always matches that inset with the shipped styles. A box without a title keeps its outer padding. The component exposes an opaque surface with no material, tint or size prop."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ],
+      "aliases": [
+        "tokens"
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "basic",
+      "title": "Summarize a backup schedule",
+      "description": "Read two details under a shared title.",
+      "source": "template-examples/basic.tsx"
+    },
+    {
+      "id": "delivery-updates",
+      "title": "Choose delivery notifications",
+      "description": "Change either delivery preference using its own checkbox.",
+      "source": "template-examples/delivery-updates.tsx"
+    },
+    {
+      "id": "nested-storage",
+      "title": "Identify a storage subgroup",
+      "description": "Give the backup detail its own title within a storage summary.",
+      "source": "template-examples/nested-storage.tsx"
+    }
+  ],
+  "figures": [
+    {
+      "id": "group-and-focus",
+      "title": "Group structure and keyboard focus",
+      "kind": "diagram",
+      "required": true,
+      "source": "figure-sources/group-and-focus.mjs",
+      "assets": {
+        "light": {
+          "source": "template-assets/group-and-focus-light.svg",
+          "width": 576,
+          "height": 170
+        },
+        "dark": {
+          "source": "template-assets/group-and-focus-dark.svg",
+          "width": 576,
+          "height": 170
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/group-and-focus-mobile-light.svg",
+          "width": 320,
+          "height": 324
+        },
+        "dark": {
+          "source": "template-assets/group-and-focus-mobile-dark.svg",
+          "width": 320,
+          "height": 324
+        }
+      },
+      "provenance": "template-assets/group-and-focus.receipt.json",
+      "alt": "Delivery updates contains two checkboxes. By email is the first tab stop and By text message is the second.",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The group name provides context for both options. Only the two checkboxes add stops to the Tab sequence."
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "label",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Use readable text or a component that renders a readable title."
+        }
+      ]
+    },
+    {
+      "name": "labelProps",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Applies to a string title. A custom element owns its typography."
+        }
+      ]
+    },
+    {
+      "name": "children",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Place rows, descriptive text or independently named controls here."
+        }
+      ]
+    },
+    {
+      "name": "className",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Adds a class to the opaque group container."
+        }
+      ]
+    },
+    {
+      "name": "ref",
+      "note": [
+        {
+          "kind": "text",
+          "text": "References the group’s outer div."
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "--lq-space-20"
+    },
+    {
+      "name": "--lq-space-24"
+    },
+    {
+      "name": "--lq-space-32"
+    }
+  ],
+  "related": [
+    {
+      "title": "LabeledContent",
+      "href": "/docs/building-blocks/components/labeled-content",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for a row that pairs a label with a value or control"
+        }
+      ]
+    },
+    {
+      "title": "Heading",
+      "href": "/docs/building-blocks/components/heading",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for titles that take part in page navigation"
+        }
+      ]
+    },
+    {
+      "title": "Form",
+      "href": "/docs/building-blocks/components/form",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for organizing and submitting form sections"
+        }
+      ]
+    },
+    {
+      "sourceId": "apple-hig-boxes",
+      "relationship": "direct",
+      "rationale": "The guidance connects a concise title to the contents and suggests alignment before adding subgroups. Its background discussion explains why separate surfaces can communicate grouping.",
+      "adaptation": "The React group establishes a web accessible name from its visible label. The shipped CSS supplies one nested fill in both schemes.",
+      "headings": [
+        "Best practices",
+        "Content",
+        "iOS, iPadOS"
+      ]
+    },
+    {
+      "sourceId": "apple-swiftui-groupbox",
+      "relationship": "direct",
+      "rationale": "The overview shows an optional title and an independently interactive control in a visual group.",
+      "adaptation": "React children own their interaction and scrolling. GroupBox supplies the group role and ties a visible label to the group.",
+      "headings": [
+        "Overview"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ],
+  "figureBriefs": []
+}

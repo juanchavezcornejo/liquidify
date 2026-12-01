@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 130" width="580" height="130">
+    <title>Connecting a visible field label to its input</title>
+    <desc>The HTML label contains the visible Label component. Matching the label’s htmlFor to the TextField input’s id gives the input its name and makes clicking the label focus it.</desc>
+    <rect width="580" height="130" rx="12" fill="#eff5fc"/>
+    <g font-family="system-ui, sans-serif"><rect x="16" y="14" width="220" height="70" rx="8" fill="#ffffff" stroke="#799bb9"/>
+      <text x="30" y="41" fill="#245785" font-weight="650" font-size="14">HTML label contains Label</text>
+      <text x="30" y="65" fill="#192e4c" font-size="17">“Collection name”</text><rect x="360" y="14" width="204" height="70" rx="8" fill="#ffffff" stroke="#799bb9"/>
+      <text x="374" y="41" fill="#245785" font-weight="650" font-size="14">TextField renders an input</text>
+      <text x="374" y="65" fill="#192e4c" font-size="17">Editable name</text>
+      <path d="M240 49 H355 M348 44 l7 5 -7 5" stroke="#245785" fill="none" stroke-width="2" stroke-linecap="round"/>
+      <g fill="#245785" font-size="15" font-weight="600"><text x="290" y="110" text-anchor="middle">The label’s htmlFor matches the input’s id</text></g>
+    </g>
+  </svg>
