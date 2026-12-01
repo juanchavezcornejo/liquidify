@@ -29,7 +29,7 @@ const command = (args, cwd) => {
 before(() => {
   // Build only the repository running this test. Audit/remediation runs invoke
   // it from their disposable snapshot, never from the original checkout.
-  command(["--filter", "@liquidify/react...", "build"], repository)
+  command(["exec", "turbo", "run", "build", "--filter=@liquidify/react..."], repository)
   mkdirSync(join(fixture, "vendor"), { recursive: true })
   const dependencies = { react: "19.2.8", "react-dom": "19.2.8" }
   const overrides = {}

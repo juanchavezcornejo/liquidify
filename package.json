@@ -47,7 +47,7 @@
     "test:figure:packed": "node --test scripts/ci/figure-packed.test.mjs",
     "test:sidebar:packed": "node --test scripts/ci/sidebar-packed.test.mjs",
     "test:text-field:packed": "node --test scripts/ci/text-field-packed.test.mjs",
-    "test:theme:packed": "pnpm --filter @liquidify/react... build && node --test scripts/ci/theme-packed.test.mjs",
+    "test:theme:packed": "pnpm exec turbo run build --filter=@liquidify/react... && node --test scripts/ci/theme-packed.test.mjs",
     "check:consumer-text": "node --test scripts/check-consumer-text.test.mjs && node scripts/check-consumer-text.mjs",
     "test:families:packed": "node --test scripts/ci/component-families-packed.test.mjs"
   },
