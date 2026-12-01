@@ -1,6 +1,6 @@
 {
   "$schema": "../../../component-documentation/page.schema.json",
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "slug": "dialog",
   "title": "Dialog",
   "summary": "Ask for a focused decision or a short task that interrupts the current flow.",

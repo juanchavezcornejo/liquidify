@@ -4,7 +4,7 @@
 
 [Open the panels, buttons, and fields demo](http://localhost:6006/?path=/story/motion-mitosis--surfaces) for upward and downward expansion, preserved drafts, and nested surfaces.
 
-`GlassMorphGroup` and `GlassMorphItem` are exported from `@liquidify/motion/react`. They implement a web approximation of the shared-shape approach in Apple's [GlassEffectContainer](https://developer.apple.com/documentation/swiftui/glasseffectcontainer): nearby surfaces form connecting necks, move apart, or shrink into another surface. They do not reproduce Apple's proprietary material renderer.
+`GlassEffectContainer` and `GlassEffectContainer.Item` are exported from `@liquidify/motion/react`. They implement a web approximation of the shared-shape approach in Apple's [GlassEffectContainer](https://developer.apple.com/documentation/swiftui/glasseffectcontainer): nearby surfaces form connecting necks, move apart, or shrink into another surface. They do not reproduce Apple's proprietary material renderer.
 
 ## Declarative expansion
 
@@ -20,7 +20,7 @@ React owns the controls, their values, and whether each item is present. The eng
 
 ```tsx
 import { useState } from 'react'
-import { GlassMorphGroup, GlassMorphItem } from '@liquidify/motion/react'
+import { GlassEffectContainer } from '@liquidify/motion/react'
 import { Button, Panel, TextField } from '@liquidify/react'
 import '@liquidify/motion/morph.css'
 
@@ -28,7 +28,7 @@ function ExpandableActions({ side = 'bottom' }: { side?: 'top' | 'bottom' }) {
   const [open, setOpen] = useState(false)
 
   return (
-    <GlassMorphGroup className="expandable" data-side={side}
+    <GlassEffectContainer className="expandable" data-side={side}
       onKeyDown={event => {
         if (event.key === 'Escape' && !event.defaultPrevented && !event.nativeEvent.isComposing) {
           event.preventDefault()
@@ -36,20 +36,20 @@ function ExpandableActions({ side = 'bottom' }: { side?: 'top' | 'bottom' }) {
         }
       }}
     >
-      <GlassMorphItem morphId="trigger" className="expandable-trigger">
+      <GlassEffectContainer.Item morphId="trigger" className="expandable-trigger">
         <Button aria-label={open ? 'Close' : 'Actions'} variant="glass" aria-expanded={open} onClick={() => setOpen(value => !value)}>
           {open ? 'Close' : 'Actions'}
         </Button>
-      </GlassMorphItem>
-      <GlassMorphItem morphId="search" present={open} sourceId="trigger" keepMounted>
+      </GlassEffectContainer.Item>
+      <GlassEffectContainer.Item morphId="search" present={open} sourceId="trigger" keepMounted>
         <TextField aria-label="Search" placeholder="Search…" />
-      </GlassMorphItem>
-      <GlassMorphItem morphId="options" present={open} sourceId="trigger" keepMounted>
+      </GlassEffectContainer.Item>
+      <GlassEffectContainer.Item morphId="options" present={open} sourceId="trigger" keepMounted>
         <Panel label="Options">
           <TextField aria-label="Title" />
         </Panel>
-      </GlassMorphItem>
-    </GlassMorphGroup>
+      </GlassEffectContainer.Item>
+    </GlassEffectContainer>
   )
 }
 ```
@@ -70,11 +70,11 @@ The fixed expansion envelope keeps the trigger anchored. Direction is ordinary C
 
 ### Presence and identity
 
-- `present` defaults to `true`. Set it to `false` to start an exit. Keep `GlassMorphItem` mounted for its exit lifecycle; its children unmount after the spring settles unless `keepMounted` is set.
+- `present` defaults to `true`. Set it to `false` to start an exit. Keep `GlassEffectContainer.Item` mounted for its exit lifecycle; its children unmount after the spring settles unless `keepMounted` is set.
 - `sourceId` names the peer to split from and collapse into. Use it for intentional one-to-many transitions. Surfaces split from and merge into the full peer silhouette; content fades independently, so the material does not shrink to a point during fusion. If the source is absent, geometry falls back to the nearest available surface, or the item's own center.
 - `keepMounted` retains hidden children and their DOM identity, uncontrolled value, and selection. It does not preserve state if the consumer actually removes the item or changes its React key/type.
 - Exiting children become `inert` and `aria-hidden` immediately. On settlement, the item becomes `hidden`. Reversing an exit retains the same nodes and current spring velocity.
-- Focus inside a disappearing item moves to `returnFocusRef.current`, the source's first available control, or the group's first available control. Reopening does not steal focus. Supply a valid visible focus ref when the group has no surviving control. Actual removal of a focused `GlassMorphItem` requires consumer-managed focus.
+- Focus inside a disappearing item moves to `returnFocusRef.current`, the source's first available control, or the group's first available control. Reopening does not steal focus. Supply a valid visible focus ref when the group has no surviving control. Actual removal of a focused `GlassEffectContainer.Item` requires consumer-managed focus.
 - Kept-mounted fields retain ordinary HTML form submission and validation behavior. `hidden` and `inert` do **not** exclude a field from a form. If collapsed fields should not participate, pass `disabled={!open}` to those fields; if their values must still submit, manage hidden-field validation in the form. The engine never rewrites field values or disabled state.
 - Parent Escape handlers must respect `defaultPrevented` and IME composition. A clearable field may consume Escape to clear before an enclosing disclosure handles a subsequent Escape.
 
@@ -89,26 +89,26 @@ Local glass remains until the client has measured a replacement. The group suppl
 ## Existing CSS-driven arrangements
 
 ```tsx
-import { GlassMorphGroup, GlassMorphItem } from '@liquidify/motion/react'
+import { GlassEffectContainer } from '@liquidify/motion/react'
 import { Button } from '@liquidify/react'
 import '@liquidify/motion/morph.css'
 
-<GlassMorphGroup
+<GlassEffectContainer
   transitionKey={compact}
   className="actions"
   data-compact={compact}
   spacing={16}
 >
-  <GlassMorphItem morphId="save" className="expanded-action">
+  <GlassEffectContainer.Item morphId="save" className="expanded-action">
     <Button aria-label="Save" variant="plain" onClick={save}>Save</Button>
-  </GlassMorphItem>
-  <GlassMorphItem morphId="share" className="expanded-action">
+  </GlassEffectContainer.Item>
+  <GlassEffectContainer.Item morphId="share" className="expanded-action">
     <Button aria-label="Share" variant="plain" onClick={share}>Share</Button>
-  </GlassMorphItem>
-  <GlassMorphItem morphId="compact" className="compact-action">
+  </GlassEffectContainer.Item>
+  <GlassEffectContainer.Item morphId="compact" className="compact-action">
     <Button aria-label="Actions" variant="plain" onClick={() => setCompact(false)}>Actions</Button>
-  </GlassMorphItem>
-</GlassMorphGroup>
+  </GlassEffectContainer.Item>
+</GlassEffectContainer>
 ```
 
 ```css
@@ -135,7 +135,7 @@ Reserve a stable layout envelope to anchor a trigger (as the demo does). The dec
 
 The adaptive template uses this primitive through `MinimizableBarRegion` for default bottom navigation and explicitly enrolled trailing actions, bottom destinations, and search. `useScrollChrome` owns scroll intent and the expanded/minimized/hidden presentation targets; the motion engine owns geometry and interrupted springs. Wide layouts stay expanded unless opted in. The sidebar remains independent and never enrolls in a bar morph group. See [the template contract](./navigation-split-views.md#scroll-minimization-contract) for callbacks, focus, custom regions, and limitations.
 
-See `apps/playground/src/stories/GlassMorph.stories.tsx` for separated/united/compact arrangements and `packages/@liquidify/motion/src/GlassMorphGroup.tsx` for the implementation. Tests cover geometry, interrupted springs, cleanup, reduced motion, focus recovery, and Chromium/WebKit interactions.
+See `apps/playground/src/stories/GlassMorph.stories.tsx` for separated/united/compact arrangements and `packages/@liquidify/motion/src/GlassEffectContainer.tsx` for the implementation. Tests cover geometry, interrupted springs, cleanup, reduced motion, focus recovery, and Chromium/WebKit interactions.
 
 ## Expandable action buttons
 
@@ -162,7 +162,7 @@ the small plus/close paths; action icons come from the existing registry.
 
 import { useId, useRef, useState } from "react"
 import { GlassPrimitive } from "@liquidify/glass"
-import { GlassMorphGroup, GlassMorphItem } from "@liquidify/motion/react"
+import { GlassEffectContainer } from "@liquidify/motion/react"
 import { Button, Icon } from "@liquidify/react"
 import "@liquidify/react/styles.css"
 import "@liquidify/motion/morph.css"
@@ -188,7 +188,7 @@ export function ExpandableActionButtons({ side, arrangement, actionCount }: Expa
   const actions = (
     <div id={contentId} className="lq-expandable-actions-content">
       {demoActions.slice(0, actionCount).map((action) => (
-        <GlassMorphItem
+        <GlassEffectContainer.Item
           key={action.id}
           morphId={action.id}
           sourceId="trigger"
@@ -208,13 +208,13 @@ export function ExpandableActionButtons({ side, arrangement, actionCount }: Expa
           >
             <Icon name={action.icon} />
           </Button>
-        </GlassMorphItem>
+        </GlassEffectContainer.Item>
       ))}
     </div>
   )
   return (
     <div className="lq-expandable-actions-example">
-      <GlassMorphGroup
+      <GlassEffectContainer
         materialComponent={GlassPrimitive}
         spacing={16}
         transitionKey={`${side}-${arrangement}-${actionCount}`}
@@ -233,7 +233,7 @@ export function ExpandableActionButtons({ side, arrangement, actionCount }: Expa
         }}
       >
         {side === "top" && actions}
-        <GlassMorphItem morphId="trigger" className="lq-expandable-actions-trigger">
+        <GlassEffectContainer.Item morphId="trigger" className="lq-expandable-actions-trigger">
           <Button
             ref={triggerRef}
             variant="glass"
@@ -256,9 +256,9 @@ export function ExpandableActionButtons({ side, arrangement, actionCount }: Expa
               }
             />
           </Button>
-        </GlassMorphItem>
+        </GlassEffectContainer.Item>
         {side === "bottom" && actions}
-      </GlassMorphGroup>
+      </GlassEffectContainer>
       <p role="status" aria-live="polite" aria-atomic="true" className="lq-expandable-actions-status">
         {selection.count
           ? `${selection.label} selected · ${selection.count} ${selection.count === 1 ? "action" : "actions"}`

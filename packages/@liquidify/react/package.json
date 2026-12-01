@@ -14,7 +14,7 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./styles.css": "./dist/index.css",
+    "./styles.css": "./dist/styles.css",
     "./control-group": {
       "types": "./dist/entries/control-group.d.ts",
       "import": "./dist/entries/control-group.js"
@@ -51,7 +51,7 @@
       "types": "./dist/entries/text-field.d.ts",
       "import": "./dist/entries/text-field.js"
     },
-    "./text-field/styles.css": "./dist/entries/text-field.css",
+    "./text-field/styles.css": "./dist/styles/components/text-field.css",
     "./progress-indicator": {
       "types": "./dist/entries/progress-indicator.d.ts",
       "import": "./dist/entries/progress-indicator.js"
@@ -140,7 +140,7 @@
       "types": "./dist/entries/sidebar.d.ts",
       "import": "./dist/entries/sidebar.js"
     },
-    "./sidebar/styles.css": "./dist/entries/sidebar.css",
+    "./sidebar/styles.css": "./dist/styles/components/sidebar.css",
     "./banner": {
       "types": "./dist/entries/banner.d.ts",
       "import": "./dist/entries/banner.js"
@@ -169,18 +169,10 @@
       "types": "./dist/entries/bar-layout.d.ts",
       "import": "./dist/entries/bar-layout.js"
     },
-    "./bar-layout/styles.css": "./dist/entries/bar-layout.css",
+    "./bar-layout/styles.css": "./dist/styles/components/bar-layout.css",
     "./app-bar": {
       "types": "./dist/entries/app-bar.d.ts",
       "import": "./dist/entries/app-bar.js"
-    },
-    "./minimizable-bar-region": {
-      "types": "./dist/entries/minimizable-bar-region.d.ts",
-      "import": "./dist/entries/minimizable-bar-region.js"
-    },
-    "./expandable-bar-region": {
-      "types": "./dist/entries/expandable-bar-region.d.ts",
-      "import": "./dist/entries/expandable-bar-region.js"
     },
     "./navigation-split-view": {
       "types": "./dist/entries/navigation-split-view.d.ts",
@@ -237,7 +229,6 @@
     "./documentation/disclosure-group.json": "./dist/documentation/disclosure-group.json",
     "./documentation/divider.json": "./dist/documentation/divider.json",
     "./documentation/empty-state.json": "./dist/documentation/templates/empty-state.json",
-    "./documentation/expandable-bar-region.json": "./dist/documentation/templates/expandable-bar-region.json",
     "./documentation/figure.json": "./dist/documentation/templates/figure.json",
     "./documentation/form.json": "./dist/documentation/form.json",
     "./documentation/gauge.json": "./dist/documentation/gauge.json",
@@ -249,7 +240,6 @@
     "./documentation/link.json": "./dist/documentation/templates/link.json",
     "./documentation/list.json": "./dist/documentation/templates/list.json",
     "./documentation/menu.json": "./dist/documentation/templates/menu.json",
-    "./documentation/minimizable-bar-region.json": "./dist/documentation/templates/minimizable-bar-region.json",
     "./documentation/navigation-split-view.json": "./dist/documentation/navigation-split-view.json",
     "./documentation/navigation-stack.json": "./dist/documentation/navigation-stack.json",
     "./documentation/page-control.json": "./dist/documentation/page-control.json",
@@ -262,11 +252,6 @@
     "./documentation/share-link.json": "./dist/documentation/share-link.json",
     "./documentation/sheet.json": "./dist/documentation/sheet.json",
     "./documentation/sidebar.json": "./dist/documentation/sidebar.json",
-    "./documentation/sidebar-footer.json": "./dist/documentation/sidebar-footer.json",
-    "./documentation/sidebar-group.json": "./dist/documentation/sidebar-group.json",
-    "./documentation/sidebar-header.json": "./dist/documentation/sidebar-header.json",
-    "./documentation/sidebar-item.json": "./dist/documentation/sidebar-item.json",
-    "./documentation/sidebar-section.json": "./dist/documentation/sidebar-section.json",
     "./documentation/slider.json": "./dist/documentation/slider.json",
     "./documentation/stepper.json": "./dist/documentation/stepper.json",
     "./documentation/table.json": "./dist/documentation/templates/table.json",
@@ -297,7 +282,7 @@
     "*.css"
   ],
   "scripts": {
-    "build": "tsup && tsc -p tsconfig.build.json && node ../../../scripts/postbuild/rewrite-dts-extensions.mjs && node ../../../scripts/postbuild/add-use-client.mjs && tsx ../../../scripts/metadata/generate.mts react",
+    "build": "node ../../../scripts/build-ui-package.mjs && tsc -p tsconfig.build.json && node ../../../scripts/postbuild/rewrite-dts-extensions.mjs && tsx ../../../scripts/metadata/generate.mts react",
     "prepack": "pnpm run build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

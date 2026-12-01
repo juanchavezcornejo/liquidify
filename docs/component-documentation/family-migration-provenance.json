@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "description": "Original child authoring inputs before consolidation. Capture receipts retain their original evidence and require review after migration.",
+  "sources": [
+    {
+      "source": "docs/components/minimizable-bar-region/documentation/template.json",
+      "sha256": "7b599f6bf542ab5d447098081aa856ef54b0218b171172d3c500243e71873447"
+    },
+    {
+      "source": "docs/components/minimizable-bar-region/documentation/page.json",
+      "sha256": "1a8152c40d676bb3eb5c093f3fcdb7d2014d08d3b3038d797392a8372276ee42"
+    },
+    {
+      "source": "docs/components/minimizable-bar-region/documentation/template-examples/custom-trigger.tsx",
+      "sha256": "4ae394987086378be6eb83094cc2be55225e5d4657261addba8d8d29692277aa"
+    },
+    {
+      "source": "docs/components/minimizable-bar-region/documentation/template-examples/controlled.tsx",
+      "sha256": "5491d403933e3ad91e11dbd4847c04e15155158ea2eaafe850ff57dccf1d1a17"
+    },
+    {
+      "source": "docs/components/minimizable-bar-region/documentation/template-examples/native-form.tsx",
+      "sha256": "b670d63d40f89192fd1d6852e43fedc73f10777af173ea4fd68c3f9bec6508f4"
+    },
+    {
+      "source": "docs/components/minimizable-bar-region/documentation/template-examples/ownership.tsx",
+      "sha256": "5dd8c83f402887ab6bccd87a6907267c6b845effabd1f60d339fb692a7349ca7"
+    },
+    {
+      "source": "docs/components/minimizable-bar-region/documentation/template-examples/layout.css",
+      "sha256": "211a82250aff7d2663b99b5a9ceed0bd5ffe0d157c85857ba4c20764b477d9de"
+    },
+    {
+      "source": "docs/components/minimizable-bar-region/documentation/template-examples/basic.tsx",
+      "sha256": "6a8d1f75ad62c3e7f83a53f4495e05fc0f8e5c2dbf8b6a0cea4db5d4b8cb8003"
+    },
+    {
+      "source": "docs/components/expandable-bar-region/documentation/template.json",
+      "sha256": "434be6b2e53d454a34507f9ab687e9f94873b6fa3d08ba5aa7f988ba8998d171"
+    },
+    {
+      "source": "docs/components/expandable-bar-region/documentation/page.json",
+      "sha256": "2a60a46e08ba764200178a2c1e7e6fb8d0dd6cb13b1132a84295b54d028d7459"
+    },
+    {
+      "source": "docs/components/expandable-bar-region/documentation/template-assets/ownership-light.svg",
+      "sha256": "c75ccbf0a94932afef4630d6170881eafbd9059bc569f570f017295d9cd1bef3"
+    },
+    {
+      "source": "docs/components/expandable-bar-region/documentation/template-assets/ownership-dark.svg",
+      "sha256": "b53f9392bc9bc44856bd7029c720212ac7b08cc96591d69a64318381036c3222"
+    },
+    {
+      "source": "docs/components/expandable-bar-region/documentation/template-assets/ownership.mjs",
+      "sha256": "9ccd9fd4718cce00ee36182d2bde83c87cbef3f28888526dbad839adc9950472"
+    },
+    {
+      "source": "docs/components/expandable-bar-region/documentation/template-assets/ownership-mobile-light.svg",
+      "sha256": "519f3e8ec88f37f08f16dcb9829a79757feeb25b83d76eddb4b30eaabc8a0458"
+    },
+    {
+      "source": "docs/components/expandable-bar-region/documentation/template-assets/ownership-mobile-dark.svg",
+      "sha256": "f2570f6a22171dbba61593b28ba7dbbddd1746b2f5373f782f9c77957c15e03c"
+    },
+    {
+      "source": "docs/components/expandable-bar-region/documentation/template-assets/ownership.receipt.json",
+      "sha256": "ed911333e9dfb73c7dbf1671aae494281e036212730dfc236cf2fbec9e1bdfc0"
+    },
+    {
+      "source": "docs/components/expandable-bar-region/documentation/template-examples/controlled.tsx",
+      "sha256": "bbc6c1e68ce72d85593c0b2ca3984c068d3dbfc5e263bf82a8961c0823187b34"
+    },
+    {
+      "source": "docs/components/expandable-bar-region/documentation/template-examples/placement.tsx",
+      "sha256": "13d65f7b119e4920c10dd3fed248cd647fbd22e63af647e9493b8e7306e4625b"
+    },
+    {
+      "source": "docs/components/expandable-bar-region/documentation/template-examples/localized-trigger.tsx",
+      "sha256": "53ee91090e915bfe7987ef678bd9b6f15471c4e077b794c07b60758f793248b2"
+    },
+    {
+      "source": "docs/components/expandable-bar-region/documentation/template-examples/layout.css",
+      "sha256": "0bdfff140bbceffb6d67cb50ac9afb4025ce9ace88af5600673c74bb560fed69"
+    },
+    {
+      "source": "docs/components/expandable-bar-region/documentation/template-examples/basic.tsx",
+      "sha256": "3588b9907f49de139fca5204205da492a903d429fef65d87db5ecc610b178e3f"
+    },
+    {
+      "source": "docs/components/expandable-bar-region/documentation/template-examples/close-focus.tsx",
+      "sha256": "da2f492a12b41a50950c00401c23d442c6432558a812f3ee8f754c36846a9ebf"
+    }
+  ]
+}

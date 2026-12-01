@@ -1,6 +1,6 @@
 {
   "$schema": "../../../component-documentation/page.schema.json",
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "slug": "page-control",
   "title": "PageControl",
   "summary": "PageControl documentation is being prepared.",

@@ -2,6 +2,7 @@ import { access, mkdir, readFile, rm, writeFile } from "node:fs/promises"
 import { dirname, relative, resolve } from "node:path"
 import { propDisplayTypes } from "../api-types.mjs"
 import { assertSchema, context, hash, json, pageDirectory, readJson } from "../build.mjs"
+import { resolveLinkedComponents } from "../linked-components.mjs"
 import {
   compactProp,
   contentHash,
@@ -67,6 +68,7 @@ export async function prepareTemplate(ctx, component, page) {
     "docs/component-documentation/template.schema.json",
     "docs/component-documentation/template-bundle.schema.json",
     "docs/component-documentation/template.types.d.ts",
+    ...(component.linkedComponents ?? []).flatMap((member) => [member.sourcePath, member.specPath]),
   ].filter(Boolean))
     sources[path] = hash(await readFile(resolve(root, path)))
   for (const figure of page.figures)
@@ -86,6 +88,17 @@ export async function prepareTemplate(ctx, component, page) {
   )
   sources["generated:api-type-evidence"] = hash(JSON.stringify(ctx.apiTypes.components[component.slug]))
   sources["generated:callable-contract"] = hash(JSON.stringify(component.props))
+  sources["generated:linked-callable-contracts"] = hash(JSON.stringify(component.linkedComponents ?? []))
+  sources["generated:linked-api-evidence"] = hash(
+    JSON.stringify(
+      Object.fromEntries(
+        (component.linkedComponents ?? []).map((member) => [
+          member.member,
+          ctx.apiTypes.components[`${component.slug}.${member.member}`] ?? {},
+        ]),
+      ),
+    ),
+  )
   const artifacts = Object.fromEntries(
     Object.entries(payload.artifacts).filter(([path]) => !path.startsWith("dist/documentation/")),
   )
@@ -276,10 +289,11 @@ export async function resolveTemplate(ctx, component, page) {
     throw new Error(`${page.slug} template is ready but failed:\n${diagnostics.join("\n")}`)
   const bundle = seal({
     format: "liquidify-component-template",
-    schemaVersion: 4,
+    schemaVersion: 5,
     slug: page.slug,
     package: { name: payload.package.name, version: payload.package.version },
     page,
+    linkedComponents: resolveLinkedComponents(page, component, ctx.apiTypes.components),
     contract: {
       name: component.name,
       importPath: component.importPath,

@@ -1,6 +1,6 @@
 {
   "$schema": "../../../component-documentation/page.schema.json",
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "slug": "heading",
   "title": "Heading",
   "summary": "Heading documentation is being prepared.",

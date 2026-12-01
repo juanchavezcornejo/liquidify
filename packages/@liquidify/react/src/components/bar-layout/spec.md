@@ -54,8 +54,8 @@ submission, validation and reset remain native to the caller's controls and form
 Oversized ordinary side content scrolls horizontally; hover/focus does not expand
 an overflowing side track over the center. The surrounding AppBar may deliberately
 allow declared expandable or morph regions to escape clipping; see the
-[ExpandableBarRegion](../expandable-bar-region/spec.md) and
-[MinimizableBarRegion](../minimizable-bar-region/spec.md) contracts.
+[AppBar.ExpandableRegion](../expandable-bar-region/spec.md) and
+[AppBar.MinimizableRegion](../minimizable-bar-region/spec.md) contracts.
 
 ## Accessibility
 

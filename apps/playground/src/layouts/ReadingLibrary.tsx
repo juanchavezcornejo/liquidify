@@ -1,8 +1,7 @@
-import { Button, Icon, type IconName, Sidebar } from "@liquidify/react"
+import { AppBar, Button, Icon, type IconName, Sidebar } from "@liquidify/react"
 import { type CSSProperties, useRef, useState } from "react"
 import { BarSearchField } from "./BarSearchField"
 import { ExpandableBarActions } from "./ExpandableBarActions"
-import { MinimizableBarRegion } from "./MinimizableBarRegion"
 import { NavigationSplitView, type NavigationSplitViewProps } from "./NavigationSplitView"
 import "./reading-library.css"
 
@@ -152,7 +151,7 @@ export function ReadingLibrary({
           ? {
               start: (
                 <nav aria-label="Library destinations">
-                  <MinimizableBarRegion
+                  <AppBar.MinimizableRegion
                     expandLabel="Expand destinations"
                     compactLabel={destination}
                     compactIcon={
@@ -175,7 +174,7 @@ export function ReadingLibrary({
                 </nav>
               ),
               center: !selected ? (
-                <MinimizableBarRegion
+                <AppBar.MinimizableRegion
                   grow
                   expandLabel="Expand search"
                   compactIcon={<Icon name="search" />}
@@ -364,7 +363,7 @@ export function ReadingLibrary({
             }
           />
         ) : (
-          <MinimizableBarRegion
+          <AppBar.MinimizableRegion
             expandLabel="Expand actions"
             compactIcon={<Icon name="square-grid-2x2" />}
             items={[

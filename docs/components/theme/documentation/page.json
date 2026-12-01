@@ -1,6 +1,6 @@
 {
   "$schema": "../../../component-documentation/page.schema.json",
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "slug": "theme",
   "title": "Theme",
   "summary": "Theme documentation is being prepared.",

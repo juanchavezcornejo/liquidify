@@ -40,7 +40,7 @@ if (command === "scaffold") {
       path,
       json({
         $schema: "../../../component-documentation/page.schema.json",
-        schemaVersion: 2,
+        schemaVersion: 3,
         slug: component.slug,
         title: component.name,
         summary: `${component.name} documentation is being prepared.`,

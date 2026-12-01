@@ -8,7 +8,7 @@ First-party springs, frame scheduling, and React surface morphing.
 
 The React entry does not depend on `@liquidify/glass`, `@liquidify/react`, or tokens.
 React is an optional peer for core consumers and required for the React entry.
-Only the React entry is marked `"use client"`; importing the core schedules no frames.
+The React entry is a server-safe compound facade over explicit client implementations; importing the core schedules no frames. Serializable JSX can be composed in a Server Component. Keep state, callbacks, and render functions in Client Components.
 
 Run `pnpm --filter @liquidify/motion test:package` to pack and check the exported
 files, independent consumption, and client boundaries outside the workspace.
@@ -19,8 +19,7 @@ files, independent consumption, and client boundaries outside the workspace.
 import { useState } from "react"
 import {
   GlassMorphBoundary,
-  GlassMorphGroup,
-  GlassMorphItem,
+  GlassEffectContainer,
   useGlassMorphSurface,
 } from "@liquidify/motion/react"
 import "@liquidify/motion/morph.css"
@@ -41,17 +40,17 @@ export function Actions() {
       <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
         {expanded ? "Collapse" : "Expand"}
       </button>
-      <GlassMorphGroup className="actions" transitionKey={expanded}>
-        <GlassMorphItem morphId="origin" sourceId="copy" present={!expanded}>
+      <GlassEffectContainer className="actions" transitionKey={expanded}>
+        <GlassEffectContainer.Item morphId="origin" sourceId="copy" present={!expanded}>
           <Action>Actions</Action>
-        </GlassMorphItem>
-        <GlassMorphItem morphId="copy" sourceId="origin" present={expanded}>
+        </GlassEffectContainer.Item>
+        <GlassEffectContainer.Item morphId="copy" sourceId="origin" present={expanded}>
           <Action>Copy</Action>
-        </GlassMorphItem>
-        <GlassMorphItem morphId="paste" sourceId="origin" present={expanded}>
+        </GlassEffectContainer.Item>
+        <GlassEffectContainer.Item morphId="paste" sourceId="origin" present={expanded}>
           <Action>Paste</Action>
-        </GlassMorphItem>
-      </GlassMorphGroup>
+        </GlassEffectContainer.Item>
+      </GlassEffectContainer>
     </>
   )
 }

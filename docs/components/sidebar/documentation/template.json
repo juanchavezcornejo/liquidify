@@ -1,0 +1,270 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 4,
+  "slug": "sidebar",
+  "status": "draft",
+  "header": {
+    "description": "A reusable single-selection navigation sidebar, preserving the visual language of liquidify-page's docs sidebar without depending on Fumadocs or a router.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "Use Sidebar for navigation links and selectable destinations. Its members share selection context and define headers, footers, sections, and disclosure groups."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use Sidebar for navigation links and selectable destinations. Its members share selection context and define headers, footers, sections, and disclosure groups."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "basic"
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Follow the existing parent composition, naming, focus, and keyboard contracts. Member refs and native attribute targets are documented separately below."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ]
+    },
+    {
+      "id": "customization",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "children"
+    },
+    {
+      "name": "className"
+    },
+    {
+      "name": "defaultValue"
+    },
+    {
+      "name": "dir"
+    },
+    {
+      "name": "id"
+    },
+    {
+      "name": "onChange"
+    },
+    {
+      "name": "ref"
+    },
+    {
+      "name": "scrollArea"
+    },
+    {
+      "name": "tint"
+    },
+    {
+      "name": "value"
+    }
+  ],
+  "linkedComponents": [
+    {
+      "member": "Header",
+      "props": [
+        {
+          "name": "children"
+        },
+        {
+          "name": "className"
+        },
+        {
+          "name": "ref"
+        },
+        {
+          "name": "sticky"
+        }
+      ]
+    },
+    {
+      "member": "Footer",
+      "props": [
+        {
+          "name": "children"
+        },
+        {
+          "name": "className"
+        },
+        {
+          "name": "ref"
+        }
+      ]
+    },
+    {
+      "member": "Section",
+      "props": [
+        {
+          "name": "children"
+        },
+        {
+          "name": "className"
+        },
+        {
+          "name": "label"
+        },
+        {
+          "name": "labelProps"
+        },
+        {
+          "name": "ref"
+        }
+      ]
+    },
+    {
+      "member": "Group",
+      "props": [
+        {
+          "name": "aria-label"
+        },
+        {
+          "name": "children"
+        },
+        {
+          "name": "className"
+        },
+        {
+          "name": "defaultExpanded"
+        },
+        {
+          "name": "expanded"
+        },
+        {
+          "name": "icon"
+        },
+        {
+          "name": "label"
+        },
+        {
+          "name": "labelProps"
+        },
+        {
+          "name": "onExpandedChange"
+        },
+        {
+          "name": "ref"
+        }
+      ]
+    },
+    {
+      "member": "Item",
+      "props": [
+        {
+          "name": "aria-label"
+        },
+        {
+          "name": "children"
+        },
+        {
+          "name": "className"
+        },
+        {
+          "name": "disabled"
+        },
+        {
+          "name": "href"
+        },
+        {
+          "name": "icon"
+        },
+        {
+          "name": "labelProps"
+        },
+        {
+          "name": "ref"
+        },
+        {
+          "name": "rel"
+        },
+        {
+          "name": "target"
+        },
+        {
+          "name": "value"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "basic",
+      "title": "Compose a sidebar",
+      "description": "Combine named slots and selectable destinations.",
+      "source": "template-examples/basic.tsx"
+    }
+  ],
+  "figures": [],
+  "tokens": [],
+  "related": [],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ],
+  "researchException": {
+    "reason": "Focused consolidation of existing component APIs. This draft reuses shipped behavior and does not claim new Apple research or editorial review."
+  }
+}

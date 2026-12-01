@@ -132,6 +132,11 @@ Storybook page (`Controls/Tabs`) — locked **StorySections** drawn from
 | Tint palette      | Tint palette | the selected chip/label accent across the `LiquidColor` tints (default blue). |
 | Controlled        | States | a live, controlled tab bar — `value` + `onChange` round-trip through parent `useState`, caption mirrors the committed value. |
 
+### Public component family
+
+Public compound names are assembled by server-safe facades. Stateful implementations retain explicit client boundaries. Owned members are documented with their parent and are not independent page records. Serializable Server Component JSX is supported; callbacks and render functions remain client-owned.
+Linked member contracts are derived from the actual exported callables, including overloads and native ref types.
+
 ## Variants
 
 The only structural axis the reference exercises is **badge / no-badge**, which

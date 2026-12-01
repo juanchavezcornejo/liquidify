@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../component-documentation/page.schema.json",
+  "schemaVersion": 3,
+  "slug": "sidebar-header",
+  "title": "SidebarHeader",
+  "summary": "SidebarHeader documentation is being prepared.",
+  "status": "draft",
+  "sections": [],
+  "examples": [],
+  "figures": [],
+  "props": [],
+  "tokens": [],
+  "related": []
+}

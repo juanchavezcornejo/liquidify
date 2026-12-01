@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../component-documentation/page.schema.json",
+  "schemaVersion": 3,
+  "slug": "sidebar-item",
+  "title": "SidebarItem",
+  "summary": "SidebarItem documentation is being prepared.",
+  "status": "draft",
+  "sections": [],
+  "examples": [],
+  "figures": [],
+  "props": [],
+  "tokens": [],
+  "related": []
+}

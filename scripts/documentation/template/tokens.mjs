@@ -236,7 +236,9 @@ export async function componentTokens(root, component, tokens) {
   async function css(path) {
     if (seenCss.has(path)) return
     seenCss.add(path)
-    const text = stripComments(await read(path))
+    const raw = await read(path)
+    for (const match of raw.matchAll(/@internal-css-var\s+(--lq-[\w-]+)/g)) defined.add(match[1])
+    const text = stripComments(raw)
     // Public token files define values, not component usage.
     if (path.endsWith("/variables.css")) return
     for (const match of text.matchAll(/@import\s+["']([^"']+)["']/g)) {
@@ -249,6 +251,7 @@ export async function componentTokens(root, component, tokens) {
     rules.push(...cssRules(text).map((rule) => ({ ...rule, path })))
   }
   await source(resolve(root, component.sourcePath))
+  for (const member of component.linkedComponents ?? []) await source(resolve(root, member.sourcePath))
   for (const path of styles) await css(path)
   function applicable(selector) {
     const names = [...selector.matchAll(/\.([a-zA-Z_][\w-]*)/g)].map((m) => m[1])

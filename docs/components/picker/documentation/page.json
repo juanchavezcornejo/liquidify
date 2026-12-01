@@ -1,6 +1,6 @@
 {
   "$schema": "../../../component-documentation/page.schema.json",
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "slug": "picker",
   "title": "Picker",
   "summary": "Picker documentation is being prepared.",

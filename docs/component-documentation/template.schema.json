@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://liquidify.dev/schemas/component-template-v3.json",
+  "$id": "https://liquidify.dev/schemas/component-template-v4.json",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -9,7 +9,7 @@
       "minLength": 1
     },
     "schemaVersion": {
-      "const": 3
+      "const": 4
     },
     "slug": {
       "type": "string",
@@ -263,6 +263,34 @@
       "required": [
         "reason"
       ]
+    },
+    "linkedComponents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "member": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Za-z0-9]*$"
+          },
+          "description": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/inline"
+            }
+          },
+          "props": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/selection"
+            }
+          }
+        },
+        "required": [
+          "member"
+        ]
+      }
     }
   },
   "required": [
@@ -418,6 +446,10 @@
                 "default",
                 "required"
               ]
+            },
+            "member": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Za-z0-9]*$"
             }
           },
           "required": [

@@ -1,4 +1,5 @@
 /* Mitosis keeps controls outside the material's clip and backdrop layer. */
+/* @internal-css-var --lq-morph-fill: optional paint override; var() retains its default fallback. */
 .lq-glass-morph-material[data-morph-material] {
   background: var(--lq-morph-fill, color-mix(in srgb, Canvas 70%, transparent));
   backdrop-filter: blur(var(--lq-morph-blur, 1rem));

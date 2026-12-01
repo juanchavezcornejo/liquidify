@@ -32,7 +32,7 @@ export function scaffoldTemplate(component) {
   }))
   return {
     $schema: "../../../component-documentation/template.schema.json",
-    schemaVersion: 3,
+    schemaVersion: 4,
     slug: component.slug,
     status: "draft",
     header: {

@@ -1,6 +1,6 @@
 {
   "$schema": "../../../component-documentation/page.schema.json",
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "slug": "context-menu",
   "title": "ContextMenu",
   "summary": "ContextMenu documentation is being prepared.",

@@ -1,6 +1,6 @@
 {
   "$schema": "../../../component-documentation/page.schema.json",
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "slug": "control-group",
   "title": "ControlGroup",
   "summary": "ControlGroup documentation is being prepared.",

@@ -3,6 +3,7 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises"
 import { dirname, relative, resolve } from "node:path"
 import Ajv from "ajv"
 import { verifyDependency } from "../metadata/button-documentation.mjs"
+import { linkedSelections, resolveLinkedComponents } from "./linked-components.mjs"
 export const hash = (value) => createHash("sha256").update(value).digest("hex")
 export const json = (value) => `${JSON.stringify(value, null, 2)}\n`
 export const readJson = async (path) => JSON.parse(await readFile(path, "utf8"))
@@ -51,6 +52,7 @@ export function blocksIn(blocks) {
   return blocks.flatMap((block) => [block, ...(block.blocks ? blocksIn(block.blocks) : [])])
 }
 export function validateReferences(page, component) {
+  linkedSelections(page, component)
   assertUnique(
     page.sections.flatMap((s) => [s.id, ...(s.aliases ?? [])]),
     "heading",
@@ -113,6 +115,7 @@ export async function evidenceFor(root, payload, component, page) {
   for (const path of [
     component.sourcePath,
     component.specPath,
+    ...(component.linkedComponents ?? []).flatMap((member) => [member.sourcePath, member.specPath]),
     ...page.examples.map((e) => `docs/components/${page.slug}/documentation/${e.source}`),
     "docs/component-documentation/page.schema.json",
     "docs/component-documentation/bundle.schema.json",
@@ -239,10 +242,15 @@ export async function resolvePage(
   if (page.status === "ready" && diagnostics.length)
     throw new Error(`${page.slug} is ready but failed:\n${diagnostics.join("\n")}`)
   const bundle = {
-    schemaVersion: 2,
+    schemaVersion: 3,
     slug: page.slug,
     package: { name: payload.package.name, version: payload.package.version },
     page,
+    linkedComponents: resolveLinkedComponents(
+      page,
+      component,
+      (await readJson(resolve(root, "packages/@liquidify/react/dist/documentation/api-type-evidence.json"))).components,
+    ),
     contract: {
       name: component.name,
       importPath: component.importPath,
@@ -358,7 +366,7 @@ export async function buildComponentDocumentation(root, payload, checking = fals
       path: `./${bundle.slug}.json`,
       canonical: `/docs/building-blocks/components/${bundle.slug}`,
       format: "liquidify-component-page",
-      bundleSchemaVersion: 2,
+      bundleSchemaVersion: 3,
       fingerprint: bundle.fingerprint,
       diagnostics: bundle.diagnostics,
     })

@@ -33,7 +33,8 @@ try {
   }
   checkTargets(manifest.exports)
   assert.ok(!readFileSync(join(installed, "dist/index.js"), "utf8").startsWith('"use client"'))
-  assert.ok(readFileSync(join(installed, "dist/react.js"), "utf8").startsWith('"use client"'))
+  assert.ok(!readFileSync(join(installed, "dist/react.js"), "utf8").startsWith('"use client"'))
+  assert.ok(readFileSync(join(installed, "dist/GlassEffectContainer.js"), "utf8").startsWith('"use client"'))
   // No React or other Liquidify package is installed at this point.
   execFileSync(
     process.execPath,
@@ -62,12 +63,12 @@ try {
     import assert from "node:assert/strict"
     import { createElement as h } from "react"
     import { renderToString } from "react-dom/server"
-    import { GlassMorphGroup, GlassMorphItem, GlassMorphBoundary, useGlassMorphSurface } from "@liquidify/motion/react"
+    import { GlassEffectContainer, GlassMorphBoundary, useGlassMorphSurface } from "@liquidify/motion/react"
     function Action() {
       const ref = useGlassMorphSurface()
       return h("button", { ref, type: "button" }, h(GlassMorphBoundary, null, "Independent action"))
     }
-    const html = renderToString(h(GlassMorphGroup, null, h(GlassMorphItem, { morphId: "one" }, h(Action))))
+    const html = renderToString(h(GlassEffectContainer, null, h(GlassEffectContainer.Item, { morphId: "one" }, h(Action))))
     assert.ok(html.includes("Independent action"))
     assert.ok(html.includes('data-morph-material="regular"'))
     assert.ok(html.includes("<clipPath"))

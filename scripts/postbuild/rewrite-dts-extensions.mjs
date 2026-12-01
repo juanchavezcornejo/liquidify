@@ -30,7 +30,7 @@ function walk(dir) {
 // Resolve a relative specifier (from a file) to the extension node16 needs.
 // Returns null when it already has an extension or cannot be resolved.
 function extensionFor(fromFile, spec) {
-  if (!spec.startsWith("./") && !spec.startsWith("../")) return null
+  if (![".", ".."].includes(spec) && !spec.startsWith("./") && !spec.startsWith("../")) return null
   if (/\.(js|mjs|cjs|json|css)$/.test(spec)) return null
   const base = resolve(dirname(fromFile), spec)
   if (existsSync(`${base}.d.ts`)) return `${spec}.js`
@@ -39,7 +39,7 @@ function extensionFor(fromFile, spec) {
 }
 
 // `from "..."` / `export ... from "..."` / `import("...")` specifiers.
-const SPEC_RE = /(from\s*|import\()\s*(["'])(\.\.?\/[^"']*)\2/g
+const SPEC_RE = /(from\s*|import\()\s*(["'])(\.\.?(?:\/[^"']*)?)\2/g
 
 // Bare side-effect asset imports (`import "./styles.css";`) that raw `tsc`
 // preserves in declaration output. They carry no type information and point at

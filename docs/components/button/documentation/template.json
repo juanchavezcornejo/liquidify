@@ -1,6 +1,6 @@
 {
   "$schema": "../../../component-documentation/template.schema.json",
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "slug": "button",
   "status": "draft",
   "header": {

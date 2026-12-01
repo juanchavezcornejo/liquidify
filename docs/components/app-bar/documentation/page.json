@@ -1,6 +1,6 @@
 {
   "$schema": "../../../component-documentation/page.schema.json",
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "slug": "app-bar",
   "title": "AppBar",
   "summary": "AppBar documentation is being prepared.",

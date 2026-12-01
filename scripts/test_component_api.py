@@ -36,8 +36,39 @@ class TestAllowed:
     def test_non_impl_files_ignored(self, tmp_path: Path) -> None:
         assert _run({f"{COMP}/toggle/toggle.stories.tsx": "export const x = 1\n"}, tmp_path).passed
 
+    def test_local_export_alias_is_the_public_name(self, tmp_path: Path) -> None:
+        src = (
+            "export interface AppBarProps { readonly ref?: unknown }\n"
+            "function AppBarRoot(_: AppBarProps) { return <div /> }\n"
+            "export { AppBarRoot as AppBar }\n"
+        )
+        assert _run({f"{COMP}/app-bar/app-bar.tsx": src}, tmp_path).passed
+
+    def test_family_member_uses_its_actual_props_signature(self, tmp_path: Path) -> None:
+        src = (
+            "export interface AppBarExpandableRegionProps { readonly ref?: unknown }\n"
+            "export function ExpandableBarRegion(_: AppBarExpandableRegionProps) { return <div /> }\n"
+        )
+        assert _run({f"{COMP}/expandable-bar-region/expandable-bar-region.tsx": src}, tmp_path).passed
+
 
 class TestBanned:
+    def test_exporting_a_different_alias_does_not_export_the_local_name(self, tmp_path: Path) -> None:
+        src = (
+            "export interface ToggleProps { readonly ref?: unknown }\n"
+            "function Toggle(_: ToggleProps) { return <button /> }\n"
+            "export { Toggle as SomethingElse }\n"
+        )
+        assert not _run({f"{COMP}/toggle/toggle.tsx": src}, tmp_path).passed
+
+    def test_family_member_still_requires_an_exported_props_type_and_ref(self, tmp_path: Path) -> None:
+        for declaration in [
+            "interface AppBarExpandableRegionProps { readonly ref?: unknown }",
+            "export interface AppBarExpandableRegionProps { readonly open?: boolean }",
+        ]:
+            src = declaration + "\nexport function ExpandableBarRegion(_: AppBarExpandableRegionProps) { return <div /> }\n"
+            assert not _run({f"{COMP}/expandable-bar-region/expandable-bar-region.tsx": src}, tmp_path).passed
+
     def test_missing_props_export_blocked(self, tmp_path: Path) -> None:
         src = (
             'import { useGlass } from "@liquidify/glass"\n'

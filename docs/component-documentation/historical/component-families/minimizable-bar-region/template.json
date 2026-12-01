@@ -1,0 +1,478 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 4,
+  "slug": "minimizable-bar-region",
+  "status": "draft",
+  "header": {
+    "description": "Replace a group of bar controls with a compact restore button while keeping their React state.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "Keep related controls available without keeping every control visible. The region manages presentation and focus; your application owns what its controls do and when a controlled request takes effect."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use MinimizableBarRegion for a small group of controls that can share a named compact presentation. Keep essential actions outside that group when they must remain immediately available. Choose ExpandableBarRegion when an always-visible disclosure should open and close secondary actions."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "basic"
+        }
+      ]
+    },
+    {
+      "id": "items-and-state",
+      "title": "Items and retained state",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Give each item a stable, unique id and one registered surface, such as Button, TextField, ControlGroup, Panel or GlassPrimitive. Use a separate item for each surface. Put related native elements inside one GlassPrimitive when they need to act as one surface."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Item content stays mounted while minimized. Uncontrolled field values, component state and native form association remain intact. Keep the same item ids across updates; removing or replacing caller content still changes its React identity. An empty region stays expanded."
+            }
+          ]
+        },
+        {
+          "kind": "note",
+          "title": "Curated composition API",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "The public ref and className target the root div. Root native attributes and DOM handlers are not universal passthrough props. Apply native attributes to your own wrapper or item content. Multiple owned elements make asChild unavailable."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "state-ownership",
+      "title": "Choose who owns minimization",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The default layout mode follows its containing bar when neither minimized nor defaultMinimized is supplied. Outside a layout, the region uses local state. Choose independent mode when the region must keep its own presentation even while the containing bar is minimized."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Supplying minimized or defaultMinimized also selects local presentation ownership. Use placement to select a top or bottom bar when composing a custom header or footer with the adaptive layout provider. The region does not decide your scrolling or route policy."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "ownership"
+        }
+      ]
+    },
+    {
+      "id": "controlled-requests",
+      "title": "Controlled requests and focus",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "A controlled minimized value remains authoritative. onMinimizedChange requests a new value; it does not wait for a promise or commit that value for you. Omit the callback for readonly presentation, or hold a request until the application is ready. Keep controlled and uncontrolled ownership stable after mount."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "A focused compact trigger requests focus restoration for that expansion. If you delay the commit and the user moves focus elsewhere, expansion preserves their new focus location. A new activation creates a new request. Retained fields keep their values in either case."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "controlled"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "On a committed keyboard expansion, selected or current controls take priority, then available native controls, including a details summary. onExpandAutoFocus receives a cancellable event. Call preventDefault to choose your own policy, or move focus to a connected target in the callback. The region respects that choice."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custom-trigger",
+      "title": "Customize the compact trigger",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use expandLabel as a complete action name and compactLabel for independent visible text. If compactIcon supplies the visual content, the action name still comes from expandLabel. A custom trigger must forward all supplied Button props, including the ref, click handler and accessibility relationship."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "custom-trigger"
+        }
+      ]
+    },
+    {
+      "id": "native-forms",
+      "title": "Keep native form validation usable",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Retained fields remain associated with their native form. A required empty field can therefore prevent submission while minimized. The region does not disable validation or submit on restoration. The application should reveal invalid content and choose where focus goes."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "This example handles invalid events on the form, cancels the browser focus attempt on concealed fields, and collects the first invalid field. It expands the region and focuses that field after React commits. Fixing the input and submitting again remains an explicit user action. Reset uses the native default values."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "native-form"
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "list",
+          "items": [
+            [
+              {
+                "kind": "text",
+                "text": "Give the compact action a meaningful name, such as Restore editing controls. Keep important child controls named independently."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Minimized morph items are inert and hidden from interaction while their content remains mounted. Compaction transfers focus from a concealed item to the restore trigger; focus already outside stays outside."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Use native labels and validation semantics for fields. Retention does not remove fields from form validation."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "The shared motion engine respects reduced motion. Verify your content, backgrounds, contrast, large text and keyboard order in both themes."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Set direction on an application wrapper for RTL content. Localized visible labels and accessible action names are caller-owned."
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ]
+    },
+    {
+      "id": "customization",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use className and supported token overrides for local presentation. The children and shared glass engine determine surface appearance. Choose grow when the region should fill its available bar space; the application still owns responsive sizing for its controls."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ]
+    },
+    {
+      "id": "related",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "basic",
+      "title": "Restore a compact control",
+      "description": "Expand the group and activate its retained action.",
+      "source": "template-examples/basic.tsx"
+    },
+    {
+      "id": "ownership",
+      "title": "Follow the bar or stay independent",
+      "description": "Restore the bar controls while Help keeps its own expanded presentation.",
+      "source": "template-examples/ownership.tsx"
+    },
+    {
+      "id": "controlled",
+      "title": "Accept, decline or hold a request",
+      "description": "Move between the compact trigger and an outside draft before applying a delayed request.",
+      "source": "template-examples/controlled.tsx"
+    },
+    {
+      "id": "custom-trigger",
+      "title": "Forward the trigger contract",
+      "description": "Use a custom Button with separate visible and accessible labels.",
+      "source": "template-examples/custom-trigger.tsx"
+    },
+    {
+      "id": "native-form",
+      "title": "Reveal invalid retained fields",
+      "description": "Submit a minimized form, complete its fields, then submit explicitly or reset their native values.",
+      "source": "template-examples/native-form.tsx"
+    }
+  ],
+  "figures": [],
+  "props": [
+    {
+      "name": "items",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Use stable unique ids and one registered surface per item."
+        }
+      ]
+    },
+    {
+      "name": "expandLabel",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Names the compact action independently of visible text."
+        }
+      ]
+    },
+    {
+      "name": "mode"
+    },
+    {
+      "name": "placement"
+    },
+    {
+      "name": "minimized",
+      "note": [
+        {
+          "kind": "text",
+          "text": "The controlled value remains authoritative."
+        }
+      ]
+    },
+    {
+      "name": "defaultMinimized",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Seeds local state once and selects local ownership."
+        }
+      ]
+    },
+    {
+      "name": "onMinimizedChange",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Requests presentation changes; optional for controlled readonly use."
+        }
+      ]
+    },
+    {
+      "name": "compactLabel"
+    },
+    {
+      "name": "compactIcon"
+    },
+    {
+      "name": "trigger",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Forward the supplied Button props and ref."
+        }
+      ]
+    },
+    {
+      "name": "onExpandAutoFocus",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Prevent the default or move focus to select your own expansion focus policy."
+        }
+      ]
+    },
+    {
+      "name": "animated"
+    },
+    {
+      "name": "grow"
+    },
+    {
+      "name": "className"
+    },
+    {
+      "name": "ref",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Targets the root div, not the compact trigger or an item."
+        }
+      ]
+    }
+  ],
+  "tokens": [],
+  "related": [
+    {
+      "title": "AppBar",
+      "href": "/components/app-bar",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for placing controls along the top or bottom edge."
+        }
+      ]
+    },
+    {
+      "title": "NavigationSplitView",
+      "href": "/components/navigation-split-view",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for adaptive bar state and layout ownership."
+        }
+      ]
+    },
+    {
+      "title": "ExpandableBarRegion",
+      "href": "/components/expandable-bar-region",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for a persistent disclosure of secondary controls."
+        }
+      ]
+    },
+    {
+      "title": "Button",
+      "href": "/components/button",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for custom compact triggers and child actions."
+        }
+      ]
+    },
+    {
+      "sourceId": "apple-hig-toolbars",
+      "relationship": "related",
+      "rationale": "Supports deliberate control grouping and a reliable way to restore hidden interface elements.",
+      "adaptation": "This React region compacts explicitly registered caller controls; native toolbar overflow, customization and platform minimization policies are not implied.",
+      "headings": [
+        "Best practices"
+      ]
+    },
+    {
+      "sourceId": "apple-swiftui-glass-effect-container",
+      "relationship": "related",
+      "rationale": "Explains the grouped morphing-glass concept used by the shared material primitive.",
+      "adaptation": "React items remain mounted native elements. Browser focus, form validation and controlled state are separate web contracts.",
+      "headings": [
+        "Overview"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ]
+}

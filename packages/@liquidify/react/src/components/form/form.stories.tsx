@@ -1,17 +1,25 @@
+"use client"
+
 import type { Meta, StoryObj } from "@storybook/react"
-import type { ReactElement } from "react"
+import { type ReactElement, useState } from "react"
+import { Form, Section } from "../../families/form"
 import { Stack, StoryBlock } from "../../story-kit"
 import { LabeledContent } from "../labeled-content/labeled-content"
 import { Picker } from "../picker/picker"
 import { Slider } from "../slider/slider"
 import { Toggle } from "../toggle/toggle"
-import { Form, Section } from "./form"
 
 const THEME_ITEMS = [
   { value: "light", label: "Light" },
   { value: "dark", label: "Dark" },
   { value: "auto", label: "Automatic" },
 ]
+
+function ThemePicker() {
+  const [value, setValue] = useState("auto")
+  const label = THEME_ITEMS.find((item) => item.value === value)?.label ?? value
+  return <Picker items={THEME_ITEMS} aria-label={`Theme: ${label}`} value={value} onChange={setValue} />
+}
 
 /**
  * Form / Section gallery (`Presentational/Form`). Three StorySections, each a
@@ -37,7 +45,7 @@ const FormGallery = (): ReactElement => (
       <Form>
         <Section title="Profile">
           <LabeledContent label="Name" value="Ada Lovelace" />
-          <Picker items={THEME_ITEMS} aria-label="Theme" defaultValue="auto" />
+          <ThemePicker />
         </Section>
         <Section header="Preferences" footer="Applies to this device only.">
           <Toggle aria-label="Notifications" defaultChecked />
@@ -73,7 +81,7 @@ const FormGallery = (): ReactElement => (
         <Form.Body>
           <LabeledContent label="Name" value="Ada Lovelace" />
           <LabeledContent label="Theme" align="center">
-            <Picker items={THEME_ITEMS} aria-label="Theme" defaultValue="auto" />
+            <ThemePicker />
           </LabeledContent>
         </Form.Body>
         <Form.Header>Preferences</Form.Header>

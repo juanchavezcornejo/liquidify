@@ -25,7 +25,7 @@
     "*.css"
   ],
   "scripts": {
-    "build": "tsup && node ../../../scripts/postbuild/copy-glass-css.mjs && tsc -p tsconfig.build.json && node ../../../scripts/postbuild/rewrite-dts-extensions.mjs && node ../../../scripts/postbuild/add-use-client.mjs && tsx ../../../scripts/metadata/generate.mts glass",
+    "build": "tsup && node ../../../scripts/postbuild/copy-glass-css.mjs && tsc -p tsconfig.build.json && node ../../../scripts/postbuild/rewrite-dts-extensions.mjs && node ../../../scripts/postbuild/add-use-client.mjs index.js && tsx ../../../scripts/metadata/generate.mts glass",
     "prepack": "pnpm run build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"

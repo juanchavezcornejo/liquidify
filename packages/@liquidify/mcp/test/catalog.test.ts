@@ -20,6 +20,15 @@ describe("catalog contract", () => {
     expect(page.nextOffset).toBe(1)
     expect((queryCatalog(catalog, "get_component", { slug: "toggle-checkbox" }).data as any).slug).toBe("toggle")
   })
+  it("resolves owned and retired member identifiers to parent contracts and anchors", () => {
+    const sidebar = queryCatalog(catalog, "get_component", {slug: "sidebar-item"}).data as any
+    expect(sidebar.slug).toBe("sidebar")
+    expect(sidebar.linkedComponents.find((member: any) => member.member === "Item").props.some((prop: any) => prop.name === "value")).toBe(true)
+    const result = queryCatalog(catalog, "list_components", {query: "SidebarItem"}).data as any
+    expect(result.items[0].docsUrl).toMatch(/sidebar#api-sidebar-item$/)
+    expect((queryCatalog(catalog, "get_component", {slug: "GlassMorphItem"}).data as any).name).toBe("GlassEffectContainer")
+    expect(queryCatalog(catalog, "get_component", {slug: "Form.Section"}).schemaVersion).toBe(3)
+  })
   it("retrieves every tool with provenance", () => {
     for (const [name, args] of Object.entries({
       get_package: { name: "@liquidify/react" },

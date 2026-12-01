@@ -63,7 +63,10 @@ test("package without authoring checkout validates mixed formats deterministical
     const b = await checkPackedExports({ packageRoot: pkg })
     assert(a.valid, JSON.stringify(a))
     assert.deepEqual(a, b)
-    assert.equal(new Set(a.pages.map((p) => p.slug)).size, 57)
+    assert.equal(
+      new Set(a.pages.map((p) => p.slug)).size,
+      (await read(resolve(pkg, "dist/metadata.json"))).components.length,
+    )
     for (const slug of ["dialog", "text-field"])
       assert.deepEqual(
         a.pages

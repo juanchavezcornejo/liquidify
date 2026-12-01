@@ -47,10 +47,12 @@ const componentModules = import.meta.glob<Record<string, unknown>>(
 
 const NESTED_MAIN_RE = /\.\.\/components\/([^/]+)\/([^/.]+)\.tsx?$/
 const TOP_LEVEL_RE = /^\.\.\/([^/.]+)\.tsx?$/
+const familyModules = import.meta.glob<Record<string, unknown>>("../families/*.ts", { eager: true })
 
 /** The main module a `<stem>` entry re-exports: `<stem>/<stem>` under
  * components/, or the top-level `src/<stem>` (icon), else undefined. */
 function mainModuleFor(stem: string): Record<string, unknown> | undefined {
+  if (familyModules[`../families/${stem}.ts`]) return familyModules[`../families/${stem}.ts`]
   for (const [path, mod] of Object.entries(componentModules)) {
     const nested = path.match(NESTED_MAIN_RE)
     if (nested && nested[1] === stem && nested[2] === stem) return mod

@@ -3,8 +3,8 @@ import { fireEvent, render, screen } from "@testing-library/react"
 import { StrictMode, useState } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import {
+  type AppBarExpandableRegionProps,
   ExpandableBarRegion,
-  type ExpandableBarRegionProps,
 } from "../components/expandable-bar-region/expandable-bar-region"
 
 afterEach(() => vi.restoreAllMocks())
@@ -153,7 +153,7 @@ it("filters raw JavaScript style while retaining native root props", () => {
   const unsafe = {
     actionLabels: { expand: "Expand actions", close: "Close actions" },
     style: { backgroundColor: "red" },
-  } as unknown as ExpandableBarRegionProps
+  } as unknown as AppBarExpandableRegionProps
   render(
     <ExpandableBarRegion
       {...unsafe}

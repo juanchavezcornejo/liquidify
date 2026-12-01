@@ -1,4 +1,4 @@
-# MinimizableBarRegion
+# AppBar.MinimizableRegion
 
 ## Purpose
 
@@ -6,14 +6,19 @@ Explicitly opt registered surfaces into compact presentation while retaining the
 
 ## Anatomy
 
-GlassMorphGroup, persistent item wrappers, and a replaceable compact Button.
+GlassEffectContainer, persistent item wrappers, and a replaceable compact Button.
 Ref forwards to the primary DOM element. Multiple-element composition rejects asChild.
 
 ### State and native element ownership
 
 The accepted `minimized/defaultMinimized` pair remains compatible: supplied minimized wins and defaultMinimized seeds local uncontrolled state once. Either explicitly supplied state prop selects local state instead of following a containing bar. Callbacks remain optional requests; controlled readonly use remains valid. Keep controlled/uncontrolled mode stable after mount.
 
-The public ref and className target the root GlassMorphGroup `div`, not the compact Button or an item. This curated API does not advertise universal native id, ARIA or DOM-event passthrough. expandLabel names the compact trigger; compactLabel supplies independent visible text. A custom trigger must forward the supplied Button props, press handler and ref, and may override its own accessible label. Each item's content owns its own native attributes/events. The component owns the expanded-region ID, trigger controls relation and retained morph wrappers.
+The public ref and className target the root GlassEffectContainer `div`, not the compact Button or an item. This curated API does not advertise universal native id, ARIA or DOM-event passthrough. expandLabel names the compact trigger; compactLabel supplies independent visible text. A custom trigger must forward the supplied Button props, press handler and ref, and may override its own accessible label. Each item's content owns its own native attributes/events. The component owns the expanded-region ID, trigger controls relation and retained morph wrappers.
+
+### Public component family
+
+Public compound names are assembled by server-safe facades. Stateful implementations retain explicit client boundaries. Owned members are documented with their parent and are not independent page records. Serializable Server Component JSX is supported; callbacks and render functions remain client-owned.
+Use AppBar.MinimizableRegion and AppBar.ExpandableRegion through the existing slots API or independently. The old region imports and package subpaths are removed; items arrays, state, refs, and focus contracts remain intact.
 
 ## Variants
 

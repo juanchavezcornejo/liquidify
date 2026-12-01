@@ -3,6 +3,7 @@ import { relative, resolve, sep } from "node:path"
 import Ajv from "ajv"
 import { assertSchema, assertUnique, hash, pngSize, readJson } from "../build.mjs"
 import { compactProp } from "../contract.mjs"
+import { factComponent, linkedSelections } from "../linked-components.mjs"
 
 export const coreRoles = ["usage", "accessibility", "api", "customization", "related"]
 export const walkBlocks = (blocks) => blocks.flatMap((block) => [block, ...walkBlocks(block.blocks ?? [])])
@@ -39,6 +40,7 @@ export function safeHref(href) {
 export function inspectStructure(page, component, validate) {
   assertSchema(validate.source, page, `${page.slug} template`)
   if (page.slug !== component.slug) throw new Error("Template identity mismatch")
+  linkedSelections(page, component)
   const blocks = page.sections.flatMap((s) => walkBlocks(s.blocks))
   const sections = [...page.sections, ...blocks.filter((b) => b.kind === "subsection")]
   const ids = sections.flatMap((s) => [s.id, ...(s.aliases ?? [])])
@@ -136,6 +138,7 @@ export function inspectStructure(page, component, validate) {
     ...renderedFigures,
     ...galleryIds,
     ...renderedExamples.flatMap((id) => [`${id}-heading`, `${id}-editor`]),
+    ...(component.linkedComponents ?? []).map((member) => member.anchor),
   ]
   if (
     blocks.some((block) => block.kind === "reference" && block.reference === "resources") &&
@@ -161,7 +164,7 @@ export function resolveFacts(page, component, tokens, importCode, anchors) {
         result = tokens.get(ref.name)?.[ref.selector]
         if (result === undefined) throw new Error(`Unknown public token or selector: ${ref.name} ${ref.selector}`)
       } else {
-        const prop = component.props.find((p) => p.name === ref.name)
+        const prop = factComponent(component, ref).props.find((p) => p.name === ref.name)
         if (!prop) throw new Error(`Unknown fact prop: ${ref.name}`)
         const summary = compactProp(prop)
         result =

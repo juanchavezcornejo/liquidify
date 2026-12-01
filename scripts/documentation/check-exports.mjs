@@ -5,7 +5,7 @@ import { createRequire } from "node:module"
 import { isAbsolute, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { propDisplayTypes } from "./api-types.mjs"
-import { checkApiBundle } from "./check-api.mjs"
+import { checkApiBundle, checkLinkedApiBundle } from "./check-api.mjs"
 import { compactProp } from "./contract.mjs"
 import { resolveResearch } from "./template/sources.mjs"
 
@@ -61,6 +61,7 @@ function templateReferences(bundle, component, tokens, catalog, apiEvidence) {
     `${p.slug}-title`,
     ...p.sections.flatMap((s) => [s.id, ...(s.aliases ?? [])]),
     ...blocks.filter((b) => b.kind === "subsection").flatMap((s) => [s.id, ...(s.aliases ?? [])]),
+    ...(component.linkedComponents ?? []).map((member) => member.anchor),
   ]
   const usedExamples = [],
     usedFigures = []
@@ -154,7 +155,8 @@ function templateReferences(bundle, component, tokens, catalog, apiEvidence) {
       if (r.kind === "import") value = bundle.importCode
       else if (r.kind === "token") value = tokens.get(r.name)?.[r.selector]
       else {
-        const raw = component.props.find((p) => p.name === r.name)
+        const owner = r.member ? component.linkedComponents?.find((member) => member.member === r.member) : component
+        const raw = owner?.props.find((p) => p.name === r.name)
         if (raw) {
           const prop = compactProp(raw)
           value =
@@ -315,11 +317,13 @@ export async function checkDocumentationExports({ packageRoot, sourceRoot, slugs
         const bundle = await json(safe(packageRoot, path))
         schema(
           isTemplate
-            ? bundle.schemaVersion === 3
-              ? "bundleV3"
-              : bundle.schemaVersion === 2
-                ? "bundleV2"
-                : "bundle"
+            ? bundle.schemaVersion === 4
+              ? "bundleV4"
+              : bundle.schemaVersion === 3
+                ? "bundleV3"
+                : bundle.schemaVersion === 2
+                  ? "bundleV2"
+                  : "bundle"
             : "legacyBundle",
           bundle,
           path,
@@ -346,6 +350,11 @@ export async function checkDocumentationExports({ packageRoot, sourceRoot, slugs
           if (target !== `./${path}`) throw new Error(`Package export does not target canonical bundle: ${key}`)
         }
         const component = metadata.components.find((c) => c.slug === slug)
+        if (
+          ((isTemplate && bundle.schemaVersion >= 5) || (!isTemplate && bundle.schemaVersion >= 3)) &&
+          checkLinkedApiBundle(bundle, component, apiEvidence.components).length
+        )
+          throw new Error("Linked component contracts differ from exported callables")
         const additional = isTemplate
           ? templateReferences(bundle, component, tokens, catalog, apiEvidence.components[slug])
           : []
@@ -399,6 +408,23 @@ export async function checkDocumentationExports({ packageRoot, sourceRoot, slugs
                 throw new Error("Stale API type evidence")
             } else if (path === "generated:callable-contract") {
               if (hash(JSON.stringify(component.props)) !== digest) throw new Error("Stale callable contract")
+            } else if (path === "generated:linked-callable-contracts") {
+              if (hash(JSON.stringify(component.linkedComponents ?? [])) !== digest)
+                throw new Error("Stale linked callable contracts")
+            } else if (path === "generated:linked-api-evidence") {
+              if (
+                hash(
+                  JSON.stringify(
+                    Object.fromEntries(
+                      (component.linkedComponents ?? []).map((member) => [
+                        member.member,
+                        apiEvidence.components[`${slug}.${member.member}`] ?? {},
+                      ]),
+                    ),
+                  ),
+                ) !== digest
+              )
+                throw new Error("Stale linked API evidence")
             } else if (!path.startsWith("generated:") && hash(await readFile(safe(sourceRoot, path))) !== digest)
               throw new Error(`Stale source evidence: ${path}`)
           }

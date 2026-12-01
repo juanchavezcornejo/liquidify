@@ -1,5 +1,5 @@
 import { GlassPrimitive } from "@liquidify/glass"
-import { GlassMorphGroup, GlassMorphItem } from "@liquidify/motion/react"
+import { GlassEffectContainer } from "@liquidify/motion/react"
 import "@liquidify/motion/morph.css"
 import { Button, ControlGroup, Icon, Panel, TextField } from "@liquidify/react"
 import type { Meta, StoryObj } from "@storybook/react"
@@ -16,7 +16,7 @@ function MorphDemo() {
       <h1>One material. Three arrangements.</h1>
       <p>Separate the controls, unite their surfaces, or compact them into one button.</p>
       <div className="lq-morph-demo-stage">
-        <GlassMorphGroup
+        <GlassEffectContainer
           materialComponent={GlassPrimitive}
           transitionKey={state}
           spacing={24}
@@ -25,7 +25,7 @@ function MorphDemo() {
           role="group"
           aria-label="Library actions"
         >
-          <GlassMorphItem
+          <GlassEffectContainer.Item
             morphId="search"
             sourceId="compact"
             present={state !== "compact"}
@@ -35,8 +35,8 @@ function MorphDemo() {
             <Button ref={firstAction} variant="plain" aria-label="Search" onClick={() => setState("compact")}>
               <Icon name="search" />
             </Button>
-          </GlassMorphItem>
-          <GlassMorphItem
+          </GlassEffectContainer.Item>
+          <GlassEffectContainer.Item
             morphId="saved"
             sourceId="compact"
             present={state !== "compact"}
@@ -46,8 +46,8 @@ function MorphDemo() {
             <Button variant="plain" aria-label="Save" aria-pressed={saved} onClick={() => setSaved(!saved)}>
               <Icon name="bookmark" />
             </Button>
-          </GlassMorphItem>
-          <GlassMorphItem
+          </GlassEffectContainer.Item>
+          <GlassEffectContainer.Item
             morphId="sort"
             sourceId="compact"
             present={state !== "compact"}
@@ -57,8 +57,8 @@ function MorphDemo() {
             <Button variant="plain" aria-label="Sort" onClick={() => setState("united")}>
               <Icon name="chevron-up-down" />
             </Button>
-          </GlassMorphItem>
-          <GlassMorphItem
+          </GlassEffectContainer.Item>
+          <GlassEffectContainer.Item
             morphId="compact"
             sourceId="saved"
             returnFocusRef={firstAction}
@@ -70,8 +70,8 @@ function MorphDemo() {
               <Icon name="square-grid-2x2" />
               Actions
             </Button>
-          </GlassMorphItem>
-        </GlassMorphGroup>
+          </GlassEffectContainer.Item>
+        </GlassEffectContainer>
       </div>
       <fieldset className="lq-morph-demo-switcher" aria-label="Arrangement">
         {["separated", "united", "compact"].map((value) => (
@@ -129,7 +129,7 @@ function MorphCase({
         {expanded ? "Collapse" : "Uncollapse"}
       </Button>
       <div className="lq-morph-demo-stage">
-        <GlassMorphGroup
+        <GlassEffectContainer
           materialComponent={GlassPrimitive}
           id={id}
           role="group"
@@ -145,7 +145,7 @@ function MorphCase({
           }}
         >
           {children(expanded, collapse, () => setExpanded(true))}
-        </GlassMorphGroup>
+        </GlassEffectContainer>
       </div>
       {status && <output aria-live="polite">{status}</output>}
     </section>
@@ -195,7 +195,7 @@ function ActionCase({ controlGroup = false }: { controlGroup?: boolean }) {
     >
       {(expanded, _collapse, expand) => (
         <>
-          <GlassMorphItem morphId="origin" sourceId="Copy" present={!expanded} keepMounted>
+          <GlassEffectContainer.Item morphId="origin" sourceId="Copy" present={!expanded} keepMounted>
             {controlGroup ? (
               <ControlGroup aria-label="Editing actions">
                 {actions.map((action) => (
@@ -209,13 +209,13 @@ function ActionCase({ controlGroup = false }: { controlGroup?: boolean }) {
                 <Icon name="square-grid-2x2" />
               </Button>
             )}
-          </GlassMorphItem>
+          </GlassEffectContainer.Item>
           {actions.map((action) => (
-            <GlassMorphItem key={action} morphId={action} sourceId="origin" present={expanded} keepMounted>
+            <GlassEffectContainer.Item key={action} morphId={action} sourceId="origin" present={expanded} keepMounted>
               <Button variant="glass" aria-label={action} onClick={() => setLastAction(action)}>
                 {controlGroup ? action : actionIcons[action]}
               </Button>
-            </GlassMorphItem>
+            </GlassEffectContainer.Item>
           ))}
         </>
       )}
@@ -235,21 +235,21 @@ export const PanelToThreePanels: StoryObj = {
     <MorphCase title="Panel → 3 Panels" description="Split the overview into three separate panels." panels>
       {(expanded) => (
         <>
-          <GlassMorphItem morphId="overview" sourceId="Today" present={!expanded} keepMounted>
+          <GlassEffectContainer.Item morphId="overview" sourceId="Today" present={!expanded} keepMounted>
             <Panel label="Overview">
               <p>Today, upcoming, and completed.</p>
             </Panel>
-          </GlassMorphItem>
+          </GlassEffectContainer.Item>
           {[
             { label: "Today", text: "Review the latest draft." },
             { label: "Upcoming", text: "Prepare the next release." },
             { label: "Completed", text: "Publish the release notes." },
           ].map(({ label, text }) => (
-            <GlassMorphItem key={label} morphId={label} sourceId="overview" present={expanded} keepMounted>
+            <GlassEffectContainer.Item key={label} morphId={label} sourceId="overview" present={expanded} keepMounted>
               <Panel label={label}>
                 <p>{text}</p>
               </Panel>
-            </GlassMorphItem>
+            </GlassEffectContainer.Item>
           ))}
         </>
       )}
@@ -266,12 +266,12 @@ export const ButtonToTextFieldAndClose: StoryObj = {
     >
       {(expanded, collapse, expand) => (
         <>
-          <GlassMorphItem morphId="search-button" sourceId="search-field" present={!expanded} keepMounted>
+          <GlassEffectContainer.Item morphId="search-button" sourceId="search-field" present={!expanded} keepMounted>
             <Button variant="glass" aria-label="Search" onClick={expand}>
               <Icon name="search" />
             </Button>
-          </GlassMorphItem>
-          <GlassMorphItem
+          </GlassEffectContainer.Item>
+          <GlassEffectContainer.Item
             morphId="search-field"
             sourceId="search-button"
             present={expanded}
@@ -279,12 +279,12 @@ export const ButtonToTextFieldAndClose: StoryObj = {
             className="lq-morph-case-field"
           >
             <TextField aria-label="Search" placeholder="Search…" />
-          </GlassMorphItem>
-          <GlassMorphItem morphId="close" sourceId="search-button" present={expanded} keepMounted>
+          </GlassEffectContainer.Item>
+          <GlassEffectContainer.Item morphId="close" sourceId="search-button" present={expanded} keepMounted>
             <Button variant="glass" aria-label="Close search" onClick={collapse}>
               <Icon name="xmark" />
             </Button>
-          </GlassMorphItem>
+          </GlassEffectContainer.Item>
         </>
       )}
     </MorphCase>
@@ -295,7 +295,7 @@ function ExpandableSurfaces({ side }: { side: "top" | "bottom" }) {
   const [open, setOpen] = useState(false)
   const [saved, setSaved] = useState(false)
   return (
-    <GlassMorphGroup
+    <GlassEffectContainer
       materialComponent={GlassPrimitive}
       className="lq-morph-expandable"
       data-side={side}
@@ -309,7 +309,7 @@ function ExpandableSurfaces({ side }: { side: "top" | "bottom" }) {
         }
       }}
     >
-      <GlassMorphItem morphId="trigger" className="lq-morph-expandable-trigger">
+      <GlassEffectContainer.Item morphId="trigger" className="lq-morph-expandable-trigger">
         <Button
           aria-label={`${open ? "Close" : "Open"} ${side === "top" ? "upward" : "downward"}`}
           variant="glass"
@@ -319,17 +319,17 @@ function ExpandableSurfaces({ side }: { side: "top" | "bottom" }) {
         >
           {open ? "Close" : "Open"} {side === "top" ? "upward" : "downward"}
         </Button>
-      </GlassMorphItem>
+      </GlassEffectContainer.Item>
       <div id={`morph-content-${side}`} className="lq-morph-expandable-content">
-        <GlassMorphItem morphId="search" sourceId="trigger" present={open} keepMounted>
+        <GlassEffectContainer.Item morphId="search" sourceId="trigger" present={open} keepMounted>
           <TextField
             aria-label={`${side} search`}
             placeholder="Keep a draft here…"
             clearable
             clearLabel="Clear search"
           />
-        </GlassMorphItem>
-        <GlassMorphItem morphId="save" sourceId="trigger" present={open}>
+        </GlassEffectContainer.Item>
+        <GlassEffectContainer.Item morphId="save" sourceId="trigger" present={open}>
           <Button
             aria-label={saved ? "Saved" : "Save"}
             variant="glassProminent"
@@ -339,17 +339,17 @@ function ExpandableSurfaces({ side }: { side: "top" | "bottom" }) {
           >
             {saved ? "Saved" : "Save"}
           </Button>
-        </GlassMorphItem>
-        <GlassMorphItem morphId="panel" sourceId="trigger" present={open} keepMounted>
+        </GlassEffectContainer.Item>
+        <GlassEffectContainer.Item morphId="panel" sourceId="trigger" present={open} keepMounted>
           <Panel label="Draft details">
             <TextField aria-label={`${side} title`} placeholder="Title" />
             <Button aria-label="Done" variant="plain" onClick={() => setOpen(false)}>
               Done
             </Button>
           </Panel>
-        </GlassMorphItem>
+        </GlassEffectContainer.Item>
       </div>
-    </GlassMorphGroup>
+    </GlassEffectContainer>
   )
 }
 

@@ -16,6 +16,11 @@ Ref forwards to the primary DOM element. Multiple-element composition rejects as
 
 Top placement renders a native header and bottom placement a footer. ref, className, id, ARIA and native events target that landmark; they do not target BarLayout slots or child controls. Native style remains accepted by this component. AppBar owns the BarLayout child tree, so ordinary children and dangerouslySetInnerHTML are rejected. Use slots.start/center/end/sidebar for content; child controls own their own events. Gap inside slots takes precedence over the outer gap prop.
 
+### Public component family
+
+Public compound names are assembled by server-safe facades. Stateful implementations retain explicit client boundaries. Owned members are documented with their parent and are not independent page records. Serializable Server Component JSX is supported; callbacks and render functions remain client-owned.
+Use AppBar.MinimizableRegion and AppBar.ExpandableRegion through the existing slots API or independently. The old region imports and package subpaths are removed; items arrays, state, refs, and focus contracts remain intact.
+
 ## Variants
 
 placement is top or bottom. Center grows by default.

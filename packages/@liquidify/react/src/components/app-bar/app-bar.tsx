@@ -21,7 +21,7 @@ export interface AppBarProps
 }
 
 /** Both application bars share one slot structure and their native landmark. */
-export function AppBar({ placement, slots, gap = "compact", ref, className = "", ...props }: AppBarProps) {
+export function AppBarRoot({ placement, slots, gap = "compact", ref, className = "", ...props }: AppBarProps) {
   const Element = placement === "top" ? "header" : "footer"
   // Preserve native attributes while protecting the owned slot tree for untyped callers.
   const attributes = { ...props }
@@ -43,3 +43,6 @@ export function AppBar({ placement, slots, gap = "compact", ref, className = "",
     </AdaptiveBarContext.Provider>
   )
 }
+
+/** Internal client entry; public consumers use the server-safe family facade. */
+export { AppBarRoot as AppBar }

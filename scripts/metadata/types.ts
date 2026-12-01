@@ -1,4 +1,4 @@
-export const CATALOG_SCHEMA_VERSION = 1 as const
+export const CATALOG_SCHEMA_VERSION = 2 as const
 
 export type Maturity = "stable" | "experimental"
 
@@ -72,7 +72,7 @@ export interface CatalogVariantPage {
 export interface CatalogComponent {
   readonly slug: string
   readonly name: string
-  readonly packageName: "@liquidify/react"
+  readonly packageName: "@liquidify/react" | "@liquidify/glass" | "@liquidify/motion"
   readonly category: string
   readonly maturity: Maturity
   readonly summary: string
@@ -85,11 +85,28 @@ export interface CatalogComponent {
   readonly additionalExports: readonly string[]
   readonly anatomy: readonly CatalogPart[]
   readonly props: readonly CatalogProp[]
+  readonly linkedComponents?: readonly CatalogLinkedComponent[]
+  readonly documentationUrl?: string
+  readonly retiredNames?: readonly string[]
+  readonly retiredSlugs?: readonly string[]
   readonly swiftUIMap: readonly SwiftUIMapEntry[]
   readonly tokens: readonly string[]
   readonly keyboard: readonly KeyboardEntry[]
   readonly variants: readonly string[]
   readonly variantPages: readonly CatalogVariantPage[]
+}
+
+export interface CatalogLinkedComponent {
+  readonly member: string
+  readonly usageName: string
+  readonly relationship: "owned" | "shared"
+  readonly canonicalSlug?: string
+  readonly anchor: string
+  readonly sourcePath: string
+  readonly specPath?: string
+  readonly retiredNames: readonly string[]
+  readonly retiredSlugs: readonly string[]
+  readonly props: readonly CatalogProp[]
 }
 
 export interface CatalogDiagnostic {

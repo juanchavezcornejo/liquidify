@@ -1,6 +1,6 @@
 {
   "$schema": "../template.schema.json",
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "slug": "text",
   "status": "draft",
   "header": {
@@ -147,7 +147,7 @@
             [
               {
                 "kind": "text",
-                "text": "Choose a semantic element for the text\u2019s purpose."
+                "text": "Choose a semantic element for the text’s purpose."
               }
             ]
           ]
@@ -175,7 +175,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "Use the component\u2019s documented typography props for text presentation."
+              "text": "Use the component’s documented typography props for text presentation."
             }
           ]
         },

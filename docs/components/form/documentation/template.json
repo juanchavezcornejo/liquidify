@@ -1,0 +1,211 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 4,
+  "slug": "form",
+  "status": "draft",
+  "header": {
+    "description": "Lay out a settings-style screen as sections of related controls, each with an optional heading and explanatory footnote — \"Profile\" (name, theme), \"Preferences\" (notifications, volume) — without hand-building the grouped-card chrome per screen.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "Use Form to group settings and data-entry controls. Form.Header, Form.Body, and Form.Footer compose associated section content. Standalone Section is also available as Form.Section."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use Form to group settings and data-entry controls. Form.Header, Form.Body, and Form.Footer compose associated section content. Standalone Section is also available as Form.Section."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "basic"
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Follow the existing parent composition, naming, focus, and keyboard contracts. Member refs and native attribute targets are documented separately below."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ]
+    },
+    {
+      "id": "customization",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "children"
+    },
+    {
+      "name": "className"
+    },
+    {
+      "name": "ref"
+    }
+  ],
+  "linkedComponents": [
+    {
+      "member": "Header",
+      "props": [
+        {
+          "name": "children"
+        },
+        {
+          "name": "className"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "labelProps"
+        },
+        {
+          "name": "ref"
+        }
+      ]
+    },
+    {
+      "member": "Body",
+      "props": [
+        {
+          "name": "aria-describedby"
+        },
+        {
+          "name": "aria-labelledby"
+        },
+        {
+          "name": "children"
+        },
+        {
+          "name": "className"
+        },
+        {
+          "name": "ref"
+        }
+      ]
+    },
+    {
+      "member": "Footer",
+      "props": [
+        {
+          "name": "children"
+        },
+        {
+          "name": "className"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "labelProps"
+        },
+        {
+          "name": "ref"
+        }
+      ]
+    },
+    {
+      "member": "Section",
+      "props": [
+        {
+          "name": "children"
+        },
+        {
+          "name": "className"
+        },
+        {
+          "name": "footer"
+        },
+        {
+          "name": "header"
+        },
+        {
+          "name": "labelProps"
+        },
+        {
+          "name": "ref"
+        },
+        {
+          "name": "title"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "basic",
+      "title": "Basic Form",
+      "description": "A focused starting point showing Form with its essential configuration.",
+      "source": "template-examples/basic.tsx"
+    }
+  ],
+  "figures": [],
+  "tokens": [],
+  "related": [],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ],
+  "researchException": {
+    "reason": "Focused consolidation of existing component APIs. This draft reuses shipped behavior and does not claim new Apple research or editorial review."
+  }
+}

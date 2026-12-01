@@ -13,6 +13,18 @@ const propBranch = z.object({
 const prop = propBranch
   .omit({ name: true })
   .extend({ name: text, declaredIn: text, branches: z.array(propBranch).optional() })
+const linkedComponent = z.object({
+  member: text,
+  usageName: text,
+  relationship: z.enum(["owned", "shared"]),
+  canonicalSlug: text.optional(),
+  anchor: text,
+  sourcePath: text,
+  specPath: text.optional(),
+  retiredNames: z.array(text),
+  retiredSlugs: z.array(text),
+  props: z.array(prop),
+})
 const component = z.object({
   slug: text,
   name: text,
@@ -28,6 +40,10 @@ const component = z.object({
   additionalExports: z.array(text),
   anatomy: z.array(z.object({ name: text, description: text })),
   props: z.array(prop),
+  linkedComponents: z.array(linkedComponent).optional(),
+  documentationUrl: text.optional(),
+  retiredNames: z.array(text).optional(),
+  retiredSlugs: z.array(text).optional(),
   swiftUIMap: z.array(
     z.object({
       swiftUI: text,
@@ -44,7 +60,7 @@ const component = z.object({
   ),
 })
 export const metadataSchema = z.object({
-  schemaVersion: z.literal(2),
+  schemaVersion: z.union([z.literal(2), z.literal(3)]),
   fingerprint,
   package: z.object({
     name: z.enum(["@liquidify/react", "@liquidify/glass", "@liquidify/motion", "@liquidify/tokens"]),
@@ -112,7 +128,7 @@ const paginated = <T extends z.ZodType>(item: T) =>
   })
 const provenanceSchema = z.array(z.object({ name: text, version: text, fingerprint }))
 const result = <T extends z.ZodType>(data: T) =>
-  z.object({ schemaVersion: z.literal(2), provenance: provenanceSchema, data })
+  z.object({ schemaVersion: z.literal(3), provenance: provenanceSchema, data })
 export const resultSchemas = {
   list_components: result(
     paginated(
@@ -159,6 +175,32 @@ export function queryCatalog(catalog: Catalog, name: ToolName, input: unknown) {
     fingerprint: m.fingerprint,
   }))
   const components = catalog.flatMap((m) => m.components)
+  const identifiers = (component: (typeof components)[number]) => [
+    component.slug,
+    component.name,
+    ...(component.retiredNames ?? []),
+    ...(component.retiredSlugs ?? []),
+    ...(component.linkedComponents ?? []).flatMap((member) => [
+      member.usageName,
+      ...member.retiredNames,
+      ...member.retiredSlugs,
+    ]),
+  ]
+  const documentationLink = (component: (typeof components)[number], query?: string) => {
+    const member = component.linkedComponents?.find(
+      (part) =>
+        query &&
+        [part.usageName, ...part.retiredNames, ...part.retiredSlugs].some((value) =>
+          value.toLowerCase().includes(query.toLowerCase()),
+        ),
+    )
+    const destination =
+      component.documentationUrl ??
+      (component.importPath === "@liquidify/react" ? undefined : `/components/${component.slug}`)
+    return destination
+      ? { docsUrl: `https://liquidify.dev${member ? `${destination.split("#")[0]}#${member.anchor}` : destination}` }
+      : {}
+  }
   let data: unknown
   switch (name) {
     case "list_components": {
@@ -168,7 +210,7 @@ export function queryCatalog(catalog: Catalog, name: ToolName, input: unknown) {
           .filter(
             (c) =>
               (!a.maturity || c.maturity === a.maturity) &&
-              (!a.query || `${c.name} ${c.summary}`.toLowerCase().includes(a.query.toLowerCase())),
+              (!a.query || `${identifiers(c).join(" ")} ${c.summary}`.toLowerCase().includes(a.query.toLowerCase())),
           )
           .map((c) => ({
             slug: c.slug,
@@ -176,7 +218,7 @@ export function queryCatalog(catalog: Catalog, name: ToolName, input: unknown) {
             summary: c.summary,
             maturity: c.maturity,
             importPath: c.importPath,
-            ...(c.importPath === "@liquidify/react" ? {} : { docsUrl: `https://liquidify.dev/components/${c.slug}` }),
+            ...documentationLink(c, a.query),
           })),
         a,
       )
@@ -186,7 +228,9 @@ export function queryCatalog(catalog: Catalog, name: ToolName, input: unknown) {
       const a = toolSchemas[name].parse(input)
       const aliases: Record<string, string> = { "picker-radio-group": "picker", "toggle-checkbox": "toggle" }
       data = required(
-        components.find((c) => c.slug === (aliases[a.slug] ?? a.slug)),
+        components.find((c) =>
+          identifiers(c).some((value) => value.toLowerCase() === (aliases[a.slug] ?? a.slug).toLowerCase()),
+        ),
         `component: ${a.slug}`,
       )
       break
@@ -246,5 +290,5 @@ export function queryCatalog(catalog: Catalog, name: ToolName, input: unknown) {
     default:
       throw new Error(`Unknown tool: ${name}`)
   }
-  return resultSchemas[name].parse({ schemaVersion: 2, provenance, data })
+  return resultSchemas[name].parse({ schemaVersion: 3, provenance, data })
 }

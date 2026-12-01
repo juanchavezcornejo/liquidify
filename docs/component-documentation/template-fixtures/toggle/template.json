@@ -1,6 +1,6 @@
 {
   "$schema": "../../template.schema.json",
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "slug": "toggle",
   "status": "draft",
   "header": {
@@ -151,7 +151,7 @@
             },
             {
               "kind": "text",
-              "text": ". Keep the same ownership model throughout the component\u2019s lifetime."
+              "text": ". Keep the same ownership model throughout the component’s lifetime."
             }
           ]
         },

@@ -1,6 +1,6 @@
 {
   "$schema": "../../../component-documentation/page.schema.json",
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "slug": "action-sheet",
   "title": "ActionSheet",
   "summary": "ActionSheet documentation is being prepared.",
