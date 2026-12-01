@@ -34,8 +34,8 @@ const collections = [
 ]
 
 export default function App() {
-  const [collection, setCollection] = useState(collections[0])
-  const [walk, setWalk] = useState(collection.walks[0])
+  const [collection, setCollection] = useState(collections[0]!)
+  const [walk, setWalk] = useState(collection.walks[0]!)
   return (
     <div data-doc-example="navigation-split-view">
       <NavigationSplitView
@@ -70,7 +70,7 @@ export default function App() {
                 onClick={() => {
                   if (collection !== item) {
                     setCollection(item)
-                    setWalk(item.walks[0])
+                    setWalk(item.walks[0]!)
                   }
                   layout.setPreferredCompactColumn("content")
                 }}

@@ -13,7 +13,7 @@ const notes = [
 ]
 
 export default function App() {
-  const [note, setNote] = useState(notes[0])
+  const [note, setNote] = useState(notes[0]!)
   return (
     <div data-doc-example="navigation-split-view" data-preview="overlay">
       <NavigationSplitView

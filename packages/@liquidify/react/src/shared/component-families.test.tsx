@@ -40,7 +40,7 @@ describe("public component families", () => {
         </api.Form>
         <api.List aria-label="Files">{new Set([<api.List.Item key="file" label="Readme" />])}</api.List>
         <api.Tabs aria-label="Views">
-          <api.Tabs.Item value="details" label="Details">
+          <api.Tabs.Item value="details" label="Details" icon={<api.Icon name="info.circle" />}>
             Selected view
           </api.Tabs.Item>
         </api.Tabs>
