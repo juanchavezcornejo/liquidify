@@ -1,8 +1,11 @@
 "use client"
 
-import { GlassPrimitive, IncreaseContrast, LiquidTokenProvider } from "@liquidify/glass"
+import type { ContrastLevel, GlassMaterial } from "@liquidify/glass"
+import { GlassPrimitive, IncreaseContrast, LiquidTokenProvider, Material, Theme } from "@liquidify/glass"
 import type { Meta, StoryObj } from "@storybook/react"
 import { useState } from "react"
+import { Button } from "../components/button/button"
+import { Text } from "../components/text/text"
 
 function GlassContrastScopes() {
   const [level, setLevel] = useState<"on" | "off">("on")
@@ -40,3 +43,38 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 export const Scopes: Story = {}
+
+function GlassContrastRecipe({
+  scheme = "light",
+  material = "regular",
+  level = "auto",
+}: {
+  scheme?: "light" | "dark"
+  material?: GlassMaterial
+  level?: ContrastLevel
+}) {
+  return (
+    <Theme type={scheme}>
+      <Material default={material}>
+        <IncreaseContrast level={level}>
+          <GlassPrimitive className="lq-contrast-recipe" data-testid="recipe">
+            <Text as="p" data-testid="primary">
+              Primary content
+            </Text>
+            <Text as="p" color="secondary" data-testid="secondary">
+              Secondary content
+            </Text>
+            <Button aria-label="Focus action" data-testid="control">
+              Focus action
+            </Button>
+          </GlassPrimitive>
+        </IncreaseContrast>
+      </Material>
+    </Theme>
+  )
+}
+
+export const Recipe: StoryObj<typeof GlassContrastRecipe> = {
+  args: { scheme: "light", material: "regular", level: "auto" },
+  render: (args) => <GlassContrastRecipe {...args} />,
+}

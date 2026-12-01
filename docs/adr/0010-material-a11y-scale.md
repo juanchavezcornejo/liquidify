@@ -1,6 +1,7 @@
 # ADR-0010 — Material scale: frosted · regular · clear, with a11y fallbacks
 
 - **Status:** Accepted
+- **Clarified:** 2026-12-01 — LQ-903, bounded recipes and accepted normal-mode contrast limits
 - **Date:** 2026-06-11
 - **Supersedes:** the earlier `regular · interactive · clear` engine scale and the §06
   `regular · thick · chrome` scale.
@@ -17,11 +18,11 @@ author.
 
 ## Decision
 
-The `material` scale is **`frosted · regular · clear`**, accessibility-graded:
+The `material` scale is **`frosted · regular · clear`**, ordered by visual separation:
 
 | value | render | role |
 | --- | --- | --- |
-| `frosted` | heavy blur, high contrast, most readable | the accessible tier |
+| `frosted` | heavy blur, stronger separation | busy backdrops, subject to contrast review |
 | `regular` | standard liquid glass | **default** |
 | `clear` | transparent + refractive, least readable | the showpiece |
 
@@ -37,14 +38,25 @@ opts in:
 | no `backdrop-filter` support | plain **solid** surface |
 | `prefers-reduced-motion` | freeze any animation to the static frame |
 
-`prefers-contrast: more` and `prefers-reduced-transparency` never change the
-material: accessibility is colour-only and leaves blur, warp, and specular
-untouched ([ADR-0019]). Those preferences remap each colour token to its
-increased-contrast (`-ic`) sibling; the glass engine is never demoted.
+`prefers-contrast: more` and app-forced `IncreaseContrast level="on"` remap
+semantic colours and add an opaque, scheme-aware readability fill ([ADR-0019]).
+Material selection, blur, warp, and geometry remain unchanged.
+`prefers-reduced-transparency` is currently unhandled; it does not select the
+increased-contrast palette or change the material.
 
 `solid` is the unnamed, irreducible accessible floor — **not** a `material` value — driven by the
-media queries in `glass.css`. Content always sits as real DOM above the material and meets WCAG AA
-via `--lq-color-contrast-floor`; translucent fills never drop below it.
+media queries in `glass.css`. Content sits as real DOM above the material.
+The `--lq-color-contrast-floor` token does not guarantee readable text over
+transparent glass. Normal-mode foregrounds depend on the actual backdrop,
+text role, tint and consumer overrides. LQ-903 retains the default palette and
+transparency as an accepted design limitation, not a contrast pass.
+
+For normal transparent content, the bounded recipe is primary text over white
+in light appearance or black in dark appearance. Secondary text and default
+blue action text are not covered by that recipe. Use the existing increased-
+contrast scope for the measured primary/secondary/default-blue-action recipe;
+its opaque fill is intentional. Neither recipe certifies arbitrary tints,
+custom tokens, moving imagery or the full component catalog.
 
 Enforced by `material_scale` (§17 P1, pre-commit): the material enum is `⊆ {frosted, regular,
 clear}` — `interactive` is banned in `data-glass-material` selectors, `material-tokens.generated.*`,
@@ -52,8 +64,8 @@ and the `MaterialName` union.
 
 ## Consequences
 
-- One graded axis covers both clarity and the a11y obligation; the accessible tier is reached by
-  default media queries, not author effort.
+- One axis controls clarity. Authors must verify the composed foreground and
+  background; selecting `frosted` alone does not establish accessibility.
 - Breaking change (no back-compat): `button.tsx`, the material tokens, `glass.css` selectors,
   and the tests change together. A codemod maps `interactive`/`thick`/`chrome` → the nearest of
   the new three.
