@@ -1933,7 +1933,7 @@
     },
     "HeadingProps": {
       "kind": "interface",
-      "signature": "export interface HeadingProps extends ComposedProps<HTMLHeadingElement>, Omit<ComponentPropsWithRef<\"h1\">, \"style\" | \"className\" | \"ref\" | \"children\" | \"dangerouslySetInnerHTML\"> { /** Native heading content. children role: content. @defaultValue `undefined` */ readonly children?: ReactNode; /** Semantic heading level. @defaultValue `\"h2\"` */ readonly as?: \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\"; /** Visual recipe, independent of heading level. @defaultValue inferred from `as` */ readonly variant?: TextResponsiveStyle; }",
+      "signature": "export interface HeadingProps extends ComposedProps<HTMLHeadingElement>, Omit<ComponentPropsWithRef<\"h1\">, \"style\" | \"className\" | \"ref\" | \"children\" | \"dangerouslySetInnerHTML\"> { /** Native heading content. children role: content. @defaultValue `undefined` */ readonly children?: ReactNode; /** Semantic heading level. @defaultValue `\"h2\"` */ readonly as?: \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\"; /** Visual recipe, independent of heading level. @defaultValue inferred from the heading level */ readonly variant?: TextResponsiveStyle; }",
       "typeOnly": false
     }
   },
