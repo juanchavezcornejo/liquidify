@@ -21,7 +21,7 @@ test("isolated authoring exercise: Text becomes ready using JSON and source, wit
       component = payload.components.find((c) => c.slug === "text")
     const page = {
       $schema: "../../../component-documentation/page.schema.json",
-      schemaVersion: 2,
+      schemaVersion: 3,
       slug: "text",
       title: "Text",
       summary: "Present a short passage of text.",

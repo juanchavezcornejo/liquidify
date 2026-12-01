@@ -47,33 +47,28 @@
     }
   },
   "./react": {
+    "GlassEffectContainer": {
+      "kind": "value",
+      "signature": "export declare const GlassEffectContainer: ((props: GlassEffectContainerProps) => ReturnType<typeof GlassEffectContainerRoot>) & { displayName: string; Item: typeof GlassEffectContainerItem; };",
+      "typeOnly": false
+    },
+    "GlassEffectContainerItemProps": {
+      "from": "./GlassEffectContainer.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "GlassEffectContainerProps": {
+      "from": "./GlassEffectContainer.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
     "GlassMorphBoundary": {
       "from": "./morph-context.js",
       "kind": "re-export",
       "typeOnly": false
     },
-    "GlassMorphGroup": {
-      "from": "./GlassMorphGroup.js",
-      "kind": "re-export",
-      "typeOnly": false
-    },
-    "GlassMorphGroupProps": {
-      "from": "./GlassMorphGroup.js",
-      "kind": "re-export",
-      "typeOnly": true
-    },
-    "GlassMorphItem": {
-      "from": "./GlassMorphGroup.js",
-      "kind": "re-export",
-      "typeOnly": false
-    },
-    "GlassMorphItemProps": {
-      "from": "./GlassMorphGroup.js",
-      "kind": "re-export",
-      "typeOnly": true
-    },
     "MorphMaterialProps": {
-      "from": "./GlassMorphGroup.js",
+      "from": "./GlassEffectContainer.js",
       "kind": "re-export",
       "typeOnly": true
     },

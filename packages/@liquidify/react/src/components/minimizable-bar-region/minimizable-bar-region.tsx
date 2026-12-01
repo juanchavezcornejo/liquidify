@@ -1,7 +1,7 @@
 "use client"
 
 import { GlassPrimitive } from "@liquidify/glass"
-import { GlassMorphGroup, GlassMorphItem } from "@liquidify/motion/react"
+import { GlassEffectContainer } from "@liquidify/motion/react"
 import { type ReactNode, type Ref, useContext, useId, useLayoutEffect, useRef, useState } from "react"
 import type { ControlProps } from "../../liquid-component-props"
 import { AdaptiveBarContext, useAdaptiveLayoutContext } from "../../shared/adaptive-layout-context"
@@ -11,7 +11,7 @@ import { useControllableState } from "../../shared/use-controllable-state"
 import type { AdaptiveBarPlacement } from "../../shared/use-navigation-split-view"
 import { Button } from "../button/button"
 
-export interface MinimizableBarRegionProps extends ControlProps<HTMLDivElement> {
+export interface AppBarMinimizableRegionProps extends ControlProps<HTMLDivElement> {
   /** Multiple owned elements cannot be merged onto one child. */
   asChild?: never
   ref?: Ref<HTMLDivElement>
@@ -82,7 +82,7 @@ export function MinimizableBarRegion({
   compactIcon,
   className = "",
   grow = false,
-}: MinimizableBarRegionProps) {
+}: AppBarMinimizableRegionProps) {
   const layout = useAdaptiveLayoutContext()
   const contextPlacement = useContext(AdaptiveBarContext)
   const placement = placementProp ?? contextPlacement ?? "bottom"
@@ -183,7 +183,7 @@ export function MinimizableBarRegion({
     children: compactLabel ?? (compactIcon ? undefined : expandLabel),
   }
   return (
-    <GlassMorphGroup
+    <GlassEffectContainer
       ref={rootRef}
       materialComponent={GlassPrimitive}
       animated={animated}
@@ -204,12 +204,18 @@ export function MinimizableBarRegion({
     >
       <div id={id} data-bar-expanded className="lq-adaptive-morph-expanded">
         {items.map((item) => (
-          <GlassMorphItem key={item.id} morphId={`item:${item.id}`} sourceId="compact" present={!minimized} keepMounted>
+          <GlassEffectContainer.Item
+            key={item.id}
+            morphId={`item:${item.id}`}
+            sourceId="compact"
+            present={!minimized}
+            keepMounted
+          >
             {item.content}
-          </GlassMorphItem>
+          </GlassEffectContainer.Item>
         ))}
       </div>
-      <GlassMorphItem
+      <GlassEffectContainer.Item
         morphId="compact"
         sourceId={items[0] ? `item:${items[0].id}` : undefined}
         present={minimized}
@@ -217,7 +223,7 @@ export function MinimizableBarRegion({
         restoreFocus={false}
       >
         <div data-bar-expand>{renderTrigger ? renderTrigger(triggerProps) : <Button {...triggerProps} />}</div>
-      </GlassMorphItem>
-    </GlassMorphGroup>
+      </GlassEffectContainer.Item>
+    </GlassEffectContainer>
   )
 }

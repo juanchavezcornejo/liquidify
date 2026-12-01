@@ -264,7 +264,7 @@ const GLIDE_DEFLATE_MS = 300
  * </SegmentedControl>
  * ```
  */
-const SegmentedControlRoot = /* @__PURE__ */ (() => {
+export const SegmentedControlRoot = /* @__PURE__ */ (() => {
   // biome-ignore lint/correctness/noComponentHookFactories: Module-level pure IIFE runs once at import; component identity stays stable across renders.
   const SegmentedControlRoot = ({
     children,

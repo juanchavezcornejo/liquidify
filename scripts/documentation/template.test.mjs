@@ -240,7 +240,7 @@ test("template adoption covers the complete inventory with current canonical for
   const legacy = JSON.parse(
     await readFile(resolve(root, "packages/@liquidify/react/dist/documentation/index.json"), "utf8"),
   )
-  assert.equal(index.components.length, 57)
+  assert.equal(index.components.length, ctx.payload.components.length)
   const authored = []
   for (const c of ctx.payload.components) {
     try {
@@ -257,7 +257,10 @@ test("template adoption covers the complete inventory with current canonical for
       .sort(),
     authored.sort(),
   )
-  assert.equal(index.components.filter((c) => c.status === "not authored").length, 57 - authored.length)
+  assert.equal(
+    index.components.filter((c) => c.status === "not authored").length,
+    ctx.payload.components.length - authored.length,
+  )
   assert.deepEqual(
     legacy.components
       .filter((c) => c.status === "ready")
@@ -307,7 +310,7 @@ test("examples preserve explicit tokens, glass and component CSS order", async (
     p.examples[0].source = "template-examples/css-order.tsx"
     await writeFile(
       resolve(dir, p.examples[0].source),
-      'import "@liquidify/tokens/variables.css"; import "@liquidify/glass/glass.css"; import "@liquidify/react/styles.css"; import {ContextMenu} from "@liquidify/react/context-menu"; export default ()=><ContextMenu defaultOpen items={[{id:"copy",label:"Copy"}]}>Source</ContextMenu>',
+      'import "@liquidify/tokens/variables.css"; import "@liquidify/glass/glass.css"; import "@liquidify/react/styles.css"; import {ContextMenu} from "@liquidify/react/context-menu"; export default ()=><ContextMenu aria-label="Context actions" defaultOpen items={[{id:"copy",label:"Copy"}]}>Source</ContextMenu>',
     )
     await compileTemplateExamples(local, component, p)
     const base = resolve(local.root, ".cache/documentation-templates/button/basic")

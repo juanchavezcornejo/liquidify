@@ -59,7 +59,6 @@ export { ActionSheet } from "./components/action-sheet/action-sheet"
 export type { AlertAction, AlertActionRole, AlertProps } from "./components/alert/alert"
 export { Alert } from "./components/alert/alert"
 export type { AppBarProps } from "./components/app-bar/app-bar"
-export { AppBar } from "./components/app-bar/app-bar"
 export type { BannerAction, BannerActionRole, BannerProps, BannerStatus } from "./components/banner/banner"
 export { Banner } from "./components/banner/banner"
 export type { BarLayoutProps, BarLayoutSlots, LayoutSlot, LayoutSpacing } from "./components/bar-layout/bar-layout"
@@ -99,19 +98,19 @@ export { Divider } from "./components/divider/divider"
 export type { EmptyStateProps } from "./components/empty-state/empty-state"
 export { EmptyState } from "./components/empty-state/empty-state"
 export type {
-  ExpandableBarRegionActions,
-  ExpandableBarRegionProps,
+  AppBarExpandableRegionActions,
+  AppBarExpandableRegionProps,
 } from "./components/expandable-bar-region/expandable-bar-region"
-export { ExpandableBarRegion } from "./components/expandable-bar-region/expandable-bar-region"
 export type { FigureProps } from "./components/figure/figure"
 export { Figure } from "./components/figure/figure"
 export type {
   FormBodyProps,
+  FormFooterProps,
   FormHeaderProps,
   FormProps,
   SectionProps,
 } from "./components/form/form"
-export { Form, Section } from "./components/form/form"
+export { Section } from "./components/form/form"
 export type { GaugeProps, GaugeStyle } from "./components/gauge/gauge"
 export { Gauge } from "./components/gauge/gauge"
 export type { GroupBoxProps } from "./components/group-box/group-box"
@@ -139,7 +138,6 @@ export type {
   ListSelectionItemProps,
   ListStaticItemProps,
 } from "./components/list/list"
-export { List } from "./components/list/list"
 export type {
   MenuItem,
   MenuItemRole,
@@ -151,8 +149,7 @@ export type {
   MenuSubmenu,
 } from "./components/menu/menu"
 export { Menu } from "./components/menu/menu"
-export type { MinimizableBarRegionProps } from "./components/minimizable-bar-region/minimizable-bar-region"
-export { MinimizableBarRegion } from "./components/minimizable-bar-region/minimizable-bar-region"
+export type { AppBarMinimizableRegionProps } from "./components/minimizable-bar-region/minimizable-bar-region"
 export type {
   NavigationSplitViewBarOptions,
   NavigationSplitViewProps,
@@ -176,7 +173,6 @@ export type {
   SegmentedControlProps,
   SegmentedControlSize,
 } from "./components/segmented-control/segmented-control"
-export { SegmentedControl } from "./components/segmented-control/segmented-control"
 export type { ShareLinkProps } from "./components/share-link/share-link"
 export { ShareLink } from "./components/share-link/share-link"
 export type {
@@ -195,14 +191,6 @@ export type {
   SidebarProps,
   SidebarSectionProps,
   SidebarSelectionItemProps,
-} from "./components/sidebar/sidebar"
-export {
-  Sidebar,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarHeader,
-  SidebarItem,
-  SidebarSection,
 } from "./components/sidebar/sidebar"
 export type { SliderProps, SliderVariant } from "./components/slider/slider"
 export { Slider } from "./components/slider/slider"
@@ -225,7 +213,6 @@ export type {
 } from "./components/table/table"
 export { TABLE_COLUMN_WIDTHS, Table } from "./components/table/table"
 export type { TabsItemProps, TabsProps } from "./components/tabs/tabs"
-export { Tabs } from "./components/tabs/tabs"
 export type {
   TextColor,
   TextElement,
@@ -259,6 +246,12 @@ export type { ToggleProps, ToggleSize } from "./components/toggle/toggle"
 export { Toggle } from "./components/toggle/toggle"
 export type { TooltipAlign, TooltipPlacement, TooltipProps } from "./components/tooltip/tooltip"
 export { DEFAULT_TOOLTIP_DELAY_MS, Tooltip } from "./components/tooltip/tooltip"
+export { AppBar } from "./families/app-bar"
+export { Form } from "./families/form"
+export { List } from "./families/list"
+export { SegmentedControl } from "./families/segmented-control"
+export { Sidebar } from "./families/sidebar"
+export { Tabs } from "./families/tabs"
 export type { IconName, IconProps } from "./icon"
 export { ICON_NAMES, Icon } from "./icon"
 export type {

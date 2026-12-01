@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises"
 import { resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { propDisplayTypes } from "./api-types.mjs"
+import { resolveLinkedComponents } from "./linked-components.mjs"
 
 const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 const hash = (value) => createHash("sha256").update(value).digest("hex")
@@ -54,6 +55,32 @@ export function checkApiBundle(bundle, component, evidence) {
     `${a.component}\0${a.property}\0${a.code}`.localeCompare(`${b.component}\0${b.property}\0${b.code}`, "en"),
   )
 }
+export function checkLinkedApiBundle(bundle, component, evidence) {
+  try {
+    const expected = resolveLinkedComponents(bundle.page, component, evidence)
+    return equal(bundle.linkedComponents ?? [], expected)
+      ? []
+      : [
+          {
+            component: component.slug,
+            property: "linkedComponents",
+            code: "linked-contract-mismatch",
+            actual: "stale or altered member contracts",
+            expected: "matching exported member callables, notes and display types",
+          },
+        ]
+  } catch (error) {
+    return [
+      {
+        component: component.slug,
+        property: "linkedComponents",
+        code: "invalid-linked-selection",
+        actual: error.message,
+        expected: "valid exported member selections",
+      },
+    ]
+  }
+}
 export async function checkApiExports({ packageRoot, slugs } = {}) {
   const diagnostics = [],
     pages = [],
@@ -70,7 +97,7 @@ export async function checkApiExports({ packageRoot, slugs } = {}) {
         throw new Error(`Stale package artifact: ${path}`)
     }
     const evidence = await json(resolve(packageRoot, "dist/documentation/api-type-evidence.json"))
-    if (evidence.schemaVersion !== 1) throw new Error("Unsupported API type evidence")
+    if (![1, 2].includes(evidence.schemaVersion)) throw new Error("Unsupported API type evidence")
     const index = await json(resolve(packageRoot, "dist/documentation/templates/index.json"))
     const requested = slugs?.length
       ? slugs.map((name) => {
@@ -89,13 +116,15 @@ export async function checkApiExports({ packageRoot, slugs } = {}) {
         continue
       }
       const bundle = await json(resolve(packageRoot, `dist/documentation/templates/${slug}.json`))
-      if (bundle.schemaVersion !== 4) throw new Error(`${slug}: API display validation requires template bundle v4`)
+      if (![4, 5].includes(bundle.schemaVersion))
+        throw new Error(`${slug}: API display validation requires template bundle v4 or v5`)
       const { fingerprint, ...body } = bundle
       if (hash(JSON.stringify(body)) !== fingerprint || fingerprint !== record.fingerprint)
         throw new Error(`${slug}: bundle fingerprint mismatch`)
       const component = metadata.components.find((c) => c.slug === slug)
       if (!Object.hasOwn(evidence.components, slug)) throw new Error(`${slug}: missing callable evidence`)
       diagnostics.push(...checkApiBundle(bundle, component, evidence.components[slug]))
+      diagnostics.push(...checkLinkedApiBundle(bundle, component, evidence.components))
       pages.push(slug)
     }
   } catch (error) {

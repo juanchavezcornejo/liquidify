@@ -388,7 +388,7 @@ function partitionSlots(children: ReactNode): { header: ReactNode[]; body: React
   return slots
 }
 
-function SidebarRoot({
+export function SidebarRoot({
   children,
   scrollArea = "content",
   value,

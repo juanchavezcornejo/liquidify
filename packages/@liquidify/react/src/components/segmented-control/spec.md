@@ -101,6 +101,11 @@ black-background "fill" section is removed; **States** leads:
 
 There is **no Tint palette section** — SegmentedControl has no tint axis.
 
+### Public component family
+
+Public compound names are assembled by server-safe facades. Stateful implementations retain explicit client boundaries. Owned members are documented with their parent and are not independent page records. Serializable Server Component JSX is supported; callbacks and render functions remain client-owned.
+Linked member contracts are derived from the actual exported callables, including overloads and native ref types.
+
 ## Variants
 
 SegmentedControl has two variants on one axis — segment **content**:

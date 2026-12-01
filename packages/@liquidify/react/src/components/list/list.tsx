@@ -136,7 +136,7 @@ function validateItems(children: ReactNode, component: unknown, owner: string) {
 
 const hasContent = (node: ReactNode) => node != null && node !== false && node !== true && node !== ""
 
-const Item = /* @__PURE__ */ (() => {
+export const Item = /* @__PURE__ */ (() => {
   function ListItem(props: ListNavigationItemProps): ReactElement
   function ListItem(props: ListActionItemProps): ReactElement
   function ListItem(props: ListSelectionItemProps): ReactElement
@@ -281,7 +281,7 @@ const Item = /* @__PURE__ */ (() => {
   return ListItem
 })()
 
-const Section = /* @__PURE__ */ (() => {
+export const Section = /* @__PURE__ */ (() => {
   // biome-ignore lint/correctness/noComponentHookFactories: Module-level pure IIFE runs once at import; component identity stays stable across renders.
   const Section = ({
     header,
@@ -330,7 +330,7 @@ const Section = /* @__PURE__ */ (() => {
   return Section
 })()
 
-const ListRoot = /* @__PURE__ */ (() => {
+export const ListRoot = /* @__PURE__ */ (() => {
   // biome-ignore lint/correctness/noComponentHookFactories: Module-level pure IIFE runs once at import; component identity stays stable across renders.
   const ListRoot = ({
     children,

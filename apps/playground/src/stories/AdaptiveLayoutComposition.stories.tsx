@@ -4,8 +4,6 @@ import {
   AdaptiveLayoutProvider,
   AppBar,
   Button,
-  ExpandableBarRegion,
-  MinimizableBarRegion,
   NavigationSplitView,
   TextField,
   useAdaptiveLayoutInteraction,
@@ -38,7 +36,7 @@ function Content() {
 function ActionGroup({ label, side }: { label: string; side: "top" | "bottom" }) {
   const [count, setCount] = useState(0)
   return (
-    <ExpandableBarRegion
+    <AppBar.ExpandableRegion
       actionLabels={{ expand: "Expand actions", close: "Close actions" }}
       label={label}
       side={side}
@@ -112,7 +110,7 @@ export const IndependentBars: Story = {
       bottomBar={{
         scrollBehavior: "minimize",
         center: (
-          <MinimizableBarRegion
+          <AppBar.MinimizableRegion
             grow
             expandLabel="Restore draft"
             items={[

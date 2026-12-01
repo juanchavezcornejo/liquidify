@@ -70,11 +70,9 @@ import type { LabelProps } from "../../shared/text-label"
 import { TextLabel } from "../../shared/text-label"
 
 /**
- * Merge a caller-supplied space-separated IDREFs string with `Form`'s own
- * injected id (charter audit §7 A, High): the caller's value is preserved
- * verbatim and kept first, the injected id is appended only when present and
- * not already listed. Never overwrites — the fix for the auto-wiring
- * `cloneElement` clobber this migration removes.
+ * Merge caller IDREFs with Form's injected id (charter audit §7 A, High).
+ * Preserve the caller value verbatim and first; append only a missing id.
+ * This prevents auto-wiring cloneElement from overwriting caller references.
  */
 const mergeIdRefs = (caller: string | undefined, injected: string | undefined): string | undefined => {
   if (!injected) return caller
@@ -310,7 +308,7 @@ export const Section = /* @__PURE__ */ (() => {
  * </Form>
  * ```
  */
-const FormRoot = /* @__PURE__ */ (() => {
+export const FormRoot = /* @__PURE__ */ (() => {
   // biome-ignore lint/correctness/noComponentHookFactories: Module-level pure IIFE runs once at import; component identity stays stable across renders.
   const FormRoot = ({ children, className, ref: forwardedRef }: FormProps): ReactElement => {
     // Engine seam (D3 / glass_required): called every render, but FormRoot
@@ -454,7 +452,7 @@ export interface FormBodyProps extends ControlProps<HTMLDivElement> {
  *   paints a flat token-driven fill, exactly like {@link Section}'s card.
  * - No `tabIndex`: never part of the tab sequence.
  */
-const Body = /* @__PURE__ */ (() => {
+export const Body = /* @__PURE__ */ (() => {
   // biome-ignore lint/correctness/noComponentHookFactories: Module-level pure IIFE runs once at import; component identity stays stable across renders.
   const Body = ({
     children,
@@ -536,7 +534,7 @@ export interface FormHeaderProps extends ControlProps<HTMLDivElement> {
  *
  * @param props - See {@link FormHeaderProps}.
  */
-const Header = /* @__PURE__ */ (() => {
+export const Header = /* @__PURE__ */ (() => {
   // biome-ignore lint/correctness/noComponentHookFactories: Module-level pure IIFE runs once at import; component identity stays stable across renders.
   const Header = ({ children, labelProps, className, id, ref: forwardedRef }: FormHeaderProps): ReactElement => {
     const [, setRef] = useForwardedRef<HTMLDivElement>(forwardedRef)
@@ -563,7 +561,7 @@ const Header = /* @__PURE__ */ (() => {
  *
  * @param props - See {@link FormHeaderProps}.
  */
-const Footer = /* @__PURE__ */ (() => {
+export const Footer = /* @__PURE__ */ (() => {
   // biome-ignore lint/correctness/noComponentHookFactories: Module-level pure IIFE runs once at import; component identity stays stable across renders.
   const Footer = ({ children, labelProps, className, id, ref: forwardedRef }: FormHeaderProps): ReactElement => {
     const [, setRef] = useForwardedRef<HTMLDivElement>(forwardedRef)
@@ -581,3 +579,6 @@ const Footer = /* @__PURE__ */ (() => {
 })()
 
 export const Form = /* @__PURE__ */ Object.assign(FormRoot, { Section, Body, Header, Footer })
+
+/** Props for the Form.Footer member. */
+export type FormFooterProps = FormHeaderProps

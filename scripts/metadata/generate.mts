@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url"
 import ts from "typescript-classic"
 import { declaredTokenNames, tokensFromSpec } from "./token-references.mjs"
 import { propsForSymbol } from "./catalog-props.mts"
+import { componentFamilies, componentAnchor, type ComponentFamily } from "./component-families.mjs"
 import { buildDocumentationValidation } from "../documentation/build-validation.mjs"
 import { buildTemplates } from "../documentation/template/build.mjs"
 import { buildComponentDocumentation } from "../documentation/build.mjs"
@@ -355,6 +356,27 @@ function createReactProgram(): { readonly checker: ts.TypeChecker; readonly prog
   return { checker: program.getTypeChecker(), program }
 }
 
+function linkedComponentsFor(checker: ts.TypeChecker, symbol: ts.Symbol | undefined, family: ComponentFamily | undefined) {
+  if (!symbol) return []
+  const target = resolvedSymbol(checker, symbol)
+  const declaration = target.declarations?.[0]
+  if (!declaration) return []
+  const type = checker.getTypeOfSymbolAtLocation(target, declaration)
+  const members = checker.getPropertiesOfType(type).filter(member => {
+    const location = member.declarations?.[0] ?? declaration
+    return checker.getSignaturesOfType(checker.getTypeOfSymbolAtLocation(member, location), ts.SignatureKind.Call).length
+  })
+  if (JSON.stringify(members.map(m => m.name).sort()) !== JSON.stringify((family?.members ?? []).map(m => m.member).sort()))
+    throw new Error(`Compound ownership registry mismatch: ${symbol.name}`)
+  return (family?.members ?? []).map(member => ({
+    ...member,
+    usageName: `${family!.name}.${member.member}`,
+    anchor: componentAnchor(`${family!.name}.${member.member}`),
+
+    props: propsForSymbol(checker, members.find(m => m.name === member.member), repositoryPath, apiTypeEvidence[`${family!.slug}.${member.member}`] = {}),
+  }))
+}
+
 function resolvedSymbol(checker: ts.TypeChecker, symbol: ts.Symbol): ts.Symbol {
   return (symbol.flags & ts.SymbolFlags.Alias) === 0 ? symbol : checker.getAliasedSymbol(symbol)
 }
@@ -451,6 +473,8 @@ async function buildComponents(
     const propsSymbol = exportedSymbols.find((symbol) => symbol.getName() === propsName)
     const componentSymbol = exportedSymbols.find((symbol) => symbol.getName() === name)
     const props = propsForSymbol(checker, componentSymbol, repositoryPath, apiTypeEvidence[slug] = {})
+    const family = componentFamilies.find(f => f.packageName === "@liquidify/react" && f.slug === slug)
+    const linkedComponents = linkedComponentsFor(checker, componentSymbol, family)
     const story = await storyMetadata(storyPath)
     const documentation = docs.get(slug)
     const swiftUIMap = swiftUIMapFromSpec(spec)
@@ -506,6 +530,8 @@ async function buildComponents(
         .sort(compareText),
       anatomy: anatomyFromSpec(spec),
       props,
+      linkedComponents,
+      ...(family ? { documentationUrl: family.documentationUrl } : {}),
       swiftUIMap,
       tokens: tokensFromSpec(spec, declaredTokens),
       keyboard: keyboardFromSpec(spec),
@@ -551,7 +577,7 @@ async function buildComponents(
     if (!entry.isDirectory() || exportedSlugs.has(entry.name)) continue
     const specPath = resolve(componentDirectory, entry.name, "spec.md")
     if (!(await pathExists(specPath))) continue
-    if (SPEC_ONLY_EXCLUSIONS[entry.name] === undefined) {
+    if (SPEC_ONLY_EXCLUSIONS[entry.name] === undefined && !componentFamilies.some(f => f.members.some(m => m.sourcePath === `packages/@liquidify/react/src/components/${entry.name}/${entry.name}.tsx`))) {
       diagnostics.push({
         severity: "error",
         code: "spec-without-export",
@@ -561,7 +587,10 @@ async function buildComponents(
     }
   }
 
-  return components.sort((left, right) => compareText(left.slug, right.slug))
+  return components.map(component => {
+    const shared = components.flatMap(parent => parent.linkedComponents ?? []).find(member => member.canonicalSlug === component.slug)
+    return shared ? {...component, sourcePath: shared.sourcePath, specPath: shared.specPath, documentationUrl: `/components/${component.slug}`} : component
+  }).sort((left, right) => compareText(left.slug, right.slug))
 }
 
 async function filesUnder(directory: string): Promise<string[]> {
@@ -578,6 +607,24 @@ async function main() {
   const info = packages.find((p) => p.name === `@liquidify/${selected}`)!
   const diagnostics: CatalogDiagnostic[] = []
   const components = selected === "react" ? await buildComponents(packages, new Map(), diagnostics) : []
+  if (selected === "motion") {
+    const family = componentFamilies.find(f => f.packageName === "@liquidify/motion")!
+    const path = resolve(packageRoot, "dist/react.d.ts")
+    const program = ts.createProgram([path], { strict: true, skipLibCheck: true, module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext, types: [] })
+    const checker = program.getTypeChecker()
+    const symbol = moduleExports(checker, program.getSourceFile(path)!).find(s => s.name === family.name)
+    components.push({
+      slug: family.slug, name: family.name, packageName: "@liquidify/motion", category: "Layout", maturity: "experimental",
+      summary: "Combines glass surfaces and coordinates transitions between their stable identities.",
+      importPath: family.importPath, sourcePath: family.sourcePath!, documentationUrl: family.documentationUrl,
+      retiredNames: family.retiredNames, retiredSlugs: family.retiredSlugs,
+      documentationStatus: "draft", storyIds: [], additionalExports: [], anatomy: [],
+      props: propsForSymbol(checker, symbol, repositoryPath, apiTypeEvidence[family.slug] = {}),
+      linkedComponents: linkedComponentsFor(checker, symbol, family).map(({specPath, ...member}) => member),
+      swiftUIMap: [{swiftUI: "GlassEffectContainer", react: "GlassEffectContainer", relationship: "direct", notes: "React owns live DOM surfaces; item IDs coordinate appearance and disappearance."}],
+      tokens: [], keyboard: [], variants: [], variantPages: [],
+    })
+  }
   const hash = (value: string | Buffer) => createHash("sha256").update(value).digest("hex")
   const artifacts: Record<string, string> = {}
   for (const file of await filesUnder(resolve(packageRoot, "dist")))
@@ -665,7 +712,7 @@ async function main() {
   const tokens =
     selected === "tokens" ? JSON.parse(await readUtf8(resolve(packageRoot, "build/web/tokens.json"))) : null
   const payload = {
-    schemaVersion: 2,
+    schemaVersion: 3,
     package: info,
     artifacts,
     dependencies,
@@ -677,13 +724,15 @@ async function main() {
     tokens,
     evidence: { api: "emitted-declarations", behavior: "specification-intent; verify against runtime tests" },
   }
-  if (selected === "react") {
+  if (selected === "react" || selected === "motion") {
     const apiPath = "dist/documentation/api-type-evidence.json"
-    const apiBytes = stableJson({schemaVersion: 1, components: apiTypeEvidence})
+    const apiBytes = stableJson({schemaVersion: 2, components: apiTypeEvidence})
     const target = resolve(packageRoot, apiPath)
     if (checking) { if (await readUtf8(target) !== apiBytes) throw new Error("Stale API callable evidence") }
     else { await mkdir(dirname(target), {recursive: true}); await writeFile(target, apiBytes) }
     artifacts[apiPath] = hash(apiBytes)
+  }
+  if (selected === "react") {
     Object.assign(artifacts, await buildComponentDocumentation(liquidifyRoot, payload, checking))
     Object.assign(artifacts, await buildTemplates(liquidifyRoot, payload, checking))
     Object.assign(artifacts, await buildDocumentationValidation(liquidifyRoot, checking))

@@ -3,9 +3,8 @@
 // Ships only color-picker's CSS module (the shared-primitive layer + its own
 // rules, composed by scripts/build/compose_react_styles.py) and its JS — a
 // color-picker-only consumer pays for no other component. The aggregate
-// `@liquidify/react` entry remains available as a convenience. The RSC
-// "use client" boundary is stamped onto the built entry by
-// scripts/postbuild/add-use-client.mjs.
+// `@liquidify/react` entry remains available as a convenience. Client implementations keep their source
+// "use client" boundaries; this re-export entry stays server-safe.
 import "../styles/components/color-picker.css"
 
 export * from "../components/color-picker/color-picker"

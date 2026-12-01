@@ -123,6 +123,7 @@ async function fixture(run) {
       "docs/components/text-field/documentation",
       component.sourcePath,
       component.specPath,
+      "packages/@liquidify/react/dist/documentation/api-type-evidence.json",
     ]) {
       const dest = resolve(dir, path)
       await mkdir(dirname(dest), { recursive: true })
@@ -183,7 +184,7 @@ test("review binds content while status alone does not invalidate it", () => {
 test("the declared v1 inventory includes root-only components and keeps drafts explicit", async () => {
   const index = await readJson(resolve(root, "packages/@liquidify/react/dist/documentation/index.json"))
   const inventory = await readJson(resolve(root, "docs/component-documentation/inventory.json"))
-  assert.equal(index.components.length, 57)
+  assert.equal(index.components.length, payload.components.length)
   assert.deepEqual(index.components.map((c) => c.slug).sort(), inventory.components)
   assert.deepEqual(
     index.components
@@ -192,7 +193,7 @@ test("the declared v1 inventory includes root-only components and keeps drafts e
       .sort(),
     [],
   )
-  assert.equal(index.components.filter((c) => c.status === "draft").length, 57)
+  assert.equal(index.components.filter((c) => c.status === "draft").length, payload.components.length)
   assert.ok(payload.components.some((c) => c.importPath === "@liquidify/react"))
 })
 

@@ -1,7 +1,7 @@
 """LQ-702 · checker: component_api.py (ADR-0016)
 
 Each component presents one public surface: it exports the component `<Name>`
-and its `<Name>Props` as named exports, forwards a ref (React 19 `ref` prop or
+and its callable props type as named exports, forwards a ref (React 19 `ref` prop or
 `forwardRef`), and keeps the `data-glass-*` attribute namespace reserved for the
 engine — component state uses `data-<state>` instead.
 
@@ -42,7 +42,7 @@ class ComponentApi(Checker):
                 continue
 
             name = pascalize(comp)
-            props_name = f"{name}Props"
+            props_name = facts.callable_props.get(name, f"{name}Props")
             posix = path.as_posix()
 
             if name not in facts.exports:

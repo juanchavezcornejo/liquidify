@@ -7,33 +7,21 @@
 // line of the entry a consumer's Server Component imports — which is what the
 // Next.js App Router / RSC graph checks (ADR-0013/D5).
 //
-// Run from a package dir (cwd = packages/@liquidify/<pkg>) for client packages
-// only (react, glass). esbuild chunk files are skipped: the entry re-export
-// carries the boundary at the import site.
-import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
-import { basename, join } from "node:path"
+// Only explicitly classified entries may be stamped. React and motion preserve
+// their source module boundaries and never call this script. Glass classifies
+// its single bundled entry as a client surface.
+import { readFileSync, writeFileSync } from "node:fs"
+import { join } from "node:path"
 
 const dist = join(process.cwd(), "dist")
 const DIRECTIVE = '"use client";'
-// Optional entry names let mixed packages retain a server-safe core entry.
 const selectedEntries = new Set(process.argv.slice(2))
-
-function walk(dir) {
-  const out = []
-  for (const name of readdirSync(dir)) {
-    const p = join(dir, name)
-    if (statSync(p).isDirectory()) out.push(...walk(p))
-    else out.push(p)
-  }
-  return out
-}
+if (!selectedEntries.size) throw new Error("Explicit client entry names are required")
 
 let stamped = 0
-for (const file of walk(dist)) {
-  if (file.includes("/highlighting/")) continue
-  const name = basename(file)
-  if (selectedEntries.size && !selectedEntries.has(name)) continue
-  if (!name.endsWith(".js") || name.startsWith("chunk-")) continue
+for (const name of selectedEntries) {
+  if (!/^[a-z0-9-]+\.js$/.test(name)) throw new Error(`Invalid client entry: ${name}`)
+  const file = join(dist, name)
   const js = readFileSync(file, "utf8")
   if (js.startsWith(DIRECTIVE)) continue
   writeFileSync(file, `${DIRECTIVE}\n${js}`)

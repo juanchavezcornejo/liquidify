@@ -96,6 +96,7 @@ class ComponentFacts:
     """Structured facts extracted from one component/story source file."""
 
     exports: set[str] = field(default_factory=set)
+    callable_props: dict[str, str] = field(default_factory=dict)
     type_unions: dict[str, list[str]] = field(default_factory=dict)
     props: dict[str, dict[str, str]] = field(default_factory=dict)
     prop_unions: dict[str, list[str]] = field(default_factory=dict)
@@ -508,7 +509,18 @@ def extract(path: Path) -> ComponentFacts:
                                 if c.type in ("identifier", "type_identifier")
                             ]
                             if ids:
-                                facts.exports.add(ids[0])
+                                facts.exports.add(ids[-1])
+
+        elif n.type == "function_declaration":
+            name = n.child_by_field_name("name")
+            parameters = n.child_by_field_name("parameters")
+            if name is not None and parameters is not None and parameters.named_children:
+                first = parameters.named_children[0]
+                annotation = next((c for c in first.named_children if c.type == "type_annotation"), None)
+                if annotation is not None and len(annotation.named_children) == 1:
+                    props_type = annotation.named_children[0]
+                    if props_type.type == "type_identifier":
+                        facts.callable_props[node_text(name, src)] = node_text(props_type, src)
 
         elif n.type == "type_alias_declaration":
             nm = next(

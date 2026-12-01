@@ -35,12 +35,12 @@ export function readDocumentationBundle(value) {
   const { fingerprint, ...payload } = value
   if (
     value.format === "liquidify-component-template" &&
-    [1, 2, 3, 4].includes(value.schemaVersion) &&
+    [1, 2, 3, 4, 5].includes(value.schemaVersion) &&
     digest(JSON.stringify(payload)) === fingerprint &&
     value.page
   )
     return value
-  if (![1, 2].includes(value.schemaVersion) || digest(JSON.stringify(payload)) !== fingerprint)
+  if (![1, 2, 3].includes(value.schemaVersion) || digest(JSON.stringify(payload)) !== fingerprint)
     throw new Error("Invalid documentation snapshot")
   if (value.schemaVersion === 1 && !value.authored?.locales) throw new Error("Incomplete v1 documentation snapshot")
   if (value.schemaVersion === 2 && !value.page) throw new Error("Incomplete v2 documentation bundle")

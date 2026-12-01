@@ -1,0 +1,181 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 4,
+  "slug": "tabs",
+  "status": "draft",
+  "header": {
+    "description": "A control that presents several mutually-exclusive views and lets the user switch between them by tapping a labelled tab — the canonical glass tab bar.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "Use Tabs.Item to describe each tab or navigation destination. The parent owns selection and renders the supported item descriptors."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use Tabs.Item to describe each tab or navigation destination. The parent owns selection and renders the supported item descriptors."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "basic"
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Follow the existing parent composition, naming, focus, and keyboard contracts. Member refs and native attribute targets are documented separately below."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ]
+    },
+    {
+      "id": "customization",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "aria-label"
+    },
+    {
+      "name": "aria-labelledby"
+    },
+    {
+      "name": "children"
+    },
+    {
+      "name": "className"
+    },
+    {
+      "name": "contentPlacement"
+    },
+    {
+      "name": "defaultValue"
+    },
+    {
+      "name": "disabled"
+    },
+    {
+      "name": "labelProps"
+    },
+    {
+      "name": "onChange"
+    },
+    {
+      "name": "orientation"
+    },
+    {
+      "name": "ref"
+    },
+    {
+      "name": "tint"
+    },
+    {
+      "name": "value"
+    }
+  ],
+  "linkedComponents": [
+    {
+      "member": "Item",
+      "props": [
+        {
+          "name": "badge"
+        },
+        {
+          "name": "children"
+        },
+        {
+          "name": "disabled"
+        },
+        {
+          "name": "href"
+        },
+        {
+          "name": "icon"
+        },
+        {
+          "name": "label"
+        },
+        {
+          "name": "value"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "basic",
+      "title": "Basic Tabs",
+      "description": "A focused starting point showing Tabs with its essential configuration.",
+      "source": "template-examples/basic.tsx"
+    }
+  ],
+  "figures": [],
+  "tokens": [],
+  "related": [],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ],
+  "researchException": {
+    "reason": "Focused consolidation of existing component APIs. This draft reuses shipped behavior and does not claim new Apple research or editorial review."
+  }
+}

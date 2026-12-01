@@ -5,7 +5,7 @@ export type Inline =
   | { kind: 'link'; href: string; content: Inline[] }
   | { kind: 'fact'; reference: FactReference }
 export type FactReference =
-  | { kind: 'prop'; name: string; field: 'type' | 'default' | 'required' }
+  | { kind: 'prop'; member?: string; name: string; field: 'type' | 'default' | 'required' }
   | { kind: 'token'; name: string; selector: string }
   | { kind: 'import' }
 export type Block =
@@ -19,6 +19,8 @@ export type Block =
   | { kind: 'table'; columns: Inline[][]; rows: Inline[][][]; caption?: Inline[] }
   | { kind: 'reference'; reference: 'props' | 'tokens' | 'related' | 'resources' }
 export interface PropSelection { name: string; note?: Inline[] }
+export interface LinkedComponentSelection { member: string; description?: Inline[]; props?: PropSelection[] }
+export interface LinkedComponent { member: string; usageName: string; relationship: "owned" | "shared"; canonicalSlug?: string; anchor: string; sourcePath: string; specPath?: string; retiredNames: string[]; retiredSlugs: string[]; description?: Inline[]; props: (Prop & {note?: Inline[]})[] }
 export interface TokenSelection { name: string }
 export interface TemplateSection { id: string; title: string; role: 'usage' | 'topic' | 'accessibility' | 'api' | 'customization' | 'related'; aliases?: string[]; blocks: Block[] }
 export interface TemplateExample { id: string; title: string; description: string; source: string }
@@ -31,9 +33,10 @@ export interface SourceReference { sourceId: string; relationship: 'direct' | 'r
 export interface RelatedLink { title: string; href: string; description?: Inline[] }
 export interface SourceRecord { id: string; kind: 'apple-hig' | 'apple-swiftui'; title: string; url: string; markdownUrl: string; status: 'retrieved' | 'unavailable'; retrievedAt: string; sha256?: string; headings: string[]; error?: string; review?: {reviewer: string; reviewedAt: string; sha256: string; headings: string[]} }
 export interface ComponentTemplate {
-  $schema: string; schemaVersion: 3; slug: string; status: 'draft' | 'ready'
+  $schema: string; schemaVersion: 4; slug: string; status: 'draft' | 'ready'
   header: {description: string; introduction: Inline[]}
   sections: TemplateSection[]; examples: TemplateExample[]; figures: TemplateFigure[]
+  linkedComponents?: LinkedComponentSelection[]
   props: PropSelection[]; tokens: TokenSelection[]; related: (RelatedLink | SourceReference)[]
   resources: ({kind: 'source' | 'storybook'} | {kind: 'link'; title: string; href: string})[]
   researchException?: { reason: string }
@@ -42,7 +45,8 @@ export interface ComponentTemplate {
 }
 export interface Prop { name: string; type: string; displayTypes: string[]; required: boolean; requirement: 'required' | 'conditional' | 'optional'; description: string; defaultValue?: string; declaredIn: string }
 export interface TemplateBundle {
-  format: 'liquidify-component-template'; schemaVersion: 4; slug: string; package: {name: string; version: string}; page: ComponentTemplate
+  format: 'liquidify-component-template'; schemaVersion: 5; slug: string; package: {name: string; version: string}; page: ComponentTemplate
+  linkedComponents: LinkedComponent[]
   contract: {name: string; importPath: string; props: Prop[]}
   tokens: {name: string; values: Record<string,string>; package: string}[]
   related: RelatedLink[]; research: {sources: SourceRecord[]; exception?: {reason: string}}

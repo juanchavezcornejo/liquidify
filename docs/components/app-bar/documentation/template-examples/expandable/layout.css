@@ -1,0 +1,9 @@
+html, body { background: Canvas; color: CanvasText; }
+body { margin: 0; padding: 1rem; font-family: var(--lq-font-family-sans); }
+.expandable-example { display: grid; gap: 1rem; inline-size: 100%; color: CanvasText; }
+.expandable-example p { margin: 0; }
+.expandable-example label { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.expandable-example > .lq-button { justify-self: start; }
+.expandable-example input[type="text"] { box-sizing: border-box; inline-size: 9rem; max-inline-size: 100%; padding: .5rem; border: 1px solid GrayText; border-radius: .5rem; font: inherit; color: CanvasText; background: Canvas; }
+.disclosure-stage { box-sizing: border-box; display: flex; align-items: flex-start; justify-content: flex-end; padding: .5rem 1rem; min-block-size: 12rem; inline-size: 100%; max-inline-size: 24rem; margin-inline: auto; }
+.disclosure-stage--both { min-block-size: 25rem; align-items: center; }

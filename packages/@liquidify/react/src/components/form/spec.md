@@ -175,6 +175,11 @@ per `sim-brief.md`'s proposed vocabulary, each rendered light + dark:
 `Density` (`STORY_SECTION_VOCAB`) is not shipped in v1 — Form/Section expose
 no row-density axis (see Out of scope).
 
+### Public component family
+
+Public compound names are assembled by server-safe facades. Stateful implementations retain explicit client boundaries. Owned members are documented with their parent and are not independent page records. Serializable Server Component JSX is supported; callbacks and render functions remain client-owned.
+Use Form.Header, Form.Body, Form.Footer, and Form.Section. Form.Section and standalone Section share one implementation; FormFooterProps names the shared footer contract.
+
 ## Variants
 
 `Form` exposes NO presentational axis — its root is always transparent, and

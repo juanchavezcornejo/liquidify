@@ -7,13 +7,13 @@ First-party springs, frame scheduling, and React surface morphing.
 - `@liquidify/motion/morph.css`: required morph layout and material styles.
 
 ```tsx
-import { GlassMorphGroup, GlassMorphItem } from "@liquidify/motion/react"
+import { GlassEffectContainer } from "@liquidify/motion/react"
 import "@liquidify/motion/morph.css"
 ```
 
 The React entry works without glass, Liquidify components, or tokens.
 React is an optional peer for core consumers and required for the React entry.
-Only the React entry is marked `"use client"`.
+The React entry is a server-safe facade with explicit client implementations. Compose `GlassEffectContainer.Item` through the parent; keep callbacks and render functions in Client Components.
 
 See [usage and integration examples](./USAGE.md).
 

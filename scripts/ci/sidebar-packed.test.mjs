@@ -140,22 +140,28 @@ test("the real Sidebar JSDoc example compiles against packed declarations and un
   assert.match(ts.flattenDiagnosticMessageText(invalid[0].messageText, "\n"), /aria-label/)
 })
 
-test("packed declarations and metadata retain the SidebarItem children role", () => {
+test("packed declarations and metadata retain the Sidebar.Item children role", () => {
   const reactPackage = join(fixture, "node_modules/@liquidify/react")
   const declaration = readFileSync(join(reactPackage, "dist/components/sidebar/sidebar.d.ts"), "utf8")
   assert.match(declaration, /children role: label/)
   const metadata = JSON.parse(readFileSync(join(reactPackage, "dist/metadata.json"), "utf8"))
-  const item = metadata.components.find((component) => component.name === "SidebarItem")
-  assert.ok(item, "SidebarItem must remain a public metadata component")
+  const item = metadata.components
+    .find((component) => component.name === "Sidebar")
+    .linkedComponents.find((member) => member.member === "Item")
+  assert.ok(item, "Sidebar.Item must remain a public callable member")
   assert.match(item.props.find((prop) => prop.name === "children")?.description ?? "", /children role: label/)
-  const documentation = JSON.parse(readFileSync(join(reactPackage, "dist/documentation/sidebar-item.json"), "utf8"))
+  const documentation = JSON.parse(
+    readFileSync(join(reactPackage, "dist/documentation/templates/sidebar.json"), "utf8"),
+  )
   assert.match(
-    documentation.contract.props.find((prop) => prop.name === "children")?.description ?? "",
+    documentation.linkedComponents
+      .find((member) => member.member === "Item")
+      .props.find((prop) => prop.name === "children")?.description ?? "",
     /children role: label/,
   )
 })
 
-test("packed SidebarItem links preserve native target navigation, selection and relations", async () => {
+test("packed Sidebar.Item links preserve native target navigation, selection and relations", async () => {
   const outputDirectory = join(fixture, "browser")
   const targets = ["_self", "_SELF", "_SeLf", "_blank", "_BLANK", "_BlAnK", "Reports", "reports", "_blanK"]
   await build({
@@ -163,15 +169,15 @@ test("packed SidebarItem links preserve native target navigation, selection and 
       contents: `
         import {createElement as h,useState} from "react";
         import {createRoot} from "react-dom/client";
-        import {Sidebar,SidebarItem} from "@liquidify/react";
+        import {Sidebar} from "@liquidify/react";
         import "@liquidify/react/sidebar/styles.css";
         const targets=${JSON.stringify(targets)};
         window.selectionRequests=[];
         function App(){
           const [value,setValue]=useState("initial");
           return h(Sidebar,{"aria-label":"Packed navigation",value,onChange:next=>{window.selectionRequests.push(next);setValue(next)}},
-            ...targets.map((target,index)=>h(SidebarItem,{key:target,value:String(index),href:"#destination-"+index,target,rel:"external author","data-testid":"target-"+index},target)),
-            h(SidebarItem,{value:"disabled",href:"#disabled",target:"_SELF",disabled:true,"data-testid":"disabled"},"Disabled"));
+            ...targets.map((target,index)=>h(Sidebar.Item,{key:target,value:String(index),href:"#destination-"+index,target,rel:"external author","data-testid":"target-"+index},target)),
+            h(Sidebar.Item,{value:"disabled",href:"#disabled",target:"_SELF",disabled:true,"data-testid":"disabled"},"Disabled"));
         }
         createRoot(document.getElementById("root")).render(h(App));
       `,

@@ -1,6 +1,6 @@
 {
   "$schema": "../../../component-documentation/page.schema.json",
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "slug": "adaptive-layout-provider",
   "title": "AdaptiveLayoutProvider",
   "summary": "AdaptiveLayoutProvider documentation is being prepared.",

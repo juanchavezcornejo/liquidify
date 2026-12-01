@@ -1,4 +1,4 @@
-# ExpandableBarRegion
+# AppBar.ExpandableRegion
 
 ## Purpose
 
@@ -6,7 +6,7 @@ Reveal arbitrary bar controls without imposing their action behavior.
 
 ## Anatomy
 
-GlassMorphGroup with stable keyed trigger and persistent item content.
+GlassEffectContainer with stable keyed trigger and persistent item content.
 Changing side reorders the same keyed siblings; item IDs, child nodes, local state and selection remain stable.
 Ref forwards to the primary DOM element. Multiple-element composition rejects asChild.
 
@@ -16,7 +16,12 @@ The accepted `open/defaultOpen` pair remains compatible: supplied open wins, inc
 
 `actionLabels={{ expand, close }}` supplies complete accessible action names verbatim; it does not alter the visible label or infer a language. Localized callers should supply both complete names, preserving spelling/case/proper names. When omitted, the legacy English `Expand`/`Close` plus lowercased label naming remains unchanged for compatibility. A custom trigger may still override aria-label after spreading the supplied props.
 
-The native root `div` (GlassMorphGroup) receives ref, className and supported native attributes, including id and ARIA. Raw `style` is rejected by the public type and filtered at runtime; use className and token-backed CSS. Its role defaults to group, and its default accessible name is label; explicit root naming remains authoritative. Root events remain on this wrapper: the internal focus/blur/Escape handling composes caller handlers, while a custom trigger's supplied ref/press/ARIA target its Button. Item controls retain their own attributes/events. The component owns the content ID and trigger aria-controls relation; root naming does not implicitly rename arbitrary child controls.
+The native root `div` (GlassEffectContainer) receives ref, className and supported native attributes, including id and ARIA. Raw `style` is rejected by the public type and filtered at runtime; use className and token-backed CSS. Its role defaults to group, and its default accessible name is label; explicit root naming remains authoritative. Root events remain on this wrapper: the internal focus/blur/Escape handling composes caller handlers, while a custom trigger's supplied ref/press/ARIA target its Button. Item controls retain their own attributes/events. The component owns the content ID and trigger aria-controls relation; root naming does not implicitly rename arbitrary child controls.
+
+### Public component family
+
+Public compound names are assembled by server-safe facades. Stateful implementations retain explicit client boundaries. Owned members are documented with their parent and are not independent page records. Serializable Server Component JSX is supported; callbacks and render functions remain client-owned.
+Use AppBar.MinimizableRegion and AppBar.ExpandableRegion through the existing slots API or independently. The old region imports and package subpaths are removed; items arrays, state, refs, and focus contracts remain intact.
 
 ## Variants
 

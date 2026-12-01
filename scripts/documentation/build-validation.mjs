@@ -22,6 +22,16 @@ export async function buildDocumentationValidation(root, checking = false) {
     ajv.addSchema(value)
     schemas[key] = value.$id
   }
+  const historicalSourceV3 = JSON.parse(
+    await readFile(resolve(dir, "historical/template-v4/template.schema.json"), "utf8"),
+  )
+  ajv.addSchema(historicalSourceV3)
+  const historicalV4 = JSON.parse(
+    await readFile(resolve(dir, "historical/template-v4/template-bundle.schema.json"), "utf8"),
+  )
+  historicalV4.$id = "https://liquidify.dev/schemas/component-template-bundle-v4.json"
+  ajv.addSchema(historicalV4)
+  schemas.bundleV4 = historicalV4.$id
   for (const [key, file] of Object.entries({
     sourceV2: "template.schema.json",
     bundleV2: "template-bundle.schema.json",
@@ -61,6 +71,7 @@ export async function buildDocumentationValidation(root, checking = false) {
     ],
     ["check-exports.d.ts", await readFile(resolve(root, "scripts/documentation/check-exports.d.ts"))],
     ["contract.mjs", await readFile(resolve(root, "scripts/documentation/contract.mjs"))],
+    ["linked-components.mjs", await readFile(resolve(root, "scripts/documentation/linked-components.mjs"))],
   ])
   const parser = await build({
     absWorkingDir: root,

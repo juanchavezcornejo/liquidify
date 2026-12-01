@@ -1,6 +1,6 @@
 {
   "$schema": "../../../component-documentation/page.schema.json",
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "slug": "text-field",
   "title": "TextField",
   "summary": "Enter and edit a short text value with a visible label.",

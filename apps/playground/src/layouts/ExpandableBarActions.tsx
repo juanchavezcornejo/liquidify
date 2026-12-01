@@ -1,4 +1,4 @@
-import { Button, ExpandableBarRegion, Icon, type IconName, useAdaptiveLayoutInteraction } from "@liquidify/react"
+import { AppBar, Button, Icon, type IconName, useAdaptiveLayoutInteraction } from "@liquidify/react"
 import { useRef } from "react"
 import "./expandable-bar-actions.css"
 
@@ -27,7 +27,7 @@ export function ExpandableBarActions({
   const trigger = useRef<HTMLButtonElement>(null)
   useAdaptiveLayoutInteraction({ active: open, target: "both" })
   return (
-    <ExpandableBarRegion
+    <AppBar.ExpandableRegion
       actionLabels={{ expand: "Expand actions", close: "Close actions" }}
       label={label}
       side={side}

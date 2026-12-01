@@ -114,6 +114,9 @@ SECTIONS: list[tuple[int, str]] = [
     (9665, "minimizable-bar-region"),
     (9698, "expandable-bar-region"),
     (9726, "navigation-split-view"),
+    (9794, "app-bar"),
+    (9802, "navigation-split-view"),
+    (10195, "app-bar"),
     (10198, "list"),
     (10350, "heading"),
     (10356, "code"),
@@ -157,9 +160,10 @@ COMPONENT_DEPS: dict[str, list[str]] = {
     "menu": ["button", "picker"],
     # Sidebar composes plain Button rows, decorative Icons, and Text labels.
     "sidebar": ["button", "icon", "text"],
+    "app-bar": ["bar-layout", "minimizable-bar-region", "expandable-bar-region"],
     "minimizable-bar-region": ["button"],
     "expandable-bar-region": ["button"],
-    "navigation-split-view": ["bar-layout", "minimizable-bar-region", "button", "icon", "text"],
+    "navigation-split-view": ["app-bar", "bar-layout", "minimizable-bar-region", "button", "icon", "text"],
 }
 
 SHARED_HEADER = """\
@@ -225,6 +229,7 @@ def _component_bodies(parts: list[tuple[str, list[str]]]) -> dict[str, str]:
         if owner.startswith("_shared_"):
             continue
         own.setdefault(owner, []).append("\n".join(chunk))
+    own.setdefault("app-bar", [])
     modules: dict[str, str] = {}
     for name, chunks in own.items():
         imports = ['@import "../shared.css";']

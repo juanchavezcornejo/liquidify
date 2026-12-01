@@ -52,6 +52,11 @@ The accepted `value/defaultValue` and Group `expanded/defaultExpanded` pairs rem
 
 Sidebar.Item does not expose an onClick router callback. Native navigation remains native; add no intercepted router behavior or second arrow-key tree model. Header/Footer/Section/Group do not promise arbitrary id or DOM-event props merely because their wrappers are native elements.
 
+### Public component family
+
+Public compound names are assembled by server-safe facades. Stateful implementations retain explicit client boundaries. Owned members are documented with their parent and are not independent page records. Serializable Server Component JSX is supported; callbacks and render functions remain client-owned.
+Use Sidebar.Header, Sidebar.Footer, Sidebar.Section, Sidebar.Group, and Sidebar.Item. Standalone named child exports are removed.
+
 ## Variants
 
 One visual treatment: regular glass, rounded corners, primary labels and

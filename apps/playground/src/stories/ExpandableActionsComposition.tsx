@@ -1,5 +1,5 @@
 import { GlassPrimitive } from "@liquidify/glass"
-import { GlassMorphGroup, GlassMorphItem } from "@liquidify/motion/react"
+import { GlassEffectContainer } from "@liquidify/motion/react"
 import "@liquidify/motion/morph.css"
 import { Button, Icon } from "@liquidify/react"
 import { useId, useRef, useState } from "react"
@@ -25,7 +25,7 @@ export function ExpandableActionsComposition({ side, arrangement, actionCount }:
   const actions = (
     <div id={contentId} className="lq-expandable-actions-content">
       {demoActions.slice(0, actionCount).map((action) => (
-        <GlassMorphItem
+        <GlassEffectContainer.Item
           key={action.id}
           morphId={action.id}
           sourceId="trigger"
@@ -45,13 +45,13 @@ export function ExpandableActionsComposition({ side, arrangement, actionCount }:
           >
             <Icon name={action.icon} />
           </Button>
-        </GlassMorphItem>
+        </GlassEffectContainer.Item>
       ))}
     </div>
   )
   return (
     <div className="lq-expandable-actions-example">
-      <GlassMorphGroup
+      <GlassEffectContainer
         materialComponent={GlassPrimitive}
         spacing={16}
         transitionKey={`${side}-${arrangement}-${actionCount}`}
@@ -70,7 +70,7 @@ export function ExpandableActionsComposition({ side, arrangement, actionCount }:
         }}
       >
         {side === "top" && actions}
-        <GlassMorphItem morphId="trigger" className="lq-expandable-actions-trigger">
+        <GlassEffectContainer.Item morphId="trigger" className="lq-expandable-actions-trigger">
           <Button
             ref={triggerRef}
             variant="glass"
@@ -93,9 +93,9 @@ export function ExpandableActionsComposition({ side, arrangement, actionCount }:
               }
             />
           </Button>
-        </GlassMorphItem>
+        </GlassEffectContainer.Item>
         {side === "bottom" && actions}
-      </GlassMorphGroup>
+      </GlassEffectContainer>
       <p role="status" aria-live="polite" aria-atomic="true" className="lq-expandable-actions-status">
         {selection.count
           ? `${selection.label} selected · ${selection.count} ${selection.count === 1 ? "action" : "actions"}`

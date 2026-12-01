@@ -4,6 +4,7 @@
    the `@liquidify/react/navigation-split-view` subpath; carries no unrelated component's
    selectors (enforced by scripts/checks/css_selector_leakage.py). */
 @import "../shared.css";
+@import "./app-bar.css";
 @import "./bar-layout.css";
 @import "./minimizable-bar-region.css";
 @import "./button.css";
@@ -78,14 +79,7 @@
   scroll-padding-block: var(--lq-layout-top-inset) var(--lq-layout-bottom-inset);
   padding: var(--lq-layout-top-inset) var(--lq-layout-content-gutter) var(--lq-layout-bottom-inset);
 }
-.lq-adaptive-bar {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  padding: var(--app-gap) max(var(--app-gap), env(safe-area-inset-right)) var(--app-gap)
-    max(var(--app-gap), env(safe-area-inset-left));
-  pointer-events: none;
-}
+
 .lq-adaptive-toolbar {
   z-index: 3;
   inset: env(safe-area-inset-top) 0 auto;
@@ -479,9 +473,6 @@
   }
 }
 /* Native hiding follows display variants; until-found remains browser-owned. */
-.lq-adaptive-bar[hidden]:not([hidden="until-found" i]) {
-  display: none;
-}
 
 .lq-adaptive-background {
   position: absolute;

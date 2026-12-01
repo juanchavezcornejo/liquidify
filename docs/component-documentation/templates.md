@@ -78,7 +78,7 @@ API references contain only selected props. The template has no full-contract vi
 
 ## Deterministic export checks and format ownership
 
-Template source format is **3**; resolved bundle format is **4**. Bundle v4 adds generated `displayTypes` for API tables; exact `type` contracts remain available for tools. Historical v1–v3 readers remain supported. Property selections support explanatory `note`; token selections accept only `name`. The mixed documentation index is version **3** and declares each record's `format` and `bundleSchemaVersion`. The template adoption index is version 3 and remains complete across all 57 components. Package per-component export targets identify canonical format ownership; the Button, TextField, and Dialog aliases point to their current `templates/<slug>.json` bundles. Unconverted v2 documents remain supported.
+Template source format is **4**; resolved bundle format is **5**. Bundle v5 adds callable-derived `linkedComponents`; each member has its own qualified name, source, ownership, stable anchor and props. Generated `displayTypes` keep API tables readable while exact `type` contracts remain available to tools. Historical template v1–v4 and legacy page v1–v2 readers remain supported. Property selections support explanatory `note`; token selections accept only `name`. The mixed documentation index is version **3** and declares each record's `format` and `bundleSchemaVersion`. The template adoption index is version 3 and remains complete across all 50 public React component records. Package per-component export targets identify canonical format ownership; the Button, TextField, and Dialog aliases point to their current `templates/<slug>.json` bundles. Legacy page sources use format 3; resolved legacy bundles use format 3. Historical sources and release bundles remain frozen.
 
 ```sh
 pnpm docs:check:exports button
@@ -94,3 +94,11 @@ The website generates its article MDX and portable discovery/download Markdown f
 ## Research before authoring
 
 Use the single component skill for research → understand → plan content → author JSON/examples → produce useful figures → validate → show preview. See [research and source evidence](research.md) for source-backed related references, explicit retrieval/read/review commands, exceptions and offline readiness gates. The default handoff is a draft preview with editorial approval pending. Normal related-link descriptions no longer require manually authored leading whitespace.
+
+## Compound families
+
+Select a member with `linkedComponents: [{"member": "Item", "description": [{"kind": "text", "text": "A selectable row."}], "props": [{"name": "ref", "note": [{"kind": "text", "text": "Connects to the row control."}]}]}]`. Technical types, requirements, defaults, refs and member identities come from the shipped compiler contract. Omitted selections still produce a generated API group for every member. Owned children have no separate page record. `Form.Section` is shared with standalone `Section`.
+
+Structured property facts can specify a member, for example `{"kind":"prop","member":"Item","name":"ref","field":"type"}`. A member reference resolves only against that member. Unknown members or properties, duplicate selections and technical overrides fail validation. Use the schema definitions for the exact fact variants.
+
+The library registry in `scripts/metadata/component-families.mjs` owns family membership, documentation destinations and retired names. Migrate imports using [Component families](../../scripts/metadata/guidance/component-families.md); do not add compatibility aliases. AppBar continues composing through slots and region items arrays.

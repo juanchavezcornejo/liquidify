@@ -1,6 +1,6 @@
 {
   "$schema": "../../../component-documentation/page.schema.json",
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "slug": "divider",
   "title": "Divider",
   "summary": "Divider documentation is being prepared.",

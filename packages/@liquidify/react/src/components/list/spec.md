@@ -39,6 +39,11 @@ The accepted single-selection `value/defaultValue` pair is retained. A supplied 
 
 For every Item form, className targets the outer li row. Concrete refs follow the form-specific native control (or li for static rows); no native control is substituted merely to simplify the API table.
 
+### Public component family
+
+Public compound names are assembled by server-safe facades. Stateful implementations retain explicit client boundaries. Owned members are documented with their parent and are not independent page records. Serializable Server Component JSX is supported; callbacks and render functions remain client-owned.
+Linked member contracts are derived from the actual exported callables, including overloads and native ref types.
+
 ## Variants
 
 Inset grouped appearance, with no material, tint, or size axis. The public parts are List, List.Section, and List.Item.

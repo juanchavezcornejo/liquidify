@@ -40,7 +40,7 @@ try {
   }
   const installed = join(scratch, "node_modules/@liquidify/react")
   const manifest = JSON.parse(readFileSync(join(installed, "package.json"), "utf8"))
-  assert.equal(manifest.exports["./bar-layout/styles.css"], "./dist/entries/bar-layout.css")
+  assert.equal(manifest.exports["./bar-layout/styles.css"], "./dist/styles/components/bar-layout.css")
   // Import the actual tarballs directly in Node, before a bundler can strip CSS.
   // A root re-export must not make Button evaluate an unrelated stylesheet.
   execFileSync(
@@ -87,17 +87,35 @@ try {
   const stylesheet = Object.keys(browserBuild.metafile.outputs).find((file) => file.endsWith(".css"))
   assert.ok(stylesheet, "Explicit public stylesheet must reach the browser bundle")
   assert.match(readFileSync(resolve(stylesheet), "utf8"), /\.lq-bar-layout\s*\{/)
-  for (const name of [
-    "navigation-split-view",
-    "app-bar",
-    "bar-layout",
-    "minimizable-bar-region",
-    "expandable-bar-region",
-  ]) {
+  const familyBuild = await require("esbuild").build({
+    stdin: {
+      contents:
+        'import {AppBar} from "@liquidify/react/app-bar"; console.log(AppBar.MinimizableRegion, AppBar.ExpandableRegion)',
+      resolveDir: scratch,
+    },
+    outdir: join(scratch, "app-bar-browser"),
+    bundle: true,
+    platform: "browser",
+    format: "esm",
+    metafile: true,
+  })
+  const familyStylesheet = Object.keys(familyBuild.metafile.outputs).find((file) => file.endsWith(".css"))
+  assert.ok(familyStylesheet, "AppBar subpath must load its family stylesheet")
+  const familyCss = readFileSync(resolve(familyStylesheet), "utf8")
+  for (const selector of [
+    ".lq-adaptive-bar",
+    ".lq-bar-layout",
+    ".lq-adaptive-morph",
+    ".lq-expandable-bar-region",
+    ".lq-glass-morph-group",
+  ])
+    assert.ok(familyCss.includes(selector), selector)
+  for (const name of ["navigation-split-view", "app-bar", "bar-layout"]) {
     const entry = manifest.exports[`./${name}`]
     assert.ok(entry, name)
-    assert.ok(readFileSync(join(installed, entry.import), "utf8").startsWith('"use client"'))
-    assert.ok(readFileSync(join(installed, "dist/entries", `${name}.css`), "utf8").length > 0)
+    assert.ok(!readFileSync(join(installed, entry.import), "utf8").startsWith('"use client"'))
+    assert.ok(readFileSync(join(installed, "dist/components", name, `${name}.js`), "utf8").startsWith('"use client"'))
+    assert.ok(readFileSync(join(installed, "dist/styles/components", `${name}.css`), "utf8").length > 0)
   }
   writeFileSync(
     join(scratch, "consumer.tsx"),
@@ -108,13 +126,11 @@ import { renderToString } from "react-dom/server"
 import { AdaptiveLayoutProvider, NavigationSplitView, useNavigationSplitView, Button } from "@liquidify/react"
 import { useAdaptiveLayoutContext } from "@liquidify/react/navigation-split-view"
 import { AppBar } from "@liquidify/react/app-bar"
-import { MinimizableBarRegion } from "@liquidify/react/minimizable-bar-region"
-import { ExpandableBarRegion } from "@liquidify/react/expandable-bar-region"
-import { ExpandableBarRegion as RootExpandableBarRegion } from "@liquidify/react"
+import { AppBar as RootAppBar } from "@liquidify/react"
 function ReadContext() {
   const layout = useAdaptiveLayoutContext()
   assert.equal(layout?.topBarState, "minimized")
-  return <AppBar placement="top" slots={{ center: <MinimizableBarRegion expandLabel="Restore" items={[{ id: "edit", content: <Button aria-label="Edit">Edit</Button> }]} /> }} />
+  return <AppBar placement="top" slots={{ center: <AppBar.MinimizableRegion expandLabel="Restore" items={[{ id: "edit", content: <Button aria-label="Edit">Edit</Button> }]} /> }} />
 }
 function Mixed() {
   const rootRef = useRef<HTMLElement>(null)
@@ -123,19 +139,19 @@ function Mixed() {
   return <AdaptiveLayoutProvider controller={controller}><ReadContext /></AdaptiveLayoutProvider>
 }
 assert.match(renderToString(<Mixed />), /data-minimized="true"/)
-assert.match(renderToString(<NavigationSplitView topBar={null} bottomBar={null}>Content</NavigationSplitView>), /Content/)
-assert.match(renderToString(<ExpandableBarRegion label="Actions" defaultOpen items={[]} />), /data-open="true"/)
-const validProps = { label: "Packed actions", items: [{ id: "draft", content: <input aria-label="Draft" defaultValue="seed" /> }] } as const
-const nativeRoot = <ExpandableBarRegion {...validProps} className="token-class" id="packed-root" onClick={(event) => { const element: HTMLDivElement = event.currentTarget; void element }} />
-const rootEntry = <RootExpandableBarRegion {...validProps} ref={(node) => { if (node) { const element: HTMLDivElement = node; void element } return () => {} }} />
+assert.match(renderToString(<NavigationSplitView skipLinkLabel="Skip to content" topBar={null} bottomBar={null}>Content</NavigationSplitView>), /Content/)
+assert.match(renderToString(<AppBar.ExpandableRegion label="Actions" actionLabels={{expand:"Expand actions",close:"Close actions"}} defaultOpen items={[]} />), /data-open="true"/)
+const validProps = { label: "Packed actions", actionLabels: {expand: "Expand actions", close: "Close actions"}, items: [{ id: "draft", content: <input aria-label="Draft" defaultValue="seed" /> }] } as const
+const nativeRoot = <AppBar.ExpandableRegion {...validProps} className="token-class" id="packed-root" onClick={(event) => { const element: HTMLDivElement = event.currentTarget; void element }} />
+const rootEntry = <RootAppBar.ExpandableRegion {...validProps} ref={(node) => { if (node) { const element: HTMLDivElement = node; void element } return () => {} }} />
 // @ts-expect-error Raw inline style is not a supported component prop.
-const rejectedSubpathStyle = <ExpandableBarRegion {...validProps} style={{ backgroundColor: "red" }} />
+const rejectedSubpathStyle = <AppBar.ExpandableRegion {...validProps} style={{ backgroundColor: "red" }} />
 // @ts-expect-error Root and subpath exports share the same style prohibition.
-const rejectedRootStyle = <RootExpandableBarRegion {...validProps} style={{ backgroundColor: "red" }} />
+const rejectedRootStyle = <RootAppBar.ExpandableRegion {...validProps} style={{ backgroundColor: "red" }} />
 // @ts-expect-error Multi-element composition does not support asChild.
-const rejectedSlot = <ExpandableBarRegion {...validProps} asChild />
+const rejectedSlot = <AppBar.ExpandableRegion {...validProps} asChild />
 void [nativeRoot, rootEntry, rejectedSubpathStyle, rejectedRootStyle, rejectedSlot]
-for (const Component of [ExpandableBarRegion, RootExpandableBarRegion]) {
+for (const Component of [AppBar.ExpandableRegion, RootAppBar.ExpandableRegion]) {
   const html = renderToString(h(Component, { ...validProps, style: { backgroundColor: "red" } } as any))
   assert.doesNotMatch(html, /background-color:red/)
 }

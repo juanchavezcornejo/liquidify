@@ -1,8 +1,7 @@
-import { Button, Icon } from "@liquidify/react"
+import { AppBar, Button, Icon } from "@liquidify/react"
 import type { Meta, StoryObj } from "@storybook/react"
 import { useState } from "react"
 import { BarSearchField } from "../layouts/BarSearchField"
-import { MinimizableBarRegion } from "../layouts/MinimizableBarRegion"
 import { NavigationSplitView } from "../layouts/NavigationSplitView"
 import { ReadingLibrary } from "../layouts/ReadingLibrary"
 import type { ScrollChromeChange } from "../layouts/useScrollChrome"
@@ -172,7 +171,7 @@ export const MinimizeCustomRegions: Story = {
           navigation={<Button aria-label="Home">Home</Button>}
           bottomBar={{
             center: (
-              <MinimizableBarRegion
+              <AppBar.MinimizableRegion
                 grow
                 compactLabel="Search"
                 compactIcon={<Icon name="search" />}

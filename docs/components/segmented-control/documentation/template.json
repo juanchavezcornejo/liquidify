@@ -1,0 +1,163 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 4,
+  "slug": "segmented-control",
+  "status": "draft",
+  "header": {
+    "description": "A horizontal track of 2–N mutually-exclusive segments where exactly one is selected — the canonical glass segmented picker.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "Use SegmentedControl.Item to describe the choices in a named single-selection control. The parent renders and manages the segments."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use SegmentedControl.Item to describe the choices in a named single-selection control. The parent renders and manages the segments."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "basic"
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Follow the existing parent composition, naming, focus, and keyboard contracts. Member refs and native attribute targets are documented separately below."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ]
+    },
+    {
+      "id": "customization",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "name": "aria-label"
+    },
+    {
+      "name": "children"
+    },
+    {
+      "name": "className"
+    },
+    {
+      "name": "defaultValue"
+    },
+    {
+      "name": "disabled"
+    },
+    {
+      "name": "distribution"
+    },
+    {
+      "name": "labelProps"
+    },
+    {
+      "name": "onChange"
+    },
+    {
+      "name": "ref"
+    },
+    {
+      "name": "size"
+    },
+    {
+      "name": "value"
+    }
+  ],
+  "linkedComponents": [
+    {
+      "member": "Item",
+      "props": [
+        {
+          "name": "children"
+        },
+        {
+          "name": "disabled"
+        },
+        {
+          "name": "value"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "basic",
+      "title": "Basic Segmented Control",
+      "description": "A focused starting point showing Segmented Control with its essential configuration.",
+      "source": "template-examples/basic.tsx"
+    }
+  ],
+  "figures": [],
+  "tokens": [],
+  "related": [],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ],
+  "researchException": {
+    "reason": "Focused consolidation of existing component APIs. This draft reuses shipped behavior and does not claim new Apple research or editorial review."
+  }
+}

@@ -1,7 +1,7 @@
 "use client"
 
 import { GlassPrimitive } from "@liquidify/glass"
-import { GlassMorphGroup, GlassMorphItem } from "@liquidify/motion/react"
+import { GlassEffectContainer } from "@liquidify/motion/react"
 import { type HTMLAttributes, type ReactNode, type Ref, useId, useLayoutEffect, useRef } from "react"
 import type { ControlProps } from "../../liquid-component-props"
 import type { AdaptiveRegionTriggerProps } from "../../shared/adaptive-region-trigger"
@@ -10,13 +10,13 @@ import { useForwardedRef } from "../../shared/merge-refs"
 import { useControllableState } from "../../shared/use-controllable-state"
 import { Button } from "../button/button"
 
-export interface ExpandableBarRegionActions {
+export interface AppBarExpandableRegionActions {
   open: boolean
   close: () => void
   toggle: () => void
 }
 
-export interface ExpandableBarRegionProps
+export interface AppBarExpandableRegionProps
   extends ControlProps<HTMLDivElement>,
     Omit<HTMLAttributes<HTMLDivElement>, "children" | "className" | "ref" | "style"> {
   /** Multiple owned elements cannot be merged onto one child. */
@@ -33,8 +33,8 @@ export interface ExpandableBarRegionProps
   side?: "top" | "bottom"
   arrangement?: "stack" | "row"
   /** One registered glass surface per item. Child actions never implicitly close the region. */
-  items: readonly { id: string; content: ReactNode | ((actions: ExpandableBarRegionActions) => ReactNode) }[]
-  trigger?: (props: AdaptiveRegionTriggerProps, actions: ExpandableBarRegionActions) => ReactNode
+  items: readonly { id: string; content: ReactNode | ((actions: AppBarExpandableRegionActions) => ReactNode) }[]
+  trigger?: (props: AdaptiveRegionTriggerProps, actions: AppBarExpandableRegionActions) => ReactNode
   closeOnEscape?: boolean
   /** Prevent the default to choose your own focus destination after closing. */
   onCloseAutoFocus?: (event: Event) => void
@@ -60,7 +60,7 @@ export function ExpandableBarRegion({
   onKeyDown,
   style: _style,
   ...props
-}: ExpandableBarRegionProps) {
+}: AppBarExpandableRegionProps) {
   const [open, setOpen] = useControllableState({
     value: openProp,
     defaultValue: defaultOpen,
@@ -84,7 +84,7 @@ export function ExpandableBarRegion({
     }
     previous.current = open
   }, [open, onCloseAutoFocus, root])
-  const actions: ExpandableBarRegionActions = {
+  const actions: AppBarExpandableRegionActions = {
     open,
     close: () => setOpen(false),
     toggle: () => setOpen((value) => !value),
@@ -103,7 +103,7 @@ export function ExpandableBarRegion({
   const content = (
     <div key="content" id={contentId} className="lq-expandable-bar-content" inert={!open}>
       {items.map((item) => (
-        <GlassMorphItem
+        <GlassEffectContainer.Item
           key={item.id}
           morphId={`item:${item.id}`}
           sourceId="trigger"
@@ -112,17 +112,17 @@ export function ExpandableBarRegion({
           restoreFocus={open}
         >
           {typeof item.content === "function" ? item.content(actions) : item.content}
-        </GlassMorphItem>
+        </GlassEffectContainer.Item>
       ))}
     </div>
   )
   const triggerContent = (
-    <GlassMorphItem key="trigger" morphId="trigger">
+    <GlassEffectContainer.Item key="trigger" morphId="trigger">
       {renderTrigger ? renderTrigger(triggerProps, actions) : <Button {...triggerProps} />}
-    </GlassMorphItem>
+    </GlassEffectContainer.Item>
   )
   return (
-    <GlassMorphGroup
+    <GlassEffectContainer
       {...props}
       ref={rootRef}
       materialComponent={GlassPrimitive}
@@ -158,6 +158,6 @@ export function ExpandableBarRegion({
       }}
     >
       {side === "top" ? [content, triggerContent] : [triggerContent, content]}
-    </GlassMorphGroup>
+    </GlassEffectContainer>
   )
 }
