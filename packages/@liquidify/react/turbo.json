@@ -1,0 +1,14 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/docs/components/**",
+        "$TURBO_ROOT$/docs/component-documentation/**",
+        "$TURBO_ROOT$/scripts/documentation/**",
+        "$TURBO_ROOT$/.cache/documentation-templates/**"
+      ]
+    }
+  }
+}
