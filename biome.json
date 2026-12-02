@@ -8,6 +8,7 @@
   "files": {
     "includes": [
       "**/package.json",
+      "packages/@liquidify/react/turbo.json",
       "packages/*/*/src/**",
       "apps/*/src/**",
       "apps/*/.vitepress/**",
