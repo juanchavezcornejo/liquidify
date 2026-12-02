@@ -104,7 +104,7 @@ context.type='dark';`,
     outfile: join(fixture, "server.mjs"),
   })
   execFileSync(process.execPath, [join(fixture, "server.mjs")], { cwd: fixture })
-  const css = `html{color-scheme:light dark}body{background:Canvas;color:CanvasText;font-family:system-ui}main{display:grid;gap:.75rem;max-width:100%}.theme-test-panel{display:grid;gap:.75rem;padding:1rem;background:Canvas;overflow-wrap:anywhere}input,button{font:inherit;max-width:100%;box-sizing:border-box}label{display:grid}input{min-width:0;width:100%}`
+  const css = `html{color-scheme:light dark}body{background:Canvas;color:CanvasText;font-family:system-ui}main{display:grid;gap:.75rem;max-width:100%}.theme-test-panel{display:grid;gap:.75rem;padding:1rem;background:Canvas;overflow-wrap:anywhere}input,button{font:inherit;max-width:100%;box-sizing:border-box}button:not([class]){appearance:none;background:Canvas;color:CanvasText;border:1px solid currentColor}label{display:grid}input{min-width:0;width:100%}`
   writeFileSync(join(fixture, "fixture.css"), css)
   for (const mode of ["production", "development"]) {
     const render =
