@@ -195,7 +195,7 @@ describe("Panel — label shape", () => {
       <Panel
         label={
           <>
-            <Icon name="doc.text" />
+            <Icon name="doc-text" />
             Terms
           </>
         }
@@ -213,7 +213,7 @@ describe("Panel — label shape", () => {
       <Panel
         label={
           <>
-            <Icon name="doc.text" />
+            <Icon name="doc-text" />
             Terms
           </>
         }
@@ -265,7 +265,7 @@ describe("Panel — labelProps seam", () => {
       <Panel
         label={
           <>
-            <Icon name="doc.text" />
+            <Icon name="doc-text" />
             Terms
           </>
         }

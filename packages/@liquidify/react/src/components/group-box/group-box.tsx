@@ -39,7 +39,7 @@
  *   <LabeledContent label="Plan" value="Pro" />
  * </GroupBox>
  *
- * <GroupBox label={<><Icon name="doc.text" /> Terms</>}>
+ * <GroupBox label={<><Icon name="doc-text" /> Terms</>}>
  *   <Toggle aria-label="I agree to the terms" />
  * </GroupBox>
  *

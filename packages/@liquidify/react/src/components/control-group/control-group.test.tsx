@@ -47,13 +47,9 @@ describe("ControlGroup", () => {
     const press = vi.fn()
     render(
       <ControlGroup aria-label="Zoom">
-        <Button
-          aria-label="Decrease"
-          leadingIcon={<Icon name="minus" glyph={<path d="M5 11h14v2H5z" />} />}
-          onClick={press}
-        />
+        <Button aria-label="Decrease" leadingIcon={<Icon name="minus" />} onClick={press} />
         <Button aria-label="Increase" onClick={press}>
-          <Icon name="plus" glyph={<path d="M5 11h6V5h2v6h6v2h-6v6h-2v-6H5z" />} />
+          <Icon name="plus" />
         </Button>
       </ControlGroup>,
     )
@@ -89,7 +85,7 @@ describe("ControlGroup", () => {
     const { container } = render(
       <ControlGroup prominent>
         <Button aria-label="Add" onClick={press}>
-          <Icon name="plus" glyph={<path d="M5 11h6V5h2v6h6v2h-6v6h-2v-6H5z" />} />
+          <Icon name="plus" />
         </Button>
       </ControlGroup>,
     )

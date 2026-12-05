@@ -36,8 +36,8 @@ container, corner-radiused, with symmetric internal padding from one
 own semantic root directly. Left-to-right slots:
 
 - **Status glyph** (leading, `.lq-banner-glyph`) — an `<Icon>` rendering the
-  `status` default symbol (`info.circle` / `checkmark.circle` /
-  `exclamationmark.triangle` / `xmark.octagon`), or a consumer-supplied `icon`.
+  `status` default symbol (`info-circle` / `checkmark-circle` /
+  `exclamationmark-triangle` / `xmark.octagon`), or a consumer-supplied `icon`.
   Monochrome, tinted by the status accent colour. The same accent also tints
   the translucent surface wash, perimeter ring, rail, and action pills. `aria-hidden="true"` when severity is also carried in the
   title/message text (the recommended contract); otherwise labelled — see
@@ -97,7 +97,7 @@ initialisers — flagged explicitly per the design-driven brief.
 | Closest SwiftUI construct | React `<Banner>` | Notes |
 |---------------------------|------------------|-------|
 | `Label(_ title:, systemImage:)` | `title: string` (+ `icon?`) | the icon+title pairing; `title` is required and is the accessible name |
-| `Image(systemName:)` status glyph | `icon?: string \| ReactNode` | Supplied decorative ReactNode; strings render literally, use `<Icon name="info.circle" />` for a registry glyph; when omitted a **status-default glyph** is derived from `status` |
+| `Image(systemName:)` status glyph | `icon?: string \| ReactNode` | Supplied decorative ReactNode; strings render literally, use `<Icon name="info-circle" />` for a registry glyph; when omitted a **status-default glyph** is derived from `status` |
 | `Text(_:)` (secondary line) | `message?: string \| ReactNode` | optional secondary copy; the `aria-describedby` target |
 | `Image(systemName:)` severity family | `status?: "info" \| "success" \| "warning" \| "error" \| "neutral"` | severity axis; drives the default glyph and accent across the wash, ring, rail, and action pills, and the a11y role (see Accessibility) |
 | `Button(_:action:)` in a trailing slot | `actions?: BannerAction[]` | `{ id, label, role?, onClick?, disabled?, closesOnClick? }`; each carries a stable, consumer-supplied `id` — rows key by `id` (never `role+label`), duplicate labels are supported, a duplicate `id` is a dev-time error |
@@ -376,8 +376,8 @@ after resolution.
 ### Icon slot contract correction (P2 O-13)
 
 Both `icon` and `dismissIcon` render their supplied ReactNode unchanged. A string
-such as `"info.circle"` is literal text, not a name lookup. Use an explicit
-`<Icon name="info.circle" />` or `<Icon name="xmark" />` for a registered glyph.
+such as `"info-circle"` is literal text, not a name lookup. Use an explicit
+`<Icon name="info-circle" />` or `<Icon name="xmark" />` for a registered glyph.
 Omitted slots keep the existing status-default and dismiss glyphs. The leading
 slot remains decorative, and custom dismiss content retains `dismissLabel` as
 the control's accessible name. No rendering or accepted type changes are made.

@@ -2,7 +2,7 @@ import { Icon, Link } from "@liquidify/react"
 import "@liquidify/react/styles.css"
 import "./layout.css"
 export default function Example() {
-  const icon = <Icon name="arrow.up.right.square" />
+  const icon = <Icon name="arrow-up-right-square" />
   return (
     <div data-doc-example="link" className="link-example link-example-row">
       <Link href="#icon-destination" variant="bordered" aria-label="Open guide" leadingIcon={icon}>

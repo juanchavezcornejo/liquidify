@@ -178,7 +178,7 @@ describe("GroupBox — label shape", () => {
       <GroupBox
         label={
           <>
-            <Icon name="doc.text" />
+            <Icon name="doc-text" />
             Terms
           </>
         }
@@ -196,7 +196,7 @@ describe("GroupBox — label shape", () => {
       <GroupBox
         label={
           <>
-            <Icon name="doc.text" />
+            <Icon name="doc-text" />
             Terms
           </>
         }
@@ -250,7 +250,7 @@ describe("GroupBox — labelProps seam", () => {
       <GroupBox
         label={
           <>
-            <Icon name="doc.text" />
+            <Icon name="doc-text" />
             Terms
           </>
         }

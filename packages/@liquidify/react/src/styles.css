@@ -6296,7 +6296,7 @@
 
 /* Icon — always decorative (aria-hidden set in the component). Sized via
    --lq-empty-state-icon-size; coloured secondary-label in both themes so a
-   caller's currentColor glyph (bookmark, wifi.slash, …) or the default
+   caller's currentColor glyph (bookmark, wifi-slash, …) or the default
    search glyph reads grey in both schemes. */
 .lq-empty-state-icon {
   display: inline-flex;

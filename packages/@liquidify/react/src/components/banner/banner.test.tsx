@@ -415,9 +415,9 @@ describeControlledStateContract<boolean>({
 
 describe("Banner — P2 literal string and explicit glyph contract", () => {
   it("preserves literal string content and the dismiss name", () => {
-    render(<Banner title="Status" icon="info.circle" dismissIcon="xmark" dismissLabel="Close status" />)
+    render(<Banner title="Status" icon="info-circle" dismissIcon="xmark" dismissLabel="Close status" />)
     const glyph = bar().querySelector(".lq-banner-glyph")
-    expect(glyph).toHaveTextContent("info.circle")
+    expect(glyph).toHaveTextContent("info-circle")
     expect(glyph?.querySelector("svg")).toBeNull()
     expect(screen.getByRole("button", { name: "Close status" })).toHaveTextContent("xmark")
     expect(screen.getByRole("status")).toHaveAccessibleName("Status")
@@ -427,7 +427,7 @@ describe("Banner — P2 literal string and explicit glyph contract", () => {
       <Banner
         dismissLabel={"Dismiss"}
         title="Status"
-        icon={<Icon name="info.circle" />}
+        icon={<Icon name="info-circle" />}
         dismissIcon={<Icon name="xmark" />}
       />,
     )

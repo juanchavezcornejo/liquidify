@@ -1,9 +1,10 @@
 "use client"
 
 import { type ComponentPropsWithRef, type ReactNode, useEffect, useRef, useState } from "react"
-import { Icon } from "../../icon"
 import type { ComposedProps } from "../../liquid-component-props"
+import { CHECKMARK_GLYPH, COPY_GLYPH } from "../../shared/clipboard-glyphs"
 import { requireText } from "../../shared/consumer-text"
+import { IconFrame } from "../../shared/icon-frame"
 import { nativeAttributes } from "../../shared/native-attributes"
 import { TextLabel } from "../../shared/text-label"
 import { Button } from "../button/button"
@@ -101,7 +102,8 @@ export function CodeBlock({
       request.current++
     }
   }, [source])
-  const label = status === "copied" ? labels?.copied : status === "failed" ? labels?.copyFailed : labels?.copy
+  const copied = status === "copied"
+  const label = copied ? labels?.copied : status === "failed" ? labels?.copyFailed : labels?.copy
   async function copy() {
     const current = ++request.current
     clearTimeout(timer.current)
@@ -153,7 +155,13 @@ export function CodeBlock({
             <Button
               variant="bordered"
               size="small"
-              leadingIcon={<Icon name={status === "copied" ? "checkmark" : "copy"} />}
+              leadingIcon={
+                <IconFrame
+                  name={copied ? "checkmark" : "copy"}
+                  glyph={copied ? CHECKMARK_GLYPH : COPY_GLYPH}
+                  aria-hidden="true"
+                />
+              }
               aria-label={requireText(label, "CodeBlock.copy status")}
               onClick={() => {
                 void copy()

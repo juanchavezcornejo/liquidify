@@ -1,0 +1,21 @@
+Liquidify	Visual difference
+arrow-back	Liquidify uses a longer straight shaft and a fixed mono stroke. The RTL drawing is selected by name.
+calculator	The reference is an arithmetic shorthand. Liquidify draws the display and keys so the tool is recognizable in a utilities menu.
+cellular	Liquidify uses rising signal strokes. The reference also includes a chart axis.
+clipboard	Liquidify uses a clipboard with content lines. The reference places a document in front of a clipboard.
+download	Liquidify uses an open tray to distinguish file transfer from the separate bottom-of-page arrow.
+upload	Liquidify uses an open tray to distinguish file transfer from the separate top-of-page arrow.
+import-file	The enclosed arrow points down for import. Share uses an upward arrow.
+list-number	Liquidify repositions the digits in its named RTL variant and keeps the numerals upright.
+mail-badge	Liquidify breaks the envelope outline behind the dot to keep the unread marker distinct at mini size.
+map	Liquidify emphasizes the folded panels, with solid seams and no labels.
+play	Liquidify uses an outlined play triangle to balance the authored pause and stop outlines.
+qr-code	Liquidify uses three corner finders and simplified data marks for clarity at mini size.
+screen-share	The reference shows overlapping rectangles. Liquidify uses differently sized displays to distinguish this from picture in picture.
+sort	Liquidify puts the arrowheads at opposite vertical ends so sort remains distinct from the filter bars.
+paintpalette	A painter’s palette with distinct paint wells and a thumb hole.
+arrow-uturn-backward-circle	A backward U-turn inside a circle. The mirrored drawing is selected explicitly for RTL.
+clock-arrow-circlepath	The arrow follows a counterclockwise arc and the clock hands retain their normal orientation.
+share	The raised arrow and widened opening keep over one pixel of space between strokes at mini size.
+checkmark-seal	A centered tick sits inside eight rounded scallops.
+hammer	A single contour connects the diagonal handle to the curved claw and squared striking face.

@@ -72,11 +72,11 @@
           "content": [
             {
               "kind": "text",
-              "text": "Search the names exported by the installed package in "
+              "text": "Search canonical names exported by the installed package in "
             },
             {
               "kind": "code",
-              "text": "ICON_NAMES"
+              "text": "ICON_CANONICAL_NAMES"
             },
             {
               "kind": "text",
@@ -96,7 +96,7 @@
             },
             {
               "kind": "text",
-              "text": " type when storing a selection in application state. For data arriving as a string, check for membership before rendering it."
+              "text": " type when storing a selection in application state. For incoming strings, check membership in ICON_NAMES."
             }
           ]
         },

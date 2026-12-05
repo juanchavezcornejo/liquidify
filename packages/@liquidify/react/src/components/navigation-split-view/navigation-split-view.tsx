@@ -291,7 +291,7 @@ export function NavigationSplitView({
     <Button
       className="lq-adaptive-sidebar-toggle"
       variant="glass"
-      leadingIcon={<Icon name="rectangle.split.2x1" />}
+      leadingIcon={<Icon name="rectangle-split-2x1" />}
       aria-label={(sidebarHidden ? sidebarToggleLabels?.show : sidebarToggleLabels?.hide) as string}
       aria-expanded={!sidebarHidden}
       aria-controls={`${id}-primary`}

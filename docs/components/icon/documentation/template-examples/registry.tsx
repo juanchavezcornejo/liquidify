@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { ICON_NAMES, Icon } from "@liquidify/react/icon";
+import { ICON_CANONICAL_NAMES, Icon } from "@liquidify/react/icon";
 import { TextField } from "@liquidify/react/text-field";
 import "@liquidify/react/styles.css";
 import "./examples.css";
@@ -9,7 +9,7 @@ import "./examples.css";
 export default function BrowseGlyphs() {
   const field = useId();
   const [query, setQuery] = useState("chevron");
-  const matches = ICON_NAMES.filter((name) => name.includes(query.trim().toLowerCase()));
+  const matches = ICON_CANONICAL_NAMES.filter((name) => name.includes(query.trim().toLowerCase()));
   const shown = matches.slice(0, 8);
 
   return (

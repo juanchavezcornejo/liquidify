@@ -126,7 +126,7 @@ sections per `sim-brief.md`'s proposed vocabulary, each rendered light + dark:
 | StorySection | Shows |
 |---|---|
 | Content | The `"Labeled"` section verbatim: `GroupBox("Account")` wrapping two `LabeledContent` rows (`"Name" … "Ada Lovelace"`, `"Plan" … "Pro"`). |
-| Icons | The `"Label with icon"` section: a `<Label>` (`doc.text` glyph + `"Terms"`) composed as `label`, wrapping a `LabeledContent` agree-to-terms row. |
+| Icons | The `"Label with icon"` section: a `<Label>` (`doc-text` glyph + `"Terms"`) composed as `label`, wrapping a `LabeledContent` agree-to-terms row. |
 | Layout | The `"Nested"` section: an outer `GroupBox("Storage")` wrapping a label-less inner `GroupBox` hosting a `ProgressView`, demonstrating the two-tier elevation fill. |
 
 ## Variants
@@ -138,7 +138,7 @@ not from an enum. All three shapes are exercised verbatim by the reference:
 | Shape | SwiftUI analogue | Description |
 |---|---|---|
 | `label-string` | `GroupBox("Account") { … }` — `GroupBox(_:content:)` | `label` is a `string`; rendered through `TextLabel` into an internal `Text` (`variant="headline"`, `weight="semibold"`, `color="secondary"`) carrying the id the root's `aria-labelledby` targets. |
-| `label-node` | `GroupBox { … } label: { Label("Terms", systemImage: "doc") }` — `GroupBox(content:label:)` | `label` is an arbitrary `ReactNode` (icon+text composite, e.g. a `<Label>` with a `doc.text` glyph); passes through unwrapped, caller owns typography and the id it must supply for `aria-labelledby` to resolve. |
+| `label-node` | `GroupBox { … } label: { Label("Terms", systemImage: "doc") }` — `GroupBox(content:label:)` | `label` is an arbitrary `ReactNode` (icon+text composite, e.g. a `<Label>` with a `doc-text` glyph); passes through unwrapped, caller owns typography and the id it must supply for `aria-labelledby` to resolve. |
 | `label-less` | `GroupBox { … }` — `GroupBox(content:)` | `label` omitted, `false`, `null`, `true`, or `""` (any non-renderable value); no label region emitted, `children` is the only rendered slot; root carries no `aria-labelledby`. |
 
 Nesting (the fill-elevation step described in Anatomy) is orthogonal to the

@@ -31,7 +31,7 @@ const EmptyStateGallery = (): ReactElement => (
         />
         <EmptyState
           title="No Network Connection"
-          icon={<Icon name="wifi.slash" />}
+          icon={<Icon name="wifi-slash" />}
           description="Check your connection and try again."
         >
           <Button aria-label="Retry" variant="borderedProminent">
@@ -54,7 +54,7 @@ const EmptyStateGallery = (): ReactElement => (
           accessible name on the same page. */}
       <EmptyState
         title="Connection Lost"
-        icon={<Icon name="wifi.slash" />}
+        icon={<Icon name="wifi-slash" />}
         description="Check your connection and try again."
       >
         <Button aria-label="Retry" variant="borderedProminent">

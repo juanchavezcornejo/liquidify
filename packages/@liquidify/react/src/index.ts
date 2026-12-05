@@ -253,7 +253,7 @@ export { SegmentedControl } from "./families/segmented-control"
 export { Sidebar } from "./families/sidebar"
 export { Tabs } from "./families/tabs"
 export type { IconName, IconProps } from "./icon"
-export { ICON_NAMES, Icon } from "./icon"
+export { ICON_CANONICAL_NAMES, ICON_NAMES, Icon } from "./icon"
 export type {
   ComposedProps,
   ControlProps,

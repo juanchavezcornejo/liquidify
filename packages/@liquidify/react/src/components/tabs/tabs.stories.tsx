@@ -92,7 +92,7 @@ export const Default: Story = {
           <Stack gap="var(--lq-space-8)">
             <Tabs aria-label="Navigation bar" value="#docs">
               <Tabs.Item href="#home" label="Home" icon={<Icon name="house" />} />
-              <Tabs.Item href="#docs" label="Docs" icon={<Icon name="doc.text" />} />
+              <Tabs.Item href="#docs" label="Docs" icon={<Icon name="doc-text" />} />
               <Tabs.Item href="#search" label="Search" icon={<Icon name="search" />} />
             </Tabs>
             <Caption>navigation bar</Caption>

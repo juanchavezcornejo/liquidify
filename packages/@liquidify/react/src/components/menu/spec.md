@@ -52,7 +52,7 @@ DOM shape:
   `aria-expanded`, and (when open) `aria-controls`. Two shapes, per `style`:
   - `style="menu"` (default) — plain accent-text trigger, no chrome of its
     own at rest (`refs/sim/menu/{light,dark}/overview.png`). An optional
-    leading `icon` sits in a reserved gutter (`ellipsis.circle` in the ref).
+    leading `icon` sits in a reserved gutter (`ellipsis-circle` in the ref).
   - `style="button"` — a button-shaped, `size`-scaled glass-capsule anchor
     that reuses Button's `glass` styling contract (`.lq-button` plus
     `data-variant="glass"`; `…/sizes-regular--open.png`,

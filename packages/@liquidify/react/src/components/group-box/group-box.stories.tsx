@@ -38,14 +38,14 @@ const GroupBoxGallery = (): ReactElement => (
     <StoryBlock
       title="Icons"
       details={
-        'The "Label with icon" section: a <Label> (doc.text glyph + "Terms") composed as the GroupBox label, wrapping a LabeledContent agree-to-terms row. labelProps carries GroupBox\'s headline/semibold/secondary heading typography — an element label bypasses GroupBox\'s own TextLabel styling, so Label owns it.'
+        'The "Label with icon" section: a <Label> (doc-text glyph + "Terms") composed as the GroupBox label, wrapping a LabeledContent agree-to-terms row. labelProps carries GroupBox\'s headline/semibold/secondary heading typography — an element label bypasses GroupBox\'s own TextLabel styling, so Label owns it.'
       }
     >
       <GroupBox
         label={
           <Label
             title="Terms"
-            icon={<Icon name="doc.text" />}
+            icon={<Icon name="doc-text" />}
             labelProps={{ variant: "headline", weight: "semibold", color: "secondary" }}
           />
         }

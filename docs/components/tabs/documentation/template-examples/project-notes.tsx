@@ -10,13 +10,13 @@ export default function ProjectNotes() {
   return (
     <div data-doc-example="project-notes" className="tabs-example">
       <Tabs aria-label="Exhibition project" value={section} onChange={setSection}>
-        <Tabs.Item value="notes" label="Notes" icon={<Icon name="text.editor" />}>
+        <Tabs.Item value="notes" label="Notes" icon={<Icon name="text-editor" />}>
           <label className="tabs-example-field">
             Installation note
             <TextField value={draft} onChange={setDraft} />
           </label>
         </Tabs.Item>
-        <Tabs.Item value="brief" label="Brief" icon={<Icon name="doc.text" />}>
+        <Tabs.Item value="brief" label="Brief" icon={<Icon name="doc-text" />}>
           <Text as="p">Gallery opens at 10 a.m. Review the installation note before opening.</Text>
         </Tabs.Item>
       </Tabs>

@@ -14,15 +14,11 @@
  * `name` is a **strict, registered** {@link IconName} — audit §7 (Phase 3)
  * dropped the `(string & {})` widening that let ANY string compile and
  * silently rendered a placeholder for an unregistered one, killing
- * autocomplete and type-safety. Registered names render their
- * {@link ICON_GLYPHS} entry; shipping a real glyph is a one-line, drop-in
- * change (replace the registry value) — the Icon plumbing, `--lq-*`
- * sizing/stroke tokens (ADR-0003/0025), `currentColor` fill, `data-tint`
- * recolour, and `aria-hidden` decorative default all stay the same.
+ * autocomplete and type safety. Registered names render the built-in Liquidify
+ * artwork with token-backed dimensions, currentColor and the decorative default.
  *
  * For a glyph that isn't in the registry, use the explicit `glyph?: ReactNode`
- * custom/fallback path — bring-your-own SVG inner content (this library stays
- * icon-agnostic, see `docs/s20-out-of-scope.md`). `glyph` and a registered
+ * custom/fallback path for your own SVG inner content. `glyph` and a registered
  * `name` are mutually exclusive (`glyph?: never` on the registered-name arm);
  * on the custom arm `name?: string` is optional and only feeds `data-icon`
  * (defaulting to `"custom"` when omitted).
@@ -32,8 +28,8 @@
  * supports the canonical size scale through token-backed `size`; omitted size
  * tracks the surrounding control.
  *
- * Glyphs retain their authored geometry in RTL. For text/list imagery, the
- * caller can select mirrored custom content with an SVG inner group such as
+ * Glyphs retain their authored geometry in RTL. Consumers select the matching
+ * built-in `-rtl` variant for logical direction or mirror custom content with
  * `<g transform="translate(24 0) scale(-1 1)">…</g>`. Match that choice to the
  * local direction, including nested LTR scopes. Physical `chevron-left` and
  * `chevron-right` names keep their stated directions; do not mirror every icon.
@@ -51,38 +47,17 @@
  * ```
  */
 import type { Attributes, ReactElement, ReactNode, Ref } from "react"
+import { ICON_OUTLINES, REDRAWN_ICON_OUTLINES } from "./icon-catalog"
+import { REVIEWED_ICON_GLYPHS } from "./icon-reviewed"
 import type { LiquidTintValue } from "./liquid-component-props"
+import { CHECKMARK_GLYPH, COPY_GLYPH } from "./shared/clipboard-glyphs"
+import { IconFrame } from "./shared/icon-frame"
 import type { Size } from "./sizing"
 
-/**
- * The placeholder glyph — a rounded square in the `0 0 24 24` viewBox, filled
- * with `currentColor` via `.lq-icon-glyph`. Stands in for any not-yet-drawn
- * icon. Replace a registry entry below to ship the real glyph.
- */
-const PLACEHOLDER_GLYPH: ReactNode = <rect className="lq-icon-glyph" x="4" y="4" width="16" height="16" rx="4" />
+/** Defensive fallback for unknown names passed by untyped callers. */
+const PLACEHOLDER_GLYPH = <rect className="lq-icon-glyph" x="4" y="4" width="16" height="16" rx="4" />
 
-/**
- * The named glyph registry — the single place real icons drop in.
- *
- * Each key is a supported {@link IconName}; each value is the `<svg>`'s inner
- * content. Glyphs are self-drawn on a `0 0 24 24` viewBox using only basic
- * shapes and paths; no Apple SF Symbol paths are used (the SF Symbols License
- * forbids redistribution). For unregistered names the component renders the
- * placeholder so consumers are never blocked on the set being complete.
- *
- * LICENSING — glyph paths MUST be self-drawn or sourced from a permissively
- * licensed set (MIT / Apache-2.0 / ISC — e.g. Lucide, Phosphor, Tabler). NEVER
- * paste Apple **SF Symbols** vector paths here: the SF Symbols License forbids
- * redistribution and scopes use to Apple platforms, so bundling a glyph into
- * this npm package would violate it. Names stay generic/web-conventional
- * (`volume`, not the SF Symbol `speaker.wave`) so the API implies no Apple
- * compatibility. This library stays icon-agnostic (see `docs/s20-out-of-scope.md`):
- * consumers bring their own icons via `ReactNode` slots; this registry is for
- * self-drawn demo glyphs only.
- *
- * `satisfies` (not a `Record<…>` annotation) so the literal keys survive into
- * {@link IconName}.
- */
+/** Original Liquidify glyphs on a 24 × 24 viewBox. See ADR-0031. */
 const ICON_GLYPHS = {
   /**
    * volume — a speaker cone at low volume (no sound waves).
@@ -94,22 +69,7 @@ const ICON_GLYPHS = {
       <path className="lq-icon-glyph" d="M3 9h3.5L11 4.5v15L6.5 15H3a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z" />
     </>
   ),
-  /**
-   * volume-high — a speaker with three outward sound-wave arcs at full volume.
-   * Self-drawn: same cone as `volume` plus three concentric arcs to the right.
-   */
-  "volume-high": (
-    <>
-      {/* Speaker body */}
-      <path className="lq-icon-glyph" d="M3 9h3.5L11 4.5v15L6.5 15H3a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z" />
-      {/* Small arc */}
-      <path className="lq-icon-wave" strokeWidth="1.5" strokeLinecap="round" d="M14 9a3 3 0 0 1 0 6" />
-      {/* Medium arc */}
-      <path className="lq-icon-wave" strokeWidth="1.5" strokeLinecap="round" d="M16 7a5.5 5.5 0 0 1 0 10" />
-      {/* Large arc */}
-      <path className="lq-icon-wave" strokeWidth="1.5" strokeLinecap="round" d="M18 5a8 8 0 0 1 0 14" />
-    </>
-  ),
+  "volume-high": REVIEWED_ICON_GLYPHS["volume-high"],
   /**
    * list-bullet — a three-row bullet list.
    * Self-drawn: three bullet dots (circles) + three horizontal bars.
@@ -131,7 +91,6 @@ const ICON_GLYPHS = {
   /**
    * square-grid-2x2 — a 2×2 grid of rounded squares.
    * Self-drawn: four evenly-spaced squares with a shared 2px gap.
-   * Matches the visual weight of the SF Symbol `square.grid.2x2`.
    */
   "square-grid-2x2": (
     <>
@@ -141,20 +100,7 @@ const ICON_GLYPHS = {
       <rect className="lq-icon-glyph" x="13" y="13" width="8" height="8" rx="1.5" />
     </>
   ),
-  /** route — a start point following a bent path toward a directional arrow. */
-  route: (
-    <>
-      <path
-        className="lq-icon-wave"
-        d="M4 18h3.5a3 3 0 0 0 3-3V9a3 3 0 0 1 3-3H20"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle className="lq-icon-glyph" cx="4" cy="18" r="1.8" />
-      <path className="lq-icon-wave" d="m17 3 3 3-3 3" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-    </>
-  ),
+  route: REVIEWED_ICON_GLYPHS.route,
   /** module-map — four connected modules representing a package or system map. */
   "module-map": (
     <>
@@ -202,8 +148,8 @@ const ICON_GLYPHS = {
       strokeLinejoin="round"
     />
   ),
-  /** ellipsis.circle — three dots enclosed by a self-drawn circle. */
-  "ellipsis.circle": (
+  /** ellipsis-circle — three dots enclosed by a self-drawn circle. */
+  "ellipsis-circle": (
     <>
       {/* Outer circle ring */}
       <circle className="lq-icon-wave" cx="12" cy="12" r="9" strokeWidth="1.5" />
@@ -213,70 +159,10 @@ const ICON_GLYPHS = {
       <circle className="lq-icon-glyph" cx="17" cy="12" r="1.2" />
     </>
   ),
-  /**
-   * bold — a capital "B" with two bowls, the rich-text bold control.
-   * LICENSING: path from Lucide (ISC) — a permissively licensed set explicitly
-   * allowed by the registry note above; not an Apple SF Symbol.
-   */
-  bold: (
-    <path
-      className="lq-icon-wave"
-      strokeWidth="3"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"
-    />
-  ),
-  /**
-   * italic — a slanted "I" (top serif, bottom serif, diagonal stem), the
-   * rich-text italic control. LICENSING: Lucide (ISC); not an SF Symbol.
-   */
-  italic: (
-    <>
-      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M19 4h-9" />
-      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M14 20H5" />
-      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="m15 4-6 16" />
-    </>
-  ),
-  /**
-   * underline — a "U" letterform over an underline bar, the rich-text underline
-   * control. LICENSING: Lucide (ISC); not an SF Symbol.
-   */
-  underline: (
-    <>
-      <path
-        className="lq-icon-wave"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M6 4v6a6 6 0 0 0 12 0V4"
-      />
-      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M4 20h16" />
-    </>
-  ),
-  /**
-   * strikethrough — an "S" letterform crossed by a horizontal bar, the
-   * rich-text strikethrough control. LICENSING: Lucide (ISC); not an SF Symbol.
-   */
-  strikethrough: (
-    <>
-      <path
-        className="lq-icon-wave"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M16 4H9a3 3 0 0 0-2.83 4"
-      />
-      <path
-        className="lq-icon-wave"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M14 12a4 4 0 0 1 0 8H6"
-      />
-      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M4 12h16" />
-    </>
-  ),
+  bold: REVIEWED_ICON_GLYPHS.bold,
+  italic: REVIEWED_ICON_GLYPHS.italic,
+  underline: REDRAWN_ICON_OUTLINES.underline,
+  strikethrough: REVIEWED_ICON_GLYPHS.strikethrough,
   /**
    * chevron-up-down — a stacked up-chevron over a down-chevron, the disclosure
    * affordance on a Picker's `menu` trigger (the value rises/falls on open).
@@ -327,37 +213,8 @@ const ICON_GLYPHS = {
       d="M9.5 7 14.5 12 9.5 17"
     />
   ),
-  /**
-   * checkmark — a tick, the selected-row marker in a Picker menu / listbox.
-   * Self-drawn open polyline via `.lq-icon-wave`. Generic web name (NOT the SF
-   * Symbol `checkmark`); no Apple vector paths (see registry note above).
-   */
-  checkmark: (
-    <path
-      className="lq-icon-wave"
-      strokeWidth="2.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M5 12.5 10 17.5 19 7"
-    />
-  ),
-  /**
-   * copy — two overlapping document rectangles, the "Copy" / "Duplicate" action.
-   * Self-drawn: a front rounded rect + a back document outline. Generic web name
-   * (NOT the SF Symbol `doc.on.doc`); no Apple vector paths.
-   */
-  copy: (
-    <>
-      <rect className="lq-icon-wave" strokeWidth="2" x="9" y="9" width="11" height="11" rx="2" />
-      <path
-        className="lq-icon-wave"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"
-      />
-    </>
-  ),
+  checkmark: CHECKMARK_GLYPH,
+  copy: COPY_GLYPH,
   /** code — paired angle brackets divided by a slash, for source/API views. */
   code: (
     <>
@@ -407,24 +264,7 @@ const ICON_GLYPHS = {
       d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5S12.5 5.5 12 3c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7Z"
     />
   ),
-  /**
-   * share — a tray with an up-arrow rising out of it, the "Share" action.
-   * Self-drawn: an up arrow over an open-topped box. Generic web name (NOT the
-   * SF Symbol `square.and.arrow.up`); no Apple vector paths.
-   */
-  share: (
-    <>
-      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M12 15V4" />
-      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M8 8l4-4 4 4" />
-      <path
-        className="lq-icon-wave"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M7 11H5a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7a1 1 0 0 0-1-1h-2"
-      />
-    </>
-  ),
+  share: REVIEWED_ICON_GLYPHS.share,
   /**
    * trash — a waste bin with lid, handle, and two staves, the "Delete" action.
    * Self-drawn from basic strokes. Generic web name (NOT the SF Symbol `trash`);
@@ -464,81 +304,18 @@ const ICON_GLYPHS = {
       d="M3 7a1 1 0 0 1 1-1h5l2 2h8a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"
     />
   ),
+  "doc-text": REDRAWN_ICON_OUTLINES["doc-text"],
+  gear: REDRAWN_ICON_OUTLINES.gear,
+  image: REDRAWN_ICON_OUTLINES.image,
   /**
-   * doc.text — a document page with a folded top-right corner, the "file" /
-   * "Terms" glyph (the GroupBox "Label with icon" section). Dotted key mirrors
-   * the `ellipsis.circle`/`dot.radiowaves.right` precedent. LICENSING: path from
-   * Lucide (ISC), a permissive set allowed by the registry note above; not an
-   * Apple SF Symbol vector. Stroked (`.lq-icon-wave`, `fill: none`).
-   */
-  "doc.text": (
-    <>
-      {/* Page body */}
-      <path
-        className="lq-icon-wave"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"
-      />
-      {/* Folded corner */}
-      <path
-        className="lq-icon-wave"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M14 2v4a2 2 0 0 0 2 2h4"
-      />
-    </>
-  ),
-  /**
-   * gear — a cog with eight rounded lobes and a centre bore, the "Settings"
-   * glyph (the Label gallery's `titleAndIcon` pairing). LICENSING: path from
-   * Lucide (ISC), a permissive set allowed by the registry note above; not an
-   * Apple SF Symbol. Generic web name (`gear`, NOT the SF Symbol `gearshape`).
-   * Stroked (`.lq-icon-wave`, `fill: none`) like the other Lucide glyphs here.
-   */
-  gear: (
-    <>
-      {/* Cog body: eight rounded lobes around a circular hub */}
-      <path
-        className="lq-icon-wave"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"
-      />
-      {/* Centre bore */}
-      <circle className="lq-icon-wave" strokeWidth="2" cx="12" cy="12" r="3" />
-    </>
-  ),
-  /**
-   * image — a framed picture: rounded rect frame, a sun disc, and a mountain
-   * ridge, the generic "photo" glyph. LICENSING: path from Lucide (ISC), a
-   * permissive set allowed by the registry note above; not an SF Symbol.
-   */
-  image: (
-    <>
-      <rect className="lq-icon-wave" strokeWidth="2" x="3" y="3" width="18" height="18" rx="2" ry="2" />
-      <circle className="lq-icon-glyph" cx="9" cy="9" r="2" />
-      <path
-        className="lq-icon-wave"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"
-      />
-    </>
-  ),
-  /**
-   * dot.radiowaves.right — a source dot with three arcs radiating rightward,
+   * dot-radiowaves-right — a source dot with three arcs radiating rightward,
    * the "signal emitting" glyph flanking the LabeledContent "Bluetooth" row.
    * Self-drawn: a filled source dot + three concentric right-opening arcs (same
    * `.lq-icon-wave` treatment as `volume-high`). Dotted key mirrors the existing
-   * `ellipsis.circle` precedent; no Apple SF Symbol vector paths (see registry
+   * `ellipsis-circle` precedent; no Apple SF Symbol vector paths (see registry
    * note above) — the arcs are basic elliptical arcs, not Apple's glyph.
    */
-  "dot.radiowaves.right": (
+  "dot-radiowaves-right": (
     <>
       {/* Source dot */}
       <circle className="lq-icon-glyph" cx="6" cy="12" r="2" />
@@ -550,72 +327,12 @@ const ICON_GLYPHS = {
       <path className="lq-icon-wave" strokeWidth="1.5" strokeLinecap="round" d="M16 5a8.5 8.5 0 0 1 0 14" />
     </>
   ),
-  /**
-   * bookmark — a ribbon bookmark with a notched foot, the "saved item" glyph
-   * (EmptyState "No Bookmarks"). LICENSING: path from Lucide (ISC), a permissive
-   * set allowed by the registry note above; not an Apple SF Symbol.
-   */
-  bookmark: (
-    <path
-      className="lq-icon-wave"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4z"
-    />
-  ),
-  /**
-   * search — a magnifying glass: a ring plus a diagonal handle, the "no results"
-   * glyph (EmptyState search). LICENSING: path from Lucide (ISC); not an SF Symbol.
-   */
-  search: (
-    <>
-      <circle className="lq-icon-wave" strokeWidth="2" cx="10.5" cy="10.5" r="6.5" />
-      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="m20 20-4.8-4.8" />
-    </>
-  ),
-  /**
-   * house — a gabled roof over a body with a door, the "Home" tab glyph (the
-   * demo-app Tab Bar's first tab, SF Symbol `house`). LICENSING: path from
-   * Lucide (ISC); not an Apple SF Symbol vector.
-   */
-  house: (
-    <>
-      <path
-        className="lq-icon-wave"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M3 10.5 12 3l9 7.5"
-      />
-      <path
-        className="lq-icon-wave"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M5.5 9.5V20h13V9.5"
-      />
-      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M9.5 20v-6h5v6" />
-    </>
-  ),
-  /**
-   * person — a head above rounded shoulders, the "Profile" tab glyph (SF Symbol
-   * `person`). LICENSING: path from Lucide (ISC); not an Apple SF Symbol vector.
-   */
-  person: (
-    <>
-      <circle className="lq-icon-wave" strokeWidth="2" cx="12" cy="8" r="4" />
-      <path
-        className="lq-icon-wave"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M4.5 20a7.5 7.5 0 0 1 15 0"
-      />
-    </>
-  ),
-  /** person.2 — two people with overlapping shoulders, for groups and community. */
-  "person.2": (
+  bookmark: REDRAWN_ICON_OUTLINES.bookmark,
+  search: REDRAWN_ICON_OUTLINES.search,
+  house: REDRAWN_ICON_OUTLINES.house,
+  person: REDRAWN_ICON_OUTLINES.person,
+  /** person-2 — two people with overlapping shoulders, for groups and community. */
+  "person-2": (
     <>
       <circle className="lq-icon-wave" strokeWidth="1.8" cx="9" cy="8" r="3" />
       <circle className="lq-icon-wave" strokeWidth="1.8" cx="16.5" cy="9" r="2.5" />
@@ -654,8 +371,8 @@ const ICON_GLYPHS = {
       />
     </>
   ),
-  /** slider.horizontal.3 — three adjustable tracks for design-system values. */
-  "slider.horizontal.3": (
+  /** slider-horizontal-3 — three adjustable tracks for design-system values. */
+  "slider-horizontal-3": (
     <>
       <path
         className="lq-icon-wave"
@@ -687,85 +404,16 @@ const ICON_GLYPHS = {
       />
     </>
   ),
-  /** clock.arrow.circlepath — a clock face wrapped by a return arrow for version history. */
-  "clock.arrow.circlepath": (
-    <>
-      <path
-        className="lq-icon-wave"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M20.5 8A9 9 0 1 0 21 15M20.5 3v5h-5"
-      />
-      <path className="lq-icon-wave" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" d="M12 7v5l3 2" />
-    </>
-  ),
+  "clock-arrow-circlepath": REVIEWED_ICON_GLYPHS["clock-arrow-circlepath"],
+  tray: REDRAWN_ICON_OUTLINES.tray,
+  paperplane: REVIEWED_ICON_GLYPHS.paperplane,
+  bell: REDRAWN_ICON_OUTLINES.bell,
   /**
-   * tray — an open inbox tray: a box whose top edge dips into a shallow chute,
-   * the "Inbox" tab glyph (SF Symbol `tray`). LICENSING: path from Lucide (ISC);
-   * not an Apple SF Symbol vector.
-   */
-  tray: (
-    <>
-      <path
-        className="lq-icon-wave"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M3 13.5 5.5 5h13L21 13.5V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"
-      />
-      <path
-        className="lq-icon-wave"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M3 13.5h5l1.5 2.5h5l1.5-2.5h5"
-      />
-    </>
-  ),
-  /**
-   * paperplane — a folded paper plane pointing up-right with its centre crease,
-   * the "Sent" tab glyph (SF Symbol `paperplane`). LICENSING: path from Lucide
-   * (ISC); not an Apple SF Symbol vector.
-   */
-  paperplane: (
-    <>
-      {/* Outline: nose at top-right, tail wing, then the lower fin back to the nose. */}
-      <path
-        className="lq-icon-wave"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M21 3 3 10.5l7.5 3 3 7.5z"
-      />
-      {/* Centre crease — the fold from the nose down to the wing joint. */}
-      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" d="M21 3 10.5 13.5" />
-    </>
-  ),
-  /**
-   * bell — a notification bell: a domed body on a flared skirt with a clapper,
-   * the "Alerts" tab glyph (SF Symbol `bell`). LICENSING: path from Lucide (ISC);
-   * not an Apple SF Symbol vector.
-   */
-  bell: (
-    <>
-      <path
-        className="lq-icon-wave"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M18 16V10a6 6 0 1 0-12 0v6l-1.5 2.5h15z"
-      />
-      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" d="M10 19.5a2.2 2.2 0 0 0 4 0" />
-    </>
-  ),
-  /**
-   * wifi.slash — three signal arcs and a source dot crossed by a diagonal slash,
+   * wifi-slash — three signal arcs and a source dot crossed by a diagonal slash,
    * the "no network connection" glyph (EmptyState offline). Self-drawn: same arc
-   * family as `dot.radiowaves.right`, upward-opening, plus a slash stroke. Dotted
-   * key mirrors the `ellipsis.circle` precedent; no Apple SF Symbol vector paths.
+   * family as `dot-radiowaves-right`, upward-opening, plus a slash stroke.
    */
-  "wifi.slash": (
+  "wifi-slash": (
     <>
       {/* Large arc */}
       <path className="lq-icon-wave" strokeWidth="1.5" strokeLinecap="round" d="M2 8.5a15 15 0 0 1 20 0" />
@@ -779,19 +427,8 @@ const ICON_GLYPHS = {
       <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" d="M3 3 21 21" />
     </>
   ),
-  "signpost.right": (
-    <>
-      <path className="lq-icon-wave" d="M8 21V3" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-      <path
-        className="lq-icon-wave"
-        d="M8 5h8.5L20 8l-3.5 3H8M8 13H4.5L2 16l2.5 3H8"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </>
-  ),
-  "square.stack.3d.down.right": (
+  "signpost-right": REVIEWED_ICON_GLYPHS["signpost-right"],
+  "square-stack-3d-down-right": (
     <>
       <path
         className="lq-icon-wave"
@@ -809,7 +446,7 @@ const ICON_GLYPHS = {
       />
     </>
   ),
-  "checkmark.circle": (
+  "checkmark-circle": (
     <>
       <circle className="lq-icon-wave" cx="12" cy="12" r="9" strokeWidth="1.8" />
       <path
@@ -821,7 +458,7 @@ const ICON_GLYPHS = {
       />
     </>
   ),
-  "arrow.down.right.and.arrow.up.left": (
+  "arrow-down-right-and-arrow-up-left": (
     <path
       className="lq-icon-wave"
       d="m4 4 6.5 6.5M10.5 6v4.5H6M20 20l-6.5-6.5M13.5 18v-4.5H18"
@@ -830,7 +467,7 @@ const ICON_GLYPHS = {
       strokeLinejoin="round"
     />
   ),
-  "arrow.right.circle": (
+  "arrow-right-circle": (
     <>
       <circle className="lq-icon-wave" cx="12" cy="12" r="9" strokeWidth="1.8" />
       <path
@@ -842,7 +479,7 @@ const ICON_GLYPHS = {
       />
     </>
   ),
-  "play.circle": (
+  "play-circle": (
     <>
       <circle className="lq-icon-wave" cx="12" cy="12" r="9" strokeWidth="1.8" />
       <path
@@ -854,7 +491,7 @@ const ICON_GLYPHS = {
       />
     </>
   ),
-  "square.grid.2x2": (
+  "square-grid-2x2-outline": (
     <>
       <rect className="lq-icon-wave" x="3.5" y="3.5" width="7" height="7" rx="1.5" strokeWidth="1.8" />
       <rect className="lq-icon-wave" x="13.5" y="3.5" width="7" height="7" rx="1.5" strokeWidth="1.8" />
@@ -862,38 +499,14 @@ const ICON_GLYPHS = {
       <rect className="lq-icon-wave" x="13.5" y="13.5" width="7" height="7" rx="1.5" strokeWidth="1.8" />
     </>
   ),
-  paintbrush: (
-    <>
-      <path
-        className="lq-icon-wave"
-        d="m12.8 10.2 5.7-5.7a2.1 2.1 0 0 1 3 3l-5.7 5.7"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        className="lq-icon-wave"
-        d="m10.2 8.2 5.6 5.6-3.2 3.2L7 11.4Z"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        className="lq-icon-wave"
-        d="M7 11.4c-2 2-.4 4.3-4 7.6 3.3.8 6.8-.1 9.6-2"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </>
-  ),
-  "rectangle.split.2x1": (
+  paintbrush: REVIEWED_ICON_GLYPHS.paintbrush,
+  "rectangle-split-2x1": (
     <>
       <rect className="lq-icon-wave" x="3" y="5" width="18" height="14" rx="2.25" strokeWidth="1.8" />
       <path className="lq-icon-wave" d="M12 5v14" strokeWidth="1.8" strokeLinecap="round" />
     </>
   ),
-  "point.topleft.down.to.point.bottomright.curvepath": (
+  "point-topleft-down-to-point-bottomright-curvepath": (
     <>
       <circle className="lq-icon-glyph" cx="5" cy="5" r="2" />
       <circle className="lq-icon-glyph" cx="19" cy="19" r="2" />
@@ -906,16 +519,8 @@ const ICON_GLYPHS = {
       />
     </>
   ),
-  puzzlepiece: (
-    <path
-      className="lq-icon-wave"
-      d="M9 4h2a2.5 2.5 0 1 1 5 0h2a2 2 0 0 1 2 2v3h-2a2.5 2.5 0 1 0 0 5h2v4a2 2 0 0 1-2 2h-4v-2a2.5 2.5 0 1 0-5 0v2H6a2 2 0 0 1-2-2v-3a2.5 2.5 0 1 0 0-5V6a2 2 0 0 1 2-2Z"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  ),
-  "circle.hexagongrid": (
+  puzzlepiece: REVIEWED_ICON_GLYPHS.puzzlepiece,
+  "circle-hexagongrid": (
     <>
       <circle className="lq-icon-wave" cx="12" cy="12" r="9" strokeWidth="1.8" />
       <circle className="lq-icon-glyph" cx="12" cy="12" r="1.5" />
@@ -927,7 +532,7 @@ const ICON_GLYPHS = {
       <circle className="lq-icon-glyph" cx="8.1" cy="9.75" r="1.25" />
     </>
   ),
-  "bolt.horizontal.circle": (
+  "bolt-horizontal-circle": (
     <>
       <circle className="lq-icon-wave" cx="12" cy="12" r="9" strokeWidth="1.8" />
       <path
@@ -951,8 +556,8 @@ const ICON_GLYPHS = {
       />
     </>
   ),
-  /** square.on.square — two offset rounded surfaces layered together. */
-  "square.on.square": (
+  /** square-on-square — two offset rounded surfaces layered together. */
+  "square-on-square": (
     <>
       <rect className="lq-icon-wave" x="7" y="3" width="14" height="14" rx="2.5" strokeWidth="1.8" />
       <path
@@ -964,29 +569,10 @@ const ICON_GLYPHS = {
       />
     </>
   ),
-  /** scope — a centered target with four open sight marks. */
-  scope: (
-    <>
-      <circle className="lq-icon-wave" cx="12" cy="12" r="6" strokeWidth="1.8" />
-      <circle className="lq-icon-glyph" cx="12" cy="12" r="1.75" />
-      <path className="lq-icon-wave" d="M12 2v4M12 18v4M2 12h4M18 12h4" strokeWidth="1.8" strokeLinecap="round" />
-    </>
-  ),
-  /** textformat — a typographic capital A with a baseline. */
-  textformat: (
-    <>
-      <path
-        className="lq-icon-wave"
-        d="M5 17 10.6 4.5a1.55 1.55 0 0 1 2.8 0L19 17M7.5 11.5h9"
-        strokeWidth="1.9"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path className="lq-icon-wave" d="M3.5 21h17" strokeWidth="1.9" strokeLinecap="round" />
-    </>
-  ),
-  /** hand.tap — an extended finger pressing a control, with tap rays. */
-  "hand.tap": (
+  scope: REVIEWED_ICON_GLYPHS.scope,
+  textformat: REVIEWED_ICON_GLYPHS.textformat,
+  /** hand-tap — an extended finger pressing a control, with tap rays. */
+  "hand-tap": (
     <>
       <path
         className="lq-icon-wave"
@@ -1003,8 +589,8 @@ const ICON_GLYPHS = {
       />
     </>
   ),
-  /** square.stack.3d.up — layered diamond surfaces rising into an arrow. */
-  "square.stack.3d.up": (
+  /** square-stack-3d-up — layered diamond surfaces rising into an arrow. */
+  "square-stack-3d-up": (
     <>
       <path
         className="lq-icon-wave"
@@ -1022,51 +608,11 @@ const ICON_GLYPHS = {
       />
     </>
   ),
-  /** book.closed — a closed volume with a visible spine and page edge. */
-  "book.closed": (
-    <>
-      <path
-        className="lq-icon-wave"
-        d="M6 3h12a2 2 0 0 1 2 2v16H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Zm0 0v18M6 17h14"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </>
-  ),
-  /** checkmark.seal — a verified circular seal with a centered check. */
-  "checkmark.seal": (
-    <>
-      <path
-        className="lq-icon-wave"
-        d="M12 2.5 14.4 4l2.8-.3 1.1 2.6 2.5 1.3-.5 2.8 1.2 2.6-2 2 .1 2.8-2.7.8-1.5 2.4-2.8-.7-2.6 1.2-2-2-2.8.1-.8-2.7-2.4-1.5.7-2.8-1.2-2.6 2-2-.1-2.8 2.7-.8L8.6 4l2.8.7L12 2.5Z"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        className="lq-icon-wave"
-        d="m8.2 12.1 2.5 2.5 5.2-5.3"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </>
-  ),
-  /** gauge.with.dots.needle.50percent — a dotted half gauge with a centered needle. */
-  "gauge.with.dots.needle.50percent": (
-    <>
-      <path className="lq-icon-wave" d="M3 18a9 9 0 0 1 18 0" strokeWidth="1.8" strokeLinecap="round" />
-      <circle className="lq-icon-glyph" cx="6.3" cy="13.1" r="1" />
-      <circle className="lq-icon-glyph" cx="8.3" cy="9.6" r="1" />
-      <circle className="lq-icon-glyph" cx="15.7" cy="9.6" r="1" />
-      <circle className="lq-icon-glyph" cx="17.7" cy="13.1" r="1" />
-      <path className="lq-icon-wave" d="m12 17 1.8-7.5" strokeWidth="2" strokeLinecap="round" />
-      <circle className="lq-icon-glyph" cx="12" cy="17" r="1.5" />
-    </>
-  ),
-  /** arrow.triangle.merge — two branch paths converging into one upward arrow. */
-  "arrow.triangle.merge": (
+  "book-closed": REVIEWED_ICON_GLYPHS["book-closed"],
+  "checkmark-seal": REVIEWED_ICON_GLYPHS["checkmark-seal"],
+  "gauge-with-dots-needle-50percent": REVIEWED_ICON_GLYPHS["gauge-with-dots-needle-50percent"],
+  /** arrow-triangle-merge — two branch paths converging into one upward arrow. */
+  "arrow-triangle-merge": (
     <>
       <path
         className="lq-icon-wave"
@@ -1077,8 +623,8 @@ const ICON_GLYPHS = {
       />
     </>
   ),
-  /** rectangle.3.group — three evenly grouped vertical content cards. */
-  "rectangle.3.group": (
+  /** rectangle-3-group — three evenly grouped vertical content cards. */
+  "rectangle-3-group": (
     <>
       <rect className="lq-icon-wave" x="2.5" y="5" width="5" height="14" rx="1.5" strokeWidth="1.8" />
       <rect className="lq-icon-wave" x="9.5" y="3" width="5" height="18" rx="1.5" strokeWidth="1.8" />
@@ -1097,8 +643,8 @@ const ICON_GLYPHS = {
       />
     </>
   ),
-  /** arrow.triangle.2.circlepath — two arrows exchanging around a circular route. */
-  "arrow.triangle.2.circlepath": (
+  /** arrow-triangle-2-circlepath — two arrows exchanging around a circular route. */
+  "arrow-triangle-2-circlepath": (
     <>
       <path
         className="lq-icon-wave"
@@ -1109,8 +655,8 @@ const ICON_GLYPHS = {
       />
     </>
   ),
-  /** rectangle.portrait.on.rectangle.portrait — two overlapping portrait windows. */
-  "rectangle.portrait.on.rectangle.portrait": (
+  /** rectangle-portrait-on-rectangle-portrait — two overlapping portrait windows. */
+  "rectangle-portrait-on-rectangle-portrait": (
     <>
       <rect className="lq-icon-wave" x="8" y="3" width="11" height="16" rx="2.2" strokeWidth="1.8" />
       <path
@@ -1135,7 +681,7 @@ const ICON_GLYPHS = {
       />
     </>
   ),
-  "arrow.up.right.square": (
+  "arrow-up-right-square": (
     <>
       <rect className="lq-icon-wave" x="3" y="3" width="18" height="18" rx="3" strokeWidth="1.8" />
       <path
@@ -1147,33 +693,15 @@ const ICON_GLYPHS = {
       />
     </>
   ),
-  link: (
-    <>
-      <path
-        className="lq-icon-wave"
-        d="m9.5 14.5-1.8 1.8a3.25 3.25 0 0 1-4.6-4.6l3.2-3.2a3.25 3.25 0 0 1 4.6 0"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        className="lq-icon-wave"
-        d="m14.5 9.5 1.8-1.8a3.25 3.25 0 1 1 4.6 4.6l-3.2 3.2a3.25 3.25 0 0 1-4.6 0"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path className="lq-icon-wave" d="m8.5 15.5 7-7" strokeWidth="1.8" strokeLinecap="round" />
-    </>
-  ),
-  "square.3.layers.3d": (
+  link: REVIEWED_ICON_GLYPHS.link,
+  "square-3-layers-3d": (
     <>
       <path className="lq-icon-wave" d="m12 3 8 4-8 4-8-4 8-4Z" strokeWidth="1.8" strokeLinejoin="round" />
       <path className="lq-icon-wave" d="m4 11 8 4 8-4" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
       <path className="lq-icon-wave" d="m4 15 8 4 8-4" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
     </>
   ),
-  "shippingbox.and.arrow.up": (
+  "shippingbox-and-arrow-up": (
     <>
       <path
         className="lq-icon-wave"
@@ -1210,7 +738,7 @@ const ICON_GLYPHS = {
       <circle className="lq-icon-glyph" cx="7.25" cy="7.25" r="1.35" />
     </>
   ),
-  "doc.on.doc": (
+  "doc-on-doc": (
     <>
       <path
         className="lq-icon-wave"
@@ -1229,15 +757,8 @@ const ICON_GLYPHS = {
       <path className="lq-icon-wave" d="M12 7v4h4" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
     </>
   ),
-  "chart.bar": (
-    <>
-      <path className="lq-icon-wave" d="M4 3v17h17" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-      <rect className="lq-icon-wave" x="7" y="13" width="3" height="4" rx="0.8" strokeWidth="1.8" />
-      <rect className="lq-icon-wave" x="12" y="9" width="3" height="8" rx="0.8" strokeWidth="1.8" />
-      <rect className="lq-icon-wave" x="17" y="5" width="3" height="12" rx="0.8" strokeWidth="1.8" />
-    </>
-  ),
-  "curlybraces.square": (
+  "chart-bar": REVIEWED_ICON_GLYPHS["chart-bar"],
+  "curlybraces-square": (
     <>
       <rect className="lq-icon-wave" x="3" y="3" width="18" height="18" rx="3" strokeWidth="1.8" />
       <path
@@ -1249,7 +770,7 @@ const ICON_GLYPHS = {
       />
     </>
   ),
-  "server.rack": (
+  "server-rack": (
     <>
       <rect className="lq-icon-wave" x="3" y="4" width="18" height="6.5" rx="2" strokeWidth="1.8" />
       <rect className="lq-icon-wave" x="3" y="13.5" width="18" height="6.5" rx="2" strokeWidth="1.8" />
@@ -1258,7 +779,7 @@ const ICON_GLYPHS = {
       <path className="lq-icon-wave" d="M11 7.25h6M11 16.75h6" strokeWidth="1.8" strokeLinecap="round" />
     </>
   ),
-  "text.bubble": (
+  "text-bubble": (
     <>
       <path
         className="lq-icon-wave"
@@ -1270,14 +791,14 @@ const ICON_GLYPHS = {
       <path className="lq-icon-wave" d="M7 9h10M7 13h7" strokeWidth="1.8" strokeLinecap="round" />
     </>
   ),
-  "info.circle": (
+  "info-circle": (
     <>
       <circle className="lq-icon-wave" cx="12" cy="12" r="9" strokeWidth="1.8" />
       <circle className="lq-icon-glyph" cx="12" cy="8" r="1.2" />
       <path className="lq-icon-wave" d="M12 11.5V17" strokeWidth="2" strokeLinecap="round" />
     </>
   ),
-  "link.badge": (
+  "link-badge": (
     <>
       <path
         className="lq-icon-wave"
@@ -1297,19 +818,8 @@ const ICON_GLYPHS = {
       />
     </>
   ),
-  hammer: (
-    <>
-      <path
-        className="lq-icon-wave"
-        d="m13.5 7.5 7 7-3 3-7-7M12 9 5.2 15.8a2.15 2.15 0 1 0 3 3L15 12"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path className="lq-icon-wave" d="m11.5 2.5 4 4-3 3-4-4 3-3Z" strokeWidth="1.8" strokeLinejoin="round" />
-    </>
-  ),
-  "arrow.triangle.pull": (
+  hammer: REVIEWED_ICON_GLYPHS.hammer,
+  "arrow-triangle-pull": (
     <>
       <circle className="lq-icon-wave" cx="6" cy="5" r="2" strokeWidth="1.8" />
       <circle className="lq-icon-wave" cx="6" cy="19" r="2" strokeWidth="1.8" />
@@ -1330,7 +840,7 @@ const ICON_GLYPHS = {
       <path className="lq-icon-wave" d="m12 2-3 3 3 3" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
     </>
   ),
-  "person.badge.checkmark": (
+  "person-badge-checkmark": (
     <>
       <circle className="lq-icon-wave" cx="9" cy="7" r="3.5" strokeWidth="1.8" />
       <path className="lq-icon-wave" d="M2.8 19a6.2 6.2 0 0 1 9.7-5.1" strokeWidth="1.8" strokeLinecap="round" />
@@ -1344,7 +854,7 @@ const ICON_GLYPHS = {
       />
     </>
   ),
-  "exclamationmark.triangle": (
+  "exclamationmark-triangle": (
     <>
       <path
         className="lq-icon-wave"
@@ -1370,8 +880,8 @@ const ICON_GLYPHS = {
       />
     </>
   ),
-  /** circles.row — a page indicator with one selected and three idle dots. */
-  "circles.row": (
+  /** circles-row — a page indicator with one selected and three idle dots. */
+  "circles-row": (
     <>
       <circle className="lq-icon-glyph" cx="3.75" cy="12" r="1.75" />
       <circle className="lq-icon-wave" cx="9.25" cy="12" r="1.75" strokeWidth="1.6" />
@@ -1379,8 +889,8 @@ const ICON_GLYPHS = {
       <circle className="lq-icon-wave" cx="20.25" cy="12" r="1.75" strokeWidth="1.6" />
     </>
   ),
-  /** slider.horizontal.1 — one value track with a single draggable thumb. */
-  "slider.horizontal.1": (
+  /** slider-horizontal-1 — one value track with a single draggable thumb. */
+  "slider-horizontal-1": (
     <>
       <path className="lq-icon-wave" d="M3 12h8M17 12h4" strokeWidth="2" strokeLinecap="round" />
       <circle className="lq-icon-wave" cx="14" cy="12" r="3" strokeWidth="2" />
@@ -1390,8 +900,8 @@ const ICON_GLYPHS = {
   "plus-minus": (
     <path className="lq-icon-wave" d="M3.5 12h7M13.5 12h7M17 8.5v7" strokeWidth="2.2" strokeLinecap="round" />
   ),
-  /** folder.tabs — one simple tabbed folder for a multi-view tab group. */
-  "folder.tabs": (
+  /** folder-tabs — one simple tabbed folder for a multi-view tab group. */
+  "folder-tabs": (
     <path
       className="lq-icon-wave"
       d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"
@@ -1400,19 +910,19 @@ const ICON_GLYPHS = {
       strokeLinejoin="round"
     />
   ),
-  /** text.t — a plain capital T with a typographic foot. */
-  "text.t": (
+  /** text-t — a plain capital T with a typographic foot. */
+  "text-t": (
     <path className="lq-icon-wave" d="M5 5h14M12 5v14" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
   ),
-  /** text.editor — a multiline writing surface with distinct text rows. */
-  "text.editor": (
+  /** text-editor — a multiline writing surface with distinct text rows. */
+  "text-editor": (
     <>
       <rect className="lq-icon-wave" x="3" y="3" width="18" height="18" rx="3" strokeWidth="1.8" />
       <path className="lq-icon-wave" d="M7 8h10M7 12h10M7 16h6" strokeWidth="1.8" strokeLinecap="round" />
     </>
   ),
-  /** password.field — a secure text field represented by masked characters. */
-  "password.field": (
+  /** password-field — a secure text field represented by masked characters. */
+  "password-field": (
     <>
       <rect className="lq-icon-wave" x="3" y="7" width="18" height="10" rx="2.25" strokeWidth="1.4" />
       <path
@@ -1430,8 +940,8 @@ const ICON_GLYPHS = {
       <circle className="lq-icon-glyph" cx="16" cy="12" r="3.25" />
     </>
   ),
-  /** thought.bubble — a floating explanatory thought with a dotted tail. */
-  "thought.bubble": (
+  /** thought-bubble — a floating explanatory thought with a dotted tail. */
+  "thought-bubble": (
     <>
       <path
         className="lq-icon-wave"
@@ -1455,24 +965,60 @@ const ICON_GLYPHS = {
       />
     </>
   ),
+  ...ICON_OUTLINES,
 } satisfies Record<string, ReactNode>
+
+const RTL_ICON_NAMES = {
+  "arrow-back-rtl": "arrow-back",
+  "arrow-forward-rtl": "arrow-forward",
+  "chevron-forward-rtl": "chevron-forward",
+  "undo-rtl": "undo",
+  "redo-rtl": "redo",
+  "document-search-rtl": "document-search",
+  "list-bullet-rtl": "list-bullet",
+  "checklist-rtl": "checklist",
+  "indent-rtl": "indent",
+  "sidebar-rtl": "sidebar",
+  "doc-text-rtl": "doc-text",
+  "text-bubble-rtl": "text-bubble",
+  "reply-rtl": "reply",
+  "forward-message-rtl": "forward-message",
+  "arrow-uturn-backward-circle-rtl": "arrow-uturn-backward-circle",
+} satisfies Record<string, keyof typeof ICON_GLYPHS>
+
+type BaseIconName = keyof typeof ICON_GLYPHS
+type RtlIconName = keyof typeof RTL_ICON_NAMES
+
+function renderRegisteredGlyph(name: IconName | undefined): ReactNode {
+  if (name === undefined) return PLACEHOLDER_GLYPH
+  const mirrored = Object.hasOwn(RTL_ICON_NAMES, name)
+  const base = mirrored ? RTL_ICON_NAMES[name as RtlIconName] : (name as BaseIconName)
+  if (!Object.hasOwn(ICON_GLYPHS, base)) return PLACEHOLDER_GLYPH
+
+  const drawing = ICON_GLYPHS[base]
+  const glyph =
+    typeof drawing === "string" ? (
+      <path className="lq-icon-wave" d={drawing} strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+    ) : (
+      drawing
+    )
+  return mirrored ? <g transform="translate(24 0) scale(-1 1)">{glyph}</g> : glyph
+}
 
 /**
  * A registered glyph name — the strict `name` type. Unlike v1, an arbitrary
  * string is NOT assignable here (audit §7): pass a registered name, or use the
  * explicit `glyph?: ReactNode` custom/fallback path for anything else.
  */
-export type IconName = keyof typeof ICON_GLYPHS
+export type IconName = BaseIconName | RtlIconName
 
-/**
- * Every registered glyph name, in registry declaration order — the runtime
- * companion to the {@link IconName} type. Drives dynamic galleries (the
- * Storybook page maps over this) so a newly-registered glyph shows up without a
- * hand-edit. Re-exported from the package barrel (`\@liquidify/react`) — it is
- * the enumeration a consumer builds the strict-`name` path from, not just a
- * demo/introspection aid.
- */
-export const ICON_NAMES = /* @__PURE__ */ Object.keys(ICON_GLYPHS) as IconName[]
+/** Canonical registered names for catalogs, examples, and new usage. */
+export const ICON_CANONICAL_NAMES = /* @__PURE__ */ (Object.keys(ICON_GLYPHS) as IconName[]).concat(
+  /* @__PURE__ */ Object.keys(RTL_ICON_NAMES) as IconName[],
+)
+
+/** All accepted built-in icon names. */
+export const ICON_NAMES = ICON_CANONICAL_NAMES
 
 /**
  * Shared axes across both {@link IconProps} arms — a glyph, not a glass
@@ -1602,28 +1148,24 @@ export const Icon = <const P extends IconProps>(props: P & IconCallGuard<NoInfer
   } = props
 
   const hasCustomGlyph = customGlyph !== undefined
-  const glyph = hasCustomGlyph
-    ? customGlyph
-    : ((ICON_GLYPHS as Record<string, ReactNode>)[name as string] ?? PLACEHOLDER_GLYPH)
+  const glyph = hasCustomGlyph ? customGlyph : renderRegisteredGlyph(name as IconName | undefined)
   const dataIcon = hasCustomGlyph ? (name ?? "custom") : name
 
   // A labelled icon is meaningful: expose it as an `img` and let AT announce it.
   // An unlabelled icon is decorative: hide it from the a11y tree (the default).
   const labelled = ariaLabel !== undefined || ariaLabelledby !== undefined
   return (
-    <svg
+    <IconFrame
       ref={forwardedRef}
       role={role ?? (labelled ? "img" : undefined)}
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledby}
       aria-hidden={ariaHidden ?? (labelled ? undefined : true)}
-      data-size={size}
-      data-icon={dataIcon}
-      data-tint={tint}
-      viewBox="0 0 24 24"
-      className={["lq-icon", className].filter(Boolean).join(" ")}
-    >
-      {glyph}
-    </svg>
+      size={size}
+      name={dataIcon}
+      tint={tint}
+      className={className}
+      glyph={glyph}
+    />
   )
 }

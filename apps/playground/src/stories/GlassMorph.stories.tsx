@@ -154,31 +154,9 @@ function MorphCase({
 
 const actions = ["Cut", "Copy", "Paste"] as const
 const actionIcons = {
-  Cut: (
-    <Icon
-      name="scissors"
-      glyph={
-        <g fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-          <circle cx="6" cy="6" r="3" />
-          <circle cx="6" cy="18" r="3" />
-          <path d="m8 8 12 12M8 16 20 4" />
-        </g>
-      }
-    />
-  ),
-  Copy: <Icon name="doc.on.doc" />,
-  Paste: (
-    <Icon
-      name="clipboard"
-      glyph={
-        <g fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
-          <path d="M9 5H5v16h14V5h-4" />
-          <rect x="9" y="3" width="6" height="4" rx="1" />
-          <path d="M8 12h8M8 16h6" />
-        </g>
-      }
-    />
-  ),
+  Cut: <Icon name="scissors" />,
+  Copy: <Icon name="doc-on-doc" />,
+  Paste: <Icon name="clipboard" />,
 }
 
 function ActionCase({ controlGroup = false }: { controlGroup?: boolean }) {

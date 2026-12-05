@@ -118,7 +118,7 @@ export interface EmptyStateProps extends ControlProps {
  *
  * @example
  * ```tsx
- * <EmptyState title="No Results" icon={<Icon name="magnifyingglass" />} />
+ * <EmptyState title="No Results" icon={<Icon name="search" />} />
  * ```
  */
 export const EmptyState = /* @__PURE__ */ (() => {

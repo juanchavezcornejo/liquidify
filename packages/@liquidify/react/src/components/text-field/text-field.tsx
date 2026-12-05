@@ -58,7 +58,7 @@ import type { TintableControlProps } from "../../liquid-component-props"
  * <TextField
  *   aria-label="Search components"
  *   type="search"
- *   icon={<Icon name="magnifyingglass" />}
+ *   icon={<Icon name="search" />}
  *   clearable
  *   clearLabel="Clear search"
  *   placeholder="Search components"

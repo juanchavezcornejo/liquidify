@@ -118,7 +118,7 @@ the glass lensing is visible:
 | StorySection | Shows |
 |---|---|
 | Content | A `Panel label="Account"` (default `material`) wrapping two `LabeledContent` rows — the canonical string-title glass card. |
-| Icons | A `<Label>` (`doc.text` glyph + `"Terms"`) composed as `label`, wrapping a `LabeledContent` agree-to-terms row — the node-label shape. |
+| Icons | A `<Label>` (`doc-text` glyph + `"Terms"`) composed as `label`, wrapping a `LabeledContent` agree-to-terms row — the node-label shape. |
 | Styles | The same panel across the three `material` values (`frosted · regular · clear`), so the glass-material axis is visible side by side. |
 
 ## Variants

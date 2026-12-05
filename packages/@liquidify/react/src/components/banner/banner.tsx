@@ -194,7 +194,7 @@ interface BannerBaseProps extends PresentationalProps<HTMLDivElement> {
 
   /**
    * Leading decorative content, rendered as supplied. Strings are literal text,
-   * not icon registry names; use `<Icon name="info.circle" />` for a named glyph.
+   * not icon registry names; use `<Icon name="info-circle" />` for a named glyph.
    * When omitted a status-default glyph is derived from {@link BannerProps.status}.
    */
   readonly icon?: string | ReactNode
