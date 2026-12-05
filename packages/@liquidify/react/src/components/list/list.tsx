@@ -21,11 +21,17 @@ import { useControllableState } from "../../shared/use-controllable-state"
 interface ListBaseProps extends ControlProps<HTMLDivElement>, AriaAttributes {
   /** Sections in display order. children role: `items`. */
   readonly children: ReactNode
+  /**
+   * Sets the element identifier for links and accessibility relationships.
+   */
   readonly id?: string
 }
 
 interface ListDisplayProps extends ListBaseProps {
-  /** Group navigation, action, or static rows without selection state. */
+  /**
+   * Enables single selection or groups independent rows.
+   * @defaultValue "none"
+   */
   readonly selectionMode?: "none"
   readonly value?: never
   readonly defaultValue?: never
@@ -37,7 +43,12 @@ interface ListSingleSelectionProps extends ListBaseProps {
   readonly selectionMode: "single"
   /** Controlled selection. `null` means nothing is selected. */
   readonly value?: string | null
-  /** Initial uncontrolled selection, read only on mount. */
+  /**
+   * Seeds the selected row in uncontrolled single-selection mode. A controlled value takes precedence.
+   * @defaultValue - Uncontrolled single selection → null
+   * - Controlled single selection → unused
+   * - Independent rows → unavailable
+   */
   readonly defaultValue?: string | null
   /** Called once when an enabled option changes the selection. */
   readonly onChange?: (value: string) => void
@@ -48,13 +59,34 @@ export type ListProps = ListDisplayProps | ListSingleSelectionProps
 
 /** A rounded group of rows with optional context outside the surface. */
 export interface ListSectionProps extends ControlProps<HTMLDivElement>, AriaAttributes {
+  /**
+   * Names the section’s list of rows. An explicit reference replaces the header association.
+   * @defaultValue - With a section header → header ID
+   * - Without a section header → unset
+   */
+  "aria-labelledby"?: AriaAttributes["aria-labelledby"]
+  /**
+   * Describes the section’s list of rows. An explicit reference replaces the footer association.
+   * @defaultValue - With a section footer → footer ID
+   * - Without a section footer → unset
+   */
+  "aria-describedby"?: AriaAttributes["aria-describedby"]
   /** Optional heading; bare text uses GroupBox's heading typography. */
   readonly header?: ReactNode
+  /**
+   * Places supporting content below this section’s rows.
+   */
   readonly footer?: ReactNode
+  /**
+   * Adjusts the typography of the section heading.
+   */
   readonly labelProps?: LabelProps
   /** Token typography overrides for a primitive footer; rich nodes keep their own typography. */
   readonly footerProps?: LabelProps
-  /** List.Item elements in display order. children role: `items`. */
+  /**
+   * Lists the section’s Item children in display order.
+   * @remarks children role: `items`.
+   */
   readonly children: ReactNode
 }
 
@@ -63,18 +95,47 @@ interface ItemContentProps extends AriaAttributes {
   readonly label: ReactNode
   /** Secondary trailing value. Supply non-interactive content only. */
   readonly detail?: ReactNode
+  /**
+   * Places a decorative icon before the item label.
+   */
   readonly leadingIcon?: ReactNode
+  /**
+   * Adjusts the typography of the row’s text label.
+   */
   readonly labelProps?: LabelProps
+  /**
+   * Adjusts the typography of a text detail.
+   */
   readonly detailProps?: LabelProps
+  /**
+   * Sets the element identifier for links and accessibility relationships.
+   */
   readonly id?: string
+  /**
+   * Sets the language of the row’s content.
+   */
   readonly lang?: string
 }
 
 /** A native anchor. Modifier clicks and browser link actions remain available. */
 export interface ListNavigationItemProps extends ItemContentProps, ControlProps<HTMLAnchorElement> {
+  /**
+   * Makes the row a link to this destination.
+   */
   readonly href: string
+  /**
+   * Selects the browsing context for the link destination.
+   */
   readonly target?: "_self" | "_blank" | "_parent" | "_top"
+  /**
+   * Prevents activation of this link, button or selection option.
+   * @defaultValue false
+   */
   readonly disabled?: boolean
+  /**
+   * Displays a decorative chevron indicating that the row leads to another view.
+   * @defaultValue false
+   */
   readonly disclosure?: boolean
   readonly value?: never
   /** Low-level native passthrough; use for router integration and cancellation. */
@@ -83,7 +144,15 @@ export interface ListNavigationItemProps extends ItemContentProps, ControlProps<
 
 /** A native button, including a row that opens a deeper settings screen. */
 export interface ListActionItemProps extends ItemContentProps, ControlProps<HTMLButtonElement> {
+  /**
+   * Prevents activation of this link, button or selection option.
+   * @defaultValue false
+   */
   readonly disabled?: boolean
+  /**
+   * Displays a decorative chevron indicating that the row leads to another view.
+   * @defaultValue false
+   */
   readonly disclosure?: boolean
   readonly href?: never
   readonly value?: never
@@ -94,7 +163,14 @@ export interface ListActionItemProps extends ItemContentProps, ControlProps<HTML
 
 /** A native radio option inside a List with selectionMode="single". */
 export interface ListSelectionItemProps extends ItemContentProps, ControlProps<HTMLInputElement> {
+  /**
+   * Identifies this row in a single-selection list.
+   */
   readonly value: string
+  /**
+   * Prevents activation of this link, button or selection option.
+   * @defaultValue false
+   */
   readonly disabled?: boolean
   readonly href?: never
   readonly onClick?: never

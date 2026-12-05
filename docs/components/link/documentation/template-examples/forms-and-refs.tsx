@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { useRef, useState } from "react"
 import { Link, TextField } from "@liquidify/react"
 import "@liquidify/react/styles.css"
@@ -16,7 +17,7 @@ export default function Example() {
         }}
         onReset={() => setSaved("")}
       >
-        <label htmlFor="link-draft">Reading-list title</label>
+        <label htmlFor="link-draft"><Text variant="inherit" color="inherit">Reading-list title</Text></label>
         <TextField
           id="link-draft"
           ref={input}
@@ -50,7 +51,7 @@ export default function Example() {
       <Link variant="bordered" type="submit" form="link-draft-form" aria-label="Save from outside the form">
         Save from outside the form
       </Link>
-      <p role="status">{saved ? `Saved: ${saved}` : "No submission yet."}</p>
+      <Text as="p" role="status">{saved ? `Saved: ${saved}` : "No submission yet."}</Text>
     </div>
   )
 }

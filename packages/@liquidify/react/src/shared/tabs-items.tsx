@@ -14,11 +14,7 @@ interface TabsItemCommonProps {
   readonly label: ReactNode
 
   /**
-   * **Required** glyph shown **above** the label — the SwiftUI
-   * `Label(_, systemImage:)` analogue, which the reference never omits. Sized by
-   * `--lq-tabs-icon-size` and coloured by the cell's own state colour
-   * (label-primary at rest, the tint when selected), so glyph and caption lift
-   * together. Rendered `aria-hidden`: the tab's accessible name is its `label`.
+   * Displays the required decorative icon above the label. The label supplies the accessible name.
    */
   readonly icon: ReactNode
 
@@ -29,7 +25,10 @@ interface TabsItemCommonProps {
    */
   readonly badge?: number | string
 
-  /** When `true`, this tab is greyed, ignores taps, and is keyboard-skipped. */
+  /**
+   * When `true`, this tab is greyed, ignores taps, and is keyboard-skipped.
+   * @defaultValue false
+   */
   readonly disabled?: boolean
 }
 
@@ -64,7 +63,7 @@ export interface TabsItemTabProps extends TabsItemCommonProps {
  * `aria-current="page"`, never `aria-selected`.
  */
 export interface TabsItemNavProps extends TabsItemCommonProps {
-  /** The link destination — the discriminant that puts Tabs in navigation mode. */
+  /** Makes the item a navigation link to this destination. */
   readonly href: string
 
   /**
@@ -128,6 +127,9 @@ export interface Tab {
   readonly label: ReactNode
   readonly icon: ReactNode
   readonly badge?: number | string
+  /**
+   * @defaultValue false
+   */
   readonly disabled?: boolean
   readonly content: ReactNode
   /** Present on every item in navigation mode; absent in tab mode. */

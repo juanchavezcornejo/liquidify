@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { Link, type LinkVariant } from "@liquidify/react"
 import "@liquidify/react/styles.css"
 import "./layout.css"
@@ -20,10 +21,10 @@ export default function Example() {
           <Link tint="indigo" href="#appearance-destination" variant={variant} aria-label={`Open guide, ${variant}`}>
             Open guide
           </Link>
-          <span className="link-example-variant">{variant}</span>
+          <Text variant="footnote">{variant}</Text>
         </div>
       ))}
-      <p id="appearance-destination">Every control here is a native anchor.</p>
+      <Text as="p" id="appearance-destination">Every control here is a native anchor.</Text>
     </div>
   )
 }

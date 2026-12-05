@@ -1,0 +1,4 @@
+interface:
+  display_name: "Liquidify documentation visuals"
+  short_description: "Prepare figures, image briefs, and component captures"
+  default_prompt: "Use $liquidify-docs-visuals to prepare a Button anatomy figure and its capture brief."

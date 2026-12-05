@@ -26,7 +26,8 @@
         "kind": "text",
         "text": " form to match the interaction."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -48,7 +49,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "A navigation row follows an "
+              "text": "Give Project overview an "
             },
             {
               "kind": "code",
@@ -56,7 +57,7 @@
             },
             {
               "kind": "text",
-              "text": "; an action row runs "
+              "text": " so readers can follow or copy the destination. Notifications uses "
             },
             {
               "kind": "code",
@@ -64,7 +65,7 @@
             },
             {
               "kind": "text",
-              "text": "; a static row presents information. The example keeps the destination and local action result in the application."
+              "text": " to open preferences in place. Application version needs only a label and detail because it reports a value."
             }
           ]
         },
@@ -1143,21 +1144,6 @@
       "role": "related",
       "blocks": [
         {
-          "kind": "disclosure",
-          "title": "SwiftUI comparison",
-          "blocks": [
-            {
-              "kind": "prose",
-              "content": [
-                {
-                  "kind": "text",
-                  "text": "SwiftUI List and Section provide useful concepts for grouped content and selection. Liquidify expresses the supported subset through compound React children, string selection values, and native browser controls. The host owns scrolling, navigation, editing workflows, and persistence; native SwiftUI gestures and platform adaptation are not implied."
-                }
-              ]
-            }
-          ]
-        },
-        {
           "kind": "reference",
           "reference": "related"
         },
@@ -1172,19 +1158,19 @@
     {
       "id": "grouped",
       "title": "Group destinations, actions, and information",
-      "description": "Follow a real in-page link, open a local preference, and read a static value.",
+      "description": "Open Notifications to reveal its local preferences, then follow Project overview to the destination in this example.",
       "source": "template-examples/grouped.tsx"
     },
     {
       "id": "controlled",
       "title": "Share one choice across sections",
-      "description": "Accept parent-controlled changes, skip a disabled option, and clear the selection.",
+      "description": "Choose Light in the second section to replace the system choice in the first. Use a controlled value when another control, such as Clear selection, needs to change the same setting.",
       "source": "template-examples/controlled.tsx"
     },
     {
       "id": "uncontrolled",
       "title": "Seed an initial choice",
-      "description": "Let List own the selected frequency and observe changes.",
+      "description": "Weekly is selected when the list opens. Choose Daily to see the change reported. Use an initial value when the list can remember subsequent choices on its own.",
       "source": "template-examples/uncontrolled.tsx"
     },
     {
@@ -1269,6 +1255,42 @@
         }
       },
       "provenance": "template-assets/list-anatomy.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "List artwork reference",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "A list can organize destinations, actions and information while keeping one shared selection. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd8174b774c1c31d46b11a",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908AA"
+            }
+          ]
+        }
+      ],
+      "alt": "Grouped destination rows with a single blue selection marker.",
+      "kind": "reference",
+      "required": true,
+      "assets": {
+        "light": {
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
+        },
+        "dark": {
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
+        }
+      },
+      "provenance": "template-assets/references/heading-artwork.json"
     }
   ],
   "props": [
@@ -1277,7 +1299,31 @@
       "note": [
         {
           "kind": "text",
-          "text": "Direct List.Section children; sections contain direct List.Item children."
+          "text": "Pass "
+        },
+        {
+          "kind": "code",
+          "text": "List.Section"
+        },
+        {
+          "kind": "text",
+          "text": " children directly to "
+        },
+        {
+          "kind": "code",
+          "text": "List"
+        },
+        {
+          "kind": "text",
+          "text": " and "
+        },
+        {
+          "kind": "code",
+          "text": "List.Item"
+        },
+        {
+          "kind": "text",
+          "text": " children directly to each section."
         }
       ]
     },
@@ -1295,7 +1341,15 @@
       "note": [
         {
           "kind": "text",
-          "text": "Controlled selection; null displays no selected option. Applies in single-selection mode."
+          "text": "Supply the current selection in single-selection mode. Pass "
+        },
+        {
+          "kind": "code",
+          "text": "null"
+        },
+        {
+          "kind": "text",
+          "text": " to clear it."
         }
       ]
     },
@@ -1313,7 +1367,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Requests the newly selected string once per actual enabled change; the parent owns acceptance in controlled mode."
+          "text": "Receives the string for a newly selected, enabled option. In controlled mode, update the value to accept the choice."
         }
       ]
     },
@@ -1322,7 +1376,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "One way to name the root group; selection Lists need an accessible name."
+          "text": "Give the root group a name when it has no visible label. A single-selection list needs an accessible name."
         }
       ]
     },
@@ -1340,7 +1394,15 @@
       "note": [
         {
           "kind": "text",
-          "text": "Identifies the outer root div."
+          "text": "Identifies the outer root "
+        },
+        {
+          "kind": "code",
+          "text": "div"
+        },
+        {
+          "kind": "text",
+          "text": "."
         }
       ]
     },
@@ -1349,7 +1411,15 @@
       "note": [
         {
           "kind": "text",
-          "text": "Targets the outer root div; Section and Item have their own native ref targets."
+          "text": "Targets the outer "
+        },
+        {
+          "kind": "code",
+          "text": "div"
+        },
+        {
+          "kind": "text",
+          "text": ". Each section and item has its own ref target."
         }
       ]
     },
@@ -1358,7 +1428,15 @@
       "note": [
         {
           "kind": "text",
-          "text": "Adds a caller-owned class to the root div."
+          "text": "Adds a caller-owned class to the root "
+        },
+        {
+          "kind": "code",
+          "text": "div"
+        },
+        {
+          "kind": "text",
+          "text": "."
         }
       ]
     }

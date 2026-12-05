@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { useState } from "react"
 import { Button } from "@liquidify/react/button"
 import { ColorPicker } from "@liquidify/react/color-picker"
@@ -16,11 +17,11 @@ export default function OverlayInk() {
               <rect width="140" height="52" fill={fill} />
               <rect x="16" y="14" width="108" height="24" rx="4" fill={ink} />
             </svg>
-            <span>{paper}</span>
+            <Text variant="inherit" color="inherit">{paper}</Text>
           </div>
         ))}
       </div>
-      <div>Selected ink <bdi dir="ltr">{ink}</bdi></div>
+      <Text as="div">Selected ink <bdi dir="ltr">{ink}</bdi></Text>
       <div className="color-picker-actions">
         <Button variant="plain" type="button" aria-label="Use opaque blue" onClick={() => setInk("#22668c")}>Use opaque blue</Button>
         <Button variant="plain" type="button" aria-label="Use translucent blue" onClick={() => setInk("#22668c80")}>Use translucent blue</Button>

@@ -26,7 +26,8 @@
         "kind": "text",
         "text": " for an identifier within a sentence."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -292,39 +293,6 @@
       ],
       "blocks": [
         {
-          "kind": "prose",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Pass the listing through "
-            },
-            {
-              "kind": "code",
-              "text": "source"
-            },
-            {
-              "kind": "text",
-              "text": ". Use "
-            },
-            {
-              "kind": "code",
-              "text": "actions"
-            },
-            {
-              "kind": "text",
-              "text": " for controls beside the header metadata and "
-            },
-            {
-              "kind": "code",
-              "text": "footer"
-            },
-            {
-              "kind": "text",
-              "text": " for context below the listing. The ref points to the outer frame."
-            }
-          ]
-        },
-        {
           "kind": "reference",
           "reference": "props"
         }
@@ -370,13 +338,13 @@
     {
       "id": "include-list",
       "title": "Copy a configuration file",
-      "description": "Copy the JSON, including its indentation and final newline. The filename and save instruction stay on the page.",
+      "description": "Offer a copy action when the reader needs the whole file. Copy the JSON, including its indentation and final newline, then save it as guides.json.",
       "source": "template-examples/include-list.tsx"
     },
     {
       "id": "shell-tokens",
       "title": "Compare highlighted and plain source",
-      "description": "Switch syntax highlighting off and on. The command retains its space and final newline in both views.",
+      "description": "Use highlighting to help readers distinguish the command from its option. Toggle it off to inspect the same source as plain text.",
       "source": "template-examples/shell-tokens.tsx"
     }
   ],
@@ -419,6 +387,42 @@
         }
       },
       "provenance": "template-assets/command-boundaries.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "CodeBlock artwork reference",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "A complete configuration sample can be read together and copied. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd8155b1b0e53909efb5af",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908I"
+            }
+          ]
+        }
+      ],
+      "alt": "An indented panel of code-like strokes beside a small copy symbol.",
+      "kind": "reference",
+      "required": true,
+      "assets": {
+        "light": {
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
+        },
+        "dark": {
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
+        }
+      },
+      "provenance": "template-assets/references/heading-artwork.json"
     }
   ],
   "props": [

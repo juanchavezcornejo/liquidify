@@ -7,7 +7,7 @@
  * slider there is **no glass container box**: the root is a plain, focusable
  * `<div role="slider">` that draws a neutral groove rail, a `LiquidColor`-tinted
  * minimum-track fill, and a glass thumb. Only the **thumb** is glass — one
- * `GlassPrimitive material="clear"` lens wrapping an opaque white "coat" pill
+ * `GlassPrimitive` lens wrapping an opaque white "coat" pill
  * whose opacity is `calc(1 - --lq-lens-progress)`, so the pill reads solid at
  * rest and reveals the magnifier mid-press. The thumb reuses Toggle's exact
  * pill + magnifier geometry (the shared `--lq-toggle-{thumb,lens}-*` values,
@@ -84,8 +84,7 @@ export type SliderVariant = "plain" | "stepped" | "bounds"
  * Extends {@link TintableControlProps} — the tintable interactive-control base —
  * so the surface (`className`), the forwarded `ref`, and the
  * restricted system-colour `tint` are inherited. As a control Slider exposes **no**
- * `material` / `perf` (the thumb material is the fixed engine detail `clear`,
- * not a consumer knob) and **no** `size` (Apple ships a single slider geometry).
+ * per-instance `material` / `perf` (the thumb inherits both) and **no** `size` (Apple ships a single slider geometry).
  * It adds the numeric controlled triad (ADR-0015), the `min` / `max` / `step`
  * value model, `variant`, the `bounds` glyph slots, and `disabled`.
  *
@@ -104,30 +103,23 @@ interface SliderBaseProps
   extends TintableControlProps<HTMLDivElement>,
     Pick<AriaAttributes, "aria-label" | "aria-labelledby" | "aria-valuetext"> {
   /**
-   * Controlled value. Passing this switches Slider to controlled mode: the
-   * rendered value always reflects this prop (clamped into `[min, max]`) and the
-   * consumer owns it via {@link SliderProps.onChange}.
+   * Sets the slider value in controlled mode. Omit it to manage changes internally from defaultValue.
    */
   readonly value?: number
 
   /**
-   * Uncontrolled seed for the internal value (ignored once
-   * {@link SliderProps.value} is supplied). Clamped into `[min, max]`.
-   *
+   * Sets the initial uncontrolled value, clamped and snapped to a step within the normalized range.
    * @defaultValue `min`
    */
   readonly defaultValue?: number
 
   /**
-   * Fires with the next clamped/snapped number whenever the value moves —
-   * pointer jump, drag, or a keyboard step. Always called, in both controlled
-   * and uncontrolled modes.
+   * Receives the next clamped, stepped value after a pointer or keyboard change in either state mode.
    */
   readonly onChange?: (next: number) => void
 
   /**
-   * Fires `true` on press / drag start and `false` on release — the SwiftUI
-   * `onEditingChanged` analogue.
+   * Receives true when a pointer press starts and false when the editing gesture ends.
    */
   readonly onEditingChanged?: (editing: boolean) => void
 
@@ -155,32 +147,23 @@ interface SliderBaseProps
   readonly step?: number
 
   /**
-   * The init-form family of the slider ({@link SliderVariant}), resolved via the
-   * `data-variant` CSS selector.
-   *
+   * Selects the presentation of the track and optional bound labels.
    * @defaultValue `"plain"`
    */
   readonly variant?: SliderVariant
 
   /**
-   * Leading bound label for `variant="bounds"` — an `<Icon>` / `ReactNode`
-   * flanking the shortened track (the SwiftUI `minimumValueLabel` analogue).
-   * Decorative; it does not supply the accessible name.
+   * Places a decorative label before the track in the bounds presentation. Supply the accessible name separately.
    */
   readonly minLabel?: ReactNode
 
   /**
-   * Trailing bound label for `variant="bounds"` — an `<Icon>` / `ReactNode`
-   * flanking the shortened track (the SwiftUI `maximumValueLabel` analogue).
-   * Decorative; it does not supply the accessible name.
+   * Places a decorative label after the track in the bounds presentation. Supply the accessible name separately.
    */
   readonly maxLabel?: ReactNode
 
   /**
-   * Per-instance typography override for the bound labels, forwarded to the
-   * internal {@link Text} (ADR-0028). Token-backed axes only; the HIG default is
-   * `variant="footnote"` / `color="secondary"`. Applies only when a bound label
-   * is a string/number — an `<Icon>` / element bound passes through unwrapped.
+   * Adjusts the typography of text labels at the track bounds. Custom label elements retain their own presentation.
    */
   readonly labelProps?: LabelProps
 
@@ -189,15 +172,12 @@ interface SliderBaseProps
    * the tab order (`tabIndex={-1}`), and all pointer / keyboard interaction is
    * suppressed. Since the root is a `<div role="slider">` (no native
    * `disabled`), this sets `aria-disabled` plus a `data-disabled` styling hook.
+   * @defaultValue false
    */
   readonly disabled?: boolean
 
   /**
-   * System-accent of the minimum-track fill (the SwiftUI `.tint(_:)` analogue),
-   * drawn from the restricted {@link LIQUID_COLORS} palette and applied via the
-   * `data-tint` attribute selector in CSS. Defaults to the app's accent color,
-   * matching prominent buttons; explicit named tints use the system palette.
-   *
+   * Sets the color of the filled portion of the track. Omitting it uses the app’s accent color.
    * @defaultValue `"accent"`
    */
   readonly tint?: LiquidTintValue
@@ -224,7 +204,7 @@ const KEY_GLIDE_IDLE_MS = 140
  *
  * Renders a plain `<div role="slider">` (the geometry/measurement basis and
  * event target — NOT a glass surface) wrapping the neutral rail, the accent
- * fill, and a single `GlassPrimitive material="clear"` thumb. The
+ * fill, and a single `GlassPrimitive` thumb. The
  * grow/follow/contract motion is the engine {@link useLiquidLens} controller
  * bound to the track; the fill width and thumb geometry are pure CSS off
  * `--lq-lens-progress` / `--lq-lens-x`, so there is no JS layout animation.

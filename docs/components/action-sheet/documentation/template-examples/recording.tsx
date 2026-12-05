@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { useState } from "react"
 import { ActionSheet } from "@liquidify/react/action-sheet"
 import { Button } from "@liquidify/react/button"
@@ -13,7 +14,7 @@ export default function Recording() {
 
   return (
     <div data-doc-example data-preview="overlay">
-      <p role="status">{lastResult} Editing take {take}.</p>
+      <Text as="p" role="status">{lastResult} Editing take {take}.</Text>
       <ActionSheet
         aria-label={`Finish take ${take}`}
         trigger={<Button aria-label="Finish recording">Finish recording</Button>}

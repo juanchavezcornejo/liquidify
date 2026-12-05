@@ -1,0 +1,25 @@
+{
+  "format": "liquidify-artwork-reference-v1",
+  "ticket": "LQ-908AR",
+  "ticketUrl": "https://app.notion.com/p/4293d5cb95dd81b486a5dee4294301ca",
+  "method": "Original editable SVG, copied byte-for-byte",
+  "assets": {
+    "template-assets/references/anatomy.svg": {
+      "origin": "artwork-references/tabs/anatomy.svg",
+      "sha256": "20d9a12e91845a3f95ad1388b465e09e31d9a518b3414ffdaedddd5a94a87888",
+      "sourceSha256": "20d9a12e91845a3f95ad1388b465e09e31d9a518b3414ffdaedddd5a94a87888"
+    },
+    "template-assets/references/anatomy-dark.svg": {
+      "origin": "artwork-references/tabs/anatomy-dark.svg",
+      "sha256": "778fb59b4d84760b22faf257e3699922ae2b0338f877dcfe04a100a34d3ca85c",
+      "sourceSha256": "778fb59b4d84760b22faf257e3699922ae2b0338f877dcfe04a100a34d3ca85c"
+    }
+  },
+  "authoring": {
+    "format": "editable SVG",
+    "source": "library/docs/components/tabs/documentation/template.json",
+    "runtime": "library/packages/@liquidify/react/src/components/tabs/tabs.tsx",
+    "example": "library/docs/components/tabs/documentation/template-examples/basic.tsx",
+    "production": "Original code-native schematic of verified documentation behavior"
+  }
+}

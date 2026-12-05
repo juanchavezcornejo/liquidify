@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Keep the choice near the field it affects. A pickup desk can fit in a menu, a delivery window can sit on a wheel, and a preference can show all its alternatives at once."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -317,10 +318,6 @@
           ]
         },
         {
-          "kind": "figure",
-          "id": "wheel-anatomy"
-        },
-        {
           "kind": "note",
           "title": "When the options change",
           "blocks": [
@@ -418,21 +415,6 @@
             {
               "kind": "text",
               "text": " opens below the trigger and a bottom corner opens above it. Start and end alignment mirror under RTL, and a viewport edge can change the final position."
-            }
-          ]
-        },
-        {
-          "kind": "disclosure",
-          "title": "SwiftUI comparison",
-          "blocks": [
-            {
-              "kind": "prose",
-              "content": [
-                {
-                  "kind": "text",
-                  "text": "SwiftUI Picker binds its selection to tagged values and can adopt a style from context. React Picker takes string keys and an explicit variant. The application supplies localized labels, order and any saving or validation."
-                }
-              ]
             }
           ]
         }
@@ -624,7 +606,7 @@
             },
             {
               "kind": "text",
-              "text": " to adjust the typography of string and number labels. If you pass a React element as the label, it keeps its own typography. Picker fixes the glass treatment for each variant. The public contract has no size, tint or material axis."
+              "text": " to adjust the typography of string and number labels. If you pass a React element as the label, it keeps its own typography. Picker’s glass surfaces inherit material and rendering performance from the surrounding Material and Backdrop providers. Checkmark rows use a flat surface. Picker exposes no per-instance size, tint or material prop."
             }
           ]
         },
@@ -654,19 +636,19 @@
     {
       "id": "basic",
       "title": "Pick a desk for collection",
-      "description": "Choose a desk to see when it closes.",
+      "description": "Use a menu when the field has room for one desk name. Choose Dispatch desk to see its 8 pm closing time beside the new selection.",
       "source": "template-examples/basic.tsx"
     },
     {
       "id": "variants",
       "title": "Compare calendar intervals",
-      "description": "Try the same three intervals in four independently owned controls.",
+      "description": "Compare Day, Week and Month in each presentation. Use segments to keep short labels visible side by side, or checkmark rows when the choices need more room. Changing one calendar leaves the other three on their own intervals.",
       "source": "template-examples/variants.tsx"
     },
     {
       "id": "ownership",
       "title": "Confirm a delivery-window change",
-      "description": "Request a different window, then confirm it or keep the existing booking.",
+      "description": "Keep the wheel controlled when a booking needs confirmation. Request Evening while Afternoon is booked, then choose Keep booking to discard the request or Confirm change to move the selection.",
       "source": "template-examples/ownership.tsx"
     },
     {
@@ -684,44 +666,40 @@
   ],
   "figures": [
     {
-      "id": "wheel-anatomy",
-      "title": "Read the booked delivery window",
+      "id": "heading-artwork",
+      "title": "Picker artwork reference",
       "caption": [
         {
           "kind": "text",
-          "text": "Afternoon is the booked window in the center band. An adjacent row requests a new window. The booking changes when the application confirms it."
+          "text": "A picker offers a set of options for a single choice, such as a collection desk. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd8135bd07c3bbc7e6ad2d",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908AG"
+            }
+          ]
         }
       ],
-      "alt": "A delivery wheel centers Afternoon between Morning and Evening. The adjacent text identifies Afternoon as booked and shows no outstanding request.",
-      "kind": "capture",
-      "example": "ownership",
+      "alt": "Three option slips beneath a choice field with one checked selection.",
+      "kind": "reference",
       "required": true,
       "assets": {
         "light": {
-          "source": "template-assets/wheel-anatomy-light.png",
-          "width": 640,
-          "height": 365
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
         },
         "dark": {
-          "source": "template-assets/wheel-anatomy-dark.png",
-          "width": 640,
-          "height": 365
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
         }
       },
-      "provenance": "template-assets/wheel-anatomy.receipt.json",
-      "brief": "Capture the owner-confirmed wheel with its accepted value, separate request and confirmation controls.",
-      "mobile": {
-        "light": {
-          "source": "template-assets/wheel-anatomy-mobile-light.png",
-          "width": 320,
-          "height": 459
-        },
-        "dark": {
-          "source": "template-assets/wheel-anatomy-mobile-dark.png",
-          "width": 320,
-          "height": 459
-        }
-      }
+      "provenance": "template-assets/references/heading-artwork.json"
     }
   ],
   "props": [

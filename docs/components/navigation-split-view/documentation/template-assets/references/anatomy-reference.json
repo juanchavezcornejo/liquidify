@@ -1,0 +1,25 @@
+{
+  "format": "liquidify-artwork-reference-v1",
+  "ticket": "LQ-908AC",
+  "ticketUrl": "https://app.notion.com/p/4293d5cb95dd81d69dbcca635287c623",
+  "method": "Original editable SVG, copied byte-for-byte",
+  "assets": {
+    "template-assets/references/anatomy.svg": {
+      "origin": "artwork-references/navigation-split-view/anatomy.svg",
+      "sha256": "37cde692b4a45b0906a1ee76097edb757bc8501514962aa891d109f4803843c5",
+      "sourceSha256": "37cde692b4a45b0906a1ee76097edb757bc8501514962aa891d109f4803843c5"
+    },
+    "template-assets/references/anatomy-dark.svg": {
+      "origin": "artwork-references/navigation-split-view/anatomy-dark.svg",
+      "sha256": "e9e03237a9dbf2ae685bc34f3b59a553e5d769177da796ca283d44dcf95512f3",
+      "sourceSha256": "e9e03237a9dbf2ae685bc34f3b59a553e5d769177da796ca283d44dcf95512f3"
+    }
+  },
+  "authoring": {
+    "format": "editable SVG",
+    "source": "library/docs/components/navigation-split-view/documentation/template.json",
+    "runtime": "library/packages/@liquidify/react/src/components/navigation-split-view/navigation-split-view.tsx",
+    "example": "library/docs/components/navigation-split-view/documentation/template-examples/three-columns.tsx",
+    "production": "Original code-native schematic of verified documentation behavior"
+  }
+}

@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "A partly filled battery and a thermometer both report a level. Use a fill when the question is “How much is left?” and a marker when the question is “Where does this reading fall?”"
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -23,31 +24,35 @@
           "content": [
             {
               "kind": "text",
-              "text": "Choose "
+              "text": "Use a gauge for a reading that can rise or fall, such as battery charge. When someone sets a target charge, give them a "
             },
             {
-              "kind": "code",
-              "text": "Gauge"
-            },
-            {
-              "kind": "text",
-              "text": " for a reading that can rise or fall, such as battery charge or room temperature. Choose "
-            },
-            {
-              "kind": "code",
-              "text": "ProgressIndicator"
-            },
-            {
-              "kind": "text",
-              "text": " for the completion of a task. When people can change a setting, give them an input such as "
-            },
-            {
-              "kind": "code",
-              "text": "Slider"
+              "kind": "link",
+              "href": "/docs/building-blocks/components/slider",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Slider"
+                }
+              ]
             },
             {
               "kind": "text",
-              "text": "."
+              "text": " to adjust it. To show how much of a backup operation has finished, use a "
+            },
+            {
+              "kind": "link",
+              "href": "/docs/building-blocks/components/progress-indicator",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "ProgressIndicator"
+                }
+              ]
+            },
+            {
+              "kind": "text",
+              "text": ". A battery at 68% and a backup at 68% describe different things."
             }
           ]
         },
@@ -56,7 +61,15 @@
           "content": [
             {
               "kind": "text",
-              "text": "Supply the reading and its formatted text from the same application state. Adjust the slider below to simulate a new battery reading. The meter updates immediately and keyboard focus stays on the slider."
+              "text": "For a battery percentage, set the range to 0–100 so a reading of 68 fills 68% of the bar. Put the percentage in the primary label so it stays visible. Use the same formatted string for "
+            },
+            {
+              "kind": "code",
+              "text": "currentValueLabel"
+            },
+            {
+              "kind": "text",
+              "text": " so the accessible value changes with the reading."
             }
           ]
         },
@@ -117,7 +130,7 @@
             },
             {
               "kind": "text",
-              "text": ". Put an exact reading in the visible label or next to the meter when people need to read it at a glance."
+              "text": ". With no tint set on the gauge or its ancestors, the bar uses the accent color and the ring uses the primary label color."
             }
           ]
         },
@@ -142,7 +155,7 @@
             },
             {
               "kind": "text",
-              "text": " for a point on an open arc. Both show the current value and draw the marker in monochrome. Their primary label is visually hidden, so give the meter a visible heading or surrounding context. Only the open arc displays endpoint captions such as “Off” and “Max”."
+              "text": " for a point on an open arc. Both show the current value beside a monochrome marker. Their primary label is visually hidden, so give the meter a visible heading or surrounding context. Choose the arc when people need endpoint captions, such as “Off” and “Max”."
             }
           ]
         },
@@ -195,6 +208,15 @@
           "content": [
             {
               "kind": "text",
+              "text": "Check how the device reports its measurements before choosing bounds. A charge sensor that sends 0.68 on a scale of 0–1 and a sensor that sends 68 on a scale of 0–100 describe the same level. Either pair fills the same share of a capacity bar. The application converts the reading to a percentage for its label."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
               "text": "Gauge sorts reversed bounds and clamps the reading to the resulting interval. Equal bounds put the marker at the starting position. A non-finite reading falls back to the lower bound. These rules govern the graphic and numeric meter attributes. Gauge displays your formatted text verbatim, so normalize the reading before formatting it."
             }
           ]
@@ -236,7 +258,16 @@
             },
             {
               "kind": "text",
-              "text": ". An explicit value text takes precedence. Format units, language and precision in the application."
+              "text": ". In the backup battery example, the marker shows 68%, while the accessible value also gives the estimated time remaining. Use this pairing when the visible label needs styling or when a bare number leaves out useful context."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "In the backup battery example, one sample supplies both the charge and the time estimate. Select 0%, then 100%. Watch the bar empty and fill while the marker travels from one end of its track to the other. Both meters expose the same percentage and estimate. The bar gets that description from a text label. The marker pairs its styled percentage with an explicit accessible value."
             }
           ]
         },
@@ -390,21 +421,6 @@
         {
           "kind": "example",
           "id": "contrast"
-        },
-        {
-          "kind": "disclosure",
-          "title": "SwiftUI comparison",
-          "blocks": [
-            {
-              "kind": "prose",
-              "content": [
-                {
-                  "kind": "text",
-                  "text": "SwiftUI Gauge separates the measurement, its range, and its labels. Liquidify offers four explicit presentations and exposes the result as a web meter. Choose the variant and supply the words for each reading in React. Gradients and native automatic style selection have no corresponding Gauge prop."
-                }
-              ]
-            }
-          ]
         }
       ]
     },
@@ -500,19 +516,19 @@
     {
       "id": "basic",
       "title": "Display a battery reading",
-      "description": "Move the independent slider to simulate an incoming battery reading.",
+      "description": "Move the slider one step. The visible percentage and the meter’s accessible value update together while keyboard focus stays on the slider.",
       "source": "template-examples/basic.tsx"
     },
     {
       "id": "styles",
       "title": "Compare the four presentations",
-      "description": "Read a capacity as a fill, then compare two measurements shown as marker positions.",
+      "description": "Compare the blue storage bar and green battery ring with the temperature and fan markers. The fills show how much capacity is in use or available. Each marker locates a reading between two bounds.",
       "source": "template-examples/styles.tsx"
     },
     {
       "id": "formatted-value",
       "title": "Describe a rich formatted value",
-      "description": "Pair a rich marker label with a stable name and a value that includes remaining time.",
+      "description": "Choose a battery reading to compare a capacity fill with a marker at the same charge. Inspect both meters to compare the accessible value supplied by a string with the one supplied alongside a formatted element.",
       "source": "template-examples/formatted-value.tsx"
     },
     {
@@ -567,6 +583,42 @@
         }
       },
       "provenance": "template-assets/battery-reading.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "Gauge artwork reference",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "A gauge places a current reading within a known range. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd81379718d0bd75ff3d4f",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908T"
+            }
+          ]
+        }
+      ],
+      "alt": "A partially filled blue arc with a battery symbol.",
+      "kind": "reference",
+      "required": true,
+      "assets": {
+        "light": {
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
+        },
+        "dark": {
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
+        }
+      },
+      "provenance": "template-assets/references/heading-artwork.json"
     }
   ],
   "props": [
@@ -642,7 +694,15 @@
       "note": [
         {
           "kind": "text",
-          "text": "Applies to the outer meter div."
+          "text": "Applies to the outer meter "
+        },
+        {
+          "kind": "code",
+          "text": "div"
+        },
+        {
+          "kind": "text",
+          "text": "."
         }
       ]
     },
@@ -651,7 +711,15 @@
       "note": [
         {
           "kind": "text",
-          "text": "References the outer meter div."
+          "text": "References the outer meter "
+        },
+        {
+          "kind": "code",
+          "text": "div"
+        },
+        {
+          "kind": "text",
+          "text": "."
         }
       ]
     }

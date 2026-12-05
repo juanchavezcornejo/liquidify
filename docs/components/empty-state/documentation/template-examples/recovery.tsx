@@ -1,3 +1,5 @@
+import { Heading } from "@liquidify/react/heading";
+import { List } from "@liquidify/react/list";
 import { useRef, useState } from "react";
 import { EmptyState } from "@liquidify/react/empty-state";
 import { Button } from "@liquidify/react/button";
@@ -15,7 +17,7 @@ export default function App() {
 
   return (
     <main data-doc-example className="bookmark-example">
-      <h2 className="bookmark-heading" ref={heading} tabIndex={-1}>Reading list</h2>
+      <Heading as="h2" ref={heading} tabIndex={-1}>Reading list</Heading>
       {bookmarks.length === 0 ? (
         <EmptyState
           title="Build a reading list"
@@ -32,7 +34,11 @@ export default function App() {
         </EmptyState>
       ) : (
         <section aria-label="Saved bookmarks">
-          <ul>{bookmarks.map((title) => <li key={title}>{title}</li>)}</ul>
+          <List>
+            <List.Section>
+              {bookmarks.map((title) => <List.Item key={title} label={title} />)}
+            </List.Section>
+          </List>
           <Button aria-label="Reset bookmarks example" variant="plain" onClick={() => updateBookmarks([])}>
             Reset bookmarks example
           </Button>

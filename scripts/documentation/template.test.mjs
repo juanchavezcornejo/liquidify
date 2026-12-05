@@ -208,8 +208,16 @@ test("missing required figures, altered dimensions and retained evidence cannot 
   wrong.figures[0].assets.dark.width = 1
   await assert.rejects(() => resolveTemplate(ctx, component, wrong), /dimensions mismatch/)
 })
+test("heading artwork must exist and cannot also be rendered as an inline figure", () => {
+  const p = clone()
+  p.header.figure = "missing-heading-artwork"
+  assert.throws(() => inspectStructure(p, component, ctx.validate), /Unknown heading figure/)
+  p.header.figure = p.figures[0].id
+  assert.throws(() => inspectStructure(p, component, ctx.validate), /rendered figure/)
+})
 test("draft becomes ready only with current editorial evidence; content changes revoke review", async () => {
   const p = clone()
+  delete p.header.figure
   p.figures = []
   const remove = (blocks) =>
     blocks.filter((b) => b.kind !== "figure").map((b) => (b.blocks ? { ...b, blocks: remove(b.blocks) } : b))
@@ -370,6 +378,7 @@ test("actual capture and diagram receipts validate light/dark, mobile and stale 
     p.props = [{ name: "children" }]
     p.researchException = { reason: "Test-only capture fixture; source review is tested separately." }
     p.sections[0].blocks = [{ kind: "example", id: "basic" }]
+    delete p.header.figure
     p.figures = [
       {
         id: "actual-button",
@@ -487,6 +496,14 @@ test("compact facts preserve conditional requirements and omit differing default
     p.defaultValue = "same"
   })
   assert.equal(compactProp(prop).defaultValue, "same")
+  delete prop.branches[0].defaultValue
+  assert.equal(compactProp(prop).defaultValue, "same")
+  for (const spelling of ["undefined", "`undefined`"]) {
+    prop.branches[1].defaultValue = spelling
+    assert.equal(compactProp(prop).defaultValue, undefined)
+  }
+  prop.branches[1].defaultValue = '"undefined"'
+  assert.equal(compactProp(prop).defaultValue, '"undefined"')
 })
 
 test("example entry points must render without required application props", async () =>

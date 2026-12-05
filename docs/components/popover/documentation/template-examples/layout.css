@@ -13,7 +13,6 @@ body {
   align-content: start;
   gap: var(--lq-space-16);
   padding: var(--lq-space-16);
-  min-block-size: calc(5 * var(--lq-space-64));
 }
 .popover-stage, .popover-record { justify-items: start; }
 .popover-editor { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -29,6 +28,6 @@ body {
 .popover-direction { display: flex; justify-content: center; inline-size: 100%; }
 @media (max-width: 34rem) {
   .popover-editor { grid-template-columns: minmax(0, 1fr); }
-  .popover-record { min-block-size: calc(var(--lq-space-64) * 4 + var(--lq-space-24)); }
+  .popover-record:has([aria-expanded="true"]) { min-block-size: calc(var(--lq-space-64) * 4 + var(--lq-space-24)); }
   .popover-direction { justify-content: start; }
 }

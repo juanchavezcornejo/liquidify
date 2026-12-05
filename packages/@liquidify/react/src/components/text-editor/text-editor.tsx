@@ -11,7 +11,7 @@
  *
  * @remarks
  * Spec: LQ-736. The DOM root is a wrapper `<div data-component="text-editor">`
- * that is not interactive itself; inside it a `GlassPrimitive material="regular"`
+ * that is not interactive itself; inside it a `GlassPrimitive`
  * shell wraps the native `<textarea>` — always a `<textarea>`, there is no
  * `<input>` path and no `multiline` discriminant. Geometry, colour, and state
  * resolve entirely through `var(--lq-*)` tokens via `data-*` attribute selectors
@@ -96,11 +96,13 @@ export interface TextEditorProps
   readonly sizing?: TextEditorSizing
 
   /**
-   * Initial row count. Omit to use the native textarea height.
+   * Sets the initial textarea row count. Omit it to use the native textarea height.
    */
   readonly minLines?: number
 
-  /** Maximum row count with relative sizing. Omit for uncapped growth. */
+  /**
+   * Caps the number of visible rows during relative growth. Omit it to allow uncapped growth.
+   */
   readonly maxLines?: number
 
   /**
@@ -117,7 +119,7 @@ export interface TextEditorProps
  * TextEditor — the glass long-form text-editing region of `@liquidify/react`.
  *
  * Renders a `<div data-component="text-editor">` wrapper (not interactive)
- * around a `GlassPrimitive material="regular"` shell holding the native
+ * around a `GlassPrimitive` shell holding the native
  * `<textarea>` — always a `<textarea>`, no `<input>` path. `ref` forwards to
  * that native element directly (charter §4). Controlled or uncontrolled per
  * ADR-0015 (via the shared `useTextSurface` machine); `:focus-visible` ring on
@@ -180,7 +182,7 @@ export const TextEditor = ({
       data-tint={tint}
       className={["lq-text-editor", className].filter(Boolean).join(" ")}
     >
-      <GlassPrimitive as="div" material="regular" className="lq-text-editor-shell">
+      <GlassPrimitive as="div" className="lq-text-editor-shell">
         <textarea {...surface.nativeProps} rows={bounds.min} />
       </GlassPrimitive>
     </div>

@@ -1498,23 +1498,24 @@ interface IconBaseProps {
   readonly tint?: LiquidTintValue
 
   /**
-   * Accessible name for a meaningful (non-decorative) icon. When set, the icon
-   * is exposed to assistive tech as an `img` carrying this label instead of the
-   * default decorative `aria-hidden` — e.g. an icon-only control segment whose
-   * announced name is the glyph's meaning.
+   * Names a standalone icon. Supply meaningful text when the icon communicates information.
    */
   readonly "aria-label"?: string
 
   /** Accessible name by reference, for a meaningful icon. */
   readonly "aria-labelledby"?: string
 
-  /** ARIA role override. Defaults to `"img"` when labelled, otherwise unset. */
+  /**
+   * Overrides the role on the SVG. Naming-prop presence selects the default even if the supplied string is empty.
+   * @defaultValue - With aria-label or aria-labelledby supplied → "img"
+   * - With neither naming prop supplied → unset
+   */
   readonly role?: string
 
   /**
-   * Decorative/announced override. Defaults to `true` (decorative, hidden from
-   * the a11y tree) unless an `aria-label`/`aria-labelledby` is supplied, in
-   * which case the icon is announced.
+   * Overrides whether the SVG is hidden from assistive technology. Supply meaningful text or a valid label reference to name an exposed icon.
+   * @defaultValue - With aria-label or aria-labelledby supplied → unset
+   * - With neither naming prop supplied → true
    */
   readonly "aria-hidden"?: boolean | "true" | "false"
 }

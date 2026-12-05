@@ -101,8 +101,19 @@ interface ButtonBaseProps
       ButtonHTMLAttributes<HTMLButtonElement>,
       "style" | "role" | "color" | "children" | "className" | "onClick" | "dangerouslySetInnerHTML"
     > {
-  /** Native root element. Defaults to button. */
+  /**
+   * Selects the native root when rendering a button or anchor. With asChild the supplied child is the root.
+   * @defaultValue - Native mode → "button"
+   * - Slot composition → child element
+   */
   readonly as?: "button"
+  /**
+   * Sets the form behavior of a native button. A slotted child retains its own type, and the anchor root omits this attribute.
+   * @defaultValue - Native button → "button"
+   * - Anchor root → unset
+   * - Slot composition → child’s type
+   */
+  type?: ButtonHTMLAttributes<HTMLButtonElement>["type"]
   /** Navigation belongs to the anchor arm. */
   readonly href?: never
   readonly target?: never
@@ -121,23 +132,9 @@ interface ButtonBaseProps
   readonly children?: ReactNode
 
   /**
-   * Visual variant of the button surface — the SwiftUI `buttonStyle`, surfaced
-   * as the `data-variant` attribute and resolved to chrome + label colour in CSS.
-   *
-   * - `automatic` — context default; text-only, system-blue label, no capsule.
-   * - `plain` — text-only, no capsule; label is the **default label colour**
-   *   (black in light / white in dark).
-   * - `bordered` — frosted Liquid-Glass capsule that refracts the backdrop;
-   *   system-blue label.
-   * - `borderedProminent` — solid systemBlue fill, white label.
-   * - `borderless` — text-only, no capsule; system-blue label.
-   * - `glass` — live Liquid-Glass capsule refracting the backdrop; blue label.
-   * - `glassProminent` — solid tint fill with a prominent Liquid-Glass specular edge.
-   * - `translucent` — no SwiftUI `buttonStyle` analogue (see spec.md § Variants);
-   *   a tint-accent capsule mixed toward transparent so the engine glass
-   *   refracts through it, with a matching accent label.
-   *
-   * @defaultValue `"automatic"`
+   * Selects the button’s visual treatment. An explicit variant overrides the group default.
+   * @defaultValue - In a ControlGroup → "plain"
+   * - Outside a ControlGroup → "automatic"
    */
   readonly variant?: ButtonVariant
 
@@ -154,13 +151,9 @@ interface ButtonBaseProps
   readonly role?: ButtonRole
 
   /**
-   * Size of the button — the `small · regular · large` subset of the canonical
-   * {@link SizedControlProps.size | size scale}. Resolved to geometry via
-   * `data-size` attribute selectors in `styles.css`, which compose min-height
-   * and padding from the shared `--lq-space-*` scale and the label from
-   * `--lq-font-size-*` (see `docs/components/button/token-vocabulary.md`).
-   *
-   * @defaultValue `"regular"`
+   * Sets the size of the button surface.
+   * @defaultValue - In a ControlGroup → group size
+   * - Outside a ControlGroup → "regular"
    */
   readonly size?: ButtonSize
 
@@ -178,6 +171,7 @@ interface ButtonBaseProps
    * cancellation also silences the child's own handler) and the root carries
    * `aria-disabled="true"`, STAYING focusable. In every mode the root is
    * stamped with `data-disabled` for the CSS fallback (`.lq-button[data-disabled]`).
+   * @defaultValue false
    */
   readonly disabled?: boolean
 
@@ -189,6 +183,9 @@ interface ButtonBaseProps
    */
   /** Consumer-owned status name when the built-in loading spinner is shown. */
   readonly loadingLabel?: string
+  /**
+   * @defaultValue false
+   */
   readonly loading?: boolean
 
   /**
@@ -265,8 +262,7 @@ interface ButtonBaseProps
    * the single element child (D4 / Slot composition) rather than rendering
    * its own root, so a Button can become a link or wrap another library's
    * element while keeping the glass look.
-   *
-   * @defaultValue `false`
+   * @defaultValue false
    */
   readonly asChild?: false
 
@@ -278,6 +274,9 @@ interface ButtonBaseProps
 }
 
 interface ButtonIdleProps extends ButtonBaseProps {
+  /**
+   * @defaultValue false
+   */
   readonly loading?: false
 }
 interface ButtonLoadingProps extends ButtonBaseProps {
@@ -328,6 +327,16 @@ interface ButtonAnchorBaseProps
       "style" | "role" | "color" | "children" | "className" | "dangerouslySetInnerHTML"
     > {
   readonly as: "a"
+  /**
+   * Sets the form behavior of a native button. A slotted child retains its own type, and the anchor root omits this attribute.
+   * @defaultValue - Native button → "button"
+   * - Anchor root → unset
+   * - Slot composition → child’s type
+   */
+  type?: AnchorHTMLAttributes<HTMLAnchorElement>["type"]
+  /**
+   * @defaultValue false
+   */
   readonly asChild?: false
   readonly href: string
   /** Required accessible name; native anchor attributes otherwise make it optional. */
@@ -336,10 +345,16 @@ interface ButtonAnchorBaseProps
   readonly children?: ReactNode
   readonly className?: string
   readonly role?: ButtonRole
+  /**
+   * @defaultValue false
+   */
   readonly disabled?: boolean
 }
 
 interface ButtonAnchorIdleProps extends ButtonAnchorBaseProps {
+  /**
+   * @defaultValue false
+   */
   readonly loading?: false
 }
 interface ButtonAnchorLoadingProps extends ButtonAnchorBaseProps {

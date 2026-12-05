@@ -1,5 +1,6 @@
 "use client";
 
+import { Text } from "@liquidify/react/text";
 import { useState } from "react";
 import { Button } from "@liquidify/react/button";
 import { Icon } from "@liquidify/react/icon";
@@ -11,7 +12,7 @@ export default function FavoriteControl() {
 
   return (
     <div data-doc-example className="icon-example icon-stack">
-      <span>Night trains of Europe</span>
+      <Text variant="inherit" color="inherit">Night trains of Europe</Text>
       <div className="icon-row">
         <Button
           type="button"
@@ -21,7 +22,7 @@ export default function FavoriteControl() {
           onClick={() => setFavorite((previous) => !previous)}
           leadingIcon={<Icon name="bookmark" />}
         />
-        <span>{favorite ? "In favorites" : "Outside favorites"}</span>
+        <Text variant="inherit" color="inherit">{favorite ? "In favorites" : "Outside favorites"}</Text>
       </div>
     </div>
   );

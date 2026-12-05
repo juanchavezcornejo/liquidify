@@ -1,0 +1,17 @@
+{
+  "format": "liquidify-artwork-reference-v1",
+  "ticket": "LQ-908B",
+  "ticketUrl": "https://app.notion.com/p/4293d5cb95dd817e844ccc8cfdfde2e6",
+  "method": "Pillow RGB PNG, resized proportionally to 1080 pixels wide with Lanczos sampling",
+  "assets": {
+    "template-assets/references/heading.png": {
+      "origin": "artwork-references/adaptive-layout-provider/concept.png",
+      "sha256": "9037628fe72355f3f816f8835ae2c34dabdc1cbcdfaf56a722a7a046b4da3822",
+      "sourceSha256": "d9f80f7355e03ea1b106a06c17a4f5b2a4081b01bb7fd8516283e2ffaf9b7bb9"
+    }
+  },
+  "authoring": {
+    "tool": "Built-in ImageGen",
+    "prompt": "Use case: illustration-story. Landscape 3:2 editorial illustration for a technical component page in an original optical-glass object series. The subject must read as one clear physical metaphor in a small thumbnail. A miniature open book on a movable rail with a slender margin-notes tray. A single cobalt lever on the frame controls the tray, revealing the relationship between one coordinator and its content. Art direction: restrained photographic still life of expertly milled translucent glass on matte warm ivory paper, strong sapphire edge and a restrained tea-green accent, soft natural contact shadow, macro-sharp etched details, close nearly frontal or oblique angle chosen for the subject. Form fills the central two-thirds, comfortable space all round. No words, readable letters, body text, numbers, logos, watermarks, devices, or unrelated decorative objects. Typographic lines are abstract strokes. Show exactly the requested hierarchy. This is a concept illustration, not a screenshot."
+  }
+}

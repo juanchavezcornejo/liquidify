@@ -1,0 +1,17 @@
+{
+  "format": "liquidify-artwork-reference-v1",
+  "ticket": "LQ-908C",
+  "ticketUrl": "https://app.notion.com/p/4293d5cb95dd813a944cf556b988883d",
+  "method": "Pillow RGB PNG, resized proportionally to 1080 pixels wide with Lanczos sampling",
+  "assets": {
+    "template-assets/references/heading.png": {
+      "origin": "artwork-references/alert/concept.png",
+      "sha256": "6337a9bacb34b402b6a0c3d85cf6ab27eb8a1294de1414729f163ffa33ae0a65",
+      "sourceSha256": "36e72d4b2ee7be383098030145ffbcae1c409188000c6a801d7d10e1484a10ae"
+    }
+  },
+  "authoring": {
+    "tool": "Built-in ImageGen",
+    "prompt": "Use case: illustration-story. Landscape 3:2 editorial illustration for a technical component page in an original optical-glass object series. The subject must read as one clear physical metaphor in a small thumbnail. A small magnetic recording tape loop is halted at a translucent confirmation gate with two clearly separate flat decision keys. A very restrained amber warning mark. Pause for a consequential choice. Art direction: restrained photographic still life of expertly milled translucent glass on matte warm ivory paper, strong sapphire edge and a restrained tea-green accent, soft natural contact shadow, macro-sharp etched details, close nearly frontal or oblique angle chosen for the subject. Form fills the central two-thirds, comfortable space all round. No words, readable letters, body text, numbers, logos, watermarks, devices, or unrelated decorative objects. Typographic lines are abstract strokes. Show exactly the requested hierarchy. This is a concept illustration, not a screenshot."
+  }
+}

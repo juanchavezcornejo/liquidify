@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises"
 import { resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { propDisplayTypes } from "./api-types.mjs"
+import { compactProp } from "./contract.mjs"
 import { resolveLinkedComponents } from "./linked-components.mjs"
 
 const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b)
@@ -44,6 +45,10 @@ export function checkApiBundle(bundle, component, evidence) {
         { type: prop.type, required: prop.required },
         { type: raw.type, required: raw.required },
       )
+    if (!equal(prop.typeReference, raw.typeReference))
+      add(prop.name, "named-type-reference", prop.typeReference, raw.typeReference)
+    const expectedDefault = compactProp(raw).defaultValue
+    if (prop.defaultValue !== expectedDefault) add(prop.name, "default-value", prop.defaultValue, expectedDefault)
     try {
       const expected = propDisplayTypes(raw, evidence)
       if (!equal(prop.displayTypes, expected)) add(prop.name, "display-types", prop.displayTypes, expected)

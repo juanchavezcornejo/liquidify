@@ -17,7 +17,7 @@ export default function Example() {
           </Section>
           <Section
             header={<Heading as="h2" variant="section">Sync options</Heading>}
-            footer={<Text variant="footnote">Last checked <strong>just now</strong>.</Text>}
+            footer={<Text variant="footnote">Last checked <Text as="strong" variant="inherit" color="inherit" weight="bold">just now</Text>.</Text>}
           >
             <LabeledContent label="Sync status" value="Up to date" />
           </Section>

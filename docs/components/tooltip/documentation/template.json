@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "A tooltip can explain a detail that the control’s name leaves open. For a Duplicate button, the name identifies the action and the tooltip tells people where the copy will go."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -350,7 +351,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "The panel uses a frosted glass surface and caption typography. Apply "
+              "text": "The panel inherits its glass material and backdrop performance settings and uses caption typography. Apply "
             },
             {
               "kind": "code",
@@ -416,13 +417,13 @@
     {
       "id": "duplicate-report",
       "title": "Duplicate a report",
-      "description": "Hover or focus for the destination, then activate Duplicate to add a copy.",
+      "description": "Let Tooltip handle hover and focus when help belongs to a single action. Focus Duplicate to learn where the copy goes, then activate it to increase the report count.",
       "source": "template-examples/duplicate-report.tsx"
     },
     {
       "id": "project-key",
       "title": "Explain a project key",
-      "description": "Show help from a separate button and keep the required format beside the field.",
+      "description": "Control visibility when a separate action needs to show the same help. Edit the key, choose Explain project key, then press Escape. The draft and the visible format instruction stay in place.",
       "source": "template-examples/project-key.tsx"
     }
   ],
@@ -465,6 +466,42 @@
         }
       },
       "provenance": "template-assets/description.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "Tooltip artwork reference",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "A tooltip can explain a compact control while keeping its action within reach. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd81cf8857e07649580465",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908AX"
+            }
+          ]
+        }
+      ],
+      "alt": "A small annotation bubble beside a control marked with a copy glyph.",
+      "kind": "reference",
+      "required": true,
+      "assets": {
+        "light": {
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
+        },
+        "dark": {
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
+        }
+      },
+      "provenance": "template-assets/references/heading-artwork.json"
     }
   ],
   "props": [

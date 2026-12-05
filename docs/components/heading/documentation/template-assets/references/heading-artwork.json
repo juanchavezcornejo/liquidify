@@ -1,0 +1,17 @@
+{
+  "format": "liquidify-artwork-reference-v1",
+  "ticket": "LQ-908V",
+  "ticketUrl": "https://app.notion.com/p/4293d5cb95dd8177ba31d860bc14212f",
+  "method": "Pillow RGB PNG, resized proportionally to 1080 pixels wide with Lanczos sampling",
+  "assets": {
+    "template-assets/references/heading.png": {
+      "origin": "artwork-references/heading/concept.png",
+      "sha256": "d00c34044b098e6ec70ab2dd7033999d749278c900323775f31a4038086d8877",
+      "sourceSha256": "692a429ac4faab9f21fcaa54735fda9e07faecc5a6f944f1a08bc2ed0778d698"
+    }
+  },
+  "authoring": {
+    "tool": "Built-in ImageGen",
+    "prompt": "Use case: illustration-story. Landscape 3:2 editorial illustration for a technical component page in an original optical-glass object series. The subject must read as one clear physical metaphor in a small thumbnail. A sapphire wayfinding title plaque with a location pin stands at the top of an upright small glass directory. Below, two much smaller neutral engraved marks convey hierarchy. Art direction: restrained photographic still life of expertly milled translucent glass on matte warm ivory paper, strong sapphire edge and a restrained tea-green accent, soft natural contact shadow, macro-sharp etched details, close nearly frontal or oblique angle chosen for the subject. Form fills the central two-thirds, comfortable space all round. No words, readable letters, body text, numbers, logos, watermarks, devices, or unrelated decorative objects. Typographic lines are abstract strokes. Show exactly the requested hierarchy. This is a concept illustration, not a screenshot."
+  }
+}

@@ -503,15 +503,16 @@ describe("SegmentedControl — disabled segment", () => {
 // 10. Drag — the active pill follows the pointer; release snaps to the segment
 // ---------------------------------------------------------------------------
 describe("SegmentedControl — drag the active pill", () => {
-  it("dragging the active pill to another segment selects it on release", () => {
+  it("dragging the selected segment reports the new value before pointer release", () => {
     const onChange = vi.fn()
     render(labelled({ onChange }))
     const group = screen.getByRole("radiogroup", NAME)
     firePointer(group, "pointerDown", { clientX: 40 }) // on the active (first) segment
-    firePointer(group, "pointerMove", { clientX: 250 }) // drag toward the third segment
-    firePointer(group, "pointerUp")
-    expect(onChange).toHaveBeenCalledWith("month")
+    firePointer(group, "pointerMove", { clientX: 250 })
+    expect(onChange.mock.calls).toEqual([["month"]])
     expect(screen.getByRole("radio", { name: "Month" })).toHaveAttribute("aria-checked", "true")
+    firePointer(group, "pointerUp")
+    expect(onChange.mock.calls).toEqual([["month"]])
   })
 
   it("a press on a NON-active segment is not a drag (no capture, no state change)", () => {
@@ -977,9 +978,17 @@ describe("SegmentedControl — collection identity", () => {
     spy.mockRestore()
   })
 
-  it("empty children render an empty radiogroup without crashing", () => {
-    expect(() => render(<SegmentedControl aria-label="View">{[]}</SegmentedControl>)).not.toThrow()
+  it("seeds an initially empty collection with the empty string", () => {
+    const { rerender } = render(<SegmentedControl aria-label="View">{[]}</SegmentedControl>)
     expect(screen.queryAllByRole("radio")).toHaveLength(0)
+    rerender(
+      <SegmentedControl aria-label="View">
+        <SegmentedControl.Item value="day">Day</SegmentedControl.Item>
+        <SegmentedControl.Item value="">All</SegmentedControl.Item>
+      </SegmentedControl>,
+    )
+    expect(screen.getByRole("radio", { name: "Day" })).toHaveAttribute("aria-checked", "false")
+    expect(screen.getByRole("radio", { name: "All" })).toHaveAttribute("aria-checked", "true")
   })
 
   it("single item: arrow / Home / End are no-ops", async () => {

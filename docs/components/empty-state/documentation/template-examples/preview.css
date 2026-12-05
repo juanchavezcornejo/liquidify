@@ -22,8 +22,3 @@ body {
   padding: var(--lq-space-16);
   overflow-wrap: anywhere;
 }
-.bookmark-heading {
-  margin: 0;
-  font-size: var(--lq-font-size-title2);
-  line-height: var(--lq-line-height-title2);
-}

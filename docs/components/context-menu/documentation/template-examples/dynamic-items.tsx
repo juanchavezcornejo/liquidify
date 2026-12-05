@@ -1,3 +1,5 @@
+import { Heading } from "@liquidify/react/heading"
+import { Text } from "@liquidify/react/text"
 import { useEffect, useState } from "react"
 import { ContextMenu } from "@liquidify/react/context-menu"
 import "@liquidify/tokens/variables.css"
@@ -26,11 +28,11 @@ export default function Example() {
         ]}
       >
         <article className="context-card">
-          <h3>Trail map</h3>
-          <p>{updated ? "Available offline" : "Becomes available shortly after opening"}</p>
+          <Heading as="h3">Trail map</Heading>
+          <Text as="p">{updated ? "Available offline" : "Becomes available shortly after opening"}</Text>
         </article>
       </ContextMenu>
-      <p>Each command keeps a stable id; a newly available command receives a new id.</p>
+      <Text as="p">Each command keeps a stable id; a newly available command receives a new id.</Text>
     </div>
   )
 }

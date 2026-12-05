@@ -1,3 +1,5 @@
+import { Heading } from "@liquidify/react/heading"
+import { Text } from "@liquidify/react/text"
 import { ContextMenu } from "@liquidify/react/context-menu"
 import "@liquidify/tokens/variables.css"
 import "@liquidify/glass/glass.css"
@@ -11,29 +13,29 @@ export default function Example() {
   return (
     <div className="context-example context-anatomy" data-doc-example data-preview="overlay">
       <section>
-        <h2>Source</h2>
+        <Heading as="h2">Source</Heading>
         <ContextMenu aria-label="Original itinerary actions" items={actions}>
           <article className="context-card">
-            <h3>Weekend itinerary</h3>
-            <p>A compact summary</p>
+            <Heading as="h3">Weekend itinerary</Heading>
+            <Text as="p">A compact summary</Text>
           </article>
         </ContextMenu>
       </section>
       <section>
-        <h2>Preview and actions</h2>
+        <Heading as="h2">Preview and actions</Heading>
         <ContextMenu
           defaultOpen
           aria-label="Preview itinerary actions"
           items={actions}
           preview={() => (
             <article className="context-card">
-              <h3>Weekend itinerary</h3>
-              <p>Coastal walk · 9:00 AM</p>
-              <p>Meet at the north trail entrance.</p>
+              <Heading as="h3">Weekend itinerary</Heading>
+              <Text as="p">Coastal walk · 9:00 AM</Text>
+              <Text as="p">Meet at the north trail entrance.</Text>
             </article>
           )}
         >
-          <span>Weekend itinerary</span>
+          <Text variant="inherit" color="inherit">Weekend itinerary</Text>
         </ContextMenu>
       </section>
     </div>

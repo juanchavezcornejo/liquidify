@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { Button } from "@liquidify/react/button"
 import { ControlGroup } from "@liquidify/react/control-group"
 import { useState } from "react"
@@ -39,7 +40,7 @@ export default function ImageControls() {
           </Button>
         </ControlGroup>
       </div>
-      <p role="status">Zoom {zoom}% · Rotation {angle}°</p>
+      <Text as="p" role="status">Zoom {zoom}% · Rotation {angle}°</Text>
     </div>
   )
 }

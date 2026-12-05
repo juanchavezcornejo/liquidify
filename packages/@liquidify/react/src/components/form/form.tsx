@@ -131,31 +131,17 @@ export interface FormProps extends ControlProps<HTMLDivElement> {
  */
 export interface SectionProps extends ControlProps<HTMLDivElement> {
   /**
-   * The card's title, as a plain string (SwiftUI `Section(_ titleKey:, content:)`
-   * — `Section("Profile") { … }`). Routes through the `TextLabel` guard into
-   * the header `Text` (`variant="headline"`, `color="secondary"`). Mutually
-   * exclusive convenience for {@link SectionProps.header} — `header`
-   * supersedes `title` when both are supplied.
+   * Sets a text heading for the section. A custom header takes precedence when both are supplied.
    */
   readonly title?: string
 
   /**
-   * The card's header, as arbitrary content (SwiftUI
-   * `Section(content:header:footer:)`). A bare `string` routes through
-   * `TextLabel` (same typography as {@link SectionProps.title}); any other
-   * `ReactNode` passes through unwrapped so the caller keeps ownership of its
-   * own typography. Supersedes `title` when both are supplied. Omitted
-   * entirely renders no header region and no `aria-labelledby` — an
-   * intentionally unnamed group.
+   * Replaces the section title with a custom header. Text uses the section’s heading typography, and elements retain their own presentation.
    */
   readonly header?: ReactNode
 
   /**
-   * The card's footer, as arbitrary content (SwiftUI
-   * `Section(content:header:footer:)`). A bare `string` routes through
-   * `TextLabel` into the footer `Text` (`variant="caption"`,
-   * `color="secondary"`); any other `ReactNode` passes through unwrapped.
-   * Omitted entirely renders no footer region and no `aria-describedby`.
+   * Adds a descriptive footer below the section rows. Omitting it also omits the section’s footer description relationship.
    */
   readonly footer?: ReactNode
 
@@ -169,13 +155,8 @@ export interface SectionProps extends ControlProps<HTMLDivElement> {
   readonly labelProps?: LabelProps
 
   /**
-   * The row controls (SwiftUI `{ … }` content closure). `Section`
-   * auto-inserts a hairline separator between nonempty direct children — none
-   * above the first row or below the last. Null, undefined, boolean and empty
-   * string children do not create rows; Fragments remain direct child slots.
-   *
-   * children role: `content` (charter §8) — free-form row content, rendered
-   * as-is.
+   * Displays the section rows with separators between nonempty direct children. Fragments occupy a single child slot.
+   * @remarks children role: content.
    */
   readonly children: ReactNode
 }
@@ -405,30 +386,22 @@ export const FormRoot = /* @__PURE__ */ (() => {
  */
 export interface FormBodyProps extends ControlProps<HTMLDivElement> {
   /**
-   * The row content. `Body` accepts arbitrary children and auto-inserts a
-   * hairline separator between every direct child but the first — the same
-   * rule as {@link Section}. Rows are typically {@link LabeledContent}s but any
-   * node is accepted.
-   *
-   * children role: `content` (charter §8) — free-form row content, rendered
-   * as-is.
+   * Displays the body rows with a separator between adjacent direct children. Any React node can serve as a row.
+   * @remarks children role: content.
    */
   readonly children: ReactNode
 
   /**
-   * Accessible-name wiring. A caller-supplied value is preserved verbatim; if
-   * a {@link Form.Header} also sits immediately before this `Body` as a
-   * sibling `Form` child, `Form` MERGES its injected header id into this
-   * value (caller's IDREFs first, the header id space-appended and deduped)
-   * rather than overwriting it (spec ## Accessibility, audit §7 A High). A
-   * standalone `Body` with neither a caller value nor an adjacent `Header` is
-   * an intentionally unnamed group.
+   * References the body’s accessible name. Form adds the adjacent header ID unless it is already present.
+   * @defaultValue - Immediately after Form.Header in Form → header ID
+   * - Otherwise → unset
    */
   readonly "aria-labelledby"?: string
 
   /**
-   * Accessible-description wiring — same caller-preserved, `Form`-merged
-   * posture as `aria-labelledby` above, but for an adjacent {@link Form.Footer}.
+   * References the body’s description. Form adds the adjacent footer ID unless it is already present.
+   * @defaultValue - Immediately before Form.Footer in Form → footer ID
+   * - Otherwise → unset
    */
   readonly "aria-describedby"?: string
 }
@@ -497,28 +470,20 @@ export const Body = /* @__PURE__ */ (() => {
  */
 export interface FormHeaderProps extends ControlProps<HTMLDivElement> {
   /**
-   * The header/footer content. A bare `string` routes through the shared
-   * `TextLabel` guard (ADR-0028) into the region's internal `Text` — `Header`
-   * as `variant="headline"` `color="secondary"`, `Footer` as `variant="caption"`
-   * `color="secondary"`, mirroring {@link Section}. Any other `ReactNode` passes
-   * through unwrapped so the caller keeps ownership of its own typography.
-   *
-   * children role: `label` (charter §8) — routed through `TextLabel`.
+   * Displays the header or footer label. Text uses the region’s typography, and a custom element retains its own presentation.
+   * @remarks children role: label.
    */
   readonly children: ReactNode
 
   /**
-   * Per-instance typography override for a `string` child, forwarded to the
-   * region's internal `Text` (ADR-0028). Token-backed axes only; ignored when
-   * the child is a `ReactNode` — the caller already owns that typography.
+   * Adjusts the typography of a text label. A custom element retains its own presentation.
    */
   readonly labelProps?: LabelProps
 
   /**
-   * The region's DOM `id`. When omitted, {@link Form} generates one and wires
-   * the adjacent {@link Form.Body}'s `aria-labelledby`/`aria-describedby` to
-   * it (spec ## Accessibility). A caller-supplied `id` is preserved verbatim —
-   * never overwritten — and becomes the wiring target instead (audit §7 A).
+   * Identifies this region for links and accessibility relationships. Form preserves an explicit ID.
+   * @defaultValue - Direct child of Form → generated region ID
+   * - Otherwise → unset
    */
   readonly id?: string
 }

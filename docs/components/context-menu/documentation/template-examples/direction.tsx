@@ -1,3 +1,5 @@
+import { Heading } from "@liquidify/react/heading"
+import { Text } from "@liquidify/react/text"
 import { Button } from "@liquidify/react/button"
 import { useState } from "react"
 import { ContextMenu } from "@liquidify/react/context-menu"
@@ -28,8 +30,8 @@ export default function Example() {
           ]}
         >
           <article className="context-card">
-            <h3>ملاحظات السفر</h3>
-            <p>Project 123</p>
+            <Heading as="h3">ملاحظات السفر</Heading>
+            <Text as="p">Project 123</Text>
           </article>
         </ContextMenu>
       </div>

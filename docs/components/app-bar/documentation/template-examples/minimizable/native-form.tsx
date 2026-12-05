@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { GlassPrimitive } from "@liquidify/glass"
 import { AppBar, Button, TextField } from "@liquidify/react"
@@ -66,10 +67,12 @@ export default function NativeForm() {
             content: (
               <GlassPrimitive className="example-surface">
                 <label>
-                  Title <TextField name="title" required defaultValue="" />
+                  <Text variant="inherit" color="inherit">Title</Text>
+                  <TextField name="title" required defaultValue="" />
                 </label>
                 <label>
-                  Recipient <TextField name="recipient" type="email" required defaultValue="" />
+                  <Text variant="inherit" color="inherit">Recipient</Text>
+                  <TextField name="recipient" type="email" required defaultValue="" />
                 </label>
               </GlassPrimitive>
             ),
@@ -87,9 +90,9 @@ export default function NativeForm() {
           Reset
         </Button>
       </div>
-      <p role="status">
+      <Text as="p" role="status">
         {result || "Submit while minimized to reveal the first invalid field. Nothing is sent automatically."}
-      </p>
+      </Text>
     </form>
   )
 }

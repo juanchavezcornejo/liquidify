@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { useState } from "react"
 import { Button } from "@liquidify/react/button"
 import { List } from "@liquidify/react/list"
@@ -21,8 +22,8 @@ export default function App() {
       <div dir={direction} className="list-doc-direction-groups">
         <List aria-label="Bilingual workspace settings">
           <List.Section
-            header={<span lang="ar">إعدادات مساحة العمل</span>}
-            footer={<span lang="ar">تلتف التسميات الطويلة عند ضيق المساحة.</span>}
+            header={<Text variant="inherit" color="inherit" lang="ar">إعدادات مساحة العمل</Text>}
+            footer={<Text variant="inherit" color="inherit" lang="ar">تلتف التسميات الطويلة عند ضيق المساحة.</Text>}
           >
             <List.Item
               key="account"
@@ -30,7 +31,7 @@ export default function App() {
               label="إعدادات الحساب وإدارة مساحة العمل"
               detail={
                 <bdi lang="en" dir="ltr">
-                  Research workspace 123
+                  <Text variant="inherit" color="inherit">Research workspace 123</Text>
                 </bdi>
               }
               href="#account"
@@ -60,12 +61,12 @@ export default function App() {
           </List>
         </div>
       </div>
-      <p id="account" className="list-doc-status">
+      <Text as="p" id="account" wrap="breakWord">
         Account destination
-      </p>
-      <p id="english" className="list-doc-status">
+      </Text>
+      <Text as="p" id="english" wrap="breakWord">
         English documentation destination
-      </p>
+      </Text>
     </main>
   )
 }

@@ -8,9 +8,10 @@
     "introduction": [
       {
         "kind": "text",
-        "text": "Show how often a backup runs and at what time under a single title. The group helps people read the two details together."
+        "text": "Put details that answer the same question under one title. In a backup summary, readers need both the frequency and the time to know when the next backup runs."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -68,7 +69,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "The box supplies an opaque background, rounded corners and an inset around the content. Arrange the children inside it when you need space between rows. Each child keeps its own layout and the order you give it."
+              "text": "The “Backup schedule” title applies to both rows. “Frequency” and “Time” identify the individual values. The example stacks the rows and sets the space between them."
             }
           ]
         }
@@ -157,7 +158,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "A descendant box gets a second opaque fill in both color schemes. Additional nesting reuses that same fill, so a third box cannot express another level through color alone. Use clear labels or flatten deep groups."
+              "text": "The inner box has a different background in both light and dark mode. Deeper boxes reuse that fill, so give each subgroup a clear name."
             }
           ]
         }
@@ -257,40 +258,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "The box uses the same inset on all four edges. Its padding and the gap below a title grow together at viewport widths of 48rem and 80rem. On a wide screen a narrow column still receives the wider viewport’s inset. Check the space available to long titles and nested content in that layout."
-            }
-          ]
-        },
-        {
-          "kind": "prose",
-          "content": [
-            {
-              "kind": "text",
-              "text": "The inset follows "
-            },
-            {
-              "kind": "code",
-              "text": "--lq-space-20"
-            },
-            {
-              "kind": "text",
-              "text": " below 48rem, "
-            },
-            {
-              "kind": "code",
-              "text": "--lq-space-24"
-            },
-            {
-              "kind": "text",
-              "text": " from 48rem and "
-            },
-            {
-              "kind": "code",
-              "text": "--lq-space-32"
-            },
-            {
-              "kind": "text",
-              "text": " from 80rem. The label gap always matches that inset with the shipped styles. A box without a title keeps its outer padding. The component exposes an opaque surface with no material, tint or size prop."
+              "text": "The box has an opaque background and equal padding on all four edges. The inset and the gap below the title grow with the viewport, even when the box sits in a narrow column."
             }
           ]
         },
@@ -323,7 +291,7 @@
     {
       "id": "basic",
       "title": "Summarize a backup schedule",
-      "description": "Read two details under a shared title.",
+      "description": "Read Frequency and Time together to see that the backup runs daily at 03:00 UTC.",
       "source": "template-examples/basic.tsx"
     },
     {
@@ -378,6 +346,42 @@
           "text": "The group name provides context for both options. Only the two checkboxes add stops to the Tab sequence."
         }
       ]
+    },
+    {
+      "id": "heading-artwork",
+      "title": "GroupBox artwork reference",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Frequency and time answer one question about a backup schedule. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd81c98946d81865fd953b",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908U"
+            }
+          ]
+        }
+      ],
+      "alt": "A calendar and clock enclosed together on a glass base.",
+      "kind": "reference",
+      "required": true,
+      "assets": {
+        "light": {
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
+        },
+        "dark": {
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
+        }
+      },
+      "provenance": "template-assets/references/heading-artwork.json"
     }
   ],
   "props": [
@@ -422,7 +426,15 @@
       "note": [
         {
           "kind": "text",
-          "text": "References the group’s outer div."
+          "text": "References the group’s outer "
+        },
+        {
+          "kind": "code",
+          "text": "div"
+        },
+        {
+          "kind": "text",
+          "text": "."
         }
       ]
     }

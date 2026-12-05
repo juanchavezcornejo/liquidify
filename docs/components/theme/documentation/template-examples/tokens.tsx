@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { LiquidTokenProvider } from "@liquidify/glass"
 import { Theme } from "@liquidify/react"
 import "@liquidify/react/styles.css"
@@ -13,14 +14,14 @@ export default function ThemeTokens() {
         <div className="theme-columns">
           <Theme type="light">
             <section className="theme-panel">
-              <strong>Custom light label</strong>
-              <p>Station guide · First edition</p>
+              <Text as="strong" variant="inherit" color="inherit" weight="bold">Custom light label</Text>
+              <Text as="p">Station guide · First edition</Text>
             </section>
           </Theme>
           <Theme type="dark">
             <section className="theme-panel">
-              <strong>Custom dark label</strong>
-              <p>Station guide · First edition</p>
+              <Text as="strong" variant="inherit" color="inherit" weight="bold">Custom dark label</Text>
+              <Text as="p">Station guide · First edition</Text>
             </section>
           </Theme>
         </div>

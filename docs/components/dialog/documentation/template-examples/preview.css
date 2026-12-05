@@ -30,8 +30,3 @@ body {
   gap: var(--lq-space-8);
   text-align: start;
 }
-.dialog-example-body { margin: 0; text-align: start; }
-.dialog-example-hint {
-  margin: 0;
-  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
-}

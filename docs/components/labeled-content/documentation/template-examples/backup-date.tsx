@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text";
 import { LabeledContent } from "@liquidify/react/labeled-content";
 import "@liquidify/react/styles.css";
 import "./examples.css";
@@ -12,7 +13,7 @@ export default function BackupDetails() {
   return (
     <div data-doc-example className="detail-example detail-stack">
       <LabeledContent label="Last backup" labelProps={{ weight: "semibold" }}>
-        <time dateTime={lastBackup}>{displayDate}</time>
+        <time dateTime={lastBackup}><Text variant="inherit" color="inherit">{displayDate}</Text></time>
       </LabeledContent>
       <LabeledContent label="Copies retained" valueProps={{ color: "primary", weight: "semibold" }}>
         {3}

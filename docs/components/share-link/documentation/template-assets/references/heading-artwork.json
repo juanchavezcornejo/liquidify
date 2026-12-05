@@ -1,0 +1,17 @@
+{
+  "format": "liquidify-artwork-reference-v1",
+  "ticket": "LQ-908AL",
+  "ticketUrl": "https://app.notion.com/p/4293d5cb95dd818e9c84c38d0bd1ebcb",
+  "method": "Pillow RGB PNG, resized proportionally to 1080 pixels wide with Lanczos sampling",
+  "assets": {
+    "template-assets/references/heading.png": {
+      "origin": "artwork-references/share-link/concept.png",
+      "sha256": "7e7941a045566104781581742fef57703dadcddb0d8d024bed6f9a3e20216bf9",
+      "sourceSha256": "3929adcdd02a8f85afdd3cc1800c093ff7a961532523002cbf59243b9586afa6"
+    }
+  },
+  "authoring": {
+    "tool": "Built-in ImageGen",
+    "prompt": "Use case: illustration-story. Landscape 3:2 editorial illustration for a technical component page in an original optical-glass object series. The subject must read as one clear physical metaphor in a small thumbnail. A clear folded reading guide with a bold three-dimensional cobalt arrow emerging from a small open tray and pointing outward. Distinct handoff of one guide. Art direction: restrained photographic still life of expertly milled translucent glass on matte warm ivory paper, strong sapphire edge and a restrained tea-green accent, soft natural contact shadow, macro-sharp etched details, close nearly frontal or oblique angle chosen for the subject. Form fills the central two-thirds, comfortable space all round. No words, readable letters, body text, numbers, logos, watermarks, devices, or unrelated decorative objects. Typographic lines are abstract strokes. Show exactly the requested hierarchy. This is a concept illustration, not a screenshot."
+  }
+}

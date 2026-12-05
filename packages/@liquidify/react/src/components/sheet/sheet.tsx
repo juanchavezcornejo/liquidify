@@ -74,24 +74,27 @@ const settleHeight = (card: HTMLDivElement, vh: number): void => {
  * `role="dialog"` solid `<div>` the sheet forwards it to.
  */
 interface SheetBaseProps extends ControlProps<HTMLDivElement>, Pick<AriaAttributes, "aria-label" | "aria-labelledby"> {
-  /** The sheet content — rendered inside the solid card (charter §8 slot role: content). */
+  /**
+   * Places the sheet’s content inside its card.
+   * @remarks children role: `content`.
+   */
   readonly children?: ReactNode
 
-  /** Fit the content up to the viewport height, or use detents. Content height ignores detents. Defaults to `"detents"`. */
+  /**
+   * Fits the sheet to its content or sizes it to the supported detents.
+   * @defaultValue "detents"
+   */
   readonly height?: "content" | "detents"
 
   /**
-   * Available resting heights (SwiftUI `.presentationDetents`). The sheet opens
-   * at the FIRST detent; dragging outside the content snaps between detents, and
-   * dragging past the smallest one dismisses the sheet (when `dismissible`).
-   * @defaultValue `["large"]`
+   * Specifies the available sheet heights in detent mode. Content height ignores this prop.
+   * @defaultValue - Detent height → ["large"]
+   * - Content height → unused
    */
   readonly detents?: readonly SheetDetent[]
 
   /**
-   * Whether the drag indicator (grabber) is shown — SwiftUI `.presentationDragIndicator`.
-   * The surrounding container stays draggable either way; only the grabber
-   * pill toggles.
+   * Controls whether the grabber is visible. Hiding it leaves dragging available.
    * @defaultValue `"visible"`
    */
   readonly dragIndicator?: SheetDragIndicator
@@ -102,15 +105,20 @@ interface SheetBaseProps extends ControlProps<HTMLDivElement>, Pick<AriaAttribut
   readonly getResizeValueText?: (vh: number) => string
 
   /**
-   * Top corner radius of the card, as a `--lq-radius-*` token key — SwiftUI `.presentationCornerRadius`.
+   * Selects the radius token for the card’s top corners.
    * @defaultValue `"22"`
    */
   readonly cornerRadius?: SheetCornerRadius
 
-  /** Controlled open state. Passing it switches Sheet to controlled mode. */
+  /**
+   * Sets visibility in controlled mode. Omit it to let the component manage visibility from defaultOpen.
+   */
   readonly open?: boolean
 
-  /** Uncontrolled seed for the open state (default `false`). */
+  /**
+   * Uncontrolled seed for the open state (default `false`).
+   * @defaultValue false
+   */
   readonly defaultOpen?: boolean
 
   /** Fires with the next open state on every close path (Escape, scrim tap, drag past the smallest detent). */
@@ -120,6 +128,7 @@ interface SheetBaseProps extends ControlProps<HTMLDivElement>, Pick<AriaAttribut
    * Whether Escape, a scrim tap, and a drag past the smallest detent dismiss the
    * sheet (`interactiveDismissDisabled`, inverse polarity). Escape / scrim are
    * forwarded to Overlay; drag-dismiss is gated here. Defaults to `true`.
+   * @defaultValue true
    */
   readonly dismissible?: boolean
 }
@@ -128,10 +137,23 @@ interface SheetContentProps extends SheetBaseProps {
   readonly height: "content"
 }
 interface SheetSingleDetentProps extends SheetBaseProps {
+  /**
+   * Fits the sheet to its content or sizes it to the supported detents.
+   * @defaultValue "detents"
+   */
   readonly height?: "detents"
+  /**
+   * Specifies the available sheet heights in detent mode. Content height ignores this prop.
+   * @defaultValue - Detent height → ["large"]
+   * - Content height → unused
+   */
   readonly detents?: readonly [] | readonly [SheetDetent]
 }
 interface SheetResizableProps extends SheetBaseProps {
+  /**
+   * Fits the sheet to its content or sizes it to the supported detents.
+   * @defaultValue "detents"
+   */
   readonly height?: "content" | "detents"
   readonly detents: readonly SheetDetent[]
   readonly resizeLabel: string

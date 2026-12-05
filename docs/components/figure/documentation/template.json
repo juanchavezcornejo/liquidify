@@ -18,7 +18,8 @@
         "kind": "text",
         "text": " when readers could refer to the illustration as a unit elsewhere in the page. A floor plan and its viewing instructions belong together. A decorative icon beside a heading usually belongs to the heading itself."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -403,7 +404,7 @@
     {
       "id": "basic",
       "title": "Explain what a layout makes possible",
-      "description": "The graphic describes the two columns. Its caption explains what stays visible.",
+      "description": "Name the two-column arrangement on the graphic. Use the caption to explain why keeping the section list visible helps readers navigate.",
       "source": "template-examples/basic.tsx"
     },
     {
@@ -464,6 +465,42 @@
         }
       },
       "provenance": "template-assets/accessible-names.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "Figure artwork reference",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "A caption can explain what a layout makes possible beyond its visible arrangement. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd81ce8b70f966d08e1058",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908R"
+            }
+          ]
+        }
+      ],
+      "alt": "A framed two-column drawing paired with a caption strip.",
+      "kind": "reference",
+      "required": true,
+      "assets": {
+        "light": {
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
+        },
+        "dark": {
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
+        }
+      },
+      "provenance": "template-assets/references/heading-artwork.json"
     }
   ],
   "props": [
@@ -526,7 +563,15 @@
       "note": [
         {
           "kind": "text",
-          "text": "Adds a class to the native figure element."
+          "text": "Adds a class to the native "
+        },
+        {
+          "kind": "code",
+          "text": "figure"
+        },
+        {
+          "kind": "text",
+          "text": " element."
         }
       ]
     },
@@ -535,7 +580,15 @@
       "note": [
         {
           "kind": "text",
-          "text": "Targets the native figure element."
+          "text": "Targets the native "
+        },
+        {
+          "kind": "code",
+          "text": "figure"
+        },
+        {
+          "kind": "text",
+          "text": " element."
         }
       ]
     }

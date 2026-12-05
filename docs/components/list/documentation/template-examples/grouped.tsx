@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { useState } from "react"
 import { List } from "@liquidify/react/list"
 import "@liquidify/react/styles.css"
@@ -34,15 +35,15 @@ export default function App() {
           <List.Item key="managed" label="Managed preference" onClick={() => {}} disabled />
         </List.Section>
       </List>
-      <p className="list-doc-status" role="status">
+      <Text as="p" wrap="breakWord" role="status">
         {opened ? "Notification preferences opened." : "No local preference opened."}
-      </p>
+      </Text>
       <section id="notification-preferences" hidden={!opened} aria-label="Notification preferences">
-        <p className="list-doc-status">Daily summaries are on for this workspace.</p>
+        <Text as="p" wrap="breakWord">Daily summaries are on for this workspace.</Text>
       </section>
-      <p id="project-overview" className="list-doc-status">
+      <Text as="p" id="project-overview" wrap="breakWord">
         Project overview destination
-      </p>
+      </Text>
     </main>
   )
 }

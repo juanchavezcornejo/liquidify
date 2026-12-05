@@ -15,13 +15,13 @@ dismissal, and ARIA linkage; ActionSheet owns the optional header and the
 role-coded action rows.
 
 The panel deliberately reuses the `Modal`/`Alert` look and feel — the same
-frosted glass default, card inset, and tonal action pills — so an anchored
+inherited glass material, card inset, and tonal action pills — so an anchored
 ActionSheet and a centered Alert read as one family; only the anchoring (no
 scrim) differs.
 
 ActionSheet is a **presentational surface** (`ActionSheetProps extends
 PresentationalProps`, ADR-0023): the consumer may choose the panel's glass
-`material` (default `frosted`, matching Alert).
+`material` (inherits `Material.default`, falling back to `regular`).
 
 ## Anatomy
 
@@ -31,7 +31,7 @@ Composes `<Popup>` (the shared anchored-popover primitive, LQ-726):
   `<Button>`), wiring `aria-haspopup="menu"` / `aria-expanded` / `aria-controls`.
 - `<Popup.Content role="menu">` is the portalled glass panel
   (`.lq-action-sheet`). It carries the Modal card look (space-20 inset,
-  radius-22, frosted default). Inside it, top to bottom:
+  radius-22, inherited material). Inside it, top to bottom:
   - `.lq-action-sheet-header` — shown only when `titleVisibility="visible"`;
     left-aligned like the Alert header. When a `message` is present the `title`
     is the bold dialog title (`Text` title3/bold/primary) over the `message`
@@ -76,7 +76,7 @@ inherited glass `material`.
 | `Button(role: .destructive)` | `role: "destructive"` | red label (`--lq-color-action-destructive`) |
 | `Button(role: .cancel)` | `role: "cancel"` | the dismiss action — rendered like `default` (`weight="regular"`, primary ink); distinguished by its label + `data-role="cancel"`, not by weight |
 | (popover anchor side) | `placement?: "top" \| "bottom" \| "left" \| "right"` | forwarded to `Popup`; the panel sits on that trigger edge |
-| (presentation chrome) | `material?` / `perf?` | `PresentationalProps` — the panel's glass surface (default `frosted`); the base is tint-free (P0.B6 — no `tint` axis; rows take the role palette) |
+| (presentation chrome) | `material?` / `perf?` | `PresentationalProps` — the panel's glass surface (inherits `Material.default`, falling back to `regular`); the base is tint-free (P0.B6 — no `tint` axis; rows take the role palette) |
 | (header typography) | `labelProps?: LabelProps` | per-instance typography seam (charter §2, the shared `LabelProps` `Pick`) spread last into the header `title` `Text` |
 | (message typography) | `messageProps?: LabelProps` | per-instance typography seam spread last into the header `message` `Text` |
 | (explicit web accessible name) | `aria-label: string` | required localized menu name, independent of the optional visible title; missing or blank values throw in every build, with no fallback |

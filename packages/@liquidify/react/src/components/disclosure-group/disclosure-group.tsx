@@ -78,9 +78,7 @@ export type DisclosureGroupVariant = "plain" | "translucent"
  *
  * Extends {@link ControlProps}, narrowed to `HTMLDivElement` (charter §4) —
  * no `tint`, no `size`, and no consumer-tunable `material`/`perf`: the
- * `translucent` variant's glass material is a fixed engine detail the
- * component owns, identical in spirit to `LabeledContent`'s hard-wired
- * container material.
+ * translucent variant inherits the enclosing Material and Backdrop.
  *
  * @remarks
  * The boolean is a *presentation* triad (`expanded`/`defaultExpanded`/
@@ -103,13 +101,7 @@ export interface DisclosureGroupProps extends ControlProps<HTMLDivElement> {
   readonly label: ReactNode
 
   /**
-   * Per-instance typography override for a `string | number` {@link
-   * DisclosureGroupProps.label} (ADR-0028 rule 2, charter §2) — spread last
-   * into the header's primary `TextLabel`, so an explicit value here wins
-   * over the fixed `variant="headline"`/`weight="bold"`/`color="primary"`
-   * defaults. Ignored when `label` is already a `ReactNode` element (e.g. a
-   * caller-supplied `<Text>`), which passes through unwrapped and owns its
-   * own axes.
+   * Adjusts a string or numeric header label, which defaults to bold primary headline text. A custom label element retains its own typography.
    */
   readonly labelProps?: LabelProps
 
@@ -128,32 +120,18 @@ export interface DisclosureGroupProps extends ControlProps<HTMLDivElement> {
   readonly icon?: ReactNode
 
   /**
-   * The revealed content (SwiftUI `\@ViewBuilder content:`). Mounted while
-   * expanded and retained on the same DOM node through an animated exit;
-   * unmounted when that exit completes. Collapse immediately makes the region
-   * inert and hidden from accessibility. With animation disabled or reduced
-   * motion, collapse unmounts immediately. Supports a nested `<DisclosureGroup>`, which renders its own
-   * independent root with no auto-indent. Optional: a childless
-   * DisclosureGroup is a pure header toggle whose only effect is its event
-   * callbacks (e.g. lazy-loading content in {@link DisclosureGroupProps.onExpandedChange}).
-   * A childless header omits `aria-controls` because no content region exists;
-   * use Button for an operation that does not represent expanded state.
+   * Content becomes inert and hidden from assistive technology as soon as the group collapses. It unmounts after the exit animation, or immediately when motion is disabled. A childless header omits aria-controls.
+   * @remarks children role: content.
    */
   readonly children?: ReactNode
 
   /**
-   * Controlled expanded state (SwiftUI `isExpanded: Binding<Bool>`). Passing
-   * this switches DisclosureGroup to controlled mode: the rendered state
-   * always reflects this value and the consumer owns it via
-   * {@link DisclosureGroupProps.onExpandedChange}.
+   * Sets expansion in controlled mode. Omit it to manage expansion internally from defaultExpanded.
    */
   readonly expanded?: boolean
 
   /**
-   * Uncontrolled seed for the internal expanded state (ignored once
-   * {@link DisclosureGroupProps.expanded} is supplied). SwiftUI's own
-   * default is collapsed.
-   *
+   * Sets the initial expansion in uncontrolled mode. The group starts collapsed by default.
    * @defaultValue `false`
    */
   readonly defaultExpanded?: boolean
@@ -172,6 +150,7 @@ export interface DisclosureGroupProps extends ControlProps<HTMLDivElement> {
    * `<button>`: removed from the tab order, not activatable via pointer or
    * keyboard, dimmed via `--lq-opacity-muted`. The group's current
    * collapsed/expanded content freezes at whatever it was.
+   * @defaultValue false
    */
   readonly disabled?: boolean
 
@@ -245,9 +224,7 @@ export const DisclosureGroup = /* @__PURE__ */ (() => {
   }: DisclosureGroupProps): ReactElement => {
     // Engine seam (D3 / glass_required): called every render, but its props
     // are spread onto the root only when translucent — mirroring LabeledContent.
-    // material "frosted" / perf "low" match the component's lack of continuous
-    // motion (no edge-lensing needed for a panel that only resizes discretely).
-    const { props: glassProps } = useGlass({ material: "frosted", perf: "low" })
+    const { props: glassProps } = useGlass()
 
     const [, setRef] = useForwardedRef<HTMLDivElement>(forwardedRef)
 

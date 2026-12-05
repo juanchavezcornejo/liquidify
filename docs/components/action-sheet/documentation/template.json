@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "A recording can be saved, discarded, or left open for editing. An ActionSheet puts those choices next to the trigger and leaves the surrounding page visible."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -56,9 +57,22 @@
     },
     {
       "id": "choosing-actions",
-      "title": "Choose and order the actions",
+      "title": "Anatomy of an action sheet",
       "role": "topic",
       "blocks": [
+        {
+          "kind": "figure",
+          "id": "anatomy-reference"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "In the recording example, Finish recording opens a menu beside the trigger. The header identifies the current take, and three action rows let the person discard it, save it, or keep editing. Saving or discarding advances the take number. Keep editing closes the menu and leaves the current take in place."
+            }
+          ]
+        },
         {
           "kind": "prose",
           "content": [
@@ -281,7 +295,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "In this example, adding a copy keeps the sheet open. Queuing the proof updates a local counter, then the close request resets the quantity. A real printing workflow would also handle submission progress and errors."
+              "text": "In the print example, Add one copy updates the header and leaves the menu open. At three copies the Add row becomes disabled. Queue adds the selected quantity to the total and closes the menu. Opening the menu again starts a new batch of one."
             }
           ]
         },
@@ -384,7 +398,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "The sheet uses frosted glass unless you select another "
+              "text": "Use "
             },
             {
               "kind": "code",
@@ -392,7 +406,7 @@
             },
             {
               "kind": "text",
-              "text": ". Apply "
+              "text": " to choose a glass surface for the panel. Apply "
             },
             {
               "kind": "code",
@@ -498,6 +512,78 @@
         }
       },
       "provenance": "template-assets/action-dismissal.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "ActionSheet artwork reference",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Finishing a recording presents a choice about what to do with the take. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd8145b7fde7fc2dd9b0db",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908A"
+            }
+          ]
+        }
+      ],
+      "alt": "A recording reel above a drawer with two separate action strips.",
+      "kind": "reference",
+      "required": true,
+      "assets": {
+        "light": {
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
+        },
+        "dark": {
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
+        }
+      },
+      "provenance": "template-assets/references/heading-artwork.json"
+    },
+    {
+      "id": "anatomy-reference",
+      "title": "Recording actions",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The recording trigger opens three choices. Save and discard advance the take. Keep editing closes the menu and preserves it. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd8145b7fde7fc2dd9b0db",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908A"
+            }
+          ]
+        }
+      ],
+      "alt": "A recording trigger points to a menu headed Finish take 1. The first enabled action is focused. The three rows are Discard recording, Save recording and Keep editing.",
+      "kind": "reference",
+      "required": true,
+      "assets": {
+        "light": {
+          "source": "template-assets/references/anatomy.svg",
+          "width": 600,
+          "height": 450
+        },
+        "dark": {
+          "source": "template-assets/references/anatomy-dark.svg",
+          "width": 600,
+          "height": 450
+        }
+      },
+      "provenance": "template-assets/references/anatomy-reference.json"
     }
   ],
   "props": [
@@ -538,13 +624,7 @@
       "name": "placement"
     },
     {
-      "name": "material",
-      "note": [
-        {
-          "kind": "text",
-          "text": "ActionSheet supplies frosted glass when this prop is omitted."
-        }
-      ]
+      "name": "material"
     },
     {
       "name": "perf"

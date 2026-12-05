@@ -1,5 +1,6 @@
 "use client"
 
+import { Text } from "@liquidify/react/text"
 import { TextField, Theme, useThemeContext, type ThemeScheme } from "@liquidify/react"
 import { useId, useState } from "react"
 import { AppearancePicker } from "./appearance-picker"
@@ -11,8 +12,8 @@ function MessagePreview() {
   const id = useId()
   return (
     <section className="theme-panel" aria-label="Message preview">
-      <p>Declared appearance: {theme?.type}</p>
-      <label htmlFor={id}>Message draft</label>
+      <Text as="p">Declared appearance: {theme?.type}</Text>
+      <label htmlFor={id}><Text variant="inherit" color="inherit">Message draft</Text></label>
       <TextField id={id} defaultValue="The first proof is ready." />
     </section>
   )

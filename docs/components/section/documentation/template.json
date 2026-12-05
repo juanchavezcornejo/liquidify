@@ -18,7 +18,8 @@
         "kind": "text",
         "text": " to give related settings or account details a shared name. The rows appear in one opaque card. A title above it tells people what belongs together, and an optional note below it explains something that applies to the whole group."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -295,21 +296,6 @@
               ]
             }
           ]
-        },
-        {
-          "kind": "disclosure",
-          "title": "Coming from SwiftUI",
-          "blocks": [
-            {
-              "kind": "prose",
-              "content": [
-                {
-                  "kind": "text",
-                  "text": "SwiftUI sections take their appearance from containers such as List and Form. Some initializers support collapse. Liquidify Section always renders a static row group. Choose DisclosureGroup when people need to reveal or hide its contents."
-                }
-              ]
-            }
-          ]
         }
       ]
     },
@@ -498,7 +484,7 @@
     {
       "id": "basic",
       "title": "Group profile and workspace details",
-      "description": "Compare the standalone and family spellings in a settings form. The visibility note belongs to the profile group.",
+      "description": "Name and Role share the Profile card because the same visibility note applies to both. Region belongs in the Workspace card, which has its own title and no visibility note.",
       "source": "template-examples/basic.tsx"
     },
     {
@@ -553,6 +539,42 @@
         }
       },
       "provenance": "template-assets/anatomy.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "Section artwork reference",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "A section lets profile fields share a heading and supporting description. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd81f588ffe4d3d1f93ca5",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908AJ"
+            }
+          ]
+        }
+      ],
+      "alt": "A directory slab groups profile and workspace rows into separate areas.",
+      "kind": "reference",
+      "required": true,
+      "assets": {
+        "light": {
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
+        },
+        "dark": {
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
+        }
+      },
+      "provenance": "template-assets/references/heading-artwork.json"
     }
   ],
   "props": [
@@ -561,7 +583,15 @@
       "note": [
         {
           "kind": "text",
-          "text": "One direct child per logical row gives Section the boundaries for separators."
+          "text": "One direct child per logical row gives "
+        },
+        {
+          "kind": "code",
+          "text": "Section"
+        },
+        {
+          "kind": "text",
+          "text": " the boundaries for separators."
         }
       ]
     },
@@ -615,7 +645,15 @@
       "note": [
         {
           "kind": "text",
-          "text": "Resolves to the outer div. The inner card owns the group role."
+          "text": "Resolves to the outer "
+        },
+        {
+          "kind": "code",
+          "text": "div"
+        },
+        {
+          "kind": "text",
+          "text": ". The inner card owns the group role."
         }
       ]
     }

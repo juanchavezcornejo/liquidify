@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Use a stepper when a few presses will reach the desired setting. Show the current quantity or selection beside the buttons so people can see what each press changed. For large ranges where people know the number they want, offer direct entry."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -23,7 +24,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "Keep the setting name stable as the number changes. Here the customer chooses one to ten photo prints. The visible quantity, spoken count and order total all come from the same state."
+              "text": "Use numeric mode when each press changes a count by a fixed amount. Here the customer chooses one to ten prints. The quantity, spoken count and order total all follow the same state."
             }
           ]
         },
@@ -532,6 +533,42 @@
           "height": 136
         }
       }
+    },
+    {
+      "id": "heading-artwork",
+      "title": "Stepper artwork reference",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Each step changes a print quantity by a defined increment. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd819db27ffec3f8b98a3a",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908AP"
+            }
+          ]
+        }
+      ],
+      "alt": "Plus and minus keys flank a small stack of print sheets.",
+      "kind": "reference",
+      "required": true,
+      "assets": {
+        "light": {
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
+        },
+        "dark": {
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
+        }
+      },
+      "provenance": "template-assets/references/heading-artwork.json"
     }
   ],
   "props": [
@@ -546,7 +583,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Formats the numeric value for assistive technology in value mode."
+          "text": "Supplies a spoken value with units, such as “2 prints”, in numeric mode."
         }
       ]
     },
@@ -564,7 +601,15 @@
       "note": [
         {
           "kind": "text",
-          "text": "Styles the outer div. The capsule inside it draws the glass surface."
+          "text": "Styles the outer "
+        },
+        {
+          "kind": "code",
+          "text": "div"
+        },
+        {
+          "kind": "text",
+          "text": ". The capsule inside it draws the glass surface."
         }
       ]
     },
@@ -576,7 +621,15 @@
       "note": [
         {
           "kind": "text",
-          "text": "Seeds an uncontrolled numeric Stepper once."
+          "text": "Seeds an uncontrolled numeric "
+        },
+        {
+          "kind": "code",
+          "text": "Stepper"
+        },
+        {
+          "kind": "text",
+          "text": " once."
         }
       ]
     },
@@ -603,7 +656,15 @@
       "note": [
         {
           "kind": "text",
-          "text": "Selects callback mode. Leave this callback undefined to disable the decrease button while the increase callback is present."
+          "text": "Selects callback mode. Leave this callback "
+        },
+        {
+          "kind": "code",
+          "text": "undefined"
+        },
+        {
+          "kind": "text",
+          "text": " to disable the decrease button while the increase callback is present."
         }
       ]
     },
@@ -615,7 +676,15 @@
       "note": [
         {
           "kind": "text",
-          "text": "Selects callback mode. Leave this callback undefined to disable the increase button while the decrease callback is present."
+          "text": "Selects callback mode. Leave this callback "
+        },
+        {
+          "kind": "code",
+          "text": "undefined"
+        },
+        {
+          "kind": "text",
+          "text": " to disable the increase button while the decrease callback is present."
         }
       ]
     },
@@ -624,7 +693,15 @@
       "note": [
         {
           "kind": "text",
-          "text": "Targets the outer div. In value mode the enabled root receives keyboard focus."
+          "text": "Targets the outer "
+        },
+        {
+          "kind": "code",
+          "text": "div"
+        },
+        {
+          "kind": "text",
+          "text": ". In value mode the enabled root receives keyboard focus."
         }
       ]
     },
@@ -636,7 +713,15 @@
       "note": [
         {
           "kind": "text",
-          "text": "Represents the accepted number in a controlled Stepper. Return an accepted change through this prop."
+          "text": "Represents the accepted number in a controlled "
+        },
+        {
+          "kind": "code",
+          "text": "Stepper"
+        },
+        {
+          "kind": "text",
+          "text": ". Return an accepted change through this prop."
         }
       ]
     }
@@ -650,16 +735,6 @@
     }
   ],
   "related": [
-    {
-      "title": "Number input",
-      "href": "/docs/building-blocks/components/number-input",
-      "description": [
-        {
-          "kind": "text",
-          "text": "for composing direct numeric entry alongside incremental changes"
-        }
-      ]
-    },
     {
       "title": "Slider",
       "href": "/docs/building-blocks/components/slider",

@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Use a Sheet to let someone inspect an item or edit one part of it while keeping their place in the page. The surface can fit a short form or expand through a set of resting heights. Closing it returns the person to the underlying task."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -52,6 +53,15 @@
           ]
         },
         {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Try the short ticket summary first. Activate Show details, then close it and check which control has focus. The page owns the opener and its visibility state. Sheet supplies the modal surface, keeps keyboard focus inside it, and returns focus after dismissal."
+            }
+          ]
+        },
+        {
           "kind": "example",
           "id": "basic"
         },
@@ -68,6 +78,35 @@
       "aliases": [
         "overview",
         "basic-usage"
+      ]
+    },
+    {
+      "id": "anatomy",
+      "title": "Anatomy of a sheet",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "figure",
+          "id": "anatomy-reference"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The opening button belongs to the page. When it opens the sheet, a scrim covers the background and the dialog card holds the task. A heading names the dialog. The body can scroll independently while the card stays at its resting height."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "In the ticket sheet, the resize button raises or lowers the top edge of the dialog. A taller sheet leaves more room for the ticket details. In the pickup editor, the field takes focus instead. Save and Cancel belong to the form so the application can decide what happens to the draft before focus returns to the opener."
+            }
+          ]
+        }
       ]
     },
     {
@@ -97,6 +136,15 @@
           "content": [
             {
               "kind": "text",
+              "text": "Start with the content height for the pickup note below. A single field and two actions can share a compact card, and there is no resizing step before typing. For a visit itinerary, the reader may want to see several stops together. Offer a second resting height and put the itinerary in the sheet body so the final stop stays reachable at either height."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
               "text": "For content someone may want more room to read, pass "
             },
             {
@@ -108,10 +156,6 @@
               "text": " in the order you want to present them. The first entry sets the opening height on every presentation. In the ticket example, medium leaves the booking page visible behind the scrim. The next two stops give the details more room. The background stays inactive at every height."
             }
           ]
-        },
-        {
-          "kind": "figure",
-          "id": "resting-heights"
         },
         {
           "kind": "prose",
@@ -128,21 +172,6 @@
             {
               "kind": "text",
               "text": "The component owns the current stop. Reordering the list keeps the selected height if it still exists. Removing that height selects the nearest remaining stop, with ties going to the shorter one. The public API exposes visibility changes, but has no selected-height binding or resize callback."
-            }
-          ]
-        },
-        {
-          "kind": "disclosure",
-          "title": "How this compares with SwiftUI",
-          "blocks": [
-            {
-              "kind": "prose",
-              "content": [
-                {
-                  "kind": "text",
-                  "text": "SwiftUI offers system, fractional, fixed and calculated presentation detents. Its medium detent can become inactive in compact height. Sheet uses viewport-relative stops at every width and height. The surface spans the width and stays at the bottom on a phone or desktop. Scrolling the body reads more content within the current stop."
-                }
-              ]
             }
           ]
         }
@@ -162,6 +191,15 @@
             {
               "kind": "text",
               "text": "Escape, a press on the scrim, or a downward drag far enough past the smallest positive stop requests closure. The callback receives the next Boolean. Application code decides whether a close saves a draft, discards it or leaves it available next time."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Try both outcomes with the pickup note. Replace the meeting place and choose Cancel, then reopen the editor. The field starts from the original note. Enter a new place again and choose Save note. The page now displays that place, and the next edit starts from it."
             }
           ]
         },
@@ -276,6 +314,19 @@
               }
             ]
           ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The itinerary below opens at a quarter of the preview height so you can compare two ways to reach the final stop. With the resize button focused, press End to expand the card and Home to bring its top edge back down. Next, scroll over the itinerary itself until South exit comes into view. The top edge stays put while the stops move past it. Close itinerary returns you to the opener."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "visit-itinerary"
         }
       ]
     },
@@ -410,55 +461,94 @@
     {
       "id": "basic",
       "title": "Review ticket details",
-      "description": "Open the sheet, move through its three resting heights, then return to the booking.",
+      "description": "Open the museum pass and use Up Arrow on the resize button to make space for its collection details. Close the sheet to return focus to Show details.",
       "source": "template-examples/basic.tsx"
     },
     {
       "id": "pickup-note",
       "title": "Edit a pickup note",
-      "description": "Keep the saved note until the change is confirmed, with an explicit way to cancel.",
+      "description": "Change the pickup note and press Escape. The editor stays open while the draft differs from the saved note. Choose Cancel to keep the original or Save note to replace it.",
       "source": "template-examples/pickup-note.tsx"
+    },
+    {
+      "id": "visit-itinerary",
+      "title": "Read a full visit itinerary",
+      "description": "Open the itinerary and use End and Home on Resize itinerary. At quarter height, scroll through the stops to reach Close itinerary.",
+      "source": "template-examples/visit-itinerary.tsx"
     }
   ],
   "figures": [
     {
-      "id": "resting-heights",
-      "title": "Three stops for ticket details",
-      "kind": "diagram",
-      "source": "figure-sources/resting-heights.mjs",
-      "required": true,
-      "alt": "Three equal viewport outlines filled from the bottom to one half, three quarters and full height.",
+      "id": "heading-artwork",
+      "title": "Sheet artwork reference",
       "caption": [
         {
           "kind": "text",
-          "text": "Ticket details open at half height. Resizing raises the top edge to three quarters or the full height of the same viewport. The bottom edge stays fixed."
+          "text": "A sheet can expose more ticket detail as its height changes. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd81c5a30cc80524a42e10",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908AM"
+            }
+          ]
         }
       ],
+      "alt": "A ticket detail surface rises from the lower edge with a grip near its top.",
+      "kind": "reference",
+      "required": true,
       "assets": {
         "light": {
-          "source": "template-assets/resting-heights-light.svg",
-          "width": 660,
-          "height": 198
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
         },
         "dark": {
-          "source": "template-assets/resting-heights-dark.svg",
-          "width": 660,
-          "height": 198
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
         }
       },
-      "mobile": {
+      "provenance": "template-assets/references/heading-artwork.json"
+    },
+    {
+      "id": "anatomy-reference",
+      "title": "Two ways to move within a sheet",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Resizing changes the card’s resting height. Scrolling changes which details are visible inside its body. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd81c5a30cc80524a42e10",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908AM"
+            }
+          ]
+        }
+      ],
+      "alt": "A ticket sheet over a Museum pass page shows its scrim, resize button, dialog heading and independently scrollable body.",
+      "kind": "reference",
+      "required": true,
+      "assets": {
         "light": {
-          "source": "template-assets/resting-heights-mobile-light.svg",
-          "width": 320,
-          "height": 290
+          "source": "template-assets/references/anatomy.svg",
+          "width": 600,
+          "height": 450
         },
         "dark": {
-          "source": "template-assets/resting-heights-mobile-dark.svg",
-          "width": 320,
-          "height": 290
+          "source": "template-assets/references/anatomy-dark.svg",
+          "width": 600,
+          "height": 450
         }
       },
-      "provenance": "template-assets/resting-heights.receipt.json"
+      "provenance": "template-assets/references/anatomy-reference.json"
     }
   ],
   "props": [

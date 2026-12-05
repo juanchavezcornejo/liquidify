@@ -1,0 +1,17 @@
+{
+  "format": "liquidify-artwork-reference-v1",
+  "ticket": "LQ-908AO",
+  "ticketUrl": "https://app.notion.com/p/4293d5cb95dd81c1ab07e21d9da9d9b1",
+  "method": "Pillow RGB PNG, resized proportionally to 1080 pixels wide with Lanczos sampling",
+  "assets": {
+    "template-assets/references/heading.png": {
+      "origin": "artwork-references/slider/concept.png",
+      "sha256": "baba45ea00d066f3254640100264f7f6bf6381c0deb8345081fcbd0fd3b86c3a",
+      "sourceSha256": "d1e082ad1cf23e12a2a65ce509270c3023f81e054c2d74c56d049c04d877a899"
+    }
+  },
+  "authoring": {
+    "tool": "Built-in ImageGen",
+    "prompt": "Use case: illustration-story. Landscape 3:2 editorial illustration for a technical component page in an original optical-glass object series. The subject must read as one clear physical metaphor in a small thumbnail. A single clear horizontal track with one smoothly rounded cobalt thumb sitting just beyond the midpoint; a small physical stamp impression changes scale along the glass beneath. Art direction: restrained photographic still life of expertly milled translucent glass on matte warm ivory paper, strong sapphire edge and a restrained tea-green accent, soft natural contact shadow, macro-sharp etched details, close nearly frontal or oblique angle chosen for the subject. Form fills the central two-thirds, comfortable space all round. No words, readable letters, body text, numbers, logos, watermarks, devices, or unrelated decorative objects. Typographic lines are abstract strokes. Show exactly the requested hierarchy. This is a concept illustration, not a screenshot."
+  }
+}

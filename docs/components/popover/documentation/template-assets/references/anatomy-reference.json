@@ -1,0 +1,25 @@
+{
+  "format": "liquidify-artwork-reference-v1",
+  "ticket": "LQ-908AH",
+  "ticketUrl": "https://app.notion.com/p/4293d5cb95dd81968082c930f241ca6f",
+  "method": "Original editable SVG, copied byte-for-byte",
+  "assets": {
+    "template-assets/references/anatomy.svg": {
+      "origin": "artwork-references/popover/anatomy.svg",
+      "sha256": "278a50c33135d3a26f849d417f766ef01f25770feb2c89d5338b51259acf726b",
+      "sourceSha256": "278a50c33135d3a26f849d417f766ef01f25770feb2c89d5338b51259acf726b"
+    },
+    "template-assets/references/anatomy-dark.svg": {
+      "origin": "artwork-references/popover/anatomy-dark.svg",
+      "sha256": "81bdf18d1ac07ca6481dc9ccb925e60fa7e1ade3e779c7927b5f7e363735cbf2",
+      "sourceSha256": "81bdf18d1ac07ca6481dc9ccb925e60fa7e1ade3e779c7927b5f7e363735cbf2"
+    }
+  },
+  "authoring": {
+    "format": "editable SVG",
+    "source": "library/docs/components/popover/documentation/template.json",
+    "runtime": "library/packages/@liquidify/react/src/components/popover/popover.tsx",
+    "example": "library/docs/components/popover/documentation/template-examples/basic.tsx",
+    "production": "Original code-native schematic of verified documentation behavior"
+  }
+}

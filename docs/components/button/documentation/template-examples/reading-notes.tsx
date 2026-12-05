@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { useId, useState } from "react"
 import { Button } from "@liquidify/react/button"
 import "@liquidify/react/styles.css"
@@ -22,12 +23,12 @@ export default function ReadingNotes() {
         </Button>
       </div>
       <section id={summaryId} tabIndex={-1} aria-label="Summary">
-        <strong>Summary</strong>
-        <p>Two sketches follow the tide at the harbor mouth.</p>
+        <Text as="strong" variant="inherit" color="inherit" weight="bold">Summary</Text>
+        <Text as="p">Two sketches follow the tide at the harbor mouth.</Text>
       </section>
       <section id={notesId} tabIndex={-1} aria-label="Notes">
-        <strong>Notes</strong>
-        <p role="status">{notes ? "Compare the waterline in the second sketch." : "Add a note to enable the notes link."}</p>
+        <Text as="strong" variant="inherit" color="inherit" weight="bold">Notes</Text>
+        <Text as="p" role="status">{notes ? "Compare the waterline in the second sketch." : "Add a note to enable the notes link."}</Text>
       </section>
     </section>
   )

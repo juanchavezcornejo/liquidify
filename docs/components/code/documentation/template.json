@@ -18,7 +18,8 @@
         "kind": "text",
         "text": " for the exact characters a reader needs to recognize, such as a configuration key, a file path or an HTML tag. The surrounding prose explains what to do with them."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -35,7 +36,23 @@
           "content": [
             {
               "kind": "text",
-              "text": "Wrap the smallest meaningful fragment. In this instruction, the dot between the object and property belongs to the key. The period at the end of the sentence belongs to the paragraph."
+              "text": "Wrap the exact key in "
+            },
+            {
+              "kind": "code",
+              "text": "Code"
+            },
+            {
+              "kind": "text",
+              "text": ". In "
+            },
+            {
+              "kind": "code",
+              "text": "config.port"
+            },
+            {
+              "kind": "text",
+              "text": ", the dot belongs to the key. Put the sentence’s final period outside the component so copying the key preserves its spelling."
             }
           ]
         },
@@ -53,10 +70,6 @@
         "guidelines"
       ],
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "literal-boundary"
-        },
         {
           "kind": "prose",
           "content": [
@@ -260,43 +273,40 @@
   ],
   "figures": [
     {
-      "id": "literal-boundary",
-      "title": "Where the code fragment ends",
-      "kind": "diagram",
-      "required": true,
+      "id": "heading-artwork",
+      "title": "Code artwork reference",
       "caption": [
         {
           "kind": "text",
-          "text": "In “Read config.port.” the first dot selects a property. The final dot closes the sentence."
+          "text": "Inline code distinguishes a configuration key within the sentence that explains it. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd81cc8eb2f52584463019",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908H"
+            }
+          ]
         }
       ],
-      "alt": "A bracket spans config.port, including the dot between the words. A separate line points to the period after port.",
-      "source": "figure-sources/literal-boundary.mjs",
+      "alt": "A small blue glass token set within a line of paragraph marks.",
+      "kind": "reference",
+      "required": true,
       "assets": {
         "light": {
-          "source": "template-assets/literal-boundary-light.svg",
-          "width": 640,
-          "height": 166
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
         },
         "dark": {
-          "source": "template-assets/literal-boundary-dark.svg",
-          "width": 640,
-          "height": 166
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
         }
       },
-      "mobile": {
-        "light": {
-          "source": "template-assets/literal-boundary-mobile-light.svg",
-          "width": 328,
-          "height": 166
-        },
-        "dark": {
-          "source": "template-assets/literal-boundary-mobile-dark.svg",
-          "width": 328,
-          "height": 166
-        }
-      },
-      "provenance": "template-assets/literal-boundary.receipt.json"
+      "provenance": "template-assets/references/heading-artwork.json"
     }
   ],
   "props": [

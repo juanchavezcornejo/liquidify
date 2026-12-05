@@ -1,0 +1,25 @@
+{
+  "format": "liquidify-artwork-reference-v1",
+  "ticket": "LQ-908B",
+  "ticketUrl": "https://app.notion.com/p/4293d5cb95dd817e844ccc8cfdfde2e6",
+  "method": "Original editable SVG, copied byte-for-byte",
+  "assets": {
+    "template-assets/references/anatomy.svg": {
+      "origin": "artwork-references/adaptive-layout-provider/anatomy.svg",
+      "sha256": "1bbfe8e68056fe7833411a4e543106c762a03765d6bfd6da029c08653b07ea45",
+      "sourceSha256": "1bbfe8e68056fe7833411a4e543106c762a03765d6bfd6da029c08653b07ea45"
+    },
+    "template-assets/references/anatomy-dark.svg": {
+      "origin": "artwork-references/adaptive-layout-provider/anatomy-dark.svg",
+      "sha256": "f2ccd7b0d2b580e1b77678110352a7ddb9a7c235c3728fc4f9f4c3a3e55a3e6b",
+      "sourceSha256": "f2ccd7b0d2b580e1b77678110352a7ddb9a7c235c3728fc4f9f4c3a3e55a3e6b"
+    }
+  },
+  "authoring": {
+    "format": "editable SVG",
+    "source": "library/docs/components/adaptive-layout-provider/documentation/template.json",
+    "runtime": "library/packages/@liquidify/react/src/shared/adaptive-layout-context.tsx",
+    "example": "library/docs/components/adaptive-layout-provider/documentation/template-examples/reading-list.tsx",
+    "production": "Original code-native schematic of verified documentation behavior"
+  }
+}

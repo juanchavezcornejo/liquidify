@@ -112,6 +112,7 @@ interface LinkCommonProps {
    * press motion suppressed via `[data-disabled] { pointer-events: none }`) —
    * the element **stays focusable** so assistive tech can perceive it
    * (`docs/api-conventions.md` §3).
+   * @defaultValue false
    */
   readonly disabled?: boolean
 
@@ -147,21 +148,25 @@ export interface LinkNavigationProps
       | "dangerouslySetInnerHTML"
     > {
   /**
-   * The destination URL — SwiftUI `Link(destination:)`. Rendered as the
-   * anchor's native `href`.
+   * Constrains the declared element when supplied. The presence of href selects an anchor and its absence selects a button.
    */
   readonly as?: "a"
+  /**
+   * Sets the linked resource’s MIME type on an anchor or the form behavior of an action button.
+   * @defaultValue - With href → unset
+   * - Without href → "button"
+   */
+  type?: AnchorHTMLAttributes<HTMLAnchorElement>["type"]
+  /**
+   * Sets the destination on the native anchor. Omit href to render an action button.
+   */
   readonly href: string
 
   /**
-   * Control size — the `small · regular · large` subset, forwarded to
-   * {@link Button}. **Glass variants only**; ignored on the `"inline"` surface,
-   * which inherits the surrounding text size. Narrows the inherited
-   * {@link SizedControlProps} `size` axis to the three sizes the glass surface
-   * ships — the truthful `ButtonSize` re-export (charter §7 rule 4, the
-   * composition-wrapper exception: Link may not mint its own `Extract`).
-   *
-   * @defaultValue Button's own default (`"regular"`).
+   * Sets the size of Button surfaces. Inline links inherit text size and ignore this prop.
+   * @defaultValue - Inline surface → surrounding text size
+   * - Button surface in a ControlGroup → group size
+   * - Other Button surfaces → "regular"
    */
   readonly size?: ButtonSize
 
@@ -203,17 +208,26 @@ export interface LinkActionProps
       ButtonHTMLAttributes<HTMLButtonElement>,
       keyof LinkCommonProps | "style" | "color" | "children" | "className" | "onClick" | "dangerouslySetInnerHTML"
     > {
-  /** Absent in action mode — an action has no destination. */
+  /**
+   * Constrains the declared element when supplied. The presence of href selects an anchor and its absence selects a button.
+   */
   readonly as?: "button"
+  /**
+   * Sets the linked resource’s MIME type on an anchor or the form behavior of an action button.
+   * @defaultValue - With href → unset
+   * - Without href → "button"
+   */
+  type?: ButtonHTMLAttributes<HTMLButtonElement>["type"]
+  /**
+   * Sets the destination on the native anchor. Omit href to render an action button.
+   */
   readonly href?: undefined
 
   /**
-   * Control size — the `small · regular · large` subset, forwarded to
-   * {@link Button}. Narrows the inherited {@link SizedControlProps} `size` axis
-   * to the three sizes the glass surface ships — the truthful `ButtonSize`
-   * re-export (charter §7 rule 4).
-   *
-   * @defaultValue Button's own default (`"regular"`).
+   * Sets the size of Button surfaces. Inline links inherit text size and ignore this prop.
+   * @defaultValue - Inline surface → surrounding text size
+   * - Button surface in a ControlGroup → group size
+   * - Other Button surfaces → "regular"
    */
   readonly size?: ButtonSize
 

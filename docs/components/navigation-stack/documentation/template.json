@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Use NavigationStack when each choice leads deeper into one hierarchy. It manages screen transitions, retained content and navigation focus. Your application supplies destinations and owns URLs, browser history and persistence."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -30,6 +31,35 @@
         {
           "kind": "example",
           "id": "basic"
+        }
+      ]
+    },
+    {
+      "id": "anatomy",
+      "title": "Anatomy of a navigation stack",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "figure",
+          "id": "anatomy-reference"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The root is the first screen and stays mounted throughout the journey. Each entry in the destination path supplies a value to the destination renderer. The last entry is the active screen. Earlier screens keep their state while covered."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The controller connects screen actions to the path. A push adds one entry. Back in the header requests removal of the last entry. When a deeper screen opens, focus moves to its eligible heading or to the screen itself. Returning to an earlier depth restores its saved invoker when available."
+            }
+          ]
         }
       ]
     },
@@ -103,33 +133,6 @@
         {
           "kind": "example",
           "id": "controlled"
-        },
-        {
-          "kind": "figure",
-          "id": "restored-path"
-        },
-        {
-          "kind": "disclosure",
-          "title": "Adapt the SwiftUI concept to the browser",
-          "blocks": [
-            {
-              "kind": "prose",
-              "content": [
-                {
-                  "kind": "text",
-                  "text": "SwiftUI associates destination views with data types. In React, "
-                },
-                {
-                  "kind": "code",
-                  "text": "renderDestination"
-                },
-                {
-                  "kind": "text",
-                  "text": " receives each path value and the controller. A discriminated union lets a single renderer choose the correct screen for several kinds of destination. The application supplies any URL mapping, gesture handling or saved path."
-                }
-              ]
-            }
-          ]
         },
         {
           "kind": "disclosure",
@@ -413,19 +416,19 @@
     {
       "id": "basic",
       "title": "Open a chapter",
-      "description": "Use a local destination path with the built-in Back control.",
+      "description": "Open Chapter, then Notes. Back returns focus to Open notes in Chapter. Open Notes again and choose Return to library to clear the path.",
       "source": "template-examples/basic.tsx"
     },
     {
       "id": "controlled",
       "title": "Restore an application-owned path",
-      "description": "Start at a saved destination, lock the committed path, and see which requests the parent accepts.",
+      "description": "Lock the saved path and press Back. Notes stays visible. Unlock the path and press Back again to return to Chapter. Restore saved path opens Notes again.",
       "source": "template-examples/controlled.tsx"
     },
     {
       "id": "nested",
       "title": "Edit within independent nested stacks",
-      "description": "Keep root drafts while navigating and give each stack its own heading and Back control.",
+      "description": "Write a library draft before opening the chapter editor. The note list has its own Back control. Returning to the library restores the draft you left there.",
       "source": "template-examples/nested.tsx"
     },
     {
@@ -476,44 +479,76 @@
       }
     },
     {
-      "id": "restored-path",
-      "title": "What a restored path displays",
-      "kind": "capture",
-      "example": "controlled",
-      "required": true,
-      "brief": "Capture the controlled example on its saved path with the current Notes screen and standard Back control visible.",
-      "alt": "The committed path reads Chapter / Notes. The stack displays Notes with Back and Return to library controls.",
+      "id": "heading-artwork",
+      "title": "NavigationStack artwork reference",
       "caption": [
         {
           "kind": "text",
-          "text": "Restoring Chapter followed by Notes opens Notes directly. Back removes the last item and reveals Chapter. Return to library clears both items."
+          "text": "Opening a chapter adds a destination to the path. Back returns to the preceding one. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd81b28589f1c6f4ef48b7",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908AD"
+            }
+          ]
         }
       ],
+      "alt": "A stack of offset chapter cards with a back chevron on the front card.",
+      "kind": "reference",
+      "required": true,
       "assets": {
         "light": {
-          "source": "template-assets/restored-path-light.png",
-          "width": 800,
-          "height": 305
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
         },
         "dark": {
-          "source": "template-assets/restored-path-dark.png",
-          "width": 800,
-          "height": 305
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
         }
       },
-      "mobile": {
+      "provenance": "template-assets/references/heading-artwork.json"
+    },
+    {
+      "id": "anatomy-reference",
+      "title": "The active destination and its path",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Library remains the root while Chapter and Notes occupy the path. Back removes the active Notes screen and can restore the Chapter invoker. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd81b28589f1c6f4ef48b7",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908AD"
+            }
+          ]
+        }
+      ],
+      "alt": "Three nested rows identify Library as the mounted root, Chapter as a covered path entry and Notes as the active entry.",
+      "kind": "reference",
+      "required": true,
+      "assets": {
         "light": {
-          "source": "template-assets/restored-path-mobile-light.png",
-          "width": 360,
-          "height": 305
+          "source": "template-assets/references/anatomy.svg",
+          "width": 600,
+          "height": 450
         },
         "dark": {
-          "source": "template-assets/restored-path-mobile-dark.png",
-          "width": 360,
-          "height": 305
+          "source": "template-assets/references/anatomy-dark.svg",
+          "width": 600,
+          "height": 450
         }
       },
-      "provenance": "template-assets/restored-path.receipt.json"
+      "provenance": "template-assets/references/anatomy-reference.json"
     }
   ],
   "props": [
@@ -531,7 +566,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Use stable keys; repeated values still produce independent pushed occurrences."
+          "text": "Use a stable record key to retain matching screens when rebuilding a path. Pushing the same key twice creates two screen instances."
         }
       ]
     },
@@ -540,7 +575,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Render the destination with the current controller; application routing remains outside the stack."
+          "text": "Render each path value with the current controller. Map URLs to destination values in your application router."
         }
       ]
     },
@@ -549,7 +584,15 @@
       "note": [
         {
           "kind": "text",
-          "text": "Application-owned destination path, excluding the root. Mutually exclusive with defaultValue."
+          "text": "Application-owned destination path, excluding the root. Mutually exclusive with "
+        },
+        {
+          "kind": "code",
+          "text": "defaultValue"
+        },
+        {
+          "kind": "text",
+          "text": "."
         }
       ]
     },
@@ -558,7 +601,15 @@
       "note": [
         {
           "kind": "text",
-          "text": "Initial uncontrolled destination path, read once. Mutually exclusive with value."
+          "text": "Initial uncontrolled destination path, read once. Mutually exclusive with "
+        },
+        {
+          "kind": "code",
+          "text": "value"
+        },
+        {
+          "kind": "text",
+          "text": "."
         }
       ]
     },
@@ -594,7 +645,15 @@
       "note": [
         {
           "kind": "text",
-          "text": "Undefined keeps the built-in control; null hides it. A custom node or render function owns the replacement interaction."
+          "text": "Omitting this prop keeps the built-in control. Pass "
+        },
+        {
+          "kind": "code",
+          "text": "null"
+        },
+        {
+          "kind": "text",
+          "text": " to hide it, or supply a custom control with its own accessible name and action."
         }
       ]
     },
@@ -603,7 +662,15 @@
       "note": [
         {
           "kind": "text",
-          "text": "Hiding the root preserves mounted state. The native browser governs reveal-on-find when applied directly to the DOM."
+          "text": "Hiding the stack preserves its mounted screens. The browser governs reveal-on-find when "
+        },
+        {
+          "kind": "code",
+          "text": "hidden=\"until-found\""
+        },
+        {
+          "kind": "text",
+          "text": " is applied directly to its DOM element."
         }
       ]
     },
@@ -630,7 +697,15 @@
       "note": [
         {
           "kind": "text",
-          "text": "Ref to the native root div."
+          "text": "Ref to the native root "
+        },
+        {
+          "kind": "code",
+          "text": "div"
+        },
+        {
+          "kind": "text",
+          "text": "."
         }
       ]
     }

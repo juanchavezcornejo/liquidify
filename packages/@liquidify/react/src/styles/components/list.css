@@ -55,7 +55,7 @@
   min-block-size: var(--lq-space-48);
   padding: var(--lq-space-12) var(--lq-space-16);
   border: 0;
-  border-radius: 0;
+  border-radius: var(--lq-radius-8);
   background: transparent;
   color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
   font: inherit;

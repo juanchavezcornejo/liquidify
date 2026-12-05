@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Use a Form when several controls belong to one task. Each section can explain what its controls affect. A native HTML form can surround the layout when people need to submit their entries."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -87,9 +88,22 @@
     },
     {
       "id": "separate-regions",
-      "title": "Connect a header and footer to a body",
+      "title": "Anatomy of a form",
       "role": "topic",
       "blocks": [
+        {
+          "kind": "figure",
+          "id": "anatomy-reference"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The outer Form collects the sections for one task. Use a Section when its heading, rows and footer belong together in one card. For a group built from separate regions, give the rows a Body and place its Header and Footer alongside it. Each row control still owns its value and focus."
+            }
+          ]
+        },
         {
           "kind": "prose",
           "content": [
@@ -420,7 +434,39 @@
       "note": [
         {
           "kind": "text",
-          "text": "Supply direct Section, Header, Body, or Footer slots."
+          "text": "Supply direct "
+        },
+        {
+          "kind": "code",
+          "text": "Section"
+        },
+        {
+          "kind": "text",
+          "text": ", "
+        },
+        {
+          "kind": "code",
+          "text": "Header"
+        },
+        {
+          "kind": "text",
+          "text": ", "
+        },
+        {
+          "kind": "code",
+          "text": "Body"
+        },
+        {
+          "kind": "text",
+          "text": ", or "
+        },
+        {
+          "kind": "code",
+          "text": "Footer"
+        },
+        {
+          "kind": "text",
+          "text": " slots."
         }
       ]
     },
@@ -438,7 +484,15 @@
       "note": [
         {
           "kind": "text",
-          "text": "Targets the outer group div."
+          "text": "Targets the outer group "
+        },
+        {
+          "kind": "code",
+          "text": "div"
+        },
+        {
+          "kind": "text",
+          "text": "."
         }
       ]
     }
@@ -464,7 +518,15 @@
           "note": [
             {
               "kind": "text",
-              "text": "Provides the identifier used by the adjacent Body."
+              "text": "Provides the identifier used by the adjacent "
+            },
+            {
+              "kind": "code",
+              "text": "Body"
+            },
+            {
+              "kind": "text",
+              "text": "."
             }
           ]
         },
@@ -558,7 +620,15 @@
           "note": [
             {
               "kind": "text",
-              "text": "Provides the identifier used by the adjacent Body."
+              "text": "Provides the identifier used by the adjacent "
+            },
+            {
+              "kind": "code",
+              "text": "Body"
+            },
+            {
+              "kind": "text",
+              "text": "."
             }
           ]
         },
@@ -637,19 +707,19 @@
     {
       "id": "basic",
       "title": "Group alert settings by topic",
-      "description": "Change the two device alerts independently. The account card uses the standalone Section export.",
+      "description": "Change Mentions without changing Replies. Both device settings share one section. The separate Account section identifies the plan.",
       "source": "template-examples/basic.tsx"
     },
     {
       "id": "digest",
       "title": "Reveal a related setting",
-      "description": "Turn on Send digest to see its delivery frequency. The header and footer identify the same group as rows appear and disappear.",
+      "description": "Enable Send digest to reveal the Daily frequency row. Turn it off to remove that row while the group keeps the same name and description.",
       "source": "template-examples/digest.tsx"
     },
     {
       "id": "review",
       "title": "Review a required profile field",
-      "description": "Try submitting an empty field, then enter a display name and review the local result. Editing the field clears the previous preview.",
+      "description": "Submit an empty name to trigger native validation, then enter a name to show a profile preview. Editing the name clears that preview until you submit again.",
       "source": "template-examples/review.tsx"
     }
   ],
@@ -692,6 +762,78 @@
         }
       },
       "provenance": "template-assets/group-labels.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "Form artwork reference",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Related settings share a section while individual controls keep their own purpose. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd817db91cca5dd00dde44",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908S"
+            }
+          ]
+        }
+      ],
+      "alt": "Grouped switches above a separate field on a glass form.",
+      "kind": "reference",
+      "required": true,
+      "assets": {
+        "light": {
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
+        },
+        "dark": {
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
+        }
+      },
+      "provenance": "template-assets/references/heading-artwork.json"
+    },
+    {
+      "id": "anatomy-reference",
+      "title": "Adjacent regions name a form group",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The immediately preceding Header names the Body, while its immediately following Footer describes it. The Send digest toggle owns its own state. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd817db91cca5dd00dde44",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908S"
+            }
+          ]
+        }
+      ],
+      "alt": "Three sibling regions in reading order show Email digest, Send digest and Uses the account email. Arrows connect the Header and Footer to the Body.",
+      "kind": "reference",
+      "required": true,
+      "assets": {
+        "light": {
+          "source": "template-assets/references/anatomy.svg",
+          "width": 600,
+          "height": 450
+        },
+        "dark": {
+          "source": "template-assets/references/anatomy-dark.svg",
+          "width": 600,
+          "height": 450
+        }
+      },
+      "provenance": "template-assets/references/anatomy-reference.json"
     }
   ],
   "tokens": [],

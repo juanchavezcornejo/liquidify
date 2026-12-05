@@ -1,0 +1,16 @@
+{
+  "format": "liquidify-artwork-reference-v1",
+  "ticket": "LQ-908D",
+  "ticketUrl": "https://app.notion.com/p/4293d5cb95dd819f8a62ebf09c300637",
+  "method": "Original editable SVG, copied byte-for-byte",
+  "assets": {
+    "template-assets/references/minimizable-region.svg": {
+      "origin": "artwork-references/app-bar/minimizable-region.svg",
+      "sha256": "ad783c53e894fa50ea2cb16044c2757fb7e5f2edd6b10a5eee62c8df9322084e",
+      "sourceSha256": "ad783c53e894fa50ea2cb16044c2757fb7e5f2edd6b10a5eee62c8df9322084e"
+    }
+  },
+  "authoring": {
+    "format": "editable SVG"
+  }
+}

@@ -10,7 +10,7 @@ import type { TintableControlProps } from "../../liquid-component-props"
  * `.textFieldStyle(.roundedBorder)`, rendering Apple's Liquid Glass material
  * via the CSS/SVG glass engine (ADR-0009). The DOM root is a wrapper div with
  * `data-component="text-field"` that is not interactive itself; it provides the
- * styling container. Inside it, a `GlassPrimitive material="regular"` field
+ * styling container. Inside it, a `GlassPrimitive` field
  * shell wraps the native input or textarea element.
  *
  * Unlike Toggle/Slider where glass rides the moving thumb, the TextField glass
@@ -171,7 +171,10 @@ export interface TextFieldSingleLineProps
     TextFieldChromeProps,
     Omit<TintableControlProps, "ref">,
     Pick<AriaAttributes, "aria-label" | "aria-labelledby" | "aria-describedby" | "aria-invalid" | "aria-errormessage"> {
-  /** Discriminant: absent/`false` selects the single-line (`<input>`) branch. */
+  /**
+   * Discriminant: absent/`false` selects the single-line (`<input>`) branch.
+   * @defaultValue false
+   */
   readonly multiline?: false
 
   /**
@@ -265,11 +268,13 @@ export interface TextFieldMultilineProps
   readonly sizing?: TextFieldSizing
 
   /**
-   * Initial multiline row count. Omit to use the native textarea height.
+   * Sets the initial textarea row count. Omit it to use the native textarea height.
    */
   readonly minLines?: number
 
-  /** Maximum row count under `sizing="relative"`. Omit for uncapped growth. */
+  /**
+   * Caps the number of visible rows during relative growth. Omit it to allow uncapped growth.
+   */
   readonly maxLines?: number
 
   /**
@@ -309,6 +314,9 @@ interface TextFieldSingleLineClearProps extends TextFieldSingleLineProps {
   readonly clearLabel: string
 }
 interface TextFieldSingleLinePlainProps extends TextFieldSingleLineProps {
+  /**
+   * @defaultValue false
+   */
   readonly clearable?: false
   readonly clearLabel?: never
 }
@@ -317,6 +325,9 @@ interface TextFieldMultilineClearProps extends TextFieldMultilineProps {
   readonly clearLabel: string
 }
 interface TextFieldMultilinePlainProps extends TextFieldMultilineProps {
+  /**
+   * @defaultValue false
+   */
   readonly clearable?: false
   readonly clearLabel?: never
 }
@@ -337,7 +348,7 @@ export type TextFieldProps =
  * TextField — the glass text-input control of `@liquidify/react`.
  *
  * Renders a `<div data-component="text-field">` wrapper (not interactive) around
- * a `GlassPrimitive material="regular"` shell holding the native `<input>` or
+ * a `GlassPrimitive` shell holding the native `<input>` or
  * `<textarea>` — whichever {@link TextFieldProps}'s `multiline` discriminant
  * selects; `ref` forwards to that native element directly (charter §4).
  * Controlled or uncontrolled per ADR-0015 (via the shared `useTextSurface`
@@ -493,7 +504,7 @@ export const TextField = ({
         data-tint={tint}
         className={["lq-text-field", className].filter(Boolean).join(" ")}
       >
-        <GlassPrimitive as="div" material="regular" className="lq-text-field-shell">
+        <GlassPrimitive as="div" className="lq-text-field-shell">
           {iconSlot}
           <textarea {...surface.nativeProps} rows={rowBounds?.min} onKeyDown={onKeyDown} />
           {clearSlot}
@@ -516,7 +527,7 @@ export const TextField = ({
       data-tint={tint}
       className={["lq-text-field", className].filter(Boolean).join(" ")}
     >
-      <GlassPrimitive as="div" material="regular" className="lq-text-field-shell">
+      <GlassPrimitive as="div" className="lq-text-field-shell">
         {iconSlot}
         <input
           {...surface.nativeProps}

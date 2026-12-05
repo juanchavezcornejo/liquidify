@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { useState } from "react"
 import { Button, AppBar } from "@liquidify/react"
 import "@liquidify/tokens/variables.css"
@@ -24,7 +25,7 @@ export default function Basic() {
           },
         ]}
       />
-      <p role="status">Edits: {edits}</p>
+      <Text as="p" role="status">Edits: {edits}</Text>
     </div>
   )
 }

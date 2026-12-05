@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Place a frequent action where people can reach it directly. A compact restore button can stand in for a group of tools, while a disclosure can reveal occasional commands without taking the whole bar out of view."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -23,7 +24,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "Choose top for a header or bottom for a footer. Supply content through the slots object. In this recording queue, the leading button advances the selection and the disclosure opens a secondary action for the current recording."
+              "text": "Choose top for a header or bottom for a footer. In the recording queue, Next advances the take shown in the center. More reveals Mark for review. Activating that action records the current take, closes the disclosure and returns focus to More."
             }
           ]
         },
@@ -44,15 +45,28 @@
     },
     {
       "id": "slot-layout",
-      "title": "Arrange the slots",
+      "title": "Anatomy of an app bar",
       "role": "topic",
       "blocks": [
+        {
+          "kind": "figure",
+          "id": "family-overview-reference"
+        },
         {
           "kind": "prose",
           "content": [
             {
               "kind": "text",
               "text": "Use start and end for the two sides, center for the title or current task, and sidebar for a full-width row below. A slot accepts a React node or a render function. The function receives the surrounding adaptive layout controller, or null in a standalone bar."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The bar arranges its slots. Within a slot, MinimizableRegion replaces a group of controls with one restore button when space is tight. ExpandableRegion keeps a trigger visible so people can show or hide secondary commands. Both regions keep their items mounted as their presentation changes."
             }
           ]
         },
@@ -87,6 +101,15 @@
             {
               "kind": "text",
               "text": "Use AppBar.MinimizableRegion for a small group of controls that can share a named compact presentation. Keep essential actions outside that group when they must remain immediately available. Choose AppBar.ExpandableRegion when an always-visible disclosure should open and close secondary actions."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "In Restore a compact control, the independent region starts minimized. Activate Restore editing controls with the keyboard. The region expands and moves focus to Edit selection. Activating Edit selection updates the count."
             }
           ]
         },
@@ -160,6 +183,15 @@
           ]
         },
         {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "In Follow the bar or stay independent, restoring the center controls requests an expanded bottom bar. The example commits the request in its state-change handler, revealing Share. The independent Help control stays available when the bar is minimized again."
+            }
+          ]
+        },
+        {
           "kind": "example",
           "id": "minimizable-ownership"
         }
@@ -170,6 +202,10 @@
       "title": "MinimizableRegion: Controlled requests and focus",
       "role": "topic",
       "blocks": [
+        {
+          "kind": "figure",
+          "id": "minimizable-region-reference"
+        },
         {
           "kind": "prose",
           "content": [
@@ -540,6 +576,10 @@
       "role": "topic",
       "blocks": [
         {
+          "kind": "figure",
+          "id": "expandable-region-reference"
+        },
+        {
           "kind": "prose",
           "content": [
             {
@@ -825,6 +865,150 @@
         }
       },
       "provenance": "template-assets/expandable-ownership.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "AppBar artwork reference",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The AppBar brings navigation, the current task and nearby actions into one bar. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd819f8a62ebf09c300637",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908D"
+            }
+          ]
+        }
+      ],
+      "alt": "A long glass bar with a back chevron, a blue center region and two smaller end controls.",
+      "kind": "reference",
+      "required": true,
+      "assets": {
+        "light": {
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
+        },
+        "dark": {
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
+        }
+      },
+      "provenance": "template-assets/references/heading-artwork.json"
+    },
+    {
+      "id": "family-overview-reference",
+      "title": "Family overview",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "AppBar arranges the start, center and end slots above an optional sidebar row. MinimizableRegion can replace a set of tools with a restore button. ExpandableRegion keeps a trigger beside secondary commands. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd819f8a62ebf09c300637",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908D"
+            }
+          ]
+        }
+      ],
+      "alt": "A bar shows Next at the start, Take 1 in the center and More at the end. An optional full-width sidebar sits below. A second key distinguishes restoring the tools from showing and hiding additional actions.",
+      "kind": "reference",
+      "required": true,
+      "assets": {
+        "light": {
+          "source": "template-assets/references/family-overview.svg",
+          "width": 424,
+          "height": 654
+        },
+        "dark": {
+          "source": "template-assets/references/family-overview.svg",
+          "width": 424,
+          "height": 654
+        }
+      },
+      "provenance": "template-assets/references/family-overview-reference.json"
+    },
+    {
+      "id": "minimizable-region-reference",
+      "title": "MinimizableRegion",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Activate the compact button to request the return of retained tools. The layout, local state or controlled parent determines when the presentation changes. Focus follows the committed change. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd819f8a62ebf09c300637",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908D"
+            }
+          ]
+        }
+      ],
+      "alt": "Minimized shows Restore tools, expanded shows Edit selection. A focused restore button hands focus to a selected or current item, then an available control if needed. Concealing a focused item moves focus back to the restore button. Outside focus stays outside.",
+      "kind": "reference",
+      "required": true,
+      "assets": {
+        "light": {
+          "source": "template-assets/references/minimizable-region.svg",
+          "width": 424,
+          "height": 713
+        },
+        "dark": {
+          "source": "template-assets/references/minimizable-region.svg",
+          "width": 424,
+          "height": 713
+        }
+      },
+      "provenance": "template-assets/references/minimizable-region-reference.json"
+    },
+    {
+      "id": "expandable-region-reference",
+      "title": "ExpandableRegion",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "More remains visible in both states. The trigger requests a toggle, Escape normally requests dismissal from inside the region, and the action can close explicitly. A controlled parent commits by updating open. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd819f8a62ebf09c300637",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908D"
+            }
+          ]
+        }
+      ],
+      "alt": "The closed view contains More. The open view contains More and Mark for review. Local state applies a request, or a controlled parent decides whether to commit it. Opening leaves focus in place. Closing from inside normally returns focus to More.",
+      "kind": "reference",
+      "required": true,
+      "assets": {
+        "light": {
+          "source": "template-assets/references/expandable-region.svg",
+          "width": 424,
+          "height": 710
+        },
+        "dark": {
+          "source": "template-assets/references/expandable-region.svg",
+          "width": 424,
+          "height": 710
+        }
+      },
+      "provenance": "template-assets/references/expandable-region-reference.json"
     }
   ],
   "props": [
@@ -979,7 +1163,7 @@
           "note": [
             {
               "kind": "text",
-              "text": "Requests presentation changes; optional for controlled readonly use."
+              "text": "Requests a change in presentation. Omit it for a read-only controlled region."
             }
           ]
         },
@@ -994,7 +1178,23 @@
           "note": [
             {
               "kind": "text",
-              "text": "Forward the supplied Button props and ref."
+              "text": "Forward the supplied "
+            },
+            {
+              "kind": "code",
+              "text": "Button"
+            },
+            {
+              "kind": "text",
+              "text": " props and "
+            },
+            {
+              "kind": "code",
+              "text": "ref"
+            },
+            {
+              "kind": "text",
+              "text": "."
             }
           ]
         },
@@ -1021,7 +1221,15 @@
           "note": [
             {
               "kind": "text",
-              "text": "Targets the root div, not the compact trigger or an item."
+              "text": "References the root "
+            },
+            {
+              "kind": "code",
+              "text": "div"
+            },
+            {
+              "kind": "text",
+              "text": "."
             }
           ]
         }
@@ -1065,7 +1273,23 @@
           "note": [
             {
               "kind": "text",
-              "text": "Both expand and close are required complete action names, independent of the visible label."
+              "text": "Both "
+            },
+            {
+              "kind": "code",
+              "text": "expand"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "close"
+            },
+            {
+              "kind": "text",
+              "text": " are required complete action names, independent of the visible label."
             }
           ]
         },

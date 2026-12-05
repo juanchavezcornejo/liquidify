@@ -39,11 +39,11 @@
  *
  * @example
  * ```tsx
- * <Gauge value={0.68} label="Speed" />
- * <Gauge variant="accessoryCircularCapacity" value={0.68} label="CPU" tint="blue" />
+ * <Gauge value={0.68} label="Speed" aria-valuetext="68%" />
+ * <Gauge variant="accessoryCircularCapacity" value={0.68} label="CPU" tint="blue" aria-valuetext="68%" />
  * <Gauge variant="accessoryLinear" value={0.68} label="Load" currentValueLabel="68%" />
  * <Gauge variant="accessoryCircular" min={0} max={220} value={120} label="BPM"
- *   currentValueLabel={120} minimumValueLabel={0} maximumValueLabel={220} />
+ *   currentValueLabel={120} aria-valuetext="120 beats per minute" minimumValueLabel={0} maximumValueLabel={220} />
  * ```
  */
 import { useGlass } from "@liquidify/glass"
@@ -98,16 +98,14 @@ interface GaugeBaseProps
   extends TintableControlProps<HTMLDivElement>,
     Pick<AriaAttributes, "aria-label" | "aria-valuetext"> {
   /**
-   * Explicit formatted accessible value, including units or context.
-   * Takes precedence over a plain string/number `currentValueLabel` and lets
-   * rich value content provide an equivalent meaningful announcement.
+   * Supplies nonblank accessible value text, including any units. An explicit `aria-valuetext` takes precedence. Omit it only when `currentValueLabel` is a nonblank string.
+   * @defaultValue - if `currentValueLabel ≠ blank` → `currentValueLabel`
+   * - else `aria-valuetext`
    */
   readonly "aria-valuetext"?: AriaAttributes["aria-valuetext"]
 
   /**
-   * The current value, positioned within `[min, max]`. Out-of-range values
-   * are clamped (never extrapolated past the track/arc ends) and the clamped
-   * bound — not the raw prop — is what `aria-valuenow` reports.
+   * Sets the gauge reading. The visual indicator and accessible value both use the value clamped to the configured range.
    */
   readonly value: number
 
@@ -126,79 +124,45 @@ interface GaugeBaseProps
   readonly max?: number
 
   /**
-   * The primary descriptor (SwiftUI `label: () -> Label`, required) — the
-   * accessible name source. Rendered visibly on the two **capacity** styles
-   * (above the bar / centred in the ring); folded into the accessible name
-   * only (via a visually-hidden node) on the two **marker/accessory** styles,
-   * where the reference shows no visible `label` glyph. A string/number
-   * renders through the `Text` primitive; a `ReactNode` passes through the
-   * `TextLabel` guard unwrapped (ADR-0028).
-   *
-   * A caller supplying a visually-empty `label` (e.g. a bare tint swatch)
-   * **must** also supply an explicit `aria-label` — Gauge does not
-   * synthesize a name from `tint` / `variant`.
+   * Names the gauge and appears visibly in the two capacity styles. Accessory styles expose it to assistive technology. Supply an accessible name when the label has no text.
    */
   readonly label: ReactNode
 
   /**
-   * Per-instance typography override for the primary {@link GaugeProps.label}
-   * (ADR-0028, charter §2). Token-backed axes only; spread **last** onto the
-   * internal `Text` so an explicit value wins over the component's computed
-   * default. Applies to the visible label on `linearCapacity`
-   * (`.lq-gauge-label`) and `accessoryCircularCapacity`
-   * (`.lq-gauge-ring-label`). Has no effect on the two marker/accessory
-   * styles, where `label` renders visually-hidden.
+   * Sets typography for text labels in the linear and circular capacity styles. Accessory styles keep the label visually hidden.
    */
   readonly labelProps?: LabelProps
 
   /**
-   * Formatted current value (SwiftUI `currentValueLabel: () -> View`).
-   * Rendered visibly on the two marker/accessory styles (leading the line on
-   * `accessoryLinear`, large and centred on `accessoryCircular`); not
-   * rendered on the two capacity styles (unexercised by the reference). When
-   * its content is a plain `string`/`number`, it also drives
-   * `aria-valuetext` so assistive tech announces the formatted value (e.g.
-   * `"68%"`) rather than a bare number.
+   * Displays the current value in the accessoryLinear and accessoryCircular styles.
+   * A nonblank string also supplies the accessible value when `aria-valuetext` is omitted.
+   * Numeric and element labels require explicit accessible value text.
    */
   readonly currentValueLabel?: ReactNode
 
   /**
-   * Per-instance typography override for {@link GaugeProps.currentValueLabel}
-   * (charter §2 rule 3). Token-backed axes only; spread **last** onto the
-   * internal `Text` so an explicit value wins over the component's computed
-   * default. Applies to `accessoryLinear` (`.lq-gauge-current`) and
-   * `accessoryCircular` (`.lq-gauge-arc-current`). {@link GaugeProps.minimumValueLabel}
-   * / {@link GaugeProps.maximumValueLabel} carry no override seam.
+   * Sets typography for currentValueLabel in the accessory linear and circular styles. Minimum and maximum labels retain their own presentation.
    */
   readonly valueProps?: LabelProps
 
   /**
-   * Lower-bound caption (SwiftUI `minimumValueLabel: () -> View`). Rendered
-   * only by `accessoryCircular` in the reference, flanking below
-   * {@link GaugeProps.currentValueLabel}.
+   * Labels the lower bound below the accessoryCircular gauge.
    */
   readonly minimumValueLabel?: ReactNode
 
   /**
-   * Upper-bound caption (SwiftUI `maximumValueLabel: () -> View`). Same
-   * placement rule as {@link GaugeProps.minimumValueLabel}.
+   * Labels the upper bound below the accessoryCircular gauge.
    */
   readonly maximumValueLabel?: ReactNode
 
   /**
-   * Visual style — verbatim SwiftUI `.gaugeStyle(_:)` member spelling.
-   *
+   * Selects the track, marker or circular presentation of the gauge.
    * @defaultValue `"linearCapacity"`
    */
   readonly variant?: GaugeStyle
 
   /**
-   * System-accent of the capacity fill (SwiftUI `.tint(_:)`), drawn from the
-   * restricted {@link LIQUID_COLORS} palette. Meaningful **only** on the two
-   * capacity styles (`linearCapacity`, `accessoryCircularCapacity`); the two
-   * marker/accessory styles always render monochrome primary and ignore this
-   * prop. When omitted on a capacity style, the fill resolves to
-   * `--lq-color-accent` (SwiftUI's default, system blue).
+   * Sets the fill color for linearCapacity and accessoryCircularCapacity. The marker styles stay monochrome.
    */
   readonly tint?: LiquidTintValue
 }
@@ -239,7 +203,7 @@ export type GaugeProps = GaugeValueTextProps | GaugeStringValueProps
  *
  * @example
  * ```tsx
- * <Gauge value={0.68} label="Speed" />
+ * <Gauge value={0.68} label="Speed" aria-valuetext="68%" />
  * ```
  */
 export const Gauge = ({
@@ -309,9 +273,7 @@ export const Gauge = ({
   const hasMin = minimumValueLabel !== undefined
   const hasMax = maximumValueLabel !== undefined
 
-  // aria-valuetext only when the content is a plain string/number the DOM can
-  // stringify verbatim — a complex ReactNode's rendered text is not something
-  // this component should try to extract (the caller owns that formatting).
+  // Use the caller’s formatted string verbatim, including when the visible value is numeric.
   const currentValueText = requireText(
     ariaValueText ?? (typeof currentValueLabel === "string" ? currentValueLabel : undefined),
     "Gauge.aria-valuetext or string currentValueLabel",

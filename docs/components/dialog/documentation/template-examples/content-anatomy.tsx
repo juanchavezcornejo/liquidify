@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { useId, useState } from "react"
 import { Button } from "@liquidify/react/button"
 import { Dialog } from "@liquidify/react/dialog"
@@ -24,7 +25,7 @@ export default function Example() {
       >
         New project
       </Button>
-      <p role="status">{result}</p>
+      <Text as="p" role="status">{result}</Text>
       <Dialog
         title="Create a project"
         size="small"
@@ -43,11 +44,11 @@ export default function Example() {
         ]}
       >
         <div className="dialog-example-field">
-          <label htmlFor={nameId}>Project name</label>
+          <label htmlFor={nameId}><Text variant="inherit" color="inherit">Project name</Text></label>
           <TextField id={nameId} value={name} onChange={setName} aria-describedby={hintId} />
-          <p id={hintId} className="dialog-example-hint">
+          <Text as="p" id={hintId}>
             Enter a name to enable Create project.
-          </p>
+          </Text>
         </div>
       </Dialog>
     </div>

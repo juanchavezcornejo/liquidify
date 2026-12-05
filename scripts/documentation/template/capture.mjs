@@ -26,7 +26,7 @@ export async function captureTemplateFigures(ctx, component, page) {
   await new Promise((done) => server.listen(0, "127.0.0.1", done))
   const browser = await chromium.launch()
   try {
-    for (const figure of page.figures.filter((f) => f.kind !== "retained")) {
+    for (const figure of page.figures.filter((f) => f.kind === "capture" || f.kind === "diagram")) {
       if (!figure.assets) {
         figure.assets = Object.fromEntries(
           ["light", "dark"].map((theme) => [

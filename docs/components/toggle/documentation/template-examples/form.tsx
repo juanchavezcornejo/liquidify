@@ -1,5 +1,6 @@
 "use client"
 
+import { Text } from "@liquidify/react/text"
 import { Button, Toggle } from "@liquidify/react"
 import { useState } from "react"
 import "@liquidify/react/styles.css"
@@ -30,13 +31,13 @@ export default function ExportForm() {
       </div>
       <div>
         <Toggle variant="checkbox" disabled>Include audio</Toggle>
-        <p>Audio is unavailable for printed maps.</p>
+        <Text as="p">Audio is unavailable for printed maps.</Text>
       </div>
       <div className="toggle-actions">
         <Button variant="plain" type="submit" aria-label="Apply">Apply</Button>
         <Button variant="plain" type="reset" aria-label="Reset">Reset</Button>
       </div>
-      <p role="status">{result}</p>
+      <Text as="p" role="status">{result}</Text>
     </form>
   )
 }

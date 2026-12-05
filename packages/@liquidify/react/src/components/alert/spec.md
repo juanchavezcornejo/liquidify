@@ -15,8 +15,7 @@ composes — Overlay owns the scrim, centering, focus trap, and dismissal; Alert
 owns the card content and the action semantics.
 
 Alert is a **presentational surface** (`AlertProps extends PresentationalProps`,
-ADR-0023): the consumer may choose the card's glass `material`, unlike an
-interactive control whose material is fixed.
+ADR-0023): the consumer may override the card's inherited glass `material` and `perf`.
 
 ## Anatomy
 
@@ -164,7 +163,7 @@ or colour literals (ADR-0003/0025); resolution is via `data-*` attribute
 selectors, not inline `style`.
 
 - **Card:** glass surface via `GlassPrimitive` (engine-owned `--lq-glass-*`),
-  `material` defaulting to `frosted`; width from Modal's `data-size="small"`;
+  `material` inherited from `Material.default` with a `regular` fallback; width from Modal's `data-size="small"`;
   `--lq-alert-inset` (card inset, `--lq-space-20`), border-radius
   `calc(--lq-alert-inset + --lq-space-20)` so the card corners stay concentric
   with the action pills, `--lq-space-16` (header→accessory→actions gap),

@@ -1,3 +1,4 @@
+import { Heading } from "@liquidify/react/heading"
 import { DatePicker, type DatePickerLabels } from "@liquidify/react/date-picker"
 import { useId } from "react"
 import { calendarText } from "./calendar-text"
@@ -16,7 +17,7 @@ export default function CallerDateText() {
   const title = useId()
   return (
     <div data-doc-example="date-picker" lang="fr">
-      <h3 id={title}>Date du rendez-vous</h3>
+      <Heading as="h3" id={title}>Date du rendez-vous</Heading>
       <DatePicker
         aria-labelledby={title}
         defaultValue={new Date(2026, 10, 27)}

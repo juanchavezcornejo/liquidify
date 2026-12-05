@@ -1,0 +1,25 @@
+{
+  "format": "liquidify-artwork-reference-v1",
+  "ticket": "LQ-908F",
+  "ticketUrl": "https://app.notion.com/p/4293d5cb95dd81fdb71af22c14990e84",
+  "method": "Original editable SVG, copied byte-for-byte",
+  "assets": {
+    "template-assets/references/anatomy.svg": {
+      "origin": "artwork-references/bar-layout/anatomy.svg",
+      "sha256": "7979e25c1ec53c6df79bfb89c3f47d09ceceab63cf435a4785ebd1a2444a1e36",
+      "sourceSha256": "7979e25c1ec53c6df79bfb89c3f47d09ceceab63cf435a4785ebd1a2444a1e36"
+    },
+    "template-assets/references/anatomy-dark.svg": {
+      "origin": "artwork-references/bar-layout/anatomy-dark.svg",
+      "sha256": "a0c18becfd97b22e29f7c4f4f0283fadb0f8a3d4156d79a06cbfe4cef534ba23",
+      "sourceSha256": "a0c18becfd97b22e29f7c4f4f0283fadb0f8a3d4156d79a06cbfe4cef534ba23"
+    }
+  },
+  "authoring": {
+    "format": "editable SVG",
+    "source": "library/docs/components/bar-layout/documentation/template.json",
+    "runtime": "library/packages/@liquidify/react/src/components/bar-layout/bar-layout.tsx",
+    "example": "library/docs/components/bar-layout/documentation/template-examples/proofs.tsx",
+    "production": "Original code-native schematic of verified documentation behavior"
+  }
+}

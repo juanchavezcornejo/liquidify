@@ -8,9 +8,10 @@
     "introduction": [
       {
         "kind": "text",
-        "text": "Choose the heading level from the content around it. A short event title can take up most of the screen and still belong one level below the page title."
+        "text": "Choose the level from the titles around it. On a trip page, “Meeting point” is a second-level heading beneath the trip title. Its size can change without changing its place in the outline."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -52,7 +53,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "“Meeting point” labels a section within a trip page. Its visible text also names the region through "
+              "text": "The directions sit in a region named “Meeting point”. The section’s "
             },
             {
               "kind": "code",
@@ -60,7 +61,7 @@
             },
             {
               "kind": "text",
-              "text": ". Supply a unique "
+              "text": " points to the heading’s "
             },
             {
               "kind": "code",
@@ -68,7 +69,7 @@
             },
             {
               "kind": "text",
-              "text": " on the heading for each region you name."
+              "text": ", so changing the visible title also updates the region’s accessible name."
             }
           ]
         }
@@ -270,29 +271,6 @@
               "text": " can also be applied directly to an individual heading. Keep the same logical order in a right-to-left layout. At narrow widths or increased zoom, check that every line remains visible and the heading still sits with its section."
             }
           ]
-        },
-        {
-          "kind": "disclosure",
-          "title": "How this maps to SwiftUI",
-          "blocks": [
-            {
-              "kind": "prose",
-              "content": [
-                {
-                  "kind": "text",
-                  "text": "SwiftUI exposes heading levels to assistive technologies. On the web, "
-                },
-                {
-                  "kind": "code",
-                  "text": "as"
-                },
-                {
-                  "kind": "text",
-                  "text": " supplies that information by choosing a native HTML heading. Liquidify’s visual recipes use CSS media queries. Native Dynamic Type settings and platform point sizes are separate from this web scale."
-                }
-              ]
-            }
-          ]
         }
       ]
     },
@@ -362,7 +340,7 @@
     {
       "id": "basic",
       "title": "Name a meeting point",
-      "description": "Use a visible section heading to name the region that contains its directions.",
+      "description": "Use the same visible title for the section in the heading list and the region that contains the west gate directions.",
       "source": "template-examples/basic.tsx"
     },
     {
@@ -417,6 +395,42 @@
           "text": "Heading navigation places both parts of the walk listing at level two, even though the featured walk uses a larger visual recipe."
         }
       ]
+    },
+    {
+      "id": "heading-artwork",
+      "title": "Heading artwork reference",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "A heading names a place or topic and establishes the hierarchy of the details below it. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd8177ba31d860bc14212f",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908V"
+            }
+          ]
+        }
+      ],
+      "alt": "A blue title plaque above smaller marks on a directory.",
+      "kind": "reference",
+      "required": true,
+      "assets": {
+        "light": {
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
+        },
+        "dark": {
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
+        }
+      },
+      "provenance": "template-assets/references/heading-artwork.json"
     }
   ],
   "props": [

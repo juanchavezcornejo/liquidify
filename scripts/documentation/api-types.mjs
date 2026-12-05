@@ -59,6 +59,20 @@ export function displayTypes(text, { optional = false, callables = [] } = {}) {
   if (!result.length) throw new Error(`API type has no display values: ${text}`)
   return result
 }
+// TypeScript may enumerate literal unions in the order it encountered their members elsewhere.
+const preferredOptionOrder = new Map([
+  ["aria-invalid", ["boolean", '"false"', '"true"', '"grammar"', '"spelling"']],
+  ["headingAs", ['"h1"', '"h2"', '"h3"', '"h4"', '"h5"', '"h6"']],
+])
+
 export function propDisplayTypes(prop, evidence = {}) {
-  return displayTypes(prop.type, { optional: !prop.required, callables: evidence[prop.name] ?? [] })
+  if (prop.typeReference)
+    return prop.typeReference.nullable ? [prop.typeReference.name, "null"] : [prop.typeReference.name]
+  const values = displayTypes(prop.type, { optional: !prop.required, callables: evidence[prop.name] ?? [] })
+  const preferred = preferredOptionOrder.get(prop.name)
+  if (!preferred) return values
+  return [
+    ...preferred.filter((value) => values.includes(value)),
+    ...values.filter((value) => !preferred.includes(value)),
+  ]
 }

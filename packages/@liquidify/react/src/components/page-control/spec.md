@@ -43,8 +43,8 @@ PageControl does not opt into `SlottableProps`: `asChild` is not supported.
 
 Inside the root, two layered children:
 
-1. **Backing plate (the glass surface)** — a single frosted capsule
-   (`GlassPrimitive material="frosted"`) seated behind the dot row, gated by
+1. **Backing plate (the glass surface)** — a capsule that inherits Material and Backdrop settings
+   (`GlassPrimitive`) seated behind the dot row, gated by
    `backgroundDisplay`. At small scale it reads as a near-opaque frosted plate
    (in dark, the diagonal background stripes do **not** pass through it), i.e. a
    subtle contrast platform for the dots against busy content (HIG, ADR-0005).
@@ -92,7 +92,7 @@ init-form sense; there is no `variant` prop and no `tint` axis.
   `"automatic"` shows the row whenever there is more than one page (and is thus
   the natural home for the `hidesForSinglePage` behaviour — see States).
 - **`backgroundDisplay?: "always" | "interacting" | "automatic" | "never"`**
-  (default `"automatic"`) — whether/when the frosted backing plate shows. Maps
+  (default `"automatic"`) — whether/when the glass backing plate shows. Maps
   SwiftUI `PageIndexViewStyle.BackgroundDisplayMode` (≈ `UIPageControl.backgroundStyle`).
   The React value `"interacting"` is a deliberately different spelling from
   SwiftUI's `.interactive` case — `material_scale.py` (D6, ADR-0010) bans the
@@ -366,7 +366,7 @@ inline `style` (only the engine's glass custom-prop carve-out via
   active = the bright neutral (`--lq-color-label-primary` resolving near-white in
   dark, near-solid in light). No `currentPageIndicatorTintColor` — the dots map
   to neutral label/fill tokens, never a system accent.
-- **Backing plate (frosted glass):** `GlassPrimitive material="frosted"` owns its
+- **Backing plate (glass):** `GlassPrimitive` owns its
   `--lq-glass-*` through the engine; the capsule radius is `--lq-radius-pill` and
   its inset from the dot row is `--lq-page-control-plate-pad`. PageControl does
   not reference glass surface tokens directly (the engine owns them).
@@ -439,8 +439,7 @@ device-emulated `ios`/`ipados` projects and the full
    activation) works; selection is conveyed by size + brightness, not colour
    (ADR-0019); axe passes (`runAxeWithHigPolicy`, contrast downgraded per
    ADR-0005).
-7. The only glass surface is the frosted backing plate (`GlassPrimitive
-   material="frosted"`); the dots are token-neutral; every length is a
+7. The only glass surface is the backing plate (`GlassPrimitive`); the dots are token-neutral; every length is a
    `var(--lq-*)` token and one `--lq-page-control-pad` feeds both padding axes.
 8. `component_files.py`, `spec_validate.py`, `spec_lock.py`,
    `viewport_matrix.py`, `controlled_props.py`, `shared_props_base.py`,

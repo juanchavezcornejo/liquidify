@@ -7,6 +7,12 @@ import { Text } from "../text/text"
 export interface FigureProps
   extends ComposedProps<HTMLElement>,
     Omit<ComponentPropsWithRef<"figure">, "style" | "className" | "ref" | "dangerouslySetInnerHTML"> {
+  /**
+   * References the figure’s name. A supplied reference takes precedence over the caption ID.
+   * @defaultValue - Caption supplied without aria-label → caption ID
+   * - Otherwise → unset
+   */
+  "aria-labelledby"?: ComponentPropsWithRef<"figure">["aria-labelledby"]
   /** Visible caption associated with the figure. @defaultValue `undefined` */
   readonly caption?: ReactNode
   /** Typography overrides for a plain caption, which defaults to primary footnote text with breakWord wrapping. Rich captions retain caller-owned typography. @defaultValue `undefined` */

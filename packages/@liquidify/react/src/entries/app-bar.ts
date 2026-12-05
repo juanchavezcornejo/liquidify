@@ -3,6 +3,7 @@ import "../styles/components/app-bar.css"
 export type { AppBarProps } from "../components/app-bar/app-bar"
 export type {
   AppBarExpandableRegionActions,
+  AppBarExpandableRegionLabels,
   AppBarExpandableRegionProps,
 } from "../components/expandable-bar-region/expandable-bar-region"
 

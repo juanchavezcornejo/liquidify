@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { useRef, useState } from "react"
 import { AppBar, Button, TextField, Toggle } from "@liquidify/react"
 import "@liquidify/tokens/variables.css"
@@ -41,7 +42,7 @@ export default function CloseFocus() {
       <Button aria-label="Continue to next task" ref={next}>
         Continue to next task
       </Button>
-      <p>Focus a disclosed control, then press Escape or choose Finish editing.</p>
+      <Text as="p">Focus a disclosed control, then press Escape or choose Finish editing.</Text>
     </div>
   )
 }

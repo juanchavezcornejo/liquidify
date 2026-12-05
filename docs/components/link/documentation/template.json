@@ -18,7 +18,8 @@
         "kind": "text",
         "text": ". Use an action button for saving. Both can appear inline in a passage or use a Button surface."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -31,7 +32,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "Name the destination in the words people will select. In this passage, “reading details” also makes sense when a screen reader lists the links on the page. The fragment in "
+              "text": "In “Read the reading details before you continue,” only “reading details” names the destination. Use those words for both the visible link and its required accessible name. The fragment in "
             },
             {
               "kind": "code",
@@ -47,7 +48,7 @@
             },
             {
               "kind": "text",
-              "text": "."
+              "text": " so Enter takes the reader to that paragraph."
             }
           ]
         },
@@ -412,7 +413,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "A navigation ref targets HTMLAnchorElement; an action ref targets HTMLButtonElement. Native ARIA roles pass to the actual element, including glass actions. If composing a menu or another widget, the application still owns that widget’s complete focus and keyboard interaction."
+              "text": "A navigation ref targets HTMLAnchorElement. An action ref targets HTMLButtonElement. Native ARIA roles pass to the actual element, including glass actions. If composing a menu or another widget, the application still owns that widget’s complete focus and keyboard interaction."
             }
           ]
         }
@@ -529,7 +530,7 @@
     {
       "id": "basic",
       "title": "Link from a text passage",
-      "description": "Navigate to a named section with an inline link.",
+      "description": "Focus “reading details” and press Enter to follow the link within the passage.",
       "source": "template-examples/basic.tsx"
     },
     {
@@ -553,7 +554,7 @@
     {
       "id": "availability",
       "title": "Disable or cancel activation",
-      "description": "Disabled controls emit nothing; a caller can cancel one navigation.",
+      "description": "Try the unavailable controls, then activate the preview to count a request without following its link.",
       "source": "template-examples/availability.tsx"
     },
     {
@@ -608,6 +609,42 @@
           "height": 294
         }
       }
+    },
+    {
+      "id": "heading-artwork",
+      "title": "Link artwork reference",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "A link can take a reader from a passage to more detail about that topic. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd81b2b9a4f060b18dee8b",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908Z"
+            }
+          ]
+        }
+      ],
+      "alt": "An underlined blue segment in a passage points to a destination marker.",
+      "kind": "reference",
+      "required": true,
+      "assets": {
+        "light": {
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
+        },
+        "dark": {
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
+        }
+      },
+      "provenance": "template-assets/references/heading-artwork.json"
     }
   ],
   "props": [
@@ -616,7 +653,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Present for navigation; absent for an action."
+          "text": "Supply a URL for navigation. Omit it for an action."
         }
       ]
     },
@@ -625,7 +662,15 @@
       "note": [
         {
           "kind": "text",
-          "text": "Explicit native element, consistent with href."
+          "text": "Explicit native element, consistent with "
+        },
+        {
+          "kind": "code",
+          "text": "href"
+        },
+        {
+          "kind": "text",
+          "text": "."
         }
       ]
     },
@@ -634,7 +679,23 @@
       "note": [
         {
           "kind": "text",
-          "text": "Visible label content. Every Link still requires aria-label."
+          "text": "Visible label content. Every "
+        },
+        {
+          "kind": "code",
+          "text": "Link"
+        },
+        {
+          "kind": "text",
+          "text": " still requires "
+        },
+        {
+          "kind": "code",
+          "text": "aria-label"
+        },
+        {
+          "kind": "text",
+          "text": "."
         }
       ]
     },
@@ -670,7 +731,15 @@
       "note": [
         {
           "kind": "text",
-          "text": "Glass variants only; inline typography inherits."
+          "text": "Sizes a "
+        },
+        {
+          "kind": "code",
+          "text": "Button"
+        },
+        {
+          "kind": "text",
+          "text": " surface. Inline links inherit the surrounding text size."
         }
       ]
     },
@@ -706,7 +775,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Anchors remain focusable; native action buttons use disabled."
+          "text": "A disabled anchor remains focusable. A disabled action button leaves the tab order."
         }
       ]
     },
@@ -715,7 +784,31 @@
       "note": [
         {
           "kind": "text",
-          "text": "Navigation only; _blank derives secure rel attributes."
+          "text": "Sets the navigation target. A "
+        },
+        {
+          "kind": "code",
+          "text": "_blank"
+        },
+        {
+          "kind": "text",
+          "text": " target adds "
+        },
+        {
+          "kind": "code",
+          "text": "noopener"
+        },
+        {
+          "kind": "text",
+          "text": " and "
+        },
+        {
+          "kind": "code",
+          "text": "noreferrer"
+        },
+        {
+          "kind": "text",
+          "text": "."
         }
       ]
     },
@@ -724,7 +817,15 @@
       "note": [
         {
           "kind": "text",
-          "text": "Navigation only; no automatic notice when omitted or blank."
+          "text": "Adds the caller’s localized notice for a "
+        },
+        {
+          "kind": "code",
+          "text": "_blank"
+        },
+        {
+          "kind": "text",
+          "text": " target. Omit it or leave it blank to keep the original name."
         }
       ]
     },
@@ -733,7 +834,15 @@
       "note": [
         {
           "kind": "text",
-          "text": "Native click event for the concrete element; preventDefault cancels default effects."
+          "text": "Receives the native element’s React click event. Call "
+        },
+        {
+          "kind": "code",
+          "text": "preventDefault()"
+        },
+        {
+          "kind": "text",
+          "text": " to cancel its default action."
         }
       ]
     },
@@ -742,7 +851,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "HTMLAnchorElement for navigation; HTMLButtonElement for actions."
+          "text": "Points to the anchor for navigation or the button for an action."
         }
       ]
     },
@@ -751,7 +860,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Native action-button type; defaults to button."
+          "text": "Controls whether the action button submits or resets a form."
         }
       ]
     },

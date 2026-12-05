@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { useId, useState, type FormEvent } from "react"
 import { Button } from "@liquidify/react/button"
 import { TextField } from "@liquidify/react/text-field"
@@ -23,7 +24,7 @@ export default function SaveTitle() {
 
   return (
     <form data-doc-example className="button-task" onSubmit={save}>
-      <label htmlFor={titleId}>Study title</label>
+      <label htmlFor={titleId}><Text variant="inherit" color="inherit">Study title</Text></label>
       <TextField id={titleId} value={title} onChange={setTitle} />
       <Button
         type="submit"
@@ -35,7 +36,7 @@ export default function SaveTitle() {
       >
         Save title
       </Button>
-      <p role="status">{saving ? "Saving…" : savedTitle ? `Saved title: ${savedTitle}` : "No title saved yet."}</p>
+      <Text as="p" role="status">{saving ? "Saving…" : savedTitle ? `Saved title: ${savedTitle}` : "No title saved yet."}</Text>
     </form>
   )
 }

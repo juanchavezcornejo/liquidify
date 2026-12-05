@@ -11,7 +11,7 @@ export default function Example() {
         </Link>{" "}
         before you continue.
       </Text>
-      <p id="reading-details">Keep the destination label specific enough to make sense in a list of links.</p>
+      <Text as="p" id="reading-details">Keep the destination label specific enough to make sense in a list of links.</Text>
     </div>
   )
 }

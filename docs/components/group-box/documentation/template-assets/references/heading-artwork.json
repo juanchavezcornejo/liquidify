@@ -1,0 +1,17 @@
+{
+  "format": "liquidify-artwork-reference-v1",
+  "ticket": "LQ-908U",
+  "ticketUrl": "https://app.notion.com/p/4293d5cb95dd81c98946d81865fd953b",
+  "method": "Pillow RGB PNG, resized proportionally to 1080 pixels wide with Lanczos sampling",
+  "assets": {
+    "template-assets/references/heading.png": {
+      "origin": "artwork-references/group-box/concept.png",
+      "sha256": "5c2f4266dfe188aadfd1c87fa8fa61f83c7dced40047722adc6e39518848f95d",
+      "sourceSha256": "ae973cf72bb355123b279f6307e3b853f82a269d7e03c73911df85cf70c92695"
+    }
+  },
+  "authoring": {
+    "tool": "Built-in ImageGen",
+    "prompt": "Use case: illustration-story. Landscape 3:2 editorial illustration for a technical component page in an original optical-glass object series. The subject must read as one clear physical metaphor in a small thumbnail. A compact glass enclosure groups a small etched calendar disc and an adjacent clock face on a single indigo-tinted base, expressing one backup schedule in two settings. Art direction: restrained photographic still life of expertly milled translucent glass on matte warm ivory paper, strong sapphire edge and a restrained tea-green accent, soft natural contact shadow, macro-sharp etched details, close nearly frontal or oblique angle chosen for the subject. Form fills the central two-thirds, comfortable space all round. No words, readable letters, body text, numbers, logos, watermarks, devices, or unrelated decorative objects. Typographic lines are abstract strokes. Show exactly the requested hierarchy. This is a concept illustration, not a screenshot."
+  }
+}

@@ -1,5 +1,8 @@
 "use client";
 
+import { Code } from "@liquidify/react/code";
+import { List } from "@liquidify/react/list";
+import { Text } from "@liquidify/react/text";
 import { useId, useState } from "react";
 import { ICON_NAMES, Icon } from "@liquidify/react/icon";
 import { TextField } from "@liquidify/react/text-field";
@@ -14,20 +17,19 @@ export default function BrowseGlyphs() {
 
   return (
     <div data-doc-example className="icon-example icon-stack">
-      <label htmlFor={field}>Find a registered glyph</label>
+      <label htmlFor={field}><Text variant="inherit" color="inherit">Find a registered glyph</Text></label>
       <TextField id={field} value={query} onChange={setQuery} />
-      <span role="status">
+      <Text variant="inherit" color="inherit" role="status">
         {matches.length ? `Showing ${shown.length} of ${matches.length} matches` : "No matching glyphs"}
-      </span>
+      </Text>
       {shown.length > 0 && (
-        <ul className="icon-matches" aria-label="Matching glyphs">
-          {shown.map((name) => (
-            <li className="icon-row" key={name}>
-              <Icon name={name} size="regular" />
-              <code>{name}</code>
-            </li>
-          ))}
-        </ul>
+        <List>
+          <List.Section aria-label="Matching glyphs">
+            {shown.map(name => (
+              <List.Item key={name} label={<Code>{name}</Code>} leadingIcon={<Icon name={name} size="regular" />} />
+            ))}
+          </List.Section>
+        </List>
       )}
     </div>
   );

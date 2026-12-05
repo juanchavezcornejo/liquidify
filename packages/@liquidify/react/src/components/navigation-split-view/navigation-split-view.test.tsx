@@ -15,6 +15,7 @@ import { describeControlledStateContract } from "../../shared/use-controllable-s
 import {
   type AdaptiveBarState,
   type UseNavigationSplitViewOptions,
+  useAdaptiveLayoutController,
   useNavigationSplitView,
 } from "../../shared/use-navigation-split-view"
 import { renderSsrAndHydrate } from "../../test-utils/ssr-harness"
@@ -449,7 +450,7 @@ describe("headless layout policies", () => {
       const controller = useNavigationSplitView({ rootRef: root, scrollRef: scroll })
       const [open, setOpen] = useState(false)
       return (
-        <AdaptiveLayoutProvider controller={controller}>
+        <AdaptiveLayoutProvider {...controller}>
           <section {...controller.getRootProps()}>
             <main {...controller.getScrollProps()}>
               <Button aria-label="Edit" onClick={() => setOpen(true)}>
@@ -870,6 +871,37 @@ it("dismisses an uncontrolled compact modal when the container expands", () => {
     bounds.mockRestore()
     vi.stubGlobal("ResizeObserver", originalObserver)
   }
+})
+
+it("passes adaptive fields individually and only exposes complete split capabilities", () => {
+  const rootRef = createRef<HTMLElement>()
+  const scrollRef = createRef<HTMLElement>()
+  const adaptive = renderHook(() => useAdaptiveLayoutController({ rootRef, scrollRef })).result.current
+  const split = renderHook(() => useNavigationSplitView({ rootRef, scrollRef })).result.current
+  const request = vi.fn()
+  // biome-ignore lint/correctness/noComponentHookFactories: Test-local fixture is defined before render.
+  function Reader() {
+    const layout = useAdaptiveLayoutContext()
+    const navigation = useNavigationSplitViewContext()
+    return (
+      <button type="button" onClick={() => layout?.requestBarState("top", "expanded", "programmatic")}>
+        {layout?.topBarState} {navigation?.compactColumn ?? "adaptive"}
+      </button>
+    )
+  }
+  const { rerender } = render(
+    <AdaptiveLayoutProvider {...adaptive} topBarState="minimized" requestBarState={request}>
+      <Reader />
+    </AdaptiveLayoutProvider>,
+  )
+  fireEvent.click(screen.getByRole("button", { name: "minimized adaptive" }))
+  expect(request).toHaveBeenCalledWith("top", "expanded", "programmatic")
+  rerender(
+    <AdaptiveLayoutProvider {...split} topBarState="expanded" compactColumn="detail">
+      <Reader />
+    </AdaptiveLayoutProvider>,
+  )
+  expect(screen.getByRole("button", { name: "expanded detail" })).toBeVisible()
 })
 
 it("provides nested split-view commands through context without exposing a controller outside the view", () => {

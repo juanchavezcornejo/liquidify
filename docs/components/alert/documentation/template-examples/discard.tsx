@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { useState } from "react"
 import { Alert } from "@liquidify/react/alert"
 import { Button } from "@liquidify/react/button"
@@ -9,7 +10,7 @@ export default function DiscardTake() {
 
   return (
     <div data-doc-example data-preview="overlay">
-      <p role="status">{hasTake ? "An unsaved take is ready to review." : "The unsaved take was discarded."}</p>
+      <Text as="p" role="status">{hasTake ? "An unsaved take is ready to review." : "The unsaved take was discarded."}</Text>
       {hasTake ? (
         <Button aria-label="Discard take" onClick={() => setOpen(true)}>Discard take</Button>
       ) : (

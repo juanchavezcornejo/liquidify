@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "A Banner can explain a condition that persists, confirm a change, or offer a way to recover from a problem."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -23,7 +24,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "Place the banner close to the files, settings, or work it describes. Lead with what changed. Add a message for the consequence or next step, and use "
+              "text": "Place the banner beside the content it describes. Use "
             },
             {
               "kind": "code",
@@ -31,7 +32,7 @@
             },
             {
               "kind": "text",
-              "text": " when several affected entries are easier to scan as a list."
+              "text": " to list affected entries, such as downloaded maps. Because the maps are already available when the library opens, the example leaves the notice in place and makes its list available without a live announcement."
             }
           ]
         },
@@ -140,7 +141,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "In this example, Show location changes the message. Undo archive restores the file and closes the notice. The dismiss button hides only the notice, so the file stays archived and the separate Restore field notes button remains available."
+              "text": "Keep the file state separate from the notice’s visibility. Show location updates the message while the file stays archived. Undo archive restores the file and closes the notice. Dismissing the notice leaves Restore field notes available for later."
             }
           ]
         },
@@ -460,6 +461,42 @@
         }
       },
       "provenance": "template-assets/announcement.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "Banner artwork reference",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "A banner can announce that maps are ready for offline use while the map stays visible. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd819794e0c089c610ef1d",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908E"
+            }
+          ]
+        }
+      ],
+      "alt": "A narrow notification ribbon and check mark across a folded trail map.",
+      "kind": "reference",
+      "required": true,
+      "assets": {
+        "light": {
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
+        },
+        "dark": {
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
+        }
+      },
+      "provenance": "template-assets/references/heading-artwork.json"
     }
   ],
   "props": [

@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "A thin line can show where an itemized list ends or distinguish two groups of details in the same row. Keep labels with the content on each side so readers can tell what changes at the boundary."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -51,17 +52,17 @@
           ]
         },
         {
+          "kind": "example",
+          "id": "vertical"
+        },
+        {
           "kind": "prose",
           "content": [
             {
               "kind": "text",
-              "text": "Choose the orientation from the space the content actually occupies. The ferry itinerary below measures its container. In a wide column it places the stops side by side. When the column narrows, it stacks the stops and changes the rule to horizontal. The departure stays first in both layouts."
+              "text": "The ferry itinerary measures its container and uses the same width check for both the stop layout and the separator. It keeps departure first as the stops move from a row to a stack."
             }
           ]
-        },
-        {
-          "kind": "figure",
-          "id": "crossing-layout"
         },
         {
           "kind": "example",
@@ -72,7 +73,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "Use the same layout decision for the parent and the "
+              "text": "Set the "
             },
             {
               "kind": "code",
@@ -80,38 +81,7 @@
             },
             {
               "kind": "text",
-              "text": " prop. A CSS rotation alone leaves the separator’s announced axis unchanged. In a right-to-left flex row the stops follow the inherited writing direction and the divider keeps its space on both sides."
-            }
-          ]
-        },
-        {
-          "kind": "disclosure",
-          "title": "How orientation maps to SwiftUI",
-          "blocks": [
-            {
-              "kind": "prose",
-              "content": [
-                {
-                  "kind": "text",
-                  "text": "SwiftUI’s Divider takes its direction from the enclosing stack. In React, passing "
-                },
-                {
-                  "kind": "code",
-                  "text": "orientation"
-                },
-                {
-                  "kind": "text",
-                  "text": " updates both the geometry and "
-                },
-                {
-                  "kind": "code",
-                  "text": "aria-orientation"
-                },
-                {
-                  "kind": "text",
-                  "text": ". A flex or grid container does not set that prop for its children."
-                }
-              ]
+              "text": " prop when the layout changes so assistive technology receives the new axis. A CSS rotation alone changes only how the rule looks."
             }
           ]
         }
@@ -263,6 +233,12 @@
       "source": "template-examples/receipt.tsx"
     },
     {
+      "id": "vertical",
+      "title": "Separate two reading statistics",
+      "description": "A vertical divider spans the height of the page count and reading time shown side by side.",
+      "source": "template-examples/vertical.tsx"
+    },
+    {
       "id": "crossing",
       "title": "Adapt a ferry itinerary to its container",
       "description": "Resize the example to see the same separator change axis between departure and arrival.",
@@ -271,43 +247,40 @@
   ],
   "figures": [
     {
-      "id": "crossing-layout",
-      "title": "Keep the boundary between both stops",
+      "id": "heading-artwork",
+      "title": "Divider artwork reference",
       "caption": [
         {
           "kind": "text",
-          "text": "On a wide layout the rule spans the height of the two stops. On a narrow layout it spans their width. The headings and times keep the same reading order."
+          "text": "A divider separates the total from the charges that explain it. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd81b2af0cf30493e6811d",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908P"
+            }
+          ]
         }
       ],
-      "alt": "Departure from North Pier at 09:40 and arrival at Harbor Gate at 10:15, with a rule between the two stops.",
-      "kind": "capture",
+      "alt": "A blue rule separates itemized marks from a heavier total on a clear receipt.",
+      "kind": "reference",
       "required": true,
-      "example": "crossing",
       "assets": {
         "light": {
-          "source": "figures/crossing-light.png",
-          "width": 560,
-          "height": 112
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
         },
         "dark": {
-          "source": "figures/crossing-dark.png",
-          "width": 560,
-          "height": 112
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
         }
       },
-      "mobile": {
-        "light": {
-          "source": "figures/crossing-mobile-light.png",
-          "width": 320,
-          "height": 192
-        },
-        "dark": {
-          "source": "figures/crossing-mobile-dark.png",
-          "width": 320,
-          "height": 192
-        }
-      },
-      "provenance": "template-assets/crossing-layout.receipt.json"
+      "provenance": "template-assets/references/heading-artwork.json"
     }
   ],
   "props": [

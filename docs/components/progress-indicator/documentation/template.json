@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Place the indicator near the operation it describes. An upload can report the bytes it has sent. A search for available audio inputs can only tell you that it is still looking. Choose a label and a visual form that communicate what you know."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -114,13 +115,9 @@
           "content": [
             {
               "kind": "text",
-              "text": "The three tracks below show why substituting zero for an unknown total can mislead. The first two have completed no measurable work, yet only one has a known starting value. The figure shows reduced motion, where the unknown-total segment rests in the middle."
+              "text": "Compare the three tracks below. With reduced motion enabled, the unknown-total segment rests in the middle. A measured value of zero leaves the rail empty, and two completed tracks out of five fill two fifths of it."
             }
           ]
-        },
-        {
-          "kind": "figure",
-          "id": "reading-the-track"
         },
         {
           "kind": "example",
@@ -136,21 +133,6 @@
                 {
                   "kind": "text",
                   "text": "A finite linear fraction is clamped to the interval from zero to one. A nonfinite number, such as the result of dividing zero by zero, gives the linear bar an unknown state. Guard the denominator in your application and derive the visible label from the same measurement as the fill. The component has no total or formatting callback."
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "kind": "disclosure",
-          "title": "Compare SwiftUI ProgressView",
-          "blocks": [
-            {
-              "kind": "prose",
-              "content": [
-                {
-                  "kind": "text",
-                  "text": "SwiftUI can take a value and a separate total, or update a timer interval. ProgressIndicator reads one fraction each time React renders it. The React circular form always shows activity. Use the linear form for measurable work."
                 }
               ]
             }
@@ -325,19 +307,19 @@
     {
       "id": "basic",
       "title": "Report an upload in megabytes",
-      "description": "Advance the byte count and format its fraction as a percentage.",
+      "description": "When the upload reports bytes sent and total bytes, use their fraction for the bar and its visible percentage. Choose Send next 3 MB to advance from 64% to 76%.",
       "source": "template-examples/basic.tsx"
     },
     {
       "id": "search",
       "title": "Find an audio input",
-      "description": "Keep the spinner visible until a simulated device response arrives.",
+      "description": "Device discovery has no total to measure. Leave the value unset and choose Simulate device response to replace the spinner with the name of the microphone.",
       "source": "template-examples/search.tsx"
     },
     {
       "id": "import",
       "title": "Move from discovery to a known total",
-      "description": "Read the track list, then import the three tracks on the same rail.",
+      "description": "Keep a linear rail when the total will become available during the task. Choose Read track list to move from an unknown total to 0 of 3, then import each track.",
       "source": "template-examples/import.tsx"
     },
     {
@@ -349,43 +331,40 @@
   ],
   "figures": [
     {
-      "id": "reading-the-track",
-      "title": "Three readings of a linear track",
-      "kind": "capture",
-      "example": "states",
-      "required": true,
-      "alt": "With reduced motion, the unknown-total track shows a centered segment. Zero of five has an empty rail. Two of five fills the first two fifths.",
+      "id": "heading-artwork",
+      "title": "ProgressIndicator artwork reference",
       "caption": [
         {
           "kind": "text",
-          "text": "A centered segment represents an unknown total with reduced motion. When the total is known, the fill grows from the leading edge as each track finishes."
+          "text": "When the total is known, upload progress can show how much work is complete. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd817492fdd4cfe5853436",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908AI"
+            }
+          ]
         }
       ],
-      "provenance": "template-assets/reading-the-track.receipt.json",
+      "alt": "A clear channel partly filled by a blue upload bar.",
+      "kind": "reference",
+      "required": true,
       "assets": {
         "light": {
-          "source": "template-assets/reading-the-track-light.png",
-          "width": 716,
-          "height": 222
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
         },
         "dark": {
-          "source": "template-assets/reading-the-track-dark.png",
-          "width": 716,
-          "height": 222
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
         }
       },
-      "mobile": {
-        "light": {
-          "source": "template-assets/reading-the-track-mobile-light.png",
-          "width": 320,
-          "height": 480
-        },
-        "dark": {
-          "source": "template-assets/reading-the-track-mobile-dark.png",
-          "width": 320,
-          "height": 480
-        }
-      }
+      "provenance": "template-assets/references/heading-artwork.json"
     }
   ],
   "props": [
@@ -424,7 +403,15 @@
       "note": [
         {
           "kind": "text",
-          "text": "The class is added to the progressbar root. The indicator draws no glass surface."
+          "text": "The class is added to the "
+        },
+        {
+          "kind": "code",
+          "text": "progressbar"
+        },
+        {
+          "kind": "text",
+          "text": " root. The indicator draws no glass surface."
         }
       ]
     },
@@ -433,7 +420,15 @@
       "note": [
         {
           "kind": "text",
-          "text": "Points to the root HTML div for either visual form."
+          "text": "Points to the root HTML "
+        },
+        {
+          "kind": "code",
+          "text": "div"
+        },
+        {
+          "kind": "text",
+          "text": " for either visual form."
         }
       ]
     }

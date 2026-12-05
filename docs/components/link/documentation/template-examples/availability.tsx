@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { useState } from "react"
 import { Link } from "@liquidify/react"
 import "@liquidify/react/styles.css"
@@ -30,9 +31,9 @@ export default function Example() {
           Preview navigation request
         </Link>
       </div>
-      <p id="availability-reason">The guide becomes available after editorial review.</p>
-      <p role="status">Cancelled navigation requests: {count}</p>
-      <p id="availability-destination">preventDefault cancels the browser navigation for that activation.</p>
+      <Text as="p" id="availability-reason">The guide becomes available after editorial review.</Text>
+      <Text as="p" role="status">Cancelled navigation requests: {count}</Text>
+      <Text as="p" id="availability-destination">preventDefault cancels the browser navigation for that activation.</Text>
     </div>
   )
 }

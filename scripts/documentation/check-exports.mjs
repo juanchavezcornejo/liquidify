@@ -5,6 +5,7 @@ import { createRequire } from "node:module"
 import { isAbsolute, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { propDisplayTypes } from "./api-types.mjs"
+import { validateArtworkReference } from "./artwork-reference.mjs"
 import { checkApiBundle, checkLinkedApiBundle } from "./check-api.mjs"
 import { compactProp } from "./contract.mjs"
 import { resolveResearch } from "./template/sources.mjs"
@@ -64,7 +65,7 @@ function templateReferences(bundle, component, tokens, catalog, apiEvidence) {
     ...(component.linkedComponents ?? []).map((member) => member.anchor),
   ]
   const usedExamples = [],
-    usedFigures = []
+    usedFigures = p.header.figure ? [p.header.figure] : []
   for (const b of blocks) {
     if (b.kind === "example" || b.kind === "examples") {
       const ids = b.kind === "example" ? [b.id] : b.ids
@@ -222,7 +223,10 @@ function templateReferences(bundle, component, tokens, catalog, apiEvidence) {
           throw new Error(`Mismatched figure dimensions: ${f.id}`)
       }
     if (f.kind === "retained") pending.push(`Figure ${f.id}: retained evidence remains pending`)
-    else if (!resolved.provenance || resolved.provenance.evidence !== bundle.evidence.fingerprint)
+    else if (f.kind === "reference") {
+      validateArtworkReference(f, resolved.provenance, bundle.assets, p.slug)
+      pending.push(`Figure ${f.id}: provisional artwork for ${resolved.provenance.ticket}`)
+    } else if (!resolved.provenance || resolved.provenance.evidence !== bundle.evidence.fingerprint)
       pending.push(`Figure ${f.id}: stale capture evidence`)
   }
   const { review, status, ...content } = p

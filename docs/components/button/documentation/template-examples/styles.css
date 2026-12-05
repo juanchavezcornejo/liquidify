@@ -18,5 +18,4 @@ main {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--lq-space-16);
-  padding: var(--lq-space-32);
 }

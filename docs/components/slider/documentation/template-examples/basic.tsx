@@ -27,7 +27,7 @@ export default function PreviewSize() {
         onChange={setSize}
       />
       <div className="stamp-preview" aria-hidden="true">
-        <svg viewBox="0 0 160 80" width="160" height="80" fill="none">
+        <svg className="stamp-artwork" viewBox="0 0 160 80" width="160" height="80" fill="none">
           <g transform={`translate(80 40) scale(${size / 100})`}>
             <rect x="-68" y="-32" width="136" height="64" rx="3" stroke="currentColor" strokeWidth="3" />
             <circle cx="40" cy="-15" r="7" fill="currentColor" />

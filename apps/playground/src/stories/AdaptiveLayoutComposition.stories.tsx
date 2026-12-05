@@ -232,7 +232,7 @@ function HeadlessExample() {
     bottomBar: { scrollBehavior: "hide" },
   })
   return (
-    <AdaptiveLayoutProvider controller={controller}>
+    <AdaptiveLayoutProvider {...controller}>
       <section {...controller.getRootProps({ className: "lq-adaptive-headless" })}>
         <AppBar
           {...appBarAttributes(controller.getBarProps("top"))}

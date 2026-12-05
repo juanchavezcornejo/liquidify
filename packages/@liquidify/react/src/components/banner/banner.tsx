@@ -157,9 +157,7 @@ const DISMISS_GLYPH: ReactNode = (
 /** One button in a {@link Banner}'s trailing action row. */
 export interface BannerAction {
   /**
-   * Stable, consumer-supplied identity (charter §8, §16.6) — the React key and
-   * collection identity, never derived from `role`/`label`. A duplicate `id` is
-   * a dev-time error; two actions may share a visible `label`.
+   * Sets the identifier of the banner root.
    */
   readonly id: string
   /** The visible button label (also its accessible name). */
@@ -180,7 +178,7 @@ export interface BannerAction {
 
 /** Props for {@link Banner}. */
 interface BannerBaseProps extends PresentationalProps<HTMLDivElement> {
-  /** The bar's primary content — required, the `aria-labelledby` target. */
+  /** Sets the banner’s primary content and its accessible name. */
   readonly title: ReactNode
 
   /** Optional secondary copy; the `aria-describedby` target. */
@@ -193,17 +191,12 @@ interface BannerBaseProps extends PresentationalProps<HTMLDivElement> {
   readonly items?: readonly ReactNode[]
 
   /**
-   * Leading decorative content, rendered as supplied. Strings are literal text,
-   * not icon registry names; use `<Icon name="info.circle" />` for a named glyph.
-   * When omitted a status-default glyph is derived from {@link BannerProps.status}.
+   * Replaces the status icon with decorative content. Strings display as text, and omitting the prop uses the status icon.
    */
   readonly icon?: string | ReactNode
 
   /**
-   * Severity axis — selects the default glyph, the accent applied to the
-   * translucent surface wash, perimeter ring, rail, and action pills, and the
-   * derived a11y `role`. Glyph shape and text also communicate severity.
-   *
+   * Chooses the severity, which sets the default icon, accent and live-region role. The icon shape also distinguishes the severity.
    * @defaultValue `"info"`
    */
   readonly status?: BannerStatus
@@ -213,26 +206,23 @@ interface BannerBaseProps extends PresentationalProps<HTMLDivElement> {
 
   /**
    * Renders the trailing `xmark` dismiss control when `true`.
-   *
-   * @defaultValue `true`
+   * @defaultValue true
    */
   readonly dismissible?: boolean
 
   /**
-   * When `false`, the banner is a static, labelled `role="region"` (not a live
-   * region) — for banners present at page load rather than dynamically raised.
-   *
+   * Set to false for a labelled region that makes no live announcement, such as a banner already present at page load.
    * @defaultValue `true`
    */
   readonly live?: boolean
 
-  /** Controlled open state. Passing it switches Banner to controlled mode. */
+  /**
+   * Sets visibility in controlled mode. Omit it to let the component manage visibility from defaultOpen.
+   */
   readonly open?: boolean
 
   /**
-   * Uncontrolled seed for the open state — a banner passed no `open` renders
-   * visible.
-   *
+   * Sets the initial visibility in uncontrolled mode. Banners start visible by default.
    * @defaultValue `true`
    */
   readonly defaultOpen?: boolean
@@ -241,15 +231,12 @@ interface BannerBaseProps extends PresentationalProps<HTMLDivElement> {
   readonly onOpenChange?: (open: boolean) => void
 
   /**
-   * Per-instance typography override for the title, forwarded to the internal
-   * `Text` (ADR-0028). Spread last over the computed default.
+   * Adjusts the typography of the banner title.
    */
   readonly labelProps?: LabelProps
 
   /**
-   * Per-instance typography override for the message, forwarded to the
-   * internal `Text` (ADR-0028). Spread last over the `footnote`/`secondary`
-   * default.
+   * Adjusts the typography of the message, which uses secondary footnote text by default.
    */
   readonly messageProps?: LabelProps
 
@@ -257,22 +244,17 @@ interface BannerBaseProps extends PresentationalProps<HTMLDivElement> {
   readonly dismissLabel?: string
 
   /**
-   * Custom dismiss content, rendered as supplied. Strings are literal text;
-   * use `<Icon name="xmark" />` for a named glyph. When omitted the default
-   * self-drawn cross renders. Purely visual: the
-   * control keeps its `aria-label` ({@link BannerProps.dismissLabel}) either way.
+   * Replaces the decorative dismiss cross. Strings display as text, and dismissLabel supplies the accessible name.
    */
   readonly dismissIcon?: string | ReactNode
 
   /**
-   * Native `id` forwarded to the bar root (charter §8: no silently-discarded
-   * inherited props).
+   * Sets the identifier of the banner root.
    */
   readonly id?: string
 
   /**
-   * Forwarded ref to the rendered element — the bar `<div>` carrying the a11y
-   * role; attached while `open` and `null` while dismissed.
+   * References the banner’s root div while it is visible. The ref clears when the banner is dismissed.
    */
   readonly ref?: Ref<HTMLDivElement>
 }
@@ -281,6 +263,9 @@ interface BannerPersistentProps extends BannerBaseProps {
   readonly dismissible: false
 }
 interface BannerDismissibleProps extends BannerBaseProps {
+  /**
+   * @defaultValue true
+   */
   readonly dismissible?: boolean
   readonly dismissLabel: string
 }

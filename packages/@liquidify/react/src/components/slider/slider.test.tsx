@@ -769,17 +769,17 @@ describe("Slider — className + glass thumb", () => {
     const thumb = container.querySelector(".lq-slider-thumb")
     expect(thumb).toBeInTheDocument()
     expect(thumb).toHaveClass("lq-glass")
-    // The thumb is the glass element — it carries the clear material, not the root.
-    expect(thumb).toHaveAttribute("data-glass-material", "clear")
+    // The thumb is the glass element — it carries the default material, not the root.
+    expect(thumb).toHaveAttribute("data-glass-material", "regular")
   })
 
-  it("the thumb material is fixed to clear regardless of an enclosing <Material> default", () => {
+  it("the thumb inherits the enclosing Material default", () => {
     const { container } = render(
       <Material default="frosted">
         <Slider aria-label="Volume" />
       </Material>,
     )
-    expect(container.querySelector(".lq-slider-thumb")).toHaveAttribute("data-glass-material", "clear")
+    expect(container.querySelector(".lq-slider-thumb")).toHaveAttribute("data-glass-material", "frosted")
   })
 
   it("renders inside a <Backdrop> without throwing", () => {

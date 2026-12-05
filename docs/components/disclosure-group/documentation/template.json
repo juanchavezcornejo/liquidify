@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Use a DisclosureGroup when someone can continue with the visible summary and open a specific detail when they need it. The surrounding page moves down to make room."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -49,10 +50,6 @@
               "text": "Give each group a subject people can recognize before opening it. A tour time belongs in the summary because everyone needs it. Directions and access information answer separate questions, so each gets its own header."
             }
           ]
-        },
-        {
-          "kind": "figure",
-          "id": "visit-details"
         },
         {
           "kind": "prose",
@@ -137,45 +134,6 @@
             {
               "kind": "text",
               "text": "Type an instruction, activate Done editing, then reopen Delivery note. The text survives because the parent keeps the draft in React state. An uncontrolled field inside the group loses its DOM value once collapse finishes. Keep values needed for form submission in the form owner as well."
-            }
-          ]
-        },
-        {
-          "kind": "disclosure",
-          "title": "How this maps to SwiftUI",
-          "blocks": [
-            {
-              "kind": "prose",
-              "content": [
-                {
-                  "kind": "text",
-                  "text": "SwiftUI’s DisclosureGroup pairs a label and content with an optional binding to the expanded state. In React, "
-                },
-                {
-                  "kind": "code",
-                  "text": "expanded"
-                },
-                {
-                  "kind": "text",
-                  "text": " supplies that value and "
-                },
-                {
-                  "kind": "code",
-                  "text": "onExpandedChange"
-                },
-                {
-                  "kind": "text",
-                  "text": " reports the requested next value. For a group that owns its state, "
-                },
-                {
-                  "kind": "code",
-                  "text": "defaultExpanded"
-                },
-                {
-                  "kind": "text",
-                  "text": " sets the starting point on mount."
-                }
-              ]
             }
           ]
         }
@@ -378,61 +336,58 @@
     {
       "id": "collection",
       "title": "Reveal pickup instructions",
-      "description": "Open the header to find the collection location. The order status stays visible.",
+      "description": "Keep the order status visible and let the pickup header manage its own open state.",
       "source": "template-examples/collection.tsx"
     },
     {
       "id": "visit",
       "title": "Compare directions for a visit",
-      "description": "Expand the second group and leave both sets of directions open.",
+      "description": "Start with the meeting point open. Give each route its own group so visitors can compare both sets of directions.",
       "source": "template-examples/visit.tsx"
     },
     {
       "id": "delivery",
       "title": "Keep a delivery note",
-      "description": "Enter a note, finish editing and open the group again to recover the draft.",
+      "description": "Store the note and expansion state in the parent so Done editing can close the group without losing the draft.",
       "source": "template-examples/delivery.tsx"
     }
   ],
   "figures": [
     {
-      "id": "visit-details",
-      "title": "A visible summary and two independent headers",
+      "id": "heading-artwork",
+      "title": "DisclosureGroup artwork reference",
       "caption": [
         {
           "kind": "text",
-          "text": "The time stays visible. Meeting point shows its directions beneath a downward chevron, while Step-free access occupies a single header row. On a narrow screen, the directions wrap within the open group."
+          "text": "Pickup directions can stay folded away until someone asks to see them. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd8171867ed4ee3d7f3ee3",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908O"
+            }
+          ]
         }
       ],
-      "alt": "The studio tour is Saturday at 10 am. Meeting point is expanded with directions to the garden entrance. Step-free access is collapsed beneath it.",
-      "kind": "capture",
+      "alt": "A hinged glass strip lifts to reveal a small map beneath it.",
+      "kind": "reference",
       "required": true,
-      "example": "visit",
       "assets": {
         "light": {
-          "source": "figures/visit-details-light.png",
-          "width": 560,
-          "height": 186
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
         },
         "dark": {
-          "source": "figures/visit-details-dark.png",
-          "width": 560,
-          "height": 186
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
         }
       },
-      "mobile": {
-        "light": {
-          "source": "figures/visit-details-mobile-light.png",
-          "width": 320,
-          "height": 210
-        },
-        "dark": {
-          "source": "figures/visit-details-mobile-dark.png",
-          "width": 320,
-          "height": 210
-        }
-      },
-      "provenance": "template-assets/visit-details.receipt.json"
+      "provenance": "template-assets/references/heading-artwork.json"
     }
   ],
   "props": [
@@ -510,7 +465,15 @@
       "note": [
         {
           "kind": "text",
-          "text": "Targets the outer div."
+          "text": "Targets the outer "
+        },
+        {
+          "kind": "code",
+          "text": "div"
+        },
+        {
+          "kind": "text",
+          "text": "."
         }
       ]
     }

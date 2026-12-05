@@ -9,9 +9,8 @@
  * Renders Apple's Liquid Glass material via the CSS/SVG glass engine
  * (ADR-0009). The glass material appears on the floating popover panel
  * (`menu` style) and on the sliding selection pill
- * (`segmented` style) and the center selection band (`wheel` style).
- * Container bodies and rows are not glass. The `radioGroup` style is the one
- * variant with **no glass surface and no moving element** — a flat vertical
+ * and track (`segmented` style). The wheel center band uses a token fill.
+ * The `radioGroup` style renders a flat vertical
  * stack of native-radio rows with a trailing token-filled checkmark indicator
  * (the iOS checkmark-row idiom; resolved iOS-faithful-first per ADR-0014/0027).
  *
@@ -104,7 +103,10 @@ export interface PickerItem {
   readonly value: string
   /** Visible item content: text or an icon node. */
   readonly label: ReactNode
-  /** When `true`, the item is greyed, ignores taps, and is keyboard-skipped. */
+  /**
+   * When `true`, the item is greyed, ignores taps, and is keyboard-skipped.
+   * @defaultValue false
+   */
   readonly disabled?: boolean
   /** Optional leading icon for the `segmented` style. */
   readonly icon?: ReactNode
@@ -116,7 +118,7 @@ export interface PickerItem {
  * Extends {@link ControlProps} — the interactive-control base (ADR-0023) — so
  * it is tint-free by construction: there is no `tint` axis in v1 (accent is
  * always `--lq-color-accent`). As a control it also exposes no `material` /
- * `perf` (the glass materials are fixed engine details per ADR-0016/0023).
+ * `perf` (its glass surfaces inherit the enclosing providers).
  * Picker adds the value-bearing string controlled triad (ADR-0015), the `items`
  * model, whole-control `disabled`, and the `variant` axis.
  *
@@ -133,27 +135,20 @@ interface PickerBaseProps extends ControlProps<HTMLDivElement>, Pick<AriaAttribu
   readonly items: readonly PickerItem[]
 
   /**
-   * Per-instance typography override for the trigger value and the option labels,
-   * forwarded to the internal {@link Text} (ADR-0028). Token-backed axes only; the
-   * HIG default is `variant="body"` with `color="inherit"`, so each label adopts
-   * its host's colour (accent trigger, primary/secondary option, the wheel's
-   * selected colour transition). Applies only to string/number labels — an
-   * `<Icon>` / element label passes through unwrapped.
+   * Adjusts the typography of text in the trigger and options. Custom label elements retain their own presentation.
    */
   readonly labelProps?: LabelProps
 
   /**
-   * Controlled selected value. Passing this switches Picker to controlled mode:
-   * the rendered selection always reflects this value and the consumer owns it
-   * via {@link PickerProps.onChange}.
+   * Sets the selected item in controlled mode. Use onChange to update it.
    */
   readonly value?: string
 
   /**
-   * Uncontrolled seed for the internal selection (ignored once
-   * {@link PickerProps.value} is supplied).
-   *
-   * @defaultValue `items[0].value`
+   * Seeds the selected item in uncontrolled mode. A controlled value takes precedence.
+   * @defaultValue - Controlled selection → unused
+   * - Uncontrolled with items → first item’s value
+   * - Uncontrolled without items → ""
    */
   readonly defaultValue?: string
 
@@ -164,27 +159,19 @@ interface PickerBaseProps extends ControlProps<HTMLDivElement>, Pick<AriaAttribu
   readonly onChange?: (next: string) => void
 
   /**
-   * When `true`, the whole control is dimmed, removed from the tab order, and
-   * all interaction is suppressed. Disabling the wheel also cancels any pending
-   * scroll-settle request; re-enabling does not replay it. Since the roots vary by style (some are
-   * `<div>`, some `<button>`), `data-disabled` provides the CSS hook and
-   * `aria-disabled` is set on the appropriate ARIA root.
+   * Disables user interaction and removes the picker from the tab order. Disabling a wheel also cancels any pending scroll selection.
+   * @defaultValue false
    */
   readonly disabled?: boolean
 
   /**
-   * The visual variant of the picker — maps to SwiftUI `pickerStyle`.
-   *
+   * Selects the menu, segmented or wheel presentation.
    * @defaultValue `"menu"`
    */
   readonly variant?: PickerVariant
 
   /**
-   * Controlled open state of the menu popover panel (ADR-0015 presentation
-   * triad, with {@link PickerProps.defaultOpen} / {@link PickerProps.onOpenChange}).
-   * Passing it switches the open state to controlled mode: the panel follows
-   * this prop and every open/close request only notifies. Ignored for
-   * `segmented` and `wheel` styles.
+   * Sets visibility in controlled mode. Omit it to let the component manage visibility from defaultOpen.
    */
   readonly open?: boolean
 
@@ -200,19 +187,12 @@ interface PickerBaseProps extends ControlProps<HTMLDivElement>, Pick<AriaAttribu
   readonly defaultOpen?: boolean
 
   /**
-   * Fires with the next open state on every open/close path of the menu
-   * popover panel — trigger click, item selection, Escape, and outside
-   * pointer-down. Ignored for `segmented` and `wheel` styles.
+   * Receives the menu’s next open state when the trigger, selection, Escape or outside interaction changes it. The segmented and wheel presentations ignore it.
    */
   readonly onOpenChange?: (open: boolean) => void
 
   /**
-   * Which trigger corner the `menu` panel anchors to — the corner picks the
-   * open side (`top-*` below the trigger, `bottom-*` above) and the trigger
-   * edge the panel aligns with (`*-left` / `*-right`), so the menu grows away
-   * from that corner (see {@link PickerPlacement}). Ignored for `segmented`
-   * and `wheel` styles.
-   *
+   * Anchors the menu to a trigger corner. Top corners open below the trigger and bottom corners open above it.
    * @defaultValue `"top-left"`
    */
   readonly placement?: PickerPlacement
@@ -256,8 +236,8 @@ const GLIDE_DEFLATE_MS = 300
  *
  * Renders one of four picker styles based on the `variant` prop, each mapping
  * to a SwiftUI `pickerStyle`. The glass material renders on the floating
- * popover panel (`menu`) or on the sliding indicator pill
- * (`segmented`) or the center selection band (`wheel`). Controlled or
+ * popover panel (`menu`) and the track and sliding indicator pill
+ * (`segmented`). Controlled or
  * uncontrolled per ADR-0015.
  *
  * @param props - See {@link PickerProps}.
@@ -425,6 +405,9 @@ interface MenuImplProps {
   readonly onSelect: (value: string) => void
   readonly setRef: React.RefCallback<HTMLDivElement>
   readonly className?: string
+  /**
+   * Sets visibility in controlled mode. Omit it to let the component manage visibility from defaultOpen.
+   */
   readonly open?: boolean
   readonly defaultOpen?: boolean
   readonly onOpenChange?: (open: boolean) => void
@@ -585,13 +568,7 @@ function PickerMenuImpl({
             </span>
           </PressableSurface>
         </Popup.Trigger>
-        <Popup.Content
-          ref={panelRef}
-          role="listbox"
-          perf="high"
-          aria-label={ariaLabel}
-          aria-labelledby={ariaLabelledby}
-        >
+        <Popup.Content ref={panelRef} role="listbox" aria-label={ariaLabel} aria-labelledby={ariaLabelledby}>
           {items.map((item, i) => (
             // The listbox option IS a MenuRow (the shared row every menu renders):
             // ariaRole="option" + aria-selected, the checkmark reserved in the
@@ -684,9 +661,7 @@ function PickerSegmentedImpl({
   // the same.
   const lens = useLiquidLens(pillRef, { shape: "pill", ...LENS_PRESETS.segmented })
 
-  // The track IS the glass surface — the same `regular` glass recipe as
-  // SegmentedControl. `material` / `perf` are fixed engine details (no public
-  // prop); the moving indicator keeps its own clear/high glass via <Thumb>.
+  // The track and moving indicator share the enclosing glass settings.
   const {
     props: { className: glassClassName, ...glassAttrs },
   } = useGlass({ className })

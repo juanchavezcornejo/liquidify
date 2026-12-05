@@ -1,6 +1,7 @@
 import ts from "typescript-classic"
 import { callableReferences } from "../documentation/api-types.mjs"
-import type { CatalogProp, CatalogPropBranch } from "./types"
+import { namedTypeReference } from "./named-type-reference.mjs"
+import type { CatalogProp, CatalogPropBranch, NamedTypeReference } from "./types"
 
 const typeFlags = ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope
 
@@ -27,7 +28,7 @@ export function propsForSymbol(
   const arms = resolvedTypes.flatMap(type => type.isUnion() ? type.types : [type]).filter(
     (arm) => !checker.isTypeAssignableTo(arm, checker.getNeverType()),
   )
-  const properties = new Map<string, { declaredIn: string; branches: CatalogPropBranch[] }>()
+  const properties = new Map<string, { declaredIn: string; branches: CatalogPropBranch[]; typeReference?: NamedTypeReference }>()
   for (const arm of arms) {
     const armName = checker.typeToString(arm, declaration, typeFlags)
     const discriminants = checker
@@ -102,15 +103,17 @@ export function propsForSymbol(
         if (names.length) callableEvidence[prop.name] = [...new Set([...(callableEvidence[prop.name] ?? []), ...names])]
       }
       const record = properties.get(prop.getName()) ?? {
+        typeReference: undefined,
         declaredIn: repositoryPath(propSource.getSourceFile().fileName),
         branches: [],
       }
+      record.typeReference ??= namedTypeReference(checker, permittedDeclarations)
       record.branches.push(branch)
       properties.set(prop.getName(), record)
     }
   }
   return [...properties]
-    .map(([name, { declaredIn, branches }]) => {
+    .map(([name, { declaredIn, branches, typeReference }]) => {
       const first = branches[0]!
       const types = [...new Set(branches.map((branch) => branch.type))]
       const sameDefault = branches.every((branch) => branch.defaultValue === first.defaultValue)
@@ -130,6 +133,7 @@ export function propsForSymbol(
         description: branches.find((branch) => branch.description)?.description ?? "",
         ...(sameDefault && branches.length === arms.length && first.defaultValue !== undefined ? { defaultValue: first.defaultValue } : {}),
         declaredIn,
+        ...(typeReference ? { typeReference } : {}),
         ...(arms.length > 1 && differs
           ? { branches: [...new Map(branches.map((branch) => [JSON.stringify(branch), branch])).values()] }
           : {}),

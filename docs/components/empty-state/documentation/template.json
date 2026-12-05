@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Use an empty state in place of missing content, with a clear title, a short explanation, and an action when people can make progress."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -23,7 +24,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "Show an empty state once you know why the content area is empty. A new collection can explain what belongs there. A completed search can suggest changing the query. While a request is pending, keep showing loading feedback. If it fails, describe the failure and offer a retry when the application can repeat the request."
+              "text": "Show an empty state after the collection has loaded. While the request is pending, show loading feedback. If the request fails, explain the failure and offer a retry when one is available."
             }
           ]
         },
@@ -36,7 +37,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "The application decides when to render EmptyState. Start with a title that identifies the missing content. In this example the bookmarks come from another part of the app, so the description tells readers where saved pages will appear. Put instructions people still need after saving above or beside the changing region."
+              "text": "The title names what is missing. Because readers save bookmarks elsewhere in the app, a short description tells them where those pages will appear. This view needs no action button."
             }
           ]
         }
@@ -73,21 +74,6 @@
             {
               "kind": "text",
               "text": "Add bookmark inserts the named guide in a local list. The application then renders the saved title and moves focus to the persistent Reading list heading. When saving to a server, show the saved item after the request succeeds. If saving fails, keep the person’s input available for another attempt."
-            }
-          ]
-        },
-        {
-          "kind": "disclosure",
-          "title": "Coming from SwiftUI",
-          "blocks": [
-            {
-              "kind": "prose",
-              "content": [
-                {
-                  "kind": "text",
-                  "text": "SwiftUI’s ContentUnavailableView combines a label with an optional description and actions. Its search presentation can supply standard copy. With EmptyState, the application writes and localizes the title, description and action labels, filters the results, and decides which view to mount."
-                }
-              ]
             }
           ]
         }
@@ -334,6 +320,42 @@
           "height": 320
         }
       }
+    },
+    {
+      "id": "heading-artwork",
+      "title": "EmptyState artwork reference",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "An empty collection can explain what belongs there and offer a first action. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd81878aeed2c2784fb61e",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908Q"
+            }
+          ]
+        }
+      ],
+      "alt": "An empty archive tray with a folder outline and a small plus control.",
+      "kind": "reference",
+      "required": true,
+      "assets": {
+        "light": {
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
+        },
+        "dark": {
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
+        }
+      },
+      "provenance": "template-assets/references/heading-artwork.json"
     }
   ],
   "props": [
@@ -341,7 +363,29 @@
       "name": "title"
     },
     {
-      "name": "headingAs"
+      "name": "headingAs",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Choose a level that fits the surrounding headings. For an empty region directly beneath an "
+        },
+        {
+          "kind": "code",
+          "text": "h2"
+        },
+        {
+          "kind": "text",
+          "text": ", use "
+        },
+        {
+          "kind": "code",
+          "text": "h3"
+        },
+        {
+          "kind": "text",
+          "text": ". The title keeps the same appearance at every level."
+        }
+      ]
     },
     {
       "name": "description",

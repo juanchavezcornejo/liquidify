@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { Table } from "@liquidify/react/table"
 import "@liquidify/react/styles.css"
 import "./layout.css"
@@ -7,18 +8,18 @@ export default function Example() {
       <Table caption="Publication schedule">
         <thead>
           <tr>
-            <th scope="col">Project</th>
-            <th scope="col">Next milestone</th>
+            <th scope="col"><Text variant="inherit" color="inherit">Project</Text></th>
+            <th scope="col"><Text variant="inherit" color="inherit">Next milestone</Text></th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <th scope="row">Field guide</th>
-            <td>Editorial review</td>
+            <th scope="row"><Text variant="inherit" color="inherit">Field guide</Text></th>
+            <td><Text variant="inherit" color="inherit">Editorial review</Text></td>
           </tr>
           <tr>
-            <th scope="row">Atlas</th>
-            <td>Published</td>
+            <th scope="row"><Text variant="inherit" color="inherit">Atlas</Text></th>
+            <td><Text variant="inherit" color="inherit">Published</Text></td>
           </tr>
         </tbody>
       </Table>

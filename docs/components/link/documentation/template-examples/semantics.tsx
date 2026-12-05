@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { useState } from "react"
 import { Link } from "@liquidify/react"
 import "@liquidify/react/styles.css"
@@ -18,7 +19,7 @@ export default function Example() {
           {saved ? "Saved to reading list" : "Save to reading list"}
         </Link>
       </div>
-      <p id="chapter">The first control navigates. The second changes application state.</p>
+      <Text as="p" id="chapter">The first control navigates. The second changes application state.</Text>
     </div>
   )
 }

@@ -1,3 +1,5 @@
+import { Heading } from "@liquidify/react/heading"
+import { Text } from "@liquidify/react/text"
 import { useState } from "react"
 import { ContextMenu } from "@liquidify/react/context-menu"
 import "@liquidify/tokens/variables.css"
@@ -23,15 +25,15 @@ export default function Example() {
         ]}
       >
         <article className="context-card">
-          <h3>A quieter coastline</h3>
-          <p>A five-minute read</p>
+          <Heading as="h3">A quieter coastline</Heading>
+          <Text as="p">A five-minute read</Text>
         </article>
       </ContextMenu>
-      <p role="status">
+      <Text as="p" role="status">
         {saved
           ? "Added to your reading list; choose Done to close."
           : "Save keeps the actions open."}
-      </p>
+      </Text>
     </div>
   )
 }
