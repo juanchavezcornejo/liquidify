@@ -2,8 +2,9 @@
 
 import { GlassMorphBoundary, useGlassMorphSurface } from "@liquidify/motion/react"
 import type { ComponentPropsWithRef, CSSProperties, ElementType, ReactElement, Ref } from "react"
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import type { GlassMaterial, GlassPerf } from "./layers/l1-svg-filter"
+import { observeCurvature } from "./observe-curvature"
 import { classifyShape, type GlassShape } from "./shape"
 import { useGlass } from "./useGlass"
 
@@ -134,15 +135,13 @@ export function GlassPrimitive<E extends ElementType = "div">(props: GlassPrimit
   // the variable on the same tick (jsdom does not fire ResizeObserver in unit
   // tests; SSR-equivalent runtimes also lack it).
   const consumerBorderRadius = (style as CSSProperties | undefined)?.borderRadius
-  useEffect(() => {
+  const initialWrite = useRef<(() => void) | undefined>(undefined)
+  useLayoutEffect(() => {
     if (hostEl === null) return
     const el = hostEl
-    const sync = (): void => {
-      const cs =
-        /* v8 ignore next 3 -- SSR-equivalent runtime without window.getComputedStyle; jsdom unit env always has it, so the null branch is unreachable under test */
-        typeof window !== "undefined" && typeof window.getComputedStyle === "function"
-          ? window.getComputedStyle(el)
-          : null
+    const measure = (): (() => void) | undefined => {
+      initialWrite.current = undefined
+      const cs = el.ownerDocument.defaultView?.getComputedStyle?.(el)
       // Prefer the computed border-radius; fall back to the inline consumer
       // value so a SSR-equivalent runtime without getComputedStyle still
       // propagates the prop. A numeric consumer value (React's implicit-px
@@ -179,26 +178,34 @@ export function GlassPrimitive<E extends ElementType = "div">(props: GlassPrimit
       // consumer's explicit radius while still letting genuine (non-zero)
       // computed corners win. In a real browser the two agree.
       const radius = computed !== "" && Number.parseFloat(computed) ? computed : fallback !== "" ? fallback : ""
-      if (radius !== "") {
-        el.style.setProperty(CORNER_RADIUS_VAR, radius)
-        // §04 wiring: the same measurement that feeds the custom property
-        // classifies the silhouette, routing the shape-parametric filter.
-        // Only a uniform single-value radius classifies (non-uniform corners
-        // and percentage radii stay rect — the safe default).
-        const px = Number.parseFloat(radius)
-        /* v8 ignore next 4 -- shape classification needs a uniform finite px radius from getComputedStyle + a non-zero getBoundingClientRect; jsdom resolves neither (computed radius is "" and layout is 0×0), so this runs only in a real browser/visual test */
-        if (uniform && Number.isFinite(px) && !radius.includes("%") && !radius.includes(" ")) {
-          const rect = el.getBoundingClientRect()
-          setMeasuredShape(classifyShape(rect.width, rect.height, px))
-        }
+      if (radius === "") return
+      // Read geometry before any surface writes its inherited custom property.
+      const px = Number.parseFloat(radius)
+      const rect =
+        uniform && Number.isFinite(px) && !radius.includes("%") && !radius.includes(" ")
+          ? el.getBoundingClientRect()
+          : null
+      const nextShape = rect ? classifyShape(rect.width, rect.height, px) : null
+      const changedRadius = el.style.getPropertyValue(CORNER_RADIUS_VAR) !== radius
+      return () => {
+        if (changedRadius) el.style.setProperty(CORNER_RADIUS_VAR, radius)
+        if (nextShape !== null) setMeasuredShape(nextShape)
       }
     }
-    sync()
-    /* v8 ignore next -- SSR/no-DOM guard; jsdom defines ResizeObserver so the early return is never taken under test */
-    if (typeof ResizeObserver === "undefined") return
-    const ro = new ResizeObserver(sync)
-    ro.observe(el)
-    return () => ro.disconnect()
+    // Initial reads run together during layout. Passive effects apply them before
+    // the next resize delivery. A newer observation supersedes the initial read.
+    initialWrite.current = measure()
+    const unobserve = observeCurvature(el, measure)
+    return () => {
+      initialWrite.current = undefined
+      unobserve?.()
+    }
+  }, [hostEl, consumerBorderRadius])
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Flush exactly the geometry pass scheduled for this node and inline radius.
+  useEffect(() => {
+    initialWrite.current?.()
+    initialWrite.current = undefined
   }, [hostEl, consumerBorderRadius])
 
   // The surface contract (ADR-0007) lives in `useGlass`: it stamps
