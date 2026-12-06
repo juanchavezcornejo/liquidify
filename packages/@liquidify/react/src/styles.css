@@ -7638,7 +7638,7 @@
   --lq-date-picker-gap: var(--lq-space-8);
   --lq-date-picker-icon-size: calc(var(--lq-space-24) - var(--lq-space-2));
   --lq-date-picker-width: calc(7 * var(--lq-date-picker-cell) + 6 * var(--lq-date-picker-gap));
-  --lq-date-picker-selected-label: var(--lq-color-on-action-secondary);
+  --lq-date-picker-selected-fill: color-mix(in srgb, var(--lq-color-accent) 75%, var(--lq-color-accent-ic));
   box-sizing: border-box;
   display: block;
   inline-size: calc(var(--lq-date-picker-width) + 2 * var(--lq-space-16));
@@ -7730,6 +7730,11 @@
 }
 
 .lq-date-picker-monthyear .lq-picker--wheel {
+  /* Give the dark selection label a stable surface over a translucent calendar card. */
+  --lq-picker-wheel-band-fill: light-dark(
+    var(--lq-color-label-quaternary-light),
+    var(--lq-color-system-gray-4-default-dark)
+  );
   flex: 1;
   min-width: 0;
 }
@@ -7843,11 +7848,11 @@
 }
 
 .lq-date-picker-day[data-selected] {
-  background-color: var(--lq-color-accent);
+  background-color: var(--lq-date-picker-selected-fill);
 }
 
 .lq-date-picker-day[data-selected] .lq-text {
-  color: var(--lq-date-picker-selected-label);
+  color: var(--lq-color-on-action-primary);
 }
 
 .lq-date-picker-day:focus-visible,
@@ -7875,11 +7880,11 @@
 /* ======================================================================== */
 @media (prefers-contrast: more) {
   .lq-date-picker {
-    --lq-date-picker-selected-label: var(--lq-color-on-action-primary);
+    --lq-date-picker-selected-fill: var(--lq-color-accent);
   }
 }
 .lq-date-picker[data-glass-contrast="on"] {
-  --lq-date-picker-selected-label: var(--lq-color-on-action-primary);
+  --lq-date-picker-selected-fill: var(--lq-color-accent);
 }
 @media (forced-colors: active) {
   .lq-date-picker-day[data-selected] {

@@ -31,6 +31,12 @@ for (const theme of ["light", "dark"])
         await page.keyboard.press(" ")
         await expect(page.getByTestId("date-value")).toHaveText("25")
         await expect(page.getByTestId("date-callbacks")).toHaveText("2")
+        if (mode !== "forced-colors") {
+          await expect(page.locator(`${day(25)}[aria-selected="true"] .lq-text`)).toHaveCSS(
+            "color",
+            "rgb(255, 255, 255)",
+          )
+        }
         const axe = await new AxeBuilder({ page }).include(".lq-date-picker").analyze()
         await info.attach("axe-unfiltered", { body: JSON.stringify(axe), contentType: "application/json" })
         expect(axe.violations).toEqual([])
@@ -59,46 +65,55 @@ for (const theme of ["light", "dark"])
       },
     )
   }
-test("localized week boundaries, ownership, narrow touch targets and available-month repair", {
-  tag: ["@safari", "@firefox"],
-}, async ({ browser }) => {
-  const context = await browser.newContext({ viewport: { width: 320, height: 900 }, hasTouch: true, isMobile: false })
-  const page = await context.newPage()
-  for (const firstDay of [0, 1, 2, 3, 4, 5, 6])
-    for (const dir of ["ltr", "rtl"]) {
-      await page.goto(`http://127.0.0.1:6197${story}&bounds=false&firstDay=${firstDay}&dir=${dir}`)
+for (const theme of ["light", "dark"] as const) {
+  test(`localized week boundaries, ownership, narrow touch targets and available-month repair ${theme}`, {
+    tag: ["@safari", "@firefox"],
+  }, async ({ browser, baseURL }) => {
+    const themedStory = `${story}&globals=labTheme:${theme}`
+    const context = await browser.newContext({
+      colorScheme: theme,
+      baseURL,
+      viewport: { width: 320, height: 900 },
+      hasTouch: true,
+      isMobile: false,
+    })
+    const page = await context.newPage()
+    for (const firstDay of [0, 1, 2, 3, 4, 5, 6])
+      for (const dir of ["ltr", "rtl"]) {
+        await page.goto(`${themedStory}&bounds=false&firstDay=${firstDay}&dir=${dir}`)
+        await page.locator(day(23)).focus()
+        const offset = (4 - firstDay + 7) % 7
+        await page.keyboard.press("Home")
+        await expect(page.locator(day(23 - offset))).toBeFocused()
+        await page.locator(day(23)).focus()
+        await page.keyboard.press("End")
+        await expect(page.locator(day(29 - offset))).toBeFocused()
+      }
+    for (const ownership of ["uncontrolled", "reject"]) {
+      await page.goto(`${themedStory}&ownership=${ownership}&narrow=true`)
       await page.locator(day(23)).focus()
-      const offset = (4 - firstDay + 7) % 7
       await page.keyboard.press("Home")
-      await expect(page.locator(day(23 - offset))).toBeFocused()
-      await page.locator(day(23)).focus()
-      await page.keyboard.press("End")
-      await expect(page.locator(day(29 - offset))).toBeFocused()
+      await page.keyboard.press("Enter")
+      await expect(page.getByTestId("date-callbacks")).toHaveText("1")
+      await expect(page.locator(day(ownership === "reject" ? 23 : 20))).toHaveAttribute("aria-selected", "true")
+      const size = await page.locator(day(20)).boundingBox()
+      expect(size?.width).toBeGreaterThanOrEqual(44)
+      expect(size?.height).toBeGreaterThanOrEqual(44)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     }
-  for (const ownership of ["uncontrolled", "reject"]) {
-    await page.goto(`http://127.0.0.1:6197${story}&ownership=${ownership}&narrow=true`)
-    await page.locator(day(23)).focus()
-    await page.keyboard.press("Home")
-    await page.keyboard.press("Enter")
-    await expect(page.getByTestId("date-callbacks")).toHaveText("1")
-    await expect(page.locator(day(ownership === "reject" ? 23 : 20))).toHaveAttribute("aria-selected", "true")
-    const size = await page.locator(day(20)).boundingBox()
-    expect(size?.width).toBeGreaterThanOrEqual(44)
-    expect(size?.height).toBeGreaterThanOrEqual(44)
+    await page.goto(`${themedStory}&translated=true&narrow=true`)
+    await page.getByRole("button", { name: /mois personnalisé/ }).click()
+    await expect(page.getByRole("listbox", { name: "Mois", exact: true })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
-  }
-  await page.goto(`http://127.0.0.1:6197${story}&translated=true&narrow=true`)
-  await page.getByRole("button", { name: /mois personnalisé/ }).click()
-  await expect(page.getByRole("listbox", { name: "Mois", exact: true })).toBeVisible()
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
-  await page.getByRole("button", { name: /mois personnalisé/ }).click()
-  await page.locator(day(23)).focus()
-  // Update bounds while the day owns focus without moving focus through a click.
-  await page.getByRole("button", { name: "Toggle available month" }).evaluate((el: HTMLButtonElement) => el.click())
-  await expect(page.getByRole("button", { name: /mois personnalisé/ })).toBeFocused()
-  await expect(page.locator('.lq-date-picker [role="gridcell"][tabindex="0"]')).toHaveCount(0)
-  await context.close()
-})
+    await page.getByRole("button", { name: /mois personnalisé/ }).click()
+    await page.locator(day(23)).focus()
+    // Update bounds while the day owns focus without moving focus through a click.
+    await page.getByRole("button", { name: "Toggle available month" }).evaluate((el: HTMLButtonElement) => el.click())
+    await expect(page.getByRole("button", { name: /mois personnalisé/ })).toBeFocused()
+    await expect(page.locator('.lq-date-picker [role="gridcell"][tabindex="0"]')).toHaveCount(0)
+    await context.close()
+  })
+}
 
 test("enlarged text and focused days stay inside a narrow calendar", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 1000 })

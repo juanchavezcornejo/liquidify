@@ -403,7 +403,10 @@ class/`data-*` selectors, never inline `style`.
   meaning.
 - **`--lq-color-on-action-primary`** — the selected day's numerals (the same
   "label on a filled accent surface" token Button's primary variant uses;
-  white-on-blue by default, scheme-stable).
+  white-on-blue by default, scheme-stable). The normal selection fill blends
+  the accent with its increased-contrast variant to keep the white numeral
+  legible. Increased contrast uses the resolved high-contrast accent, and
+  forced colors uses the system selection colors.
 - **Typography:** the month-year disclosure label goes through
   `DisclosureGroup`'s `labelProps` (`variant="headline"`, `weight="bold"`,
   `color="primary"`, ADR-0028) rather than a `Text` this component renders
@@ -414,7 +417,10 @@ class/`data-*` selectors, never inline `style`.
   selected); an out-of-`[min,max]`-range day resolves `color="tertiary"`
   (paired with `aria-disabled`/`data-disabled`, so the state is never
   colour-only). The month/year wheel option labels are `Picker`'s own
-  typography contract, not overridden here. Localized month/weekday names and
+  typography contract. DatePicker's composed wheel uses the quaternary label
+  fill in light mode and a solid system-gray-4 dark fill behind the selected
+  month and year labels, so their contrast is independent of the glass
+  backdrop. Localized month/weekday names and
   day/year numerals render through `Intl` into the same `Text` tokens — no new
   colour or unit literals are introduced by localization.
 - **`--lq-date-picker-cell`** — the day cell's square side length (and the
