@@ -321,7 +321,12 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm -w turbo run build
       - name: pack + validate tarballs
-        run: node scripts/ci/pack-validate.mjs
+        run: node scripts/ci/pack-validate.mjs "$RUNNER_TEMP/liquidify-packs"
+      - name: Check per-entry consumer JS and CSS budgets
+        run: >-
+          python3 scripts/performance/packed-consumers.py
+          "$RUNNER_TEMP/liquidify-packs" "$RUNNER_TEMP/liquidify-budget"
+          --fixture vite --budgets scripts/performance/packed-budgets.json
 
   ai-integration:
     name: AI integration and packed consumers

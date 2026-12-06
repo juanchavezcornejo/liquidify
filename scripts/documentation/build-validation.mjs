@@ -55,6 +55,8 @@ export async function buildDocumentationValidation(root, checking = false) {
     write: false,
     format: "cjs",
     platform: "node",
+    minify: true,
+    legalComments: "eof",
     logLevel: "silent",
   })
   const outputs = new Map([

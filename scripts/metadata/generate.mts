@@ -679,8 +679,16 @@ async function main() {
           ? checker.getTypeOfSymbolAtLocation(resolvedSymbol(checker, symbol), source)
           : checker.getDeclaredTypeOfSymbol(resolvedSymbol(checker, symbol)),
         source,
-        ts.TypeFormatFlags.NoTruncation,
-      ),
+        // Keep symbol descriptions and dependency fingerprints portable across
+        // worktrees, including when a dependency build comes from Turbo's cache.
+        ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope,
+      ).replace(/import\("([^"]+)"\)/g, (reference, target: string) => {
+        // Anonymous compound signatures can still name an internal declaration.
+        // Show the module relative to the public .d.ts that declares the entry.
+        if (!target.startsWith(toPosix(packageRoot) + "/dist/")) return reference
+        const local = toPosix(relative(dirname(source.fileName), target))
+        return `import("${local.startsWith(".") ? local : "./" + local}.js")`
+      }),
       kind: resolvedSymbol(checker, symbol).flags & ts.SymbolFlags.Value ? "value" : "type",
     }))
   })
