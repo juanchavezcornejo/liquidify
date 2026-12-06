@@ -158,7 +158,7 @@ export const labDecorator: Decorator = (Story, context) => {
           <BackgroundLayer background={background} />
         </div>
         {grid === "on" && <div style={GRID_FIXED} />}
-        <div style={{ position: "relative", padding: "24px" }}>
+        <div style={{ position: "relative", padding: "var(--lq-space-24)" }}>
           <Story />
         </div>
       </div>

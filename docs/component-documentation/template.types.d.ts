@@ -50,7 +50,7 @@ export interface TemplateBundle {
   contract: {name: string; importPath: string; props: Prop[]}
   tokens: {name: string; values: Record<string,string>; package: string}[]
   related: RelatedLink[]; research: {sources: SourceRecord[]; exception?: {reason: string}}
-  importCode: string; resources: {title: string; href: string}[]
+  importCode: string; resources: {title: string; href: string; memberAnchor?: string}[]
   examples: Record<string,{source: string; code: string; files: Record<string,string>; sha256: string}>
   figures: Record<string,{asset: {src: string; darkSrc: string; width: number; height: number; mobile?: {src: string; darkSrc: string; width: number; height: number}}; provenance?: Record<string,unknown>}>
   facts: Record<string,string>; assets: Record<string,{path: string; sha256: string; bytes: number}>

@@ -27,6 +27,7 @@ export async function templateContext(root, payload) {
     root,
     payload,
     tokens,
+    storyDestinations: await readJson(resolve(root, "apps/playground/public/component-stories.json")),
     apiTypes: await readJson(resolve(root, "packages/@liquidify/react/dist/documentation/api-type-evidence.json")),
     catalog: await readJson(resolve(root, "docs/component-documentation/sources.json")),
     validate: await templateSchemas(root),
@@ -120,16 +121,25 @@ export async function prepareTemplate(ctx, component, page) {
   ]
   const selectedTokens = ordered.map((name) => ({ name, values: tokens.get(name), package: "@liquidify/tokens" }))
   const resources = []
-  for (const resource of page.resources) {
+  const primaryId = ctx.storyDestinations[component.slug]
+  const storyHref = (id) => `/playground/index.html?path=/story/${id}`
+  const declared = [...page.resources]
+  if (primaryId && !declared.some((resource) => resource.kind === "storybook")) declared.push({ kind: "storybook" })
+  for (const resource of declared) {
     if (resource.kind === "source")
       resources.push({
         title: "Source",
         href: `https://github.com/juanchavezcornejo/liquidify/blob/main/${component.sourcePath}`,
       })
     else if (resource.kind === "storybook") {
-      if (component.storyIds[0])
-        resources.push({ title: "Storybook", href: `/playground/index.html?path=/story/${component.storyIds[0]}` })
+      if (!primaryId) throw new Error(`Missing canonical Storybook destination for ${component.slug}`)
+      resources.push({ title: "Storybook", href: storyHref(primaryId) })
     } else resources.push({ title: resource.title, href: resource.href })
+  }
+  for (const member of component.linkedComponents ?? []) {
+    const id = ctx.storyDestinations[`${component.slug}#${member.anchor}`]
+    if (id)
+      resources.push({ title: `${member.usageName} in Storybook`, href: storyHref(id), memberAnchor: member.anchor })
   }
   return {
     page,
