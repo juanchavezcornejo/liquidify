@@ -1,17 +1,24 @@
 "use client"
-import recordings from "virtual:liquidify-mcp-recordings"
+import loadRecordings, { type McpRecordings } from "virtual:liquidify-mcp-recordings"
+import type { StoryContext } from "@storybook/react"
 import { CatalogExample } from "../CatalogExample"
 import { Walkthrough } from "./walkthrough"
 
-export default { title: "MCP/Catalog tools", id: "mcp" }
+export default {
+  title: "MCP/Catalog tools",
+  id: "mcp",
+  loaders: [async () => ({ recordings: await loadRecordings() })],
+}
 
-function walkthrough(section: keyof typeof recordings, prompt: string) {
-  const records = recordings[section]
-  return () => (
-    <CatalogExample guide="https://liquidify.dev/en/docs/getting-started/liquidify-mcp/overview" prompt={prompt}>
-      <Walkthrough records={records} />
-    </CatalogExample>
-  )
+function walkthrough(section: keyof McpRecordings, prompt: string) {
+  return (_args: unknown, { loaded }: StoryContext) => {
+    const { recordings } = loaded as { recordings: McpRecordings }
+    return (
+      <CatalogExample guide="https://liquidify.dev/en/docs/getting-started/liquidify-mcp/overview" prompt={prompt}>
+        <Walkthrough records={recordings[section]} />
+      </CatalogExample>
+    )
+  }
 }
 export const Default = {
   name: "Find a component",

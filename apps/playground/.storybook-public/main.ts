@@ -21,7 +21,7 @@ const config: StorybookConfig = {
   core: {
     disableTelemetry: true,
   },
-  viteFinal: async (viteConfig) => ({
+  viteFinal: async (viteConfig, { configType }) => ({
     ...viteConfig,
     // Storybook is emitted inside the main Vercel deployment at /playground.
     // An explicit base keeps every manager, preview, and static-asset URL
@@ -41,7 +41,13 @@ const config: StorybookConfig = {
             [resolve(repositoryRoot, "packages/@liquidify/mcp/scripts/storybook-recordings.mjs")],
             { encoding: "utf8" },
           )
-          return `export default ${records}`
+          if (configType === "DEVELOPMENT") return `export default async () => (${records})`
+          const asset = this.emitFile({ type: "asset", name: "mcp-recordings.json", source: records })
+          return `export default async () => {
+            const response = await fetch(import.meta.ROLLUP_FILE_URL_${asset})
+            if (!response.ok) throw new Error("Could not load MCP recordings: " + response.status)
+            return response.json()
+          }`
         },
       },
     ],
