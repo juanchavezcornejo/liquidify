@@ -19,7 +19,8 @@ DEP_SECTIONS = (
 # into a scratch temp dir per pre-push run (their own `file:` deps point at
 # freshly `pnpm pack`ed tarballs) — never `pnpm install`ed in place, so the
 # root lockfile never tracks them either.
-_STANDALONE_DIRS = ("templates/", "examples/", "fixtures/")
+# Skill tooling is installed independently using its own package-lock.json.
+_STANDALONE_DIRS = ("templates/", "examples/", "fixtures/", "skills/")
 
 
 def _is_standalone(posix: str) -> bool:

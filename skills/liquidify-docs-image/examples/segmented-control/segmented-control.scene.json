@@ -1,0 +1,108 @@
+{
+  "title": "Changing the selected period",
+  "description": "Two views of one segmented control. The selection moves from Day to Week while Month remains available.",
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 254,
+      "y": 216,
+      "width": 972,
+      "height": 100,
+      "rx": 50,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 261,
+      "y": 223,
+      "width": 319,
+      "height": 86,
+      "rx": 43,
+      "fill": "inset"
+    },
+    {
+      "type": "text",
+      "x": 420,
+      "y": 279,
+      "text": "Day",
+      "size": 36,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "x": 739,
+      "y": 279,
+      "text": "Week",
+      "size": 36,
+      "style": "body",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "x": 1058,
+      "y": 279,
+      "text": "Month",
+      "size": 36,
+      "style": "body",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 254,
+      "y": 490,
+      "width": 972,
+      "height": 100,
+      "rx": 50,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 580,
+      "y": 497,
+      "width": 319,
+      "height": 86,
+      "rx": 43,
+      "fill": "inset"
+    },
+    {
+      "type": "text",
+      "x": 420,
+      "y": 553,
+      "text": "Day",
+      "size": 36,
+      "style": "body",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "x": 739,
+      "y": 553,
+      "text": "Week",
+      "size": 36,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "x": 1058,
+      "y": 553,
+      "text": "Month",
+      "size": 36,
+      "style": "body",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "path",
+      "d": "M420 332 V377 Q420 389 432 389 H727 Q739 389 739 401 V462 M727 449 L739 462 L751 449",
+      "stroke": "guide",
+      "fill": "none"
+    }
+  ]
+}

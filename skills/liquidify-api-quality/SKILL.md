@@ -18,3 +18,5 @@ Read the active library's `docs/component-documentation/api-references.md` befor
 Use [liquidify-component-docs](../liquidify-component-docs/SKILL.md) for requested full-page research, writing, examples, and useful figures. An API audit does not create a missing page or invoke native simulator/component-building workflows merely to fix documentation. Apple guidance can inform design decisions; actual Liquidify implementation and shipped artifacts prove React behavior.
 
 Preserve presentation, routes, figures, package versions, and editorial status unless the requested fix requires a specific change. Never patch generated/vendor files, fabricate review receipts, publish, or promote documentation as part of this skill. Work on one named component by default; catalog-wide read-only gates do not authorize catalog-wide edits.
+
+If a requested documentation fix includes a diagram of an API relationship, use `$liquidify-docs-image` and label the parts with their exported names.

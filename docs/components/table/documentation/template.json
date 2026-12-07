@@ -294,13 +294,9 @@
           "content": [
             {
               "kind": "text",
-              "text": "Collapse Field guide to remove Introduction from the rendered table. Its selection and expansion IDs can survive, while its field unmounts. Store each note by project ID above the table if the draft should still be there when the reader expands the project again."
+              "text": "Collapsing a parent unmounts its child rows. To preserve an unfinished edit, store the draft in application state keyed by the child’s stable row ID. When the parent expands again, use that ID to restore the field value."
             }
           ]
-        },
-        {
-          "kind": "example",
-          "id": "hierarchy"
         }
       ]
     },
@@ -322,7 +318,7 @@
             },
             {
               "kind": "text",
-              "text": " to let people show, hide or move columns. Choose a fixed width token for a column with a fixed purpose. Give a column a width object with a minimum, ideal and maximum to expose a range control with named steps. The settings keep at least one visible column. This example holds the settings in React state so Reset columns can restore the starting order and widths. Save that state in your application to keep it between visits."
+              "text": " to let people show, hide or move columns. Choose a fixed width token for a column with a fixed purpose. Give a column a width object with a minimum, ideal and maximum to expose a range control with named steps. The settings keep at least one visible column. Save that state in your application to keep it between visits."
             }
           ]
         },
@@ -347,7 +343,16 @@
             },
             {
               "kind": "text",
-              "text": " supplies the content of the first visible data cell. Here it combines the project, status and owner. Selection and row action cells stay available."
+              "text": " supplies the content of the first visible data cell. Selection and row action cells stay available."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Open Columns below, turn on Show Owner, and move Owner earlier to see it beside Project. Turn off Show Status, then focus Width of Project and use the arrow keys to resize it. Reset columns restores the initial visibility, order, and widths."
             }
           ]
         },
@@ -473,7 +478,7 @@
             [
               {
                 "kind": "text",
-                "text": "Use Tab to reach the scroll region and interactive controls. Sort and disclosure buttons support keyboard activation, and selection follows native radio or checkbox behavior. Rows and data cells retain native table semantics. With hidden column headers, the header sort buttons and select-all checkbox are omitted."
+                "text": "Use Tab to reach the scroll region and interactive controls. Sort and disclosure buttons support keyboard activation, and selection uses native radios for one row and checkbox Toggles for multiple rows. Rows and data cells retain native table semantics. With hidden column headers, the header sort buttons and select-all checkbox are omitted."
               }
             ],
             [
@@ -632,12 +637,6 @@
       "title": "Clear a team selection",
       "description": "Keep the selected people in React state and enable the table-level command when a person is checked.",
       "source": "template-examples/data.tsx"
-    },
-    {
-      "id": "hierarchy",
-      "title": "Keep notes when rows collapse",
-      "description": "Own drafts outside the cell renderer so they survive unmounting.",
-      "source": "template-examples/hierarchy.tsx"
     },
     {
       "id": "columns",

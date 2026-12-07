@@ -2,7 +2,7 @@
 
 Follow maintained `docs/component-documentation/figures.md` and `templates.md`. Documentation requests include production of useful finished figures, rather than briefs alone.
 
-Choose a figure only when it teaches something beyond the live examples: anatomy, a state comparison, content placement, relationships or interaction flow. Use actual Liquidify captures for visible behavior and code-driven SVG diagrams for relationships. Never substitute an invented control or an Apple screenshot for Liquidify evidence.
+Choose a figure only when it teaches something beyond the live examples: anatomy, a state comparison, content placement, relationships or interaction flow. Capture actual Liquidify for visible behavior. For a schematic, use `$liquidify-docs-image` to draw from the documented parts, states, or token values. Keep its editable scene, render both themes, and follow the diagram source and receipt workflow in `docs/component-documentation/templates.md`. Never substitute an invented control or an Apple screenshot for Liquidify evidence.
 
 Use the documented example source, including local helpers and CSS, for captures. Generate light/dark assets with the maintained capture command and retain its package/source/viewport/theme/asset provenance. Inspect final images for clipping, contrast, labels, focus and caption accuracy at the rendered size. Check responsive mappings when supplied.
 

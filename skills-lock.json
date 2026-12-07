@@ -71,17 +71,22 @@
     "liquidify-api-quality": {
       "sourceType": "local",
       "skillPath": ".claude/skills/liquidify-api-quality/SKILL.md",
-      "computedHash": "9158253ba78f77bae659f17656061da2965b47420bdcdd0bfb80badea88adbf5"
+      "computedHash": "90663627f280fd6fbb05ea14c0808fab7af4961fb00f26d592724e3d86302cd8"
     },
     "liquidify-component-docs": {
       "sourceType": "local",
       "skillPath": ".claude/skills/liquidify-component-docs/SKILL.md",
-      "computedHash": "de44f676a59b7c7d8b8cff7d21f38b491d4765786db9213342b3c9bd57a803e6"
+      "computedHash": "3efde9e09312bbe2a4491e6e501faafc9422f1ba1af1a9b7d0a7ebf4299af802"
     },
     "liquidify-component-audit": {
       "sourceType": "local",
       "skillPath": ".claude/skills/liquidify-component-audit/SKILL.md",
-      "computedHash": "2fdd26fb8381cec6be1011df6bb7e09cd44aa5a6291c686cbfa20838a8a47fe7"
+      "computedHash": "3235b0e92fb2134956634ff0c6d6433ad9dd4c88daa6b8d408fe24cac1dcd5f1"
+    },
+    "liquidify-docs-image": {
+      "sourceType": "local",
+      "skillPath": ".claude/skills/liquidify-docs-image/SKILL.md",
+      "computedHash": "c6a018907dc2f2160282eb6e0e8d26f729d04752556e0f8ead5dfe77f4dded48"
     }
   }
 }
