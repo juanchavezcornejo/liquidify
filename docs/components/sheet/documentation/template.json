@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Use a Sheet to let someone inspect an item or edit one part of it while keeping their place in the page. The surface can fit a short form or expand through a set of resting heights. Closing it returns the person to the underlying task."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -18,10 +19,6 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -465,27 +462,27 @@
     },
     {
       "id": "heading-artwork",
-      "title": "Open details for a museum pass",
+      "title": "A sheet over a view",
       "caption": [
         {
           "kind": "text",
-          "text": "A sheet can expose more ticket detail as its height changes."
+          "text": "The sheet remains visually attached to the bottom of the view."
         }
       ],
-      "alt": "A museum pass sits behind a bottom sheet that contains its ticket details and a close action.",
+      "alt": "A sheet rises from the bottom of a rounded frame. A short grabber sits along its top edge.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
-          "width": 600,
-          "height": 340
+          "width": 640,
+          "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
-          "width": 600,
-          "height": 340
+          "width": 640,
+          "height": 320
         }
       },
       "provenance": "template-assets/heading-artwork.receipt.json"

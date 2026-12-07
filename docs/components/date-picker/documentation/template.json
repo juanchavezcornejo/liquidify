@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Use DatePicker when people need to see where a day falls in the week or browse nearby dates. Place the calendar beside the appointment, delivery or other task it affects."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -18,10 +19,6 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -553,14 +550,14 @@
     },
     {
       "id": "heading-artwork",
-      "title": "Choose an appointment day",
+      "title": "A calendar selection",
       "caption": [
         {
           "kind": "text",
-          "text": "Selecting an appointment date identifies one day within the displayed month."
+          "text": "A highlight identifies the selected day in the grid."
         }
       ],
-      "alt": "A November 2026 week runs from Sunday the 22nd to Saturday the 28th. Friday the 27th is selected.",
+      "alt": "A June calendar excerpt shows dates 15 through 21 with 18 highlighted.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
@@ -568,12 +565,12 @@
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
           "width": 640,
-          "height": 294
+          "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
           "width": 640,
-          "height": 294
+          "height": 320
         }
       },
       "provenance": "template-assets/heading-artwork.receipt.json"

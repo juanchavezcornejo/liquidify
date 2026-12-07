@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Use a context menu for commands that belong to one item, such as pinning an itinerary. Give people a visible way to perform the same actions in the main interface."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -18,10 +19,6 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -42,6 +39,10 @@
         {
           "kind": "example",
           "id": "basic"
+        },
+        {
+          "kind": "figure",
+          "id": "touch-outcomes"
         }
       ],
       "aliases": [
@@ -521,14 +522,14 @@
   "figures": [
     {
       "id": "heading-artwork",
-      "title": "Commands for one itinerary",
+      "title": "Commands for an item",
       "caption": [
         {
           "kind": "text",
-          "text": "Context commands belong to the item from which the menu was opened."
+          "text": "A context menu keeps commands close to the item they affect."
         }
       ],
-      "alt": "Weekend itinerary is the shared subject of the Pin itinerary and Show details commands.",
+      "alt": "A menu with Rename and Move sits beside a highlighted list row.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
@@ -536,12 +537,12 @@
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
           "width": 640,
-          "height": 285
+          "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
           "width": 640,
-          "height": 285
+          "height": 320
         }
       },
       "provenance": "template-assets/heading-artwork.receipt.json"
@@ -572,6 +573,33 @@
         }
       },
       "provenance": "template-assets/anatomy-reference.receipt.json"
+    },
+    {
+      "id": "touch-outcomes",
+      "title": "Three outcomes from one touch",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "A touch starts a pending hold. Releasing promptly leaves the primary action available, while moving away cancels the pending menu gesture."
+        }
+      ],
+      "alt": "A touch branches three ways. A tap activates the item, a sustained hold opens the menu, and moving away before the hold completes cancels it.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/touch-outcomes.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/touch-outcomes-light.svg",
+          "width": 640,
+          "height": 324
+        },
+        "dark": {
+          "source": "template-assets/illustrations/touch-outcomes-dark.svg",
+          "width": 640,
+          "height": 324
+        }
+      },
+      "provenance": "template-assets/touch-outcomes.receipt.json"
     }
   ],
   "props": [

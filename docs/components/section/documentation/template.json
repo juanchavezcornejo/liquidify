@@ -18,7 +18,8 @@
         "kind": "text",
         "text": " to give related settings or account details a shared name. The rows appear in one opaque card. A title above it tells people what belongs together, and an optional note below it explains something that applies to the whole group."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -26,10 +27,6 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -548,27 +545,27 @@
     },
     {
       "id": "heading-artwork",
-      "title": "Two groups in a profile",
+      "title": "A titled section",
       "caption": [
         {
           "kind": "text",
-          "text": "A section lets profile fields share a heading and supporting description."
+          "text": "The heading names the group of rows that follows."
         }
       ],
-      "alt": "Name and Role belong to Profile, while Region belongs to a separate Workspace group.",
+      "alt": "A heading reading Preferences sits just above a group of two rows.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
-          "width": 600,
-          "height": 395
+          "width": 640,
+          "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
-          "width": 600,
-          "height": 395
+          "width": 640,
+          "height": 320
         }
       },
       "provenance": "template-assets/heading-artwork.receipt.json"

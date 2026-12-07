@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Place ShareLink beside the content someone may want to pass along. The browser supplies the available destinations. Your app supplies the item, the button’s name and a useful alternative when sharing is unavailable."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -21,10 +22,6 @@
         "overview"
       ],
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -506,26 +503,26 @@
     },
     {
       "id": "heading-artwork",
-      "title": "Send a reading guide",
+      "title": "A share action",
       "caption": [
         {
           "kind": "text",
-          "text": "Sharing can hand a reading guide’s URL to a destination chosen by the reader."
+          "text": "The share control offers content to the device’s sharing interface."
         }
       ],
-      "alt": "Activity views is the guide to share. Its Share guide action carries the Liquidify share glyph.",
+      "alt": "An upward share arrow and the label Send sit inside one button.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
-          "width": 600,
+          "width": 640,
           "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
-          "width": 600,
+          "width": 640,
           "height": 320
         }
       },

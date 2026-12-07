@@ -1,36 +1,36 @@
 {
-  "title": "A version and its value",
-  "description": "Version aligns to the leading edge of a single row and 2.4.0 aligns to the trailing edge.",
-  "width": 680,
-  "height": 360,
+  "title": "A label and its value",
+  "description": "A single row aligns Format at the leading edge and PDF at the trailing edge.",
+  "width": 640,
+  "height": 320,
   "nodes": [
     {
       "type": "rect",
-      "x": 50,
-      "y": 104,
-      "width": 580,
-      "height": 152,
-      "rx": 20,
+      "x": 122,
+      "y": 122,
+      "width": 396,
+      "height": 76,
+      "rx": 17,
       "fill": "panel"
     },
     {
       "type": "text",
-      "text": "Version",
-      "x": 86,
-      "y": 197,
-      "size": 46,
-      "style": "strong",
+      "text": "Format",
+      "x": 147,
+      "y": 171,
+      "size": 30,
       "align": "start",
+      "style": "strong",
       "fill": "ink"
     },
     {
       "type": "text",
-      "text": "2.4.0",
-      "x": 594,
-      "y": 197,
-      "size": 46,
-      "style": "body",
+      "text": "PDF",
+      "x": 493,
+      "y": 171,
+      "size": 30,
       "align": "end",
+      "style": "body",
       "fill": "ink"
     }
   ]

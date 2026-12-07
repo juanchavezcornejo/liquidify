@@ -1,56 +1,27 @@
 {
-  "title": "Three levels of pickup information",
-  "description": "Print room is the heading, east counter is emphasized in the instruction, and opening days appear in smaller text.",
-  "width": 600,
+  "title": "A passage of text",
+  "description": "Two lines of body text read “A quiet morning by the water.”",
+  "width": 640,
   "height": 320,
   "nodes": [
     {
-      "type": "rect",
-      "x": 44,
-      "y": 48,
-      "width": 512,
-      "height": 224,
-      "rx": 22,
-      "fill": "panel"
-    },
-    {
       "type": "text",
-      "x": 79,
-      "y": 129,
-      "text": "Print room",
-      "size": 54,
-      "style": "strong",
+      "text": "A quiet morning",
+      "x": 166,
+      "y": 151,
+      "size": 39,
       "align": "start",
-      "fill": "ink"
-    },
-    {
-      "type": "text",
-      "x": 79,
-      "y": 186,
-      "text": "Collect at the",
-      "size": 31,
       "style": "body",
-      "align": "start",
       "fill": "ink"
     },
     {
       "type": "text",
-      "x": 284,
-      "y": 186,
-      "text": "east counter.",
-      "size": 31,
-      "style": "strong",
+      "text": "by the water.",
+      "x": 166,
+      "y": 203,
+      "size": 39,
       "align": "start",
-      "fill": "ink"
-    },
-    {
-      "type": "text",
-      "x": 79,
-      "y": 234,
-      "text": "Open Tuesday through Saturday",
-      "size": 25,
       "style": "body",
-      "align": "start",
       "fill": "ink"
     }
   ]

@@ -76,7 +76,7 @@
     "liquidify-component-docs": {
       "sourceType": "local",
       "skillPath": ".claude/skills/liquidify-component-docs/SKILL.md",
-      "computedHash": "3efde9e09312bbe2a4491e6e501faafc9422f1ba1af1a9b7d0a7ebf4299af802"
+      "computedHash": "0f88e5a92332e6d7e575592ea9b3027f39ad965eb9e20e3801dfd280a44ad5e0"
     },
     "liquidify-component-audit": {
       "sourceType": "local",
@@ -86,7 +86,7 @@
     "liquidify-docs-image": {
       "sourceType": "local",
       "skillPath": ".claude/skills/liquidify-docs-image/SKILL.md",
-      "computedHash": "c6a018907dc2f2160282eb6e0e8d26f729d04752556e0f8ead5dfe77f4dded48"
+      "computedHash": "3b35e4e0b780bbe7f97c0f6cd865b895902755526e8aee3f588a38439ee57e05"
     }
   }
 }

@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Use a table when someone needs to scan down a column or compare values across a row. Give each column a short heading that says what its values mean. A list suits records that people read one at a time."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -18,10 +19,6 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -689,27 +686,27 @@
     },
     {
       "id": "heading-artwork",
-      "title": "Sorting changes row order",
+      "title": "A two-column table",
       "caption": [
         {
           "kind": "text",
-          "text": "Aligned columns make project records comparable. A sort changes their order."
+          "text": "Consistent columns let readers compare the same attribute across rows."
         }
       ],
-      "alt": "Two tables share Project and Pages columns. A descending Pages sort moves Atlas with 120 pages above Field guide with 42 pages.",
+      "alt": "A table pairs Size and Count headers with Small, 8 and Large, 12 in aligned columns.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
-          "width": 624,
-          "height": 370
+          "width": 640,
+          "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
-          "width": 624,
-          "height": 370
+          "width": 640,
+          "height": 320
         }
       },
       "provenance": "template-assets/heading-artwork.receipt.json"

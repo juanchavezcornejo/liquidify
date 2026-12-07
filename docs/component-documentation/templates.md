@@ -40,6 +40,8 @@ Unregistered templates preview at `/en/design-preview/component-template/<slug>`
 
 ## Content structure
 
+For each component introduction, create one minimal illustration of its defining feature. Use generic labels distinct from its live example. Set `header.figure` to the illustration ID (normally `heading-artwork`). Render it once, directly after the header import code block and before Usage. Keep topic-specific diagrams beside the passage they explain.
+
 Keep Header and Usage first. Follow with as many `topic` sections as the component needs; use their titles and order to explain its actual decisions. End with Accessibility, API reference, Customization and tokens, and Related guidance. Each ready page includes those core sections. Drafts may be incomplete and receive actionable diagnostics.
 
 Use stable section and subsection IDs. Aliases preserve old links. Heading levels derive from nesting; do not encode presentation choices in JSON. The section index derives from the same sections. A subsection may nest until heading level five, leaving level six for its examples. Each example and figure is rendered once so its heading and caption identifiers remain unique.

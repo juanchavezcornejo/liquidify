@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Use a Form when several controls belong to one task. Each section can explain what its controls affect. A native HTML form can surround the layout when people need to submit their entries."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -18,10 +19,6 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -691,27 +688,27 @@
     },
     {
       "id": "heading-artwork",
-      "title": "Two settings sections",
+      "title": "A group of fields",
       "caption": [
         {
           "kind": "text",
-          "text": "Related settings share a section while individual controls keep their own purpose."
+          "text": "Aligning related fields makes a form easier to scan."
         }
       ],
-      "alt": "The Alerts card groups Mentions and Replies switches. A separate Account card pairs Plan with Personal.",
+      "alt": "Two rows in a shared surface pair Email and Phone labels with empty entry fields.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
-          "width": 680,
-          "height": 360
+          "width": 640,
+          "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
-          "width": 680,
-          "height": 360
+          "width": 640,
+          "height": 320
         }
       },
       "provenance": "template-assets/heading-artwork.receipt.json"

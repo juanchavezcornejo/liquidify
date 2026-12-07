@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Interrupt the current flow only when a response is needed. Name the task, explain the consequence, and keep a clear way back."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -18,10 +19,6 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -935,27 +932,27 @@
   "figures": [
     {
       "id": "heading-artwork",
-      "title": "A focused decision in front of the draft",
+      "title": "A focused editing task",
       "caption": [
         {
           "kind": "text",
-          "text": "A dialog brings a decision and the actions that resolve it into the foreground."
+          "text": "A dialog gives a short task its own surface."
         }
       ],
-      "alt": "A foreground dialog asks Delete this draft? and offers Keep draft and Delete draft while the draft sits behind it.",
+      "alt": "A centered dialog contains a Title field and a Done button.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
-          "width": 960,
-          "height": 640
+          "width": 640,
+          "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
-          "width": 960,
-          "height": 640
+          "width": 640,
+          "height": 320
         }
       },
       "provenance": "template-assets/heading-artwork.receipt.json"

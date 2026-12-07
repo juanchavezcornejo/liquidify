@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "A recording can be saved, discarded, or left open for editing. An ActionSheet puts those choices next to the trigger and leaves the surrounding page visible."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -18,10 +19,6 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -497,14 +494,14 @@
     },
     {
       "id": "heading-artwork",
-      "title": "Finish a recording",
+      "title": "An action sheet",
       "caption": [
         {
           "kind": "text",
-          "text": "Finishing a recording presents a choice about what to do with the take."
+          "text": "Group the available actions and give dismissal its own space."
         }
       ],
-      "alt": "Finish recording branches to three choices for the same take: discard, save, or keep editing.",
+      "alt": "A compact sheet offers Move and Archive, with Close on a separate row.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
@@ -512,12 +509,12 @@
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
           "width": 640,
-          "height": 328
+          "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
           "width": 640,
-          "height": 328
+          "height": 320
         }
       },
       "provenance": "template-assets/heading-artwork.receipt.json"

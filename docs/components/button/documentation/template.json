@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Choose the action, its label, and where activation should take the user. A native button can submit a form, while a button-styled anchor can take the reader to a destination."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -22,10 +23,6 @@
         "when-to-use"
       ],
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -1218,27 +1215,27 @@
   "figures": [
     {
       "id": "heading-artwork",
-      "title": "Submit a study title",
+      "title": "Two button treatments",
       "caption": [
         {
           "kind": "text",
-          "text": "One press invokes one action."
+          "text": "Emphasis helps distinguish the primary action from its alternative."
         }
       ],
-      "alt": "A Save title button points to a separate result showing Harbor study as the saved title.",
+      "alt": "Two rounded buttons labeled Skip and Continue use different fill strengths.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
-          "width": 1080,
-          "height": 418
+          "width": 640,
+          "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
-          "width": 1080,
-          "height": 418
+          "width": 640,
+          "height": 320
         }
       },
       "provenance": "template-assets/heading-artwork.receipt.json"

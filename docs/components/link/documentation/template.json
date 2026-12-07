@@ -18,7 +18,8 @@
         "kind": "text",
         "text": ". Use an action button for saving. Both can appear inline in a passage or use a Button surface."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -26,10 +27,6 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -603,27 +600,27 @@
     },
     {
       "id": "heading-artwork",
-      "title": "Follow a passage to its destination",
+      "title": "A link in a line of text",
       "caption": [
         {
           "kind": "text",
-          "text": "A link can take a reader from a passage to more detail about that topic."
+          "text": "An underline distinguishes the link within running text."
         }
       ],
-      "alt": "Underlined reading details links to a passage identified by the reading-details fragment.",
+      "alt": "The underlined words “Read more” follow a short neutral text stroke.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
-          "width": 680,
-          "height": 360
+          "width": 640,
+          "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
-          "width": 680,
-          "height": 360
+          "width": 640,
+          "height": 320
         }
       },
       "provenance": "template-assets/heading-artwork.receipt.json"

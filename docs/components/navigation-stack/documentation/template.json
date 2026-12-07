@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Use NavigationStack when each choice leads deeper into one hierarchy. It manages screen transitions, retained content and navigation focus. Your application supplies destinations and owns URLs, browser history and persistence."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -18,10 +19,6 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -476,27 +473,27 @@
     },
     {
       "id": "heading-artwork",
-      "title": "Return to the preceding screen",
+      "title": "A destination on a stack",
       "caption": [
         {
           "kind": "text",
-          "text": "Opening a chapter adds a destination to the path. Back returns to the preceding one."
+          "text": "The front view is the current destination on the navigation stack."
         }
       ],
-      "alt": "Offset Library and Chapter cards show the chapter in front, with its Back control.",
+      "alt": "Two offset views overlap. The front view has a back chevron and the title Details.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
-          "width": 680,
-          "height": 360
+          "width": 640,
+          "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
-          "width": 680,
-          "height": 360
+          "width": 640,
+          "height": 320
         }
       },
       "provenance": "template-assets/heading-artwork.receipt.json"

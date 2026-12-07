@@ -1,74 +1,64 @@
 {
-  "title": "Decide whether to discard a take",
-  "description": "An unsaved recording leads to a decision between keeping and discarding the take.",
+  "title": "An alert decision",
+  "description": "A compact alert asks “Replace item?” above Later and Replace buttons.",
   "width": 640,
-  "height": 324,
+  "height": 320,
   "nodes": [
     {
       "type": "rect",
-      "x": 52,
-      "y": 40,
-      "width": 536,
-      "height": 244,
-      "rx": 16,
-      "fill": "panel"
-    },
-    {
-      "type": "text",
-      "text": "Discard this take?",
-      "x": 320,
-      "y": 103,
-      "size": 34,
-      "style": "strong",
-      "align": "middle",
-      "fill": "ink"
-    },
-    {
-      "type": "text",
-      "text": "The recording has no saved copy.",
-      "x": 320,
-      "y": 152,
-      "size": 25,
-      "style": "body",
-      "align": "middle",
-      "fill": "ink"
-    },
-    {
-      "type": "rect",
-      "x": 76,
-      "y": 192,
-      "width": 232,
-      "height": 64,
-      "rx": 32.0,
+      "x": 143,
+      "y": 82,
+      "width": 354,
+      "height": 156,
+      "rx": 25,
       "fill": "raised"
     },
     {
       "type": "text",
-      "text": "Keep take",
-      "x": 192.0,
-      "y": 232.84,
-      "size": 26,
-      "style": "strong",
+      "text": "Replace item?",
+      "x": 320,
+      "y": 139,
+      "size": 32,
       "align": "middle",
+      "style": "strong",
       "fill": "ink"
     },
     {
       "type": "rect",
-      "x": 332,
-      "y": 192,
-      "width": 232,
-      "height": 64,
-      "rx": 32.0,
+      "x": 162,
+      "y": 169,
+      "width": 146,
+      "height": 49,
+      "rx": 20,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 319,
+      "y": 169,
+      "width": 158,
+      "height": 49,
+      "rx": 20,
       "fill": "inset"
     },
     {
       "type": "text",
-      "text": "Discard take",
-      "x": 448.0,
-      "y": 232.84,
-      "size": 26,
-      "style": "strong",
+      "text": "Later",
+      "x": 235,
+      "y": 202,
+      "size": 25,
       "align": "middle",
+      "style": "body",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Replace",
+      "x": 398,
+      "y": 202,
+      "size": 25,
+      "align": "middle",
+      "style": "body",
       "fill": "ink"
     }
   ]

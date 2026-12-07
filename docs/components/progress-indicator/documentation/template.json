@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Place the indicator near the operation it describes. An upload can report the bytes it has sent. A search for available audio inputs can only tell you that it is still looking. Choose a label and a visual form that communicate what you know."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -18,10 +19,6 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -350,26 +347,26 @@
   "figures": [
     {
       "id": "heading-artwork",
-      "title": "A measured upload",
+      "title": "Work in progress",
       "caption": [
         {
           "kind": "text",
-          "text": "When the total is known, upload progress can show how much work is complete."
+          "text": "The filled portion shows how much of the task is complete."
         }
       ],
-      "alt": "An upload bar is 64 percent full, representing 16 of 25 megabytes sent.",
+      "alt": "A horizontal track is filled to just over one third of its length.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
-          "width": 600,
+          "width": 640,
           "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
-          "width": 600,
+          "width": 640,
           "height": 320
         }
       },

@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Show how often a backup runs and at what time under a single title. The group helps people read the two details together."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -18,10 +19,6 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -373,27 +370,27 @@
     },
     {
       "id": "heading-artwork",
-      "title": "One backup schedule",
+      "title": "Related content in a box",
       "caption": [
         {
           "kind": "text",
-          "text": "Frequency and time answer one question about a backup schedule."
+          "text": "One surface and title identify the contents as a group."
         }
       ],
-      "alt": "Frequency and Time share the Backup schedule group. Their values are Daily and 03:00 UTC.",
+      "alt": "A box titled General encloses two aligned content strokes.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
-          "width": 680,
-          "height": 360
+          "width": 640,
+          "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
-          "width": 680,
-          "height": 360
+          "width": 640,
+          "height": 320
         }
       },
       "provenance": "template-assets/heading-artwork.receipt.json"

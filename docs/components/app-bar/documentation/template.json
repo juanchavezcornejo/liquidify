@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Place a frequent action where people can reach it directly. A compact restore button can stand in for a group of tools, while a disclosure can reveal occasional commands without taking the whole bar out of view."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -18,10 +19,6 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -43,6 +40,10 @@
               "text": "The bar uses absolute positioning. In a custom layout, give it a positioned containing block and reserve space for its controls. The surrounding shell owns scrolling and placement at the viewport edge. AppBar supplies its placement to adaptive regions beneath it."
             }
           ]
+        },
+        {
+          "kind": "figure",
+          "id": "reserve-bar-space"
         }
       ]
     },
@@ -832,27 +833,27 @@
     },
     {
       "id": "heading-artwork",
-      "title": "Recording queue app bar",
+      "title": "A bar at the top of a view",
       "caption": [
         {
           "kind": "text",
-          "text": "The AppBar brings navigation, the current task and nearby actions into one bar."
+          "text": "The bar keeps navigation and actions together at the edge of the view."
         }
       ],
-      "alt": "A recording queue places Next at the start, Take 1 in the center, and More at the end, above the recording content.",
+      "alt": "A top bar places a back chevron, the title Overview and a more-actions control above an empty content area.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
-          "width": 720,
-          "height": 360
+          "width": 640,
+          "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
-          "width": 720,
-          "height": 360
+          "width": 640,
+          "height": 320
         }
       },
       "provenance": "template-assets/heading-artwork.receipt.json"
@@ -937,6 +938,33 @@
         }
       },
       "provenance": "template-assets/expandable-region-reference.receipt.json"
+    },
+    {
+      "id": "reserve-bar-space",
+      "title": "Reserve room for the bar",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Reserve the bar’s height in the surrounding layout so the first row stays visible."
+        }
+      ],
+      "alt": "Two frames have the same top bar. On the left it overlaps the first content row. On the right the scroll area starts below it and all three rows are visible.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/reserve-bar-space.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/reserve-bar-space-light.svg",
+          "width": 640,
+          "height": 320
+        },
+        "dark": {
+          "source": "template-assets/illustrations/reserve-bar-space-dark.svg",
+          "width": 640,
+          "height": 320
+        }
+      },
+      "provenance": "template-assets/reserve-bar-space.receipt.json"
     }
   ],
   "props": [

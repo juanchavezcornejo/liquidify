@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Use a toggle when the same setting can be on or off. Use Button for a one-time action and Picker for a choice among mutually exclusive options."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -18,10 +19,6 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -520,27 +517,27 @@
   "figures": [
     {
       "id": "heading-artwork",
-      "title": "Show or hide a preview",
+      "title": "Off and on",
       "caption": [
         {
           "kind": "text",
-          "text": "A toggle switches one setting between two states, such as showing or hiding a preview."
+          "text": "The thumb position distinguishes the two switch states."
         }
       ],
-      "alt": "When Show preview is off, the message preview is hidden. Turning it on reveals a message titled Field notes.",
+      "alt": "Two switches show opposite states. The off thumb is at the start and the on thumb is at the end.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
-          "width": 1080,
-          "height": 620
+          "width": 640,
+          "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
-          "width": 1080,
-          "height": 620
+          "width": 640,
+          "height": 320
         }
       },
       "provenance": "template-assets/heading-artwork.receipt.json"

@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "In a backup summary, “Version” identifies a release number and “Last backup” identifies a date. Each pair stays together when the panel narrows or the reading direction changes."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -18,10 +19,6 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -67,6 +64,10 @@
               "text": "Place several rows in a surrounding section when the details belong together. Each row lays out its own pair independently. Use a table when readers need column headers to compare records across rows, or a definition list when the document needs term-and-description semantics."
             }
           ]
+        },
+        {
+          "kind": "figure",
+          "id": "details-or-comparison"
         }
       ],
       "aliases": [
@@ -391,30 +392,57 @@
     },
     {
       "id": "heading-artwork",
-      "title": "A version and its value",
+      "title": "A label and its value",
       "caption": [
         {
           "kind": "text",
-          "text": "A label and its value share a row, as in an installed software version."
+          "text": "The gap separates the name of the property from its value."
         }
       ],
-      "alt": "Version aligns to the leading edge of a single row and 2.4.0 aligns to the trailing edge.",
+      "alt": "A single row aligns Format at the leading edge and PDF at the trailing edge.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
-          "width": 680,
-          "height": 360
+          "width": 640,
+          "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
-          "width": 680,
-          "height": 360
+          "width": 640,
+          "height": 320
         }
       },
       "provenance": "template-assets/heading-artwork.receipt.json"
+    },
+    {
+      "id": "details-or-comparison",
+      "title": "Read one detail or compare records",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Use label–value rows to look up details of one item. Use shared column headers when readers compare the same measurements across items."
+        }
+      ],
+      "alt": "Width 40 and height 60 appear as two labeled values for item A. In the table, A and B share Width and Height columns so their measurements align.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/details-or-comparison.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/details-or-comparison-light.svg",
+          "width": 640,
+          "height": 300
+        },
+        "dark": {
+          "source": "template-assets/illustrations/details-or-comparison-dark.svg",
+          "width": 640,
+          "height": 300
+        }
+      },
+      "provenance": "template-assets/details-or-comparison.receipt.json"
     }
   ],
   "props": [

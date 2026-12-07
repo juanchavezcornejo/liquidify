@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Use a stepper when a few presses will reach the desired setting. Show the current quantity or selection beside the buttons so people can see what each press changed. For large ranges where people know the number they want, offer direct entry."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -18,10 +19,6 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -527,26 +524,26 @@
     },
     {
       "id": "heading-artwork",
-      "title": "Adjust a print quantity",
+      "title": "A two-button stepper",
       "caption": [
         {
           "kind": "text",
-          "text": "Each step changes a print quantity by a defined increment."
+          "text": "The paired buttons decrease or increase a value by one step."
         }
       ],
-      "alt": "Two photo prints cost six dollars. Decrease and increase buttons change the quantity.",
+      "alt": "A minus and a plus occupy the two halves of a horizontal capsule.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
-          "width": 600,
+          "width": 640,
           "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
-          "width": 600,
+          "width": 640,
           "height": 320
         }
       },

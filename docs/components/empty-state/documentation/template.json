@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Use an empty state in place of missing content, with a clear title, a short explanation, and an action when people can make progress."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -18,10 +19,6 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -329,14 +326,14 @@
     },
     {
       "id": "heading-artwork",
-      "title": "An empty reading list",
+      "title": "An empty collection",
       "caption": [
         {
           "kind": "text",
-          "text": "An empty collection can explain what belongs there and offer a first action."
+          "text": "A short explanation occupies the space where items would appear."
         }
       ],
-      "alt": "A bookmark outline sits above No bookmarks yet and a line explaining where saved pages will appear.",
+      "alt": "An empty tray sits above the words “Nothing here”.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
@@ -344,12 +341,12 @@
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
           "width": 640,
-          "height": 310
+          "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
           "width": 640,
-          "height": 310
+          "height": 320
         }
       },
       "provenance": "template-assets/heading-artwork.receipt.json"

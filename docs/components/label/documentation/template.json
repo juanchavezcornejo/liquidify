@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "A bookmark can stand for a saved article, a collection of favorites or the action of saving. Give it words that describe its meaning in this particular place."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -18,10 +19,6 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -489,27 +486,27 @@
     },
     {
       "id": "heading-artwork",
-      "title": "A title and its leading icon",
+      "title": "A glyph and a title",
       "caption": [
         {
           "kind": "text",
-          "text": "An icon and a title identify one collection together."
+          "text": "The symbol and short title read together as a label."
         }
       ],
-      "alt": "A bookmark appears immediately before the collection title Favorites.",
+      "alt": "A clock glyph and the word Recent share one baseline-centered row.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
-          "width": 680,
-          "height": 360
+          "width": 640,
+          "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
-          "width": 680,
-          "height": 360
+          "width": 640,
+          "height": 320
         }
       },
       "provenance": "template-assets/heading-artwork.receipt.json"

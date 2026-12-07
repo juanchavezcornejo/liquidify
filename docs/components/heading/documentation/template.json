@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Choose the heading level from the content around it. A short event title can take up most of the screen and still belong one level below the page title."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -18,10 +19,6 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -412,27 +409,27 @@
     },
     {
       "id": "heading-artwork",
-      "title": "A heading introduces its section",
+      "title": "A heading above body text",
       "caption": [
         {
           "kind": "text",
-          "text": "A heading names a place or topic and establishes the hierarchy of the details below it."
+          "text": "Size and weight distinguish the heading from the content it introduces."
         }
       ],
-      "alt": "Meeting point is the prominent section heading above the sentence “Meet at the west gate at 8 a.m.”",
+      "alt": "The large heading Summary appears above two thinner text strokes.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
-          "width": 680,
-          "height": 360
+          "width": 640,
+          "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
-          "width": 680,
-          "height": 360
+          "width": 640,
+          "height": 320
         }
       },
       "provenance": "template-assets/heading-artwork.receipt.json"

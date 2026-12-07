@@ -2,21 +2,21 @@
   "format": "liquidify-template-figure",
   "schemaVersion": 1,
   "package": "0.0.0",
-  "evidence": "ca2cd246b6bd6367f51a3188bc210bcb09550a7cea44a9a2116803b22fd49933",
-  "source": "d5026fe98fca8dec44001e6d2caac0df158092367bcf6c876f33b181178031ee",
+  "evidence": "b677d69b31f66cfc3bed746521ee6bf9a6e74dbd429a644b67cd2a3e7b30c8ca",
+  "source": "3d4b541364f3218b2fa6c6ca90ea9264aa1755404df610b40ff157f70f967dba",
   "browser": "liquidify-docs-image",
   "assets": {
     "assets/light": {
       "path": "template-assets/illustrations/heading-artwork-light.svg",
-      "width": 600,
-      "height": 372,
-      "sha256": "7de0edc9a6d5dc5334139a8024060be02470a5b94663020ba2ff600f622a5956"
+      "width": 640,
+      "height": 320,
+      "sha256": "42e116601c11ae6b3089667cc56492802d8080425a8bfcd67a1ad9abb96f4d56"
     },
     "assets/dark": {
       "path": "template-assets/illustrations/heading-artwork-dark.svg",
-      "width": 600,
-      "height": 372,
-      "sha256": "82e6a701322f5451bbc9c9ca20d6fca30b73d198d11e8dfd6ef2a0468236a623"
+      "width": 640,
+      "height": 320,
+      "sha256": "54e28afd95d642e5ddbce679c64ead475352d3e8bdefd6adc2c2ab2e82bd3419"
     }
   }
 }

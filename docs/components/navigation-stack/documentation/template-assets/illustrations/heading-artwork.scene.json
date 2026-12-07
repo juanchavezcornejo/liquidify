@@ -1,61 +1,41 @@
 {
-  "title": "Return to the preceding screen",
-  "description": "Offset Library and Chapter cards show the chapter in front, with its Back control.",
-  "width": 680,
-  "height": 360,
+  "title": "A destination on a stack",
+  "description": "Two offset views overlap. The front view has a back chevron and the title Details.",
+  "width": 640,
+  "height": 320,
   "nodes": [
     {
       "type": "rect",
-      "x": 72,
-      "y": 48,
-      "width": 420,
-      "height": 194,
+      "x": 155,
+      "y": 64,
+      "width": 290,
+      "height": 161,
       "rx": 20,
       "fill": "panel"
     },
     {
-      "type": "text",
-      "text": "Library",
-      "x": 101,
-      "y": 108,
-      "size": 34,
-      "style": "strong",
-      "align": "start",
-      "fill": "ink"
-    },
-    {
       "type": "rect",
-      "x": 188,
-      "y": 119,
-      "width": 420,
-      "height": 194,
+      "x": 195,
+      "y": 95,
+      "width": 290,
+      "height": 161,
       "rx": 20,
-      "fill": "raised"
+      "fill": "inset"
     },
     {
       "type": "path",
-      "d": "M233.0 153 L223.0 163 L233.0 173",
-      "stroke": "ink",
-      "fill": "none"
+      "d": "M234.854 127.292 227.146 135 234.854 142.708",
+      "fill": "none",
+      "stroke": "ink"
     },
     {
       "type": "text",
-      "text": "Back",
-      "x": 250,
-      "y": 174,
+      "text": "Details",
+      "x": 339,
+      "y": 145,
       "size": 29,
-      "style": "body",
-      "align": "start",
-      "fill": "ink"
-    },
-    {
-      "type": "text",
-      "text": "Chapter",
-      "x": 217,
-      "y": 263,
-      "size": 49,
+      "align": "middle",
       "style": "strong",
-      "align": "start",
       "fill": "ink"
     }
   ]

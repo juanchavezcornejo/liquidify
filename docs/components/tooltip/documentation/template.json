@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "A tooltip can explain a detail that the control’s name leaves open. For a Duplicate button, the name identifies the action and the tooltip tells people where the copy will go."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -18,10 +19,6 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -460,26 +457,26 @@
     },
     {
       "id": "heading-artwork",
-      "title": "Describe the duplicate action",
+      "title": "A hint for a control",
       "caption": [
         {
           "kind": "text",
-          "text": "A tooltip can explain a compact control while keeping its action within reach."
+          "text": "The hint describes the control nearest to it."
         }
       ],
-      "alt": "The Duplicate button for Quarterly report has the tooltip “Create a copy in this folder.”",
+      "alt": "A compact hint reading Edit appears above a pencil button.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
-          "width": 600,
+          "width": 640,
           "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
-          "width": 600,
+          "width": 640,
           "height": 320
         }
       },

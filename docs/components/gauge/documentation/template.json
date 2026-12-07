@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "A partly filled battery and a thermometer both report a level. Use a fill when the question is “How much is left?” and a marker when the question is “Where does this reading fall?”"
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -18,10 +19,6 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -562,27 +559,27 @@
     },
     {
       "id": "heading-artwork",
-      "title": "A reading within a range",
+      "title": "A value within a range",
       "caption": [
         {
           "kind": "text",
-          "text": "A gauge places a current reading within a known range."
+          "text": "The marker locates the current value on a fixed scale."
         }
       ],
-      "alt": "A battery meter fills 68 percent of the way from 0 to 100. The numeric reading appears above the track.",
+      "alt": "An open circular gauge surrounds the number 40, with a marker partway around its arc.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
-          "width": 680,
-          "height": 360
+          "width": 640,
+          "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
-          "width": 680,
-          "height": 360
+          "width": 640,
+          "height": 320
         }
       },
       "provenance": "template-assets/heading-artwork.receipt.json"

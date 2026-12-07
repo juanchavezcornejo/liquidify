@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Let everyday content follow the reader’s system appearance. A fixed scheme is useful when checking a print proof or previewing a cover against a dark surface."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -18,10 +19,6 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -42,6 +39,10 @@
         {
           "kind": "example",
           "id": "dynamic"
+        },
+        {
+          "kind": "figure",
+          "id": "local-theme-boundary"
         }
       ]
     },
@@ -414,30 +415,57 @@
   "figures": [
     {
       "id": "heading-artwork",
-      "title": "Limit the appearance change to one subtree",
+      "title": "Two appearances",
       "caption": [
         {
           "kind": "text",
-          "text": "A nested preview can keep its own appearance while the surrounding editor changes."
+          "text": "A color scheme sets the appearance of the content within its scope."
         }
       ],
-      "alt": "A Message preview scope is nested inside the application. The appearance choice applies to that preview.",
+      "alt": "A circle is divided into contrasting light and dark halves.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
-          "width": 600,
+          "width": 640,
           "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
-          "width": 600,
+          "width": 640,
           "height": 320
         }
       },
       "provenance": "template-assets/heading-artwork.receipt.json"
+    },
+    {
+      "id": "local-theme-boundary",
+      "title": "The boundary of a local theme",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Changing the local theme reaches both children. Their sibling keeps the appearance inherited from the surrounding page."
+        }
+      ],
+      "alt": "Two trees contain children A and B inside Theme and a sibling outside. Only the enclosed children change with the local appearance.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/local-theme-boundary.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/local-theme-boundary-light.svg",
+          "width": 640,
+          "height": 310
+        },
+        "dark": {
+          "source": "template-assets/illustrations/local-theme-boundary-dark.svg",
+          "width": 640,
+          "height": 310
+        }
+      },
+      "provenance": "template-assets/local-theme-boundary.receipt.json"
     }
   ],
   "props": [

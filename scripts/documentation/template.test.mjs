@@ -215,6 +215,7 @@ test("heading artwork must exist and cannot also be rendered as an inline figure
   p.header.figure = "missing-heading-artwork"
   assert.throws(() => inspectStructure(p, component, ctx.validate), /Unknown heading figure/)
   p.header.figure = p.figures[0].id
+  p.sections[0].blocks.push({ kind: "figure", id: p.header.figure })
   assert.throws(() => inspectStructure(p, component, ctx.validate), /rendered figure/)
 })
 test("draft becomes ready only with current editorial evidence; content changes revoke review", async () =>

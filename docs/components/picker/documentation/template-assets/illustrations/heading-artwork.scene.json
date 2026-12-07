@@ -1,79 +1,47 @@
 {
-  "title": "Choose a pickup desk",
-  "description": "A check beside Print room identifies it as the chosen pickup desk. Bindery and Dispatch desk are the other choices.",
-  "width": 600,
-  "height": 372,
+  "title": "A wheel selection",
+  "description": "Small and Large flank Medium vertically. A horizontal highlight marks Medium as selected.",
+  "width": 640,
+  "height": 320,
   "nodes": [
     {
-      "type": "rect",
-      "x": 85,
-      "y": 32,
-      "width": 430,
-      "height": 308,
-      "rx": 22,
-      "fill": "panel"
-    },
-    {
       "type": "text",
-      "x": 120,
-      "y": 92,
-      "text": "Pickup desk",
-      "size": 36,
-      "style": "strong",
-      "align": "start",
-      "fill": "ink"
+      "text": "Small",
+      "x": 320,
+      "y": 105,
+      "size": 26,
+      "align": "middle",
+      "style": "body",
+      "fill": "secondary"
     },
     {
       "type": "rect",
-      "x": 115,
-      "y": 116,
-      "width": 370,
+      "x": 206,
+      "y": 129,
+      "width": 228,
       "height": 62,
-      "rx": 13,
-      "fill": "inset"
-    },
-    {
-      "type": "group",
-      "x": 129,
-      "y": 127,
-      "children": [
-        {
-          "type": "path",
-          "d": "M7.5 18.75 15 26.25 28.5 10.5",
-          "stroke": "ink",
-          "fill": "none"
-        }
-      ]
+      "rx": 18,
+      "fill": "raised"
     },
     {
       "type": "text",
-      "x": 178,
-      "y": 158,
-      "text": "Print room",
-      "size": 31,
+      "text": "Medium",
+      "x": 320,
+      "y": 171,
+      "size": 32,
+      "align": "middle",
       "style": "strong",
-      "align": "start",
       "fill": "ink"
     },
     {
       "type": "text",
-      "x": 178,
-      "y": 228,
-      "text": "Bindery",
-      "size": 31,
+      "text": "Large",
+      "x": 320,
+      "y": 234,
+      "size": 26,
+      "align": "middle",
       "style": "body",
-      "align": "start",
-      "fill": "ink"
-    },
-    {
-      "type": "text",
-      "x": 178,
-      "y": 299,
-      "text": "Dispatch desk",
-      "size": 31,
-      "style": "body",
-      "align": "start",
-      "fill": "ink"
+      "fill": "secondary"
     }
   ]
 }

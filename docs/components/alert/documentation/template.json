@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Use an Alert to confirm an irreversible change or resolve a problem with a short, specific response. An undo action or an inline message can handle routine feedback while someone keeps working."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -18,10 +19,6 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -382,14 +379,14 @@
   "figures": [
     {
       "id": "heading-artwork",
-      "title": "Decide whether to discard a take",
+      "title": "An alert decision",
       "caption": [
         {
           "kind": "text",
-          "text": "Discarding an unsaved take gives the person recording it a decision to make."
+          "text": "The alert brings one decision and its possible responses into focus."
         }
       ],
-      "alt": "An unsaved recording leads to a decision between keeping and discarding the take.",
+      "alt": "A compact alert asks “Replace item?” above Later and Replace buttons.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
@@ -397,12 +394,12 @@
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
           "width": 640,
-          "height": 324
+          "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
           "width": 640,
-          "height": 324
+          "height": 320
         }
       },
       "provenance": "template-assets/heading-artwork.receipt.json"

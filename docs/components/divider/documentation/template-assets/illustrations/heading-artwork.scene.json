@@ -1,85 +1,52 @@
 {
-  "title": "Separate charges from the total",
-  "description": "A single horizontal rule separates a $24 print and $4 postage charge from their $28 total.",
+  "title": "A divider between groups",
+  "description": "A thin horizontal rule separates two pairs of short content strokes.",
   "width": 640,
-  "height": 310,
+  "height": 320,
   "nodes": [
     {
       "type": "rect",
-      "x": 88,
-      "y": 39,
-      "width": 464,
-      "height": 232,
-      "rx": 16,
-      "fill": "panel"
+      "x": 165,
+      "y": 84,
+      "width": 214,
+      "height": 12,
+      "rx": 6.0,
+      "fill": "raised"
     },
     {
-      "type": "text",
-      "text": "Print",
-      "x": 118,
-      "y": 99,
-      "size": 28,
-      "style": "body",
-      "align": "start",
-      "fill": "ink"
-    },
-    {
-      "type": "text",
-      "text": "$24.00",
-      "x": 522,
-      "y": 99,
-      "size": 28,
-      "style": "body",
-      "align": "end",
-      "fill": "ink"
-    },
-    {
-      "type": "text",
-      "text": "Postage",
-      "x": 118,
-      "y": 151,
-      "size": 28,
-      "style": "body",
-      "align": "start",
-      "fill": "ink"
-    },
-    {
-      "type": "text",
-      "text": "$4.00",
-      "x": 522,
-      "y": 151,
-      "size": 28,
-      "style": "body",
-      "align": "end",
-      "fill": "ink"
+      "type": "rect",
+      "x": 165,
+      "y": 112,
+      "width": 137,
+      "height": 10,
+      "rx": 5.0,
+      "fill": "raised"
     },
     {
       "type": "line",
-      "x1": 118,
-      "y1": 177,
-      "x2": 522,
-      "y2": 177,
+      "x1": 165,
+      "y1": 160,
+      "x2": 475,
+      "y2": 160,
       "stroke": "guide"
     },
     {
-      "type": "text",
-      "text": "Total",
-      "x": 118,
-      "y": 237,
-      "size": 30,
-      "style": "strong",
-      "align": "start",
-      "fill": "ink"
+      "type": "rect",
+      "x": 165,
+      "y": 198,
+      "width": 242,
+      "height": 12,
+      "rx": 6.0,
+      "fill": "raised"
     },
     {
-      "type": "text",
-      "text": "$28.00",
-      "x": 522,
-      "y": 237,
-      "size": 30,
-      "style": "strong",
-      "align": "end",
-      "fill": "ink"
+      "type": "rect",
+      "x": 165,
+      "y": 226,
+      "width": 150,
+      "height": 10,
+      "rx": 5.0,
+      "fill": "raised"
     }
   ]
 }

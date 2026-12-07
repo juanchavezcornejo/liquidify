@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "An audio guide can keep its track list visible while someone checks a recording or edits its title. A Popover anchors that temporary content to its trigger, leaving the surrounding page available."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -18,10 +19,6 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -428,26 +425,26 @@
   "figures": [
     {
       "id": "heading-artwork",
-      "title": "Details beside a recording",
+      "title": "An anchored popover",
       "caption": [
         {
           "kind": "text",
-          "text": "Recording details appear beside the item being inspected."
+          "text": "The tip identifies the control the popover belongs to."
         }
       ],
-      "alt": "An Audio guide track and its Show details trigger sit next to a Recording details card describing the east pier at dawn.",
+      "alt": "A compact floating panel points to a circular more-actions control beneath it.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
-          "width": 600,
+          "width": 640,
           "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
-          "width": 600,
+          "width": 640,
           "height": 320
         }
       },
@@ -455,27 +452,27 @@
     },
     {
       "id": "anatomy-reference",
-      "title": "Focus enters the information panel and returns",
+      "title": "Parts of a popover",
       "caption": [
         {
           "kind": "text",
-          "text": "Show details anchors an informational panel separately named Recording details. Opening focuses the panel and Escape returns focus to the trigger."
+          "text": "The panel appears relative to its anchor."
         }
       ],
-      "alt": "Show details opens the Recording details panel and focuses it. Escape returns focus to Show details.",
+      "alt": "Two short leaders identify the floating panel and its anchor below.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/anatomy-reference.scene.json",
       "assets": {
         "light": {
           "source": "template-assets/illustrations/anatomy-reference-light.svg",
-          "width": 600,
-          "height": 410
+          "width": 640,
+          "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/anatomy-reference-dark.svg",
-          "width": 600,
-          "height": 410
+          "width": 640,
+          "height": 320
         }
       },
       "provenance": "template-assets/anatomy-reference.receipt.json"

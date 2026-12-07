@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "A thin line can show where an itemized list ends or distinguish two groups of details in the same row. Keep labels with the content on each side so readers can tell what changes at the boundary."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -18,10 +19,6 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -272,14 +269,14 @@
   "figures": [
     {
       "id": "heading-artwork",
-      "title": "Separate charges from the total",
+      "title": "A divider between groups",
       "caption": [
         {
           "kind": "text",
-          "text": "A divider separates the total from the charges that explain it."
+          "text": "A divider marks the boundary between neighboring groups."
         }
       ],
-      "alt": "A single horizontal rule separates a $24 print and $4 postage charge from their $28 total.",
+      "alt": "A thin horizontal rule separates two pairs of short content strokes.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
@@ -287,12 +284,12 @@
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
           "width": 640,
-          "height": 310
+          "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
           "width": 640,
-          "height": 310
+          "height": 320
         }
       },
       "provenance": "template-assets/heading-artwork.receipt.json"

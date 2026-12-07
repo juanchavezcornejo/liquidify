@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Use AdaptiveLayoutProvider when you own the markup for a layout and several descendants need to read or change its presentation. NavigationSplitView already supplies this context to its children."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -18,10 +19,6 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -420,14 +417,14 @@
     },
     {
       "id": "heading-artwork",
-      "title": "Share a reading layout",
+      "title": "A layout at two widths",
       "caption": [
         {
           "kind": "text",
-          "text": "A child control can ask its surrounding layout to reveal reading notes."
+          "text": "The same layout can expose different regions as the available width changes."
         }
       ],
-      "alt": "One layout controller connects the reading-notes toggle with the notes region.",
+      "alt": "A wide frame has a leading region beside its content. A narrow frame shows the content alone.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
@@ -435,12 +432,12 @@
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
           "width": 640,
-          "height": 336
+          "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
           "width": 640,
-          "height": 336
+          "height": 320
         }
       },
       "provenance": "template-assets/heading-artwork.receipt.json"

@@ -19,6 +19,10 @@ Start with the question the reader needs the figure to answer. An image can expl
    The script derives filenames from the scene and replaces its four matching exports on a rerun. Both themes share coordinates and lettering. It runs offline with Node and the installed dependencies. On a fresh copy without dependencies, run `npm ci --ignore-scripts` once inside the skill folder.
 5. Inspect both PNGs at their exported size and intended reading width. For documentation pages, also check a narrow reading width (around 320 px). Look for crowded label–annotation pairs, off-center connectors and icons, and selection fills that reduce text contrast in either theme. Adjust the scene and rerun if needed. Deliver the editable scene, both SVGs, and both PNGs. Preserve the user's chosen output location.
 
+## Component page headers
+
+For each component introduction, create one minimal illustration of its defining feature. Use generic labels distinct from its live example. Set `header.figure` to the illustration ID (normally `heading-artwork`). Render it once, directly after the header import code block and before Usage. Keep topic-specific diagrams beside the passage they explain.
+
 ## Updating a collection
 
 Inventory each affected page’s figure IDs and sources, including older script-generated diagrams. Identify genuine UI captures from their provenance. Preserve figure IDs and update the maintained documentation sources, then regenerate the consumer assets. Verify the correct theme image loads on the affected routes at narrow and wide widths and that image links in Markdown downloads resolve.

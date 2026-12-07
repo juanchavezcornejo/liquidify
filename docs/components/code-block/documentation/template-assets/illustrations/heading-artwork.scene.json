@@ -1,80 +1,46 @@
 {
-  "title": "Copy the file contents",
-  "description": "The guides.json filename sits above the source. Only the file contents connect to the clipboard. The save instruction sits below.",
+  "title": "A short source listing",
+  "description": "A code panel shows a two-line array expression followed by its closing bracket.",
   "width": 640,
-  "height": 332,
+  "height": 320,
   "nodes": [
     {
       "type": "rect",
-      "x": 42,
-      "y": 40,
-      "width": 345,
-      "height": 252,
-      "rx": 16,
-      "fill": "panel"
+      "x": 146,
+      "y": 68,
+      "width": 348,
+      "height": 184,
+      "rx": 22,
+      "fill": "raised"
     },
     {
       "type": "text",
-      "text": "guides.json",
-      "x": 64,
-      "y": 91,
+      "text": "items = [",
+      "x": 182,
+      "y": 128,
       "size": 29,
-      "style": "strong",
       "align": "start",
-      "fill": "ink"
-    },
-    {
-      "type": "rect",
-      "x": 63,
-      "y": 110,
-      "width": 303,
-      "height": 91,
-      "rx": 10,
-      "fill": "raised"
-    },
-    {
-      "type": "text",
-      "text": "File contents",
-      "x": 84,
-      "y": 165,
-      "size": 27,
       "style": "label",
-      "align": "start",
       "fill": "ink"
     },
     {
       "type": "text",
-      "text": "Save in the project root.",
-      "x": 64,
-      "y": 250,
-      "size": 22,
-      "style": "body",
+      "text": "\"one\"",
+      "x": 214,
+      "y": 171,
+      "size": 29,
       "align": "start",
+      "style": "label",
       "fill": "ink"
     },
     {
-      "type": "path",
-      "d": "M403 155 H446 M438 148 L446 155 L438 162",
-      "stroke": "guide",
-      "fill": "none"
-    },
-    {
-      "type": "rect",
-      "x": 462,
-      "y": 110,
-      "width": 136,
-      "height": 91,
-      "rx": 10,
-      "fill": "raised"
-    },
-    {
       "type": "text",
-      "text": "Clipboard",
-      "x": 530,
-      "y": 165,
-      "size": 23,
-      "style": "strong",
-      "align": "middle",
+      "text": "]",
+      "x": 182,
+      "y": 214,
+      "size": 29,
+      "align": "start",
+      "style": "label",
       "fill": "ink"
     }
   ]

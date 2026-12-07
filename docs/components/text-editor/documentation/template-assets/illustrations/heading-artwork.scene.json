@@ -1,55 +1,45 @@
 {
-  "title": "A multiline meeting note",
-  "description": "A Meeting notes field contains the lines “Confirm the proof.” and “Send the revision.” with a caret after the second line.",
-  "width": 600,
+  "title": "A multiline editing area",
+  "description": "An inset area contains two lines of text, “First line” and “Next line”, with a caret on the line below.",
+  "width": 640,
   "height": 320,
   "nodes": [
     {
-      "type": "text",
-      "x": 62,
-      "y": 88,
-      "text": "Meeting notes",
-      "size": 38,
-      "style": "strong",
-      "align": "start",
-      "fill": "ink"
-    },
-    {
       "type": "rect",
-      "x": 62,
-      "y": 112,
-      "width": 476,
-      "height": 160,
-      "rx": 22,
-      "fill": "inset"
+      "x": 148,
+      "y": 66,
+      "width": 344,
+      "height": 188,
+      "rx": 19,
+      "fill": "raised"
     },
     {
       "type": "text",
-      "x": 95,
-      "y": 179,
-      "text": "Confirm the proof.",
-      "size": 32,
-      "style": "body",
+      "text": "First line",
+      "x": 177,
+      "y": 125,
+      "size": 29,
       "align": "start",
+      "style": "body",
       "fill": "ink"
     },
     {
       "type": "text",
-      "x": 95,
-      "y": 227,
-      "text": "Send the revision.",
-      "size": 32,
-      "style": "body",
+      "text": "Next line",
+      "x": 177,
+      "y": 172,
+      "size": 29,
       "align": "start",
+      "style": "body",
       "fill": "ink"
     },
     {
       "type": "line",
-      "x1": 375,
-      "y1": 199,
-      "x2": 375,
-      "y2": 231,
-      "stroke": "guide"
+      "x1": 179,
+      "y1": 189,
+      "x2": 179,
+      "y2": 222,
+      "stroke": "ink"
     }
   ]
 }

@@ -26,7 +26,8 @@
         "kind": "text",
         "text": " for an identifier within a sentence."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -38,10 +39,6 @@
         "basic-usage"
       ],
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -414,14 +411,14 @@
     },
     {
       "id": "heading-artwork",
-      "title": "Copy the file contents",
+      "title": "A short source listing",
       "caption": [
         {
           "kind": "text",
-          "text": "A complete configuration sample can be read together and copied."
+          "text": "A block keeps the indentation and line breaks of a listing."
         }
       ],
-      "alt": "The guides.json filename sits above the source. Only the file contents connect to the clipboard. The save instruction sits below.",
+      "alt": "A code panel shows a two-line array expression followed by its closing bracket.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
@@ -429,12 +426,12 @@
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
           "width": 640,
-          "height": 332
+          "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
           "width": 640,
-          "height": 332
+          "height": 320
         }
       },
       "provenance": "template-assets/heading-artwork.receipt.json"

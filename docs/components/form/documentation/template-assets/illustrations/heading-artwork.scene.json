@@ -1,118 +1,55 @@
 {
-  "title": "Two settings sections",
-  "description": "The Alerts card groups Mentions and Replies switches. A separate Account card pairs Plan with Personal.",
-  "width": 680,
-  "height": 360,
+  "title": "A group of fields",
+  "description": "Two rows in a shared surface pair Email and Phone labels with empty entry fields.",
+  "width": 640,
+  "height": 320,
   "nodes": [
     {
+      "type": "rect",
+      "x": 143,
+      "y": 82,
+      "width": 354,
+      "height": 156,
+      "rx": 20,
+      "fill": "panel"
+    },
+    {
       "type": "text",
-      "text": "Alerts",
-      "x": 62,
-      "y": 62,
-      "size": 32,
-      "style": "strong",
+      "text": "Email",
+      "x": 165,
+      "y": 133,
+      "size": 26,
       "align": "start",
+      "style": "body",
       "fill": "ink"
     },
     {
       "type": "rect",
-      "x": 54,
-      "y": 80,
-      "width": 572,
-      "height": 114,
-      "rx": 20,
-      "fill": "raised"
+      "x": 277,
+      "y": 104,
+      "width": 198,
+      "height": 45,
+      "rx": 12,
+      "fill": "inset"
     },
     {
       "type": "text",
-      "text": "Mentions",
-      "x": 78,
-      "y": 125,
-      "size": 31,
-      "style": "body",
+      "text": "Phone",
+      "x": 165,
+      "y": 201,
+      "size": 26,
       "align": "start",
+      "style": "body",
       "fill": "ink"
     },
     {
-      "type": "text",
-      "text": "Replies",
-      "x": 78,
+      "type": "rect",
+      "x": 277,
       "y": 172,
-      "size": 31,
-      "style": "body",
-      "align": "start",
-      "fill": "ink"
-    },
-    {
-      "type": "rect",
-      "x": 526,
-      "y": 95,
-      "width": 72,
-      "height": 38,
-      "rx": 19,
+      "width": 198,
+      "height": 45,
+      "rx": 12,
       "fill": "inset"
-    },
-    {
-      "type": "circle",
-      "cx": 578,
-      "cy": 114,
-      "r": 14,
-      "fill": "ink"
-    },
-    {
-      "type": "rect",
-      "x": 526,
-      "y": 143,
-      "width": 72,
-      "height": 38,
-      "rx": 19,
-      "fill": "inset"
-    },
-    {
-      "type": "circle",
-      "cx": 546,
-      "cy": 162,
-      "r": 14,
-      "fill": "secondary"
-    },
-    {
-      "type": "text",
-      "text": "Account",
-      "x": 62,
-      "y": 247,
-      "size": 32,
-      "style": "strong",
-      "align": "start",
-      "fill": "ink"
-    },
-    {
-      "type": "rect",
-      "x": 54,
-      "y": 263,
-      "width": 572,
-      "height": 65,
-      "rx": 20,
-      "fill": "raised"
-    },
-    {
-      "type": "text",
-      "text": "Plan",
-      "x": 78,
-      "y": 306,
-      "size": 31,
-      "style": "body",
-      "align": "start",
-      "fill": "ink"
-    },
-    {
-      "type": "text",
-      "text": "Personal",
-      "x": 602,
-      "y": 306,
-      "size": 31,
-      "style": "body",
-      "align": "end",
-      "fill": "ink"
     }
   ]
 }

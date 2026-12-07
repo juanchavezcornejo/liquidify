@@ -18,7 +18,8 @@
         "kind": "text",
         "text": " when readers could refer to the illustration as a unit elsewhere in the page. A floor plan and its viewing instructions belong together. A decorative icon beside a heading usually belongs to the heading itself."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -26,10 +27,6 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -459,27 +456,27 @@
     },
     {
       "id": "heading-artwork",
-      "title": "A caption for the layout",
+      "title": "An image and its caption",
       "caption": [
         {
           "kind": "text",
-          "text": "A caption can explain what a layout makes possible beyond its visible arrangement."
+          "text": "A caption identifies the illustration it belongs to."
         }
       ],
-      "alt": "A narrow section list sits beside a wide document pane. A caption underneath explains that the list stays in view.",
+      "alt": "A framed landscape shape sits above a centered caption reading “Hillside”.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
-          "width": 680,
-          "height": 360
+          "width": 640,
+          "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
-          "width": 680,
-          "height": 360
+          "width": 640,
+          "height": 320
         }
       },
       "provenance": "template-assets/heading-artwork.receipt.json"

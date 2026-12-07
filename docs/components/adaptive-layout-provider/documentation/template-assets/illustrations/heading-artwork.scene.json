@@ -1,90 +1,71 @@
 {
-  "title": "Share a reading layout",
-  "description": "One layout controller connects the reading-notes toggle with the notes region.",
+  "title": "A layout at two widths",
+  "description": "A wide frame has a leading region beside its content. A narrow frame shows the content alone.",
   "width": 640,
-  "height": 336,
+  "height": 320,
   "nodes": [
     {
       "type": "rect",
-      "x": 56,
-      "y": 36,
-      "width": 528,
-      "height": 264,
-      "rx": 16,
+      "x": 77,
+      "y": 83,
+      "width": 290,
+      "height": 154,
+      "rx": 20,
       "fill": "panel"
     },
     {
-      "type": "text",
-      "text": "Reading desk",
-      "x": 320,
-      "y": 89,
-      "size": 33,
-      "style": "strong",
-      "align": "middle",
-      "fill": "ink"
+      "type": "rect",
+      "x": 90,
+      "y": 96,
+      "width": 74,
+      "height": 128,
+      "rx": 11,
+      "fill": "raised"
     },
     {
       "type": "rect",
       "x": 177,
-      "y": 110,
-      "width": 286,
-      "height": 60,
-      "rx": 30.0,
+      "y": 96,
+      "width": 177,
+      "height": 128,
+      "rx": 11,
       "fill": "raised"
-    },
-    {
-      "type": "text",
-      "text": "Layout controller",
-      "x": 320.0,
-      "y": 149.18,
-      "size": 27,
-      "style": "strong",
-      "align": "middle",
-      "fill": "ink"
-    },
-    {
-      "type": "path",
-      "d": "M320 182 V201 M190 218 V201 H450 V218",
-      "stroke": "guide",
-      "fill": "none"
     },
     {
       "type": "rect",
-      "x": 85,
-      "y": 231,
-      "width": 211,
-      "height": 50,
-      "rx": 25.0,
+      "x": 194,
+      "y": 116,
+      "width": 68,
+      "height": 9,
+      "rx": 4.5,
       "fill": "raised"
-    },
-    {
-      "type": "text",
-      "text": "Notes toggle",
-      "x": 190.5,
-      "y": 263.82,
-      "size": 23,
-      "style": "strong",
-      "align": "middle",
-      "fill": "ink"
     },
     {
       "type": "rect",
-      "x": 344,
-      "y": 231,
-      "width": 211,
-      "height": 50,
-      "rx": 25.0,
+      "x": 411,
+      "y": 83,
+      "width": 152,
+      "height": 154,
+      "rx": 20,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 424,
+      "y": 96,
+      "width": 126,
+      "height": 128,
+      "rx": 11,
       "fill": "raised"
     },
     {
-      "type": "text",
-      "text": "Notes region",
-      "x": 449.5,
-      "y": 263.82,
-      "size": 23,
-      "style": "strong",
-      "align": "middle",
-      "fill": "ink"
+      "type": "rect",
+      "x": 441,
+      "y": 116,
+      "width": 68,
+      "height": 9,
+      "rx": 4.5,
+      "fill": "raised"
     }
   ]
 }

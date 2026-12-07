@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "A sidebar works well when people return to the same places throughout a task. Use links for destinations with URLs and selection buttons for views that change in place. A disclosure can reveal more rows while the current destination stays selected."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -18,10 +19,6 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -775,27 +772,27 @@
     },
     {
       "id": "heading-artwork",
-      "title": "Browse library collections",
+      "title": "A selected sidebar destination",
       "caption": [
         {
           "kind": "text",
-          "text": "Groups organize destinations while the selected item identifies the current view."
+          "text": "The selected row marks the current destination."
         }
       ],
-      "alt": "A library sidebar highlights Fieldwork while the adjacent view shows the books in that collection.",
+      "alt": "A narrow sidebar contains three rows beside an open content pane. The middle row is highlighted.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
-          "width": 800,
-          "height": 440
+          "width": 640,
+          "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
-          "width": 800,
-          "height": 440
+          "width": 640,
+          "height": 320
         }
       },
       "provenance": "template-assets/heading-artwork.receipt.json"

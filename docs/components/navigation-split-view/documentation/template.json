@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "A walking guide can show a list of routes beside the instructions for one walk. In a narrow window, the same guide lets people choose a route, read its instructions and return to the list."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -18,10 +19,6 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -931,27 +928,27 @@
   "figures": [
     {
       "id": "heading-artwork",
-      "title": "From a collection to its route",
+      "title": "A split view",
       "caption": [
         {
           "kind": "text",
-          "text": "Each selection narrows the route from a collection to the details of one walk."
+          "text": "Adjacent panes keep navigation and detail in view together."
         }
       ],
-      "alt": "Three panes connect the Coast collection with Harbor loop and its route notes.",
+      "alt": "Three adjacent panes have different widths; a selected row in the leading pane relates to the detail area.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
-          "width": 680,
-          "height": 360
+          "width": 640,
+          "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
-          "width": 680,
-          "height": 360
+          "width": 640,
+          "height": 320
         }
       },
       "provenance": "template-assets/heading-artwork.receipt.json"

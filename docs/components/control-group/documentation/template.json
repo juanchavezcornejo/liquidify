@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Previous and Next act on the same tour. A shared label tells people what the two commands affect, while each button keeps its own focus, action and availability."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -18,10 +19,6 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -364,14 +361,14 @@
   "figures": [
     {
       "id": "heading-artwork",
-      "title": "Move between tour stops",
+      "title": "A group of related controls",
       "caption": [
         {
           "kind": "text",
-          "text": "Previous and next belong together when moving between tour stops."
+          "text": "A shared enclosure groups independent controls."
         }
       ],
-      "alt": "One Tour stops label names the Previous and Next actions. The current stop is Market hall, second of three.",
+      "alt": "A single capsule contains a grid glyph, a list glyph and a clock glyph.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
@@ -379,12 +376,12 @@
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
           "width": 640,
-          "height": 302
+          "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
           "width": 640,
-          "height": 302
+          "height": 320
         }
       },
       "provenance": "template-assets/heading-artwork.receipt.json"

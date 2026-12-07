@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "A Banner can explain a condition that persists, confirm a change, or offer a way to recover from a problem."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -18,10 +19,6 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -455,27 +452,27 @@
     },
     {
       "id": "heading-artwork",
-      "title": "A notice beside the current content",
+      "title": "An inline status banner",
       "caption": [
         {
           "kind": "text",
-          "text": "A banner can announce that maps are ready for offline use while the map stays visible."
+          "text": "A short message can announce a change without interrupting the task."
         }
       ],
-      "alt": "A banner titled Two maps are available offline sits above a trail map that remains visible.",
+      "alt": "A bell and the message “Update available” sit in a single horizontal strip.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
-          "width": 960,
-          "height": 640
+          "width": 640,
+          "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
-          "width": 960,
-          "height": 640
+          "width": 640,
+          "height": 320
         }
       },
       "provenance": "template-assets/heading-artwork.receipt.json"

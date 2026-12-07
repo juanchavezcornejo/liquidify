@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Use tabs for peer sections that people revisit, such as Profile and Security. Keep their order stable and choose short names that describe what people will find. An action such as saving a profile belongs inside the panel."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -18,10 +19,6 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -699,27 +696,27 @@
     },
     {
       "id": "heading-artwork",
-      "title": "Switch account sections",
+      "title": "A tab bar",
       "caption": [
         {
           "kind": "text",
-          "text": "The selected tab identifies the settings panel currently visible."
+          "text": "The active tab identifies the panel currently in view."
         }
       ],
-      "alt": "Profile and Security share one tab bar. Security is selected above the visible Security settings panel.",
+      "alt": "A three-tab bar pairs glyphs with Home, Browse and Recent labels. Browse is highlighted.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
-          "width": 720,
-          "height": 360
+          "width": 640,
+          "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
-          "width": 720,
-          "height": 360
+          "width": 640,
+          "height": 320
         }
       },
       "provenance": "template-assets/heading-artwork.receipt.json"

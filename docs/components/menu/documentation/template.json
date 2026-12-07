@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Keep the main action visible. Use Menu for related commands that people need less often, such as duplicating a project or exporting a report."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -18,10 +19,6 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -534,27 +531,27 @@
   "figures": [
     {
       "id": "heading-artwork",
-      "title": "Commands for the current project",
+      "title": "A menu of commands",
       "caption": [
         {
           "kind": "text",
-          "text": "A trigger opens commands that apply to the current project."
+          "text": "A single trigger gives access to a short list of commands."
         }
       ],
-      "alt": "The Project actions trigger opens two commands, Duplicate project and Pin project.",
+      "alt": "A more-actions button opens a small menu containing New and Open.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
-          "width": 680,
-          "height": 360
+          "width": 640,
+          "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
-          "width": 680,
-          "height": 360
+          "width": 640,
+          "height": 320
         }
       },
       "provenance": "template-assets/heading-artwork.receipt.json"

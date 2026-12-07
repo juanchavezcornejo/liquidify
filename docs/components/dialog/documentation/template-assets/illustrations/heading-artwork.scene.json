@@ -1,129 +1,71 @@
 {
-  "title": "A focused decision in front of the draft",
-  "description": "A foreground dialog asks Delete this draft? and offers Keep draft and Delete draft while the draft sits behind it.",
-  "width": 960,
-  "height": 640,
+  "title": "A focused editing task",
+  "description": "A centered dialog contains a Title field and a Done button.",
+  "width": 640,
+  "height": 320,
   "nodes": [
     {
       "type": "rect",
-      "x": 92,
-      "y": 74,
-      "width": 776,
-      "height": 492,
-      "rx": 45,
+      "x": 119,
+      "y": 37,
+      "width": 402,
+      "height": 246,
+      "rx": 21,
       "fill": "panel"
     },
     {
       "type": "rect",
-      "x": 276,
-      "y": 100,
-      "width": 408,
-      "height": 15,
-      "rx": 7.5,
-      "fill": "raised"
-    },
-    {
-      "type": "rect",
-      "x": 348,
-      "y": 123,
-      "width": 264,
-      "height": 11,
-      "rx": 5.5,
-      "fill": "panel"
-    },
-    {
-      "type": "rect",
-      "x": 348,
-      "y": 506,
-      "width": 264,
-      "height": 11,
-      "rx": 5.5,
-      "fill": "panel"
-    },
-    {
-      "type": "rect",
-      "x": 276,
-      "y": 525,
-      "width": 408,
-      "height": 15,
-      "rx": 7.5,
-      "fill": "raised"
-    },
-    {
-      "type": "rect",
-      "x": 159,
-      "y": 147,
-      "width": 642,
-      "height": 346,
-      "rx": 38,
-      "fill": "raised"
-    },
-    {
-      "type": "text",
-      "text": "Delete this draft?",
-      "x": 480,
-      "y": 237,
-      "size": 55,
-      "style": "strong",
-      "align": "middle",
-      "fill": "ink"
-    },
-    {
-      "type": "text",
-      "text": "This draft will be",
-      "x": 480,
-      "y": 293,
-      "size": 36,
-      "style": "body",
-      "align": "middle",
-      "fill": "secondary"
-    },
-    {
-      "type": "text",
-      "text": "permanently removed.",
-      "x": 480,
-      "y": 336,
-      "size": 36,
-      "style": "body",
-      "align": "middle",
-      "fill": "secondary"
-    },
-    {
-      "type": "rect",
-      "x": 199,
-      "y": 378,
-      "width": 274,
-      "height": 70,
-      "rx": 35,
-      "fill": "panel"
-    },
-    {
-      "type": "rect",
-      "x": 487,
-      "y": 378,
-      "width": 274,
-      "height": 70,
-      "rx": 35,
+      "x": 172,
+      "y": 58,
+      "width": 296,
+      "height": 204,
+      "rx": 24,
       "fill": "inset"
     },
     {
       "type": "text",
-      "text": "Keep draft",
-      "x": 336,
-      "y": 427,
-      "size": 39,
+      "text": "Title",
+      "x": 196,
+      "y": 106,
+      "size": 28,
+      "align": "start",
       "style": "strong",
-      "align": "middle",
       "fill": "ink"
     },
     {
+      "type": "rect",
+      "x": 196,
+      "y": 125,
+      "width": 248,
+      "height": 48,
+      "rx": 12,
+      "fill": "panel"
+    },
+    {
+      "type": "line",
+      "x1": 211,
+      "y1": 136,
+      "x2": 211,
+      "y2": 162,
+      "stroke": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 349,
+      "y": 193,
+      "width": 95,
+      "height": 46,
+      "rx": 23,
+      "fill": "raised"
+    },
+    {
       "type": "text",
-      "text": "Delete draft",
-      "x": 624,
-      "y": 427,
-      "size": 39,
-      "style": "strong",
+      "text": "Done",
+      "x": 396.5,
+      "y": 224,
+      "size": 24,
       "align": "middle",
+      "style": "body",
       "fill": "ink"
     }
   ]

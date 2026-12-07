@@ -1,56 +1,21 @@
 {
-  "title": "Limit the appearance change to one subtree",
-  "description": "A Message preview scope is nested inside the application. The appearance choice applies to that preview.",
-  "width": 600,
+  "title": "Two appearances",
+  "description": "A circle is divided into contrasting light and dark halves.",
+  "width": 640,
   "height": 320,
   "nodes": [
     {
-      "type": "rect",
-      "x": 58,
-      "y": 39,
-      "width": 484,
-      "height": 242,
-      "rx": 22,
-      "fill": "panel"
-    },
-    {
-      "type": "text",
-      "x": 86,
-      "y": 100,
-      "text": "Application",
-      "size": 35,
-      "style": "strong",
-      "align": "start",
-      "fill": "ink"
-    },
-    {
-      "type": "rect",
-      "x": 86,
-      "y": 127,
-      "width": 428,
-      "height": 126,
-      "rx": 22,
+      "type": "circle",
+      "cx": 320,
+      "cy": 160,
+      "r": 77,
       "fill": "inset"
     },
     {
-      "type": "text",
-      "x": 113,
-      "y": 183,
-      "text": "Message preview",
-      "size": 31,
-      "style": "strong",
-      "align": "start",
-      "fill": "ink"
-    },
-    {
-      "type": "text",
-      "x": 113,
-      "y": 227,
-      "text": "Appearance: system",
-      "size": 27,
-      "style": "body",
-      "align": "start",
-      "fill": "ink"
+      "type": "path",
+      "d": "M320 83A77 77 0 0 1 320 237Z",
+      "fill": "accent",
+      "stroke": "none"
     }
   ]
 }

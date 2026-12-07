@@ -18,7 +18,8 @@
         "kind": "text",
         "text": " for the exact characters a reader needs to recognize, such as a configuration key, a file path or an HTML tag. The surrounding prose explains what to do with them."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -30,10 +31,6 @@
         "basic-usage"
       ],
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -292,14 +289,14 @@
     },
     {
       "id": "heading-artwork",
-      "title": "A configuration key inside prose",
+      "title": "An inline code fragment",
       "caption": [
         {
           "kind": "text",
-          "text": "Inline code distinguishes a configuration key within the sentence that explains it."
+          "text": "An inline code fragment fits into the surrounding line of text."
         }
       ],
-      "alt": "A highlighted config.port key sits inside the sentence “Edit config.port to change the port.”",
+      "alt": "The monospace identifier item.id sits on a small filled background between two short text strokes.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
@@ -307,12 +304,12 @@
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
           "width": 640,
-          "height": 234
+          "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
           "width": 640,
-          "height": 234
+          "height": 320
         }
       },
       "provenance": "template-assets/heading-artwork.receipt.json"

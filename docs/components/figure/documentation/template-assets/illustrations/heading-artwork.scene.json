@@ -1,107 +1,39 @@
 {
-  "title": "A caption for the layout",
-  "description": "A narrow section list sits beside a wide document pane. A caption underneath explains that the list stays in view.",
-  "width": 680,
-  "height": 360,
+  "title": "An image and its caption",
+  "description": "A framed landscape shape sits above a centered caption reading “Hillside”.",
+  "width": 640,
+  "height": 320,
   "nodes": [
     {
       "type": "rect",
-      "x": 80,
-      "y": 44,
-      "width": 520,
-      "height": 272,
-      "rx": 20,
-      "fill": "panel"
-    },
-    {
-      "type": "rect",
-      "x": 100,
-      "y": 64,
-      "width": 480,
-      "height": 166,
-      "rx": 20,
+      "x": 190,
+      "y": 57,
+      "width": 260,
+      "height": 158,
+      "rx": 17,
       "fill": "raised"
     },
     {
-      "type": "rect",
-      "x": 116,
-      "y": 80,
-      "width": 116,
-      "height": 134,
-      "rx": 12,
-      "fill": "panel"
+      "type": "circle",
+      "cx": 389,
+      "cy": 100,
+      "r": 16,
+      "fill": "inset"
     },
     {
-      "type": "rect",
-      "x": 248,
-      "y": 80,
-      "width": 316,
-      "height": 134,
-      "rx": 12,
-      "fill": "panel"
-    },
-    {
-      "type": "rect",
-      "x": 130,
-      "y": 102,
-      "width": 74,
-      "height": 9,
-      "rx": 4,
-      "fill": "ink"
-    },
-    {
-      "type": "rect",
-      "x": 130,
-      "y": 128,
-      "width": 60,
-      "height": 9,
-      "rx": 4,
-      "fill": "secondary"
-    },
-    {
-      "type": "rect",
-      "x": 130,
-      "y": 154,
-      "width": 68,
-      "height": 9,
-      "rx": 4,
-      "fill": "secondary"
-    },
-    {
-      "type": "rect",
-      "x": 266,
-      "y": 102,
-      "width": 216,
-      "height": 12,
-      "rx": 5,
-      "fill": "ink"
-    },
-    {
-      "type": "rect",
-      "x": 266,
-      "y": 136,
-      "width": 276,
-      "height": 9,
-      "rx": 4,
-      "fill": "secondary"
-    },
-    {
-      "type": "rect",
-      "x": 266,
-      "y": 163,
-      "width": 248,
-      "height": 9,
-      "rx": 4,
-      "fill": "secondary"
+      "type": "path",
+      "d": "M211 191 276 116 310 154 337 127 427 191Z",
+      "fill": "raised",
+      "stroke": "none"
     },
     {
       "type": "text",
-      "text": "The section list stays in view.",
-      "x": 340,
-      "y": 278,
-      "size": 31,
-      "style": "body",
+      "text": "Hillside",
+      "x": 320,
+      "y": 254,
+      "size": 26,
       "align": "middle",
+      "style": "body",
       "fill": "ink"
     }
   ]

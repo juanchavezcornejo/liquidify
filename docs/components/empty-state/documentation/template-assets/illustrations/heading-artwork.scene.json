@@ -1,50 +1,23 @@
 {
-  "title": "An empty reading list",
-  "description": "A bookmark outline sits above No bookmarks yet and a line explaining where saved pages will appear.",
+  "title": "An empty collection",
+  "description": "An empty tray sits above the words “Nothing here”.",
   "width": 640,
-  "height": 310,
+  "height": 320,
   "nodes": [
     {
-      "type": "group",
-      "x": 284,
-      "y": 39,
-      "children": [
-        {
-          "type": "path",
-          "d": "M21 13.5h30a2.1 2.1 0 0 1 2.1 2.1v43.5L36 48l-17.1 11.1V15.6a2.1 2.1 0 0 1 2.1-2.1Z",
-          "stroke": "ink",
-          "fill": "none"
-        }
-      ]
+      "type": "path",
+      "d": "M286.633 128 294 102H346L353.367 128V156.167H286.633V128ZM286.633 130.167H306.133L311.333 139.7H328.667L333.867 130.167H353.367",
+      "fill": "none",
+      "stroke": "ink"
     },
     {
       "type": "text",
-      "text": "No bookmarks yet",
+      "text": "Nothing here",
       "x": 320,
-      "y": 168,
-      "size": 35,
+      "y": 222,
+      "size": 32,
+      "align": "middle",
       "style": "strong",
-      "align": "middle",
-      "fill": "ink"
-    },
-    {
-      "type": "text",
-      "text": "Pages you bookmark",
-      "x": 320,
-      "y": 223,
-      "size": 26,
-      "style": "body",
-      "align": "middle",
-      "fill": "ink"
-    },
-    {
-      "type": "text",
-      "text": "will appear here.",
-      "x": 320,
-      "y": 256,
-      "size": 26,
-      "style": "body",
-      "align": "middle",
       "fill": "ink"
     }
   ]

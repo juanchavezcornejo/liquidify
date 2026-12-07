@@ -1,70 +1,54 @@
 {
-  "title": "Commands for one itinerary",
-  "description": "Weekend itinerary is the shared subject of the Pin itinerary and Show details commands.",
+  "title": "Commands for an item",
+  "description": "A menu with Rename and Move sits beside a highlighted list row.",
   "width": 640,
-  "height": 285,
+  "height": 320,
   "nodes": [
     {
       "type": "rect",
-      "x": 148,
-      "y": 37,
-      "width": 344,
-      "height": 65,
-      "rx": 32.5,
-      "fill": "raised"
-    },
-    {
-      "type": "text",
-      "text": "Weekend itinerary",
-      "x": 320.0,
-      "y": 79.02,
-      "size": 28,
-      "style": "strong",
-      "align": "middle",
-      "fill": "ink"
-    },
-    {
-      "type": "path",
-      "d": "M320 115 V143 M175 165 V143 H465 V165",
-      "stroke": "guide",
-      "fill": "none"
+      "x": 107,
+      "y": 92,
+      "width": 259,
+      "height": 57,
+      "rx": 16,
+      "fill": "panel"
     },
     {
       "type": "rect",
-      "x": 52,
-      "y": 183,
-      "width": 246,
-      "height": 64,
-      "rx": 32.0,
+      "x": 135,
+      "y": 115,
+      "width": 117,
+      "height": 9,
+      "rx": 4.5,
       "fill": "raised"
-    },
-    {
-      "type": "text",
-      "text": "Pin itinerary",
-      "x": 175.0,
-      "y": 223.84,
-      "size": 26,
-      "style": "strong",
-      "align": "middle",
-      "fill": "ink"
     },
     {
       "type": "rect",
-      "x": 342,
-      "y": 183,
-      "width": 246,
-      "height": 64,
-      "rx": 32.0,
-      "fill": "raised"
+      "x": 313,
+      "y": 118,
+      "width": 220,
+      "height": 111,
+      "rx": 18,
+      "fill": "inset"
     },
     {
       "type": "text",
-      "text": "Show details",
-      "x": 465.0,
-      "y": 223.84,
+      "text": "Rename",
+      "x": 338,
+      "y": 161,
       "size": 26,
-      "style": "strong",
-      "align": "middle",
+      "align": "start",
+      "style": "body",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Move",
+      "x": 338,
+      "y": 204,
+      "size": 26,
+      "align": "start",
+      "style": "body",
       "fill": "ink"
     }
   ]

@@ -26,7 +26,8 @@
         "kind": "text",
         "text": " form to match the interaction."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -34,10 +35,6 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -1264,27 +1261,27 @@
     },
     {
       "id": "heading-artwork",
-      "title": "Choose a workspace",
+      "title": "A short list",
       "caption": [
         {
           "kind": "text",
-          "text": "A list can organize destinations, actions and information while keeping one shared selection."
+          "text": "The shared leading edge makes the rows easy to scan."
         }
       ],
-      "alt": "Engineering, Design and Research form a single list of options. A checkmark marks Design as selected.",
+      "alt": "A rounded list contains three rows labeled One, Two and Three.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
-          "width": 680,
-          "height": 360
+          "width": 640,
+          "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
-          "width": 680,
-          "height": 360
+          "width": 640,
+          "height": 320
         }
       },
       "provenance": "template-assets/heading-artwork.receipt.json"

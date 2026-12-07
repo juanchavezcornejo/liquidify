@@ -1,151 +1,40 @@
 {
-  "title": "Show or hide a preview",
-  "description": "When Show preview is off, the message preview is hidden. Turning it on reveals a message titled Field notes.",
-  "width": 1080,
-  "height": 620,
+  "title": "Off and on",
+  "description": "Two switches show opposite states. The off thumb is at the start and the on thumb is at the end.",
+  "width": 640,
+  "height": 320,
   "nodes": [
     {
-      "type": "group",
-      "x": 78,
-      "y": 121,
-      "children": [
-        {
-          "type": "text",
-          "text": "Off",
-          "x": 219,
-          "y": 54,
-          "size": 42,
-          "style": "strong",
-          "align": "middle",
-          "fill": "ink"
-        },
-        {
-          "type": "rect",
-          "x": 0,
-          "y": 87,
-          "width": 438,
-          "height": 113,
-          "rx": 28,
-          "fill": "raised"
-        },
-        {
-          "type": "text",
-          "text": "Show preview",
-          "x": 24,
-          "y": 156,
-          "size": 36,
-          "style": "strong",
-          "align": "start",
-          "fill": "ink"
-        },
-        {
-          "type": "rect",
-          "x": 314,
-          "y": 115.5,
-          "width": 100,
-          "height": 56,
-          "rx": 28,
-          "fill": "panel"
-        },
-        {
-          "type": "circle",
-          "cx": 342,
-          "cy": 143.5,
-          "r": 20,
-          "fill": "white"
-        },
-        {
-          "type": "text",
-          "text": "Preview hidden",
-          "x": 219,
-          "y": 303,
-          "size": 34,
-          "style": "body",
-          "align": "middle",
-          "fill": "secondary"
-        }
-      ]
+      "type": "rect",
+      "x": 175,
+      "y": 130,
+      "width": 122,
+      "height": 60,
+      "rx": 30,
+      "fill": "panel"
     },
     {
-      "type": "group",
-      "x": 564,
-      "y": 121,
-      "children": [
-        {
-          "type": "text",
-          "text": "On",
-          "x": 219,
-          "y": 54,
-          "size": 42,
-          "style": "strong",
-          "align": "middle",
-          "fill": "ink"
-        },
-        {
-          "type": "rect",
-          "x": 0,
-          "y": 87,
-          "width": 438,
-          "height": 113,
-          "rx": 28,
-          "fill": "raised"
-        },
-        {
-          "type": "text",
-          "text": "Show preview",
-          "x": 24,
-          "y": 156,
-          "size": 36,
-          "style": "strong",
-          "align": "start",
-          "fill": "ink"
-        },
-        {
-          "type": "rect",
-          "x": 314,
-          "y": 115.5,
-          "width": 100,
-          "height": 56,
-          "rx": 28,
-          "fill": "accent"
-        },
-        {
-          "type": "circle",
-          "cx": 386,
-          "cy": 143.5,
-          "r": 20,
-          "fill": "white"
-        },
-        {
-          "type": "rect",
-          "x": 0,
-          "y": 230,
-          "width": 438,
-          "height": 129,
-          "rx": 28,
-          "fill": "panel"
-        },
-        {
-          "type": "text",
-          "text": "Field notes",
-          "x": 24,
-          "y": 281,
-          "size": 36,
-          "style": "strong",
-          "align": "start",
-          "fill": "ink"
-        },
-        {
-          "type": "text",
-          "text": "Trail map ready",
-          "x": 24,
-          "y": 330,
-          "size": 35,
-          "style": "body",
-          "align": "start",
-          "fill": "secondary"
-        }
-      ]
+      "type": "circle",
+      "cx": 205,
+      "cy": 160,
+      "r": 24,
+      "fill": "inset"
+    },
+    {
+      "type": "rect",
+      "x": 343,
+      "y": 130,
+      "width": 122,
+      "height": 60,
+      "rx": 30,
+      "fill": "accent"
+    },
+    {
+      "type": "circle",
+      "cx": 435,
+      "cy": 160,
+      "r": 24,
+      "fill": "inset"
     }
   ]
 }

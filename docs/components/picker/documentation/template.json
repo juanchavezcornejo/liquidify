@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Keep the choice near the field it affects. A pickup desk can fit in a menu, a delivery window can sit on a wheel, and a preference can show all its alternatives at once."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -18,10 +19,6 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -685,27 +682,27 @@
   "figures": [
     {
       "id": "heading-artwork",
-      "title": "Choose a pickup desk",
+      "title": "A wheel selection",
       "caption": [
         {
           "kind": "text",
-          "text": "A picker offers a set of options for a single choice, such as a collection desk."
+          "text": "A picker emphasizes one value from an ordered set."
         }
       ],
-      "alt": "A check beside Print room identifies it as the chosen pickup desk. Bindery and Dispatch desk are the other choices.",
+      "alt": "Small and Large flank Medium vertically. A horizontal highlight marks Medium as selected.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
-          "width": 600,
-          "height": 372
+          "width": 640,
+          "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
-          "width": 600,
-          "height": 372
+          "width": 640,
+          "height": 320
         }
       },
       "provenance": "template-assets/heading-artwork.receipt.json"

@@ -1,106 +1,45 @@
 {
-  "title": "Two groups in a profile",
-  "description": "Name and Role belong to Profile, while Region belongs to a separate Workspace group.",
-  "width": 600,
-  "height": 395,
+  "title": "A titled section",
+  "description": "A heading reading Preferences sits just above a group of two rows.",
+  "width": 640,
+  "height": 320,
   "nodes": [
     {
       "type": "text",
-      "x": 65,
-      "y": 75,
-      "text": "Profile",
+      "text": "Preferences",
+      "x": 165,
+      "y": 100,
       "size": 31,
-      "style": "strong",
       "align": "start",
+      "style": "strong",
       "fill": "ink"
     },
     {
       "type": "rect",
-      "x": 65,
-      "y": 94,
-      "width": 470,
-      "height": 110,
-      "rx": 22,
+      "x": 165,
+      "y": 119,
+      "width": 310,
+      "height": 116,
+      "rx": 18,
       "fill": "panel"
-    },
-    {
-      "type": "text",
-      "x": 93,
-      "y": 138,
-      "text": "Name",
-      "size": 28,
-      "style": "body",
-      "align": "start",
-      "fill": "ink"
-    },
-    {
-      "type": "text",
-      "x": 507,
-      "y": 138,
-      "text": "Ada Lovelace",
-      "size": 28,
-      "style": "body",
-      "align": "end",
-      "fill": "ink"
-    },
-    {
-      "type": "text",
-      "x": 93,
-      "y": 181,
-      "text": "Role",
-      "size": 28,
-      "style": "body",
-      "align": "start",
-      "fill": "ink"
-    },
-    {
-      "type": "text",
-      "x": 507,
-      "y": 181,
-      "text": "Administrator",
-      "size": 28,
-      "style": "body",
-      "align": "end",
-      "fill": "ink"
-    },
-    {
-      "type": "text",
-      "x": 65,
-      "y": 264,
-      "text": "Workspace",
-      "size": 31,
-      "style": "strong",
-      "align": "start",
-      "fill": "ink"
     },
     {
       "type": "rect",
-      "x": 65,
-      "y": 283,
-      "width": 470,
-      "height": 67,
-      "rx": 22,
-      "fill": "panel"
+      "x": 187,
+      "y": 147,
+      "width": 166,
+      "height": 12,
+      "rx": 6.0,
+      "fill": "raised"
     },
     {
-      "type": "text",
-      "x": 93,
-      "y": 327,
-      "text": "Region",
-      "size": 28,
-      "style": "body",
-      "align": "start",
-      "fill": "ink"
-    },
-    {
-      "type": "text",
-      "x": 507,
-      "y": 327,
-      "text": "Europe",
-      "size": 28,
-      "style": "body",
-      "align": "end",
-      "fill": "ink"
+      "type": "rect",
+      "x": 187,
+      "y": 196,
+      "width": 116,
+      "height": 12,
+      "rx": 6.0,
+      "fill": "raised"
     }
   ]
 }

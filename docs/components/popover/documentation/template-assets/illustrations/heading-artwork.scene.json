@@ -1,90 +1,59 @@
 {
-  "title": "Details beside a recording",
-  "description": "An Audio guide track and its Show details trigger sit next to a Recording details card describing the east pier at dawn.",
-  "width": 600,
+  "title": "An anchored popover",
+  "description": "A compact floating panel points to a circular more-actions control beneath it.",
+  "width": 640,
   "height": 320,
   "nodes": [
     {
+      "type": "path",
+      "d": "M228 70H412Q432 70 432 90V165Q432 185 412 185H335L320 200L305 185H228Q208 185 208 165V90Q208 70 228 70Z",
+      "fill": "raised",
+      "stroke": "none"
+    },
+    {
       "type": "rect",
-      "x": 36,
-      "y": 54,
-      "width": 248,
-      "height": 212,
-      "rx": 22,
+      "x": 233,
+      "y": 103,
+      "width": 150,
+      "height": 12,
+      "rx": 6.0,
+      "fill": "inset"
+    },
+    {
+      "type": "rect",
+      "x": 233,
+      "y": 135,
+      "width": 102,
+      "height": 12,
+      "rx": 6.0,
+      "fill": "inset"
+    },
+    {
+      "type": "circle",
+      "cx": 320,
+      "cy": 230,
+      "r": 23,
       "fill": "panel"
     },
     {
-      "type": "text",
-      "x": 60,
-      "y": 115,
-      "text": "Audio guide",
-      "size": 31,
-      "style": "strong",
-      "align": "start",
+      "type": "circle",
+      "cx": 310.9583333333333,
+      "cy": 230,
+      "r": 2.325,
       "fill": "ink"
     },
     {
-      "type": "text",
-      "x": 60,
-      "y": 155,
-      "text": "Track 04",
-      "size": 25,
-      "style": "body",
-      "align": "start",
+      "type": "circle",
+      "cx": 320.0,
+      "cy": 230,
+      "r": 2.325,
       "fill": "ink"
     },
     {
-      "type": "rect",
-      "x": 60,
-      "y": 186,
-      "width": 200,
-      "height": 56,
-      "rx": 19,
-      "fill": "raised"
-    },
-    {
-      "type": "text",
-      "x": 160,
-      "y": 223,
-      "text": "Show details",
-      "size": 26,
-      "style": "body",
-      "align": "middle",
-      "fill": "ink"
-    },
-    {
-      "type": "path",
-      "d": "M318 200 303 212 318 224Z",
-      "stroke": "none",
-      "fill": "inset"
-    },
-    {
-      "type": "rect",
-      "x": 317,
-      "y": 82,
-      "width": 247,
-      "height": 156,
-      "rx": 22,
-      "fill": "inset"
-    },
-    {
-      "type": "text",
-      "x": 340,
-      "y": 142,
-      "text": "Recording details",
-      "size": 24,
-      "style": "strong",
-      "align": "start",
-      "fill": "ink"
-    },
-    {
-      "type": "text",
-      "x": 340,
-      "y": 199,
-      "text": "East pier at dawn",
-      "size": 24,
-      "style": "body",
-      "align": "start",
+      "type": "circle",
+      "cx": 329.0416666666667,
+      "cy": 230,
+      "r": 2.325,
       "fill": "ink"
     }
   ]

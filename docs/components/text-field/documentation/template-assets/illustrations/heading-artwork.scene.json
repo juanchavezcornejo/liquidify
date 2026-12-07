@@ -1,166 +1,35 @@
 {
-  "title": "A label stays visible during text entry",
-  "description": "In both rows the field is labeled Search notes. Before entry the field shows A title or keyword. After entry it contains Meeting notes and a clear action.",
-  "width": 960,
-  "height": 640,
+  "title": "A single-line field",
+  "description": "A rounded text field contains the word Sample followed by an insertion caret.",
+  "width": 640,
+  "height": 320,
   "nodes": [
     {
       "type": "rect",
-      "x": 83,
-      "y": 69,
-      "width": 794,
-      "height": 231,
-      "rx": 41,
-      "fill": "panel"
-    },
-    {
-      "type": "text",
-      "text": "Search notes",
-      "x": 122,
-      "y": 145,
-      "size": 44,
-      "style": "strong",
-      "align": "start",
-      "fill": "ink"
-    },
-    {
-      "type": "text",
-      "text": "Before entry",
-      "x": 838,
-      "y": 143,
-      "size": 34,
-      "style": "label",
-      "align": "end",
-      "fill": "ink"
-    },
-    {
-      "type": "rect",
-      "x": 122,
-      "y": 176,
-      "width": 716,
-      "height": 84,
-      "rx": 25,
-      "fill": "raised"
-    },
-    {
-      "type": "group",
-      "x": 152,
-      "y": 194,
-      "children": [
-        {
-          "type": "circle",
-          "cx": 21,
-          "cy": 21,
-          "r": 13,
-          "fill": "none",
-          "stroke": "ink"
-        },
-        {
-          "type": "path",
-          "d": "M40 40 30.4 30.4",
-          "stroke": "ink",
-          "fill": "none"
-        }
-      ]
-    },
-    {
-      "type": "text",
-      "text": "A title or keyword",
-      "x": 222,
-      "y": 231,
-      "size": 41,
-      "style": "body",
-      "align": "start",
-      "fill": "secondary"
-    },
-    {
-      "type": "rect",
-      "x": 83,
-      "y": 340,
-      "width": 794,
-      "height": 231,
-      "rx": 41,
-      "fill": "panel"
-    },
-    {
-      "type": "text",
-      "text": "Search notes",
-      "x": 122,
-      "y": 416,
-      "size": 44,
-      "style": "strong",
-      "align": "start",
-      "fill": "ink"
-    },
-    {
-      "type": "text",
-      "text": "After entry",
-      "x": 838,
-      "y": 414,
-      "size": 34,
-      "style": "label",
-      "align": "end",
-      "fill": "ink"
-    },
-    {
-      "type": "rect",
-      "x": 122,
-      "y": 447,
-      "width": 716,
-      "height": 84,
-      "rx": 25,
-      "fill": "raised"
-    },
-    {
-      "type": "group",
-      "x": 152,
-      "y": 465,
-      "children": [
-        {
-          "type": "circle",
-          "cx": 21,
-          "cy": 21,
-          "r": 13,
-          "fill": "none",
-          "stroke": "ink"
-        },
-        {
-          "type": "path",
-          "d": "M40 40 30.4 30.4",
-          "stroke": "ink",
-          "fill": "none"
-        }
-      ]
-    },
-    {
-      "type": "text",
-      "text": "Meeting notes",
-      "x": 222,
-      "y": 502,
-      "size": 41,
-      "style": "body",
-      "align": "start",
-      "fill": "ink"
-    },
-    {
-      "type": "circle",
-      "cx": 784,
-      "cy": 489,
-      "r": 22,
+      "x": 126,
+      "y": 122,
+      "width": 388,
+      "height": 76,
+      "rx": 17,
       "fill": "inset"
     },
     {
-      "type": "group",
-      "x": 763,
-      "y": 468,
-      "children": [
-        {
-          "type": "path",
-          "d": "M10.5 10.5 31.5 31.5 M31.5 10.5 10.5 31.5",
-          "stroke": "ink",
-          "fill": "none"
-        }
-      ]
+      "type": "text",
+      "text": "Sample",
+      "x": 151,
+      "y": 171,
+      "size": 31,
+      "align": "start",
+      "style": "body",
+      "fill": "ink"
+    },
+    {
+      "type": "line",
+      "x1": 264,
+      "y1": 140,
+      "x2": 264,
+      "y2": 180,
+      "stroke": "ink"
     }
   ]
 }

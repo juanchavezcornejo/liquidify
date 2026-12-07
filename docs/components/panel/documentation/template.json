@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "A photo editor can place caption settings together so people can see which parts of a contact sheet they control. Panel keeps those settings in the page flow. Choose an opaque GroupBox for groups of reading material or when the background makes the labels difficult to read."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -18,10 +19,6 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -445,26 +442,26 @@
     },
     {
       "id": "heading-artwork",
-      "title": "Group the caption settings",
+      "title": "A compact tools panel",
       "caption": [
         {
           "kind": "text",
-          "text": "The settings in a panel determine which details appear in a photo caption."
+          "text": "The title identifies a small group of related tools."
         }
       ],
-      "alt": "File name is selected and Capture time is clear in a panel titled Contact sheet captions.",
+      "alt": "A panel titled Adjust contains two horizontal controls with their thumbs at different positions.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
-          "width": 600,
+          "width": 640,
           "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
-          "width": 600,
+          "width": 640,
           "height": 320
         }
       },

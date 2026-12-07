@@ -1,65 +1,55 @@
 {
-  "title": "Switch the review queue",
-  "description": "Open is selected alongside Resolved. Its queue contains two open reviews.",
-  "width": 600,
+  "title": "A segmented choice",
+  "description": "Three segments read Day, Week and Month. Week has a distinct selection fill.",
+  "width": 640,
   "height": 320,
   "nodes": [
     {
-      "type": "text",
-      "x": 300,
-      "y": 86,
-      "text": "Review queue",
-      "size": 39,
-      "style": "strong",
-      "align": "middle",
-      "fill": "ink"
-    },
-    {
       "type": "rect",
-      "x": 70,
-      "y": 112,
-      "width": 460,
-      "height": 90,
-      "rx": 30,
+      "x": 111,
+      "y": 126,
+      "width": 418,
+      "height": 68,
+      "rx": 34,
       "fill": "panel"
     },
     {
       "type": "rect",
-      "x": 80,
-      "y": 122,
-      "width": 220,
-      "height": 70,
-      "rx": 22,
+      "x": 250,
+      "y": 132,
+      "width": 140,
+      "height": 56,
+      "rx": 28,
       "fill": "inset"
     },
     {
       "type": "text",
-      "x": 190,
-      "y": 169,
-      "text": "Open",
-      "size": 34,
+      "text": "Day",
+      "x": 182,
+      "y": 170,
+      "size": 26,
+      "align": "middle",
+      "style": "body",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Week",
+      "x": 320,
+      "y": 170,
+      "size": 26,
+      "align": "middle",
       "style": "strong",
-      "align": "middle",
       "fill": "ink"
     },
     {
       "type": "text",
-      "x": 410,
-      "y": 169,
-      "text": "Resolved",
-      "size": 34,
-      "style": "body",
+      "text": "Month",
+      "x": 457,
+      "y": 170,
+      "size": 26,
       "align": "middle",
-      "fill": "ink"
-    },
-    {
-      "type": "text",
-      "x": 300,
-      "y": 265,
-      "text": "2 open reviews",
-      "size": 31,
       "style": "body",
-      "align": "middle",
       "fill": "ink"
     }
   ]

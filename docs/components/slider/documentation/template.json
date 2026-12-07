@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Use a slider when people can judge a setting by its effect, such as the size of an image. Show the result nearby so they can try several values. For a task that starts with a known number, offer numeric entry."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -18,10 +19,6 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -553,27 +550,27 @@
     },
     {
       "id": "heading-artwork",
-      "title": "Adjust a stamp preview",
+      "title": "An adjustable value",
       "caption": [
         {
           "kind": "text",
-          "text": "Moving a slider changes a value across a range, such as the size of a stamp."
+          "text": "The thumb marks the value and can move along the track."
         }
       ],
-      "alt": "At 50 percent the slider thumb is centered and the image icon is smaller. At 80 percent the thumb is farther right and the same icon grows inside the preview area.",
+      "alt": "A circular thumb sits beyond the midpoint of a horizontal track; the track before it is filled.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
-          "width": 1080,
-          "height": 620
+          "width": 640,
+          "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
-          "width": 1080,
-          "height": 620
+          "width": 640,
+          "height": 320
         }
       },
       "provenance": "template-assets/heading-artwork.receipt.json"

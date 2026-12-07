@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Use a page control for a set of peers, such as stops on a walking tour or exposures on a film roll. The dots select a position. Your application supplies the content at that position. If people choose destinations by name, visible tabs or a list make those choices easier to find."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -18,10 +19,6 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -508,26 +505,26 @@
     },
     {
       "id": "heading-artwork",
-      "title": "One stop in the harbor walk",
+      "title": "The current page",
       "caption": [
         {
           "kind": "text",
-          "text": "The current indicator shows which stop in a walking tour is on screen."
+          "text": "One emphasized dot marks the current page in the sequence."
         }
       ],
-      "alt": "Signal tower is stop three of three. The third dot is selected below its name.",
+      "alt": "A capsule holds five dots. The second dot is emphasized.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
-          "width": 600,
+          "width": 640,
           "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
-          "width": 600,
+          "width": 640,
           "height": 320
         }
       },

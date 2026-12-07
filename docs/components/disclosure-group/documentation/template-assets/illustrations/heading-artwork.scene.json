@@ -1,61 +1,32 @@
 {
-  "title": "Reveal pickup details",
-  "description": "Pickup instructions open to reveal a reminder to bring the order number to the print counter.",
+  "title": "A disclosure row",
+  "description": "A right-facing chevron precedes the label Options on a closed row.",
   "width": 640,
-  "height": 315,
+  "height": 320,
   "nodes": [
     {
       "type": "rect",
-      "x": 72,
-      "y": 43,
-      "width": 496,
-      "height": 229,
-      "rx": 16,
-      "fill": "panel"
-    },
-    {
-      "type": "path",
-      "d": "M102 92 L112 102 L122 92",
-      "stroke": "ink",
-      "fill": "none"
-    },
-    {
-      "type": "text",
-      "text": "Pickup instructions",
-      "x": 146,
-      "y": 105,
-      "size": 30,
-      "style": "strong",
-      "align": "start",
-      "fill": "ink"
-    },
-    {
-      "type": "rect",
-      "x": 96,
-      "y": 134,
-      "width": 448,
-      "height": 114,
-      "rx": 13,
+      "x": 150,
+      "y": 124,
+      "width": 340,
+      "height": 72,
+      "rx": 18,
       "fill": "raised"
     },
     {
-      "type": "text",
-      "text": "Bring your order number",
-      "x": 119,
-      "y": 180,
-      "size": 26,
-      "style": "body",
-      "align": "start",
-      "fill": "ink"
+      "type": "path",
+      "d": "M190.833 151.667 199.167 160 190.833 168.333",
+      "fill": "none",
+      "stroke": "ink"
     },
     {
       "type": "text",
-      "text": "to the print counter.",
-      "x": 119,
-      "y": 220,
-      "size": 26,
-      "style": "body",
+      "text": "Options",
+      "x": 235,
+      "y": 171,
+      "size": 31,
       "align": "start",
+      "style": "body",
       "fill": "ink"
     }
   ]

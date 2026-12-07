@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Use BarLayout inside your own form, group, or header when you need to decide which content stays centered and which content can expand."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -18,10 +19,6 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -407,14 +404,14 @@
     },
     {
       "id": "heading-artwork",
-      "title": "Review a set of proofs",
+      "title": "Three positions in a bar",
       "caption": [
         {
           "kind": "text",
-          "text": "In a proofing workspace, bars frame the content and keep its controls within reach."
+          "text": "Leading, center and trailing content share one row."
         }
       ],
-      "alt": "Previous and Next flank a count in the center of the proof review bar. The status below identifies the current proof as Harbor.",
+      "alt": "A single bar aligns a leading chevron, a centered title and a trailing ellipsis.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
@@ -422,12 +419,12 @@
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
           "width": 640,
-          "height": 286
+          "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
           "width": 640,
-          "height": 286
+          "height": 320
         }
       },
       "provenance": "template-assets/heading-artwork.receipt.json"

@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "A bookmark beside an article can mark a favorite. The same bookmark inside a button can let someone change that state. Decide what the mark means in its surroundings before choosing where to put its accessible name."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -18,10 +19,6 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -480,27 +477,27 @@
     },
     {
       "id": "heading-artwork",
-      "title": "Mark a favorite article",
+      "title": "A standalone glyph",
       "caption": [
         {
           "kind": "text",
-          "text": "A familiar glyph can identify the action that marks an article as a favorite."
+          "text": "A simple silhouette makes the glyph recognizable at a glance."
         }
       ],
-      "alt": "A bookmark in the upper corner marks Night trains of Europe as a favorite.",
+      "alt": "A single four-tile grid glyph is centered on the canvas.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
-          "width": 680,
-          "height": 360
+          "width": 640,
+          "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
-          "width": 680,
-          "height": 360
+          "width": 640,
+          "height": 320
         }
       },
       "provenance": "template-assets/heading-artwork.receipt.json"

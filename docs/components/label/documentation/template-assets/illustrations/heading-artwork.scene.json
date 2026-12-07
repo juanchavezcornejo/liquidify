@@ -1,39 +1,23 @@
 {
-  "title": "A title and its leading icon",
-  "description": "A bookmark appears immediately before the collection title Favorites.",
-  "width": 680,
-  "height": 360,
+  "title": "A glyph and a title",
+  "description": "A clock glyph and the word Recent share one baseline-centered row.",
+  "width": 640,
+  "height": 320,
   "nodes": [
     {
-      "type": "rect",
-      "x": 89,
-      "y": 92,
-      "width": 502,
-      "height": 176,
-      "rx": 20,
-      "fill": "panel"
-    },
-    {
-      "type": "group",
-      "x": 143.8,
-      "y": 118.80000000000001,
-      "children": [
-        {
-          "type": "path",
-          "d": "M35.7 22.95h51a3.57 3.57 0 0 1 3.57 3.57v73.95L61.2 81.6l-29.07 18.87V26.52a3.57 3.57 0 0 1 3.57 -3.57Z",
-          "stroke": "ink",
-          "fill": "none"
-        }
-      ]
+      "type": "path",
+      "d": "M257 139.812C245.851 139.812 236.812 148.851 236.812 160C236.812 171.149 245.851 180.188 257 180.188C268.149 180.188 277.188 171.149 277.188 160C277.188 148.851 268.149 139.812 257 139.812ZM257 149.312V161.188L264.125 165.938",
+      "fill": "none",
+      "stroke": "ink"
     },
     {
       "type": "text",
-      "text": "Favorites",
-      "x": 269,
-      "y": 199,
-      "size": 54,
-      "style": "strong",
+      "text": "Recent",
+      "x": 300,
+      "y": 174,
+      "size": 40,
       "align": "start",
+      "style": "strong",
       "fill": "ink"
     }
   ]

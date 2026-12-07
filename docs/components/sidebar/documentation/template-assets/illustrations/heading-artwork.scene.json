@@ -1,187 +1,152 @@
 {
-  "title": "Browse library collections",
-  "description": "A library sidebar highlights Fieldwork while the adjacent view shows the books in that collection.",
-  "width": 800,
-  "height": 440,
+  "title": "A selected sidebar destination",
+  "description": "A narrow sidebar contains three rows beside an open content pane. The middle row is highlighted.",
+  "width": 640,
+  "height": 320,
   "nodes": [
     {
       "type": "rect",
-      "x": 58,
-      "y": 53,
-      "width": 684,
-      "height": 334,
-      "rx": 36,
+      "x": 98,
+      "y": 60,
+      "width": 444,
+      "height": 200,
+      "rx": 21,
       "fill": "panel"
     },
     {
       "type": "rect",
-      "x": 78,
+      "x": 111,
       "y": 73,
-      "width": 264,
-      "height": 294,
-      "rx": 26,
+      "width": 170,
+      "height": 174,
+      "rx": 13,
       "fill": "raised"
     },
     {
       "type": "rect",
-      "x": 358,
-      "y": 73,
-      "width": 364,
-      "height": 294,
-      "rx": 26,
-      "fill": "panel"
-    },
-    {
-      "type": "text",
-      "text": "Library",
-      "x": 100,
-      "y": 124,
-      "size": 37,
-      "style": "strong",
-      "align": "start",
-      "fill": "ink"
-    },
-    {
-      "type": "text",
-      "text": "Browse",
-      "x": 100,
-      "y": 172,
-      "size": 28,
-      "style": "body",
-      "align": "start",
-      "fill": "secondary"
-    },
-    {
-      "type": "group",
-      "x": 101,
-      "y": 194,
-      "children": [
-        {
-          "type": "path",
-          "d": "M17 9.5 12 14.5 7 9.5",
-          "stroke": "ink"
-        }
-      ]
-    },
-    {
-      "type": "text",
-      "text": "Shelves",
-      "x": 132,
-      "y": 215,
-      "size": 29,
-      "style": "body",
-      "align": "start",
-      "fill": "ink"
-    },
-    {
-      "type": "rect",
-      "x": 100,
-      "y": 233,
-      "width": 220,
-      "height": 54,
-      "rx": 14,
+      "x": 122,
+      "y": 139,
+      "width": 148,
+      "height": 44,
+      "rx": 22.0,
       "fill": "inset"
     },
     {
-      "type": "rect",
-      "x": 112,
-      "y": 246,
-      "width": 4,
-      "height": 28,
-      "rx": 2,
-      "fill": "accent"
-    },
-    {
-      "type": "text",
-      "text": "Fieldwork",
-      "x": 132,
-      "y": 271,
-      "size": 33,
-      "style": "strong",
-      "align": "start",
-      "fill": "ink"
-    },
-    {
-      "type": "text",
-      "text": "Studio",
-      "x": 132,
-      "y": 333,
-      "size": 32,
-      "style": "body",
-      "align": "start",
-      "fill": "ink"
-    },
-    {
-      "type": "text",
-      "text": "Fieldwork",
-      "x": 380,
-      "y": 124,
-      "size": 37,
-      "style": "strong",
-      "align": "start",
-      "fill": "ink"
+      "type": "path",
+      "d": "M146 95.438C140.719 95.438 136.438 99.719 136.438 105C136.438 110.281 140.719 114.562 146 114.562C151.281 114.562 155.562 110.281 155.562 105C155.562 99.719 151.281 95.438 146 95.438ZM146 99.938V105.562L149.375 107.812",
+      "fill": "none",
+      "stroke": "ink"
     },
     {
       "type": "rect",
-      "x": 380,
-      "y": 173,
-      "width": 320,
-      "height": 67,
-      "rx": 15,
+      "x": 172,
+      "y": 101,
+      "width": 65,
+      "height": 9,
+      "rx": 4.5,
       "fill": "raised"
     },
     {
-      "type": "group",
-      "x": 399,
-      "y": 189,
-      "children": [
-        {
-          "type": "path",
-          "d": "M 6 7.5 c 4.8 0 8.1 0.9 12 3.6 C 21.9 8.4 25.2 7.5 30 7.5 v 19.5 c -4.8 0 -8.1 0.9 -12 3.6 C 14.1 27.9 10.8 27 6 27 V 7.5 Z m 12 3.6 v 19.5",
-          "stroke": "ink"
-        }
-      ]
-    },
-    {
-      "type": "text",
-      "text": "Tide tables",
-      "x": 441,
-      "y": 218,
-      "size": 34,
-      "style": "body",
-      "align": "start",
+      "type": "rect",
+      "x": 137.0,
+      "y": 152.0,
+      "width": 8.0,
+      "height": 8.0,
+      "rx": 1.5,
       "fill": "ink"
     },
     {
       "type": "rect",
-      "x": 380,
-      "y": 257,
-      "width": 320,
-      "height": 67,
-      "rx": 15,
+      "x": 137.0,
+      "y": 162.0,
+      "width": 8.0,
+      "height": 8.0,
+      "rx": 1.5,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 147.0,
+      "y": 152.0,
+      "width": 8.0,
+      "height": 8.0,
+      "rx": 1.5,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 147.0,
+      "y": 162.0,
+      "width": 8.0,
+      "height": 8.0,
+      "rx": 1.5,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 172,
+      "y": 157,
+      "width": 75,
+      "height": 9,
+      "rx": 4.5,
       "fill": "raised"
     },
     {
-      "type": "group",
-      "x": 399,
-      "y": 273,
-      "children": [
-        {
-          "type": "path",
-          "d": "M 6 7.5 c 4.8 0 8.1 0.9 12 3.6 C 21.9 8.4 25.2 7.5 30 7.5 v 19.5 c -4.8 0 -8.1 0.9 -12 3.6 C 14.1 27.9 10.8 27 6 27 V 7.5 Z m 12 3.6 v 19.5",
-          "stroke": "ink"
-        }
-      ]
+      "type": "circle",
+      "cx": 137.5625,
+      "cy": 210.25,
+      "r": 1.6875,
+      "fill": "ink"
     },
     {
-      "type": "text",
-      "text": "Birdsong atlas",
-      "x": 441,
-      "y": 302,
-      "size": 34,
-      "style": "body",
-      "align": "start",
+      "type": "rect",
+      "x": 141.5,
+      "y": 209.125,
+      "width": 13.5,
+      "height": 2.25,
+      "rx": 1.125,
       "fill": "ink"
+    },
+    {
+      "type": "circle",
+      "cx": 137.5625,
+      "cy": 217.0,
+      "r": 1.6875,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 141.5,
+      "y": 215.875,
+      "width": 13.5,
+      "height": 2.25,
+      "rx": 1.125,
+      "fill": "ink"
+    },
+    {
+      "type": "circle",
+      "cx": 137.5625,
+      "cy": 223.75,
+      "r": 1.6875,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 141.5,
+      "y": 222.625,
+      "width": 13.5,
+      "height": 2.25,
+      "rx": 1.125,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 172,
+      "y": 213,
+      "width": 54,
+      "height": 9,
+      "rx": 4.5,
+      "fill": "raised"
     }
   ]
 }

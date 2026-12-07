@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "A room name, a pickup instruction and an opening-hours note have different jobs. Choose an HTML element for each job, then give the most important information enough size and weight to stand out."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -18,10 +19,6 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "heading-artwork"
-        },
         {
           "kind": "prose",
           "content": [
@@ -544,26 +541,26 @@
   "figures": [
     {
       "id": "heading-artwork",
-      "title": "Three levels of pickup information",
+      "title": "A passage of text",
       "caption": [
         {
           "kind": "text",
-          "text": "The room name, counter and opening-days note carry different weights in a pickup instruction."
+          "text": "Consistent type and line spacing make a passage read as one thought."
         }
       ],
-      "alt": "Print room is the heading, east counter is emphasized in the instruction, and opening days appear in smaller text.",
+      "alt": "Two lines of body text read “A quiet morning by the water.”",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
           "source": "template-assets/illustrations/heading-artwork-light.svg",
-          "width": 600,
+          "width": 640,
           "height": 320
         },
         "dark": {
           "source": "template-assets/illustrations/heading-artwork-dark.svg",
-          "width": 600,
+          "width": 640,
           "height": 320
         }
       },
