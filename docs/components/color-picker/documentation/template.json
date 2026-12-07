@@ -18,8 +18,7 @@
         "kind": "text",
         "text": " when someone can choose an arbitrary color, such as the ink for a drawing. The label identifies what will change. The center of the well shows the selection, and its multicolor rim identifies the control."
       }
-    ],
-    "figure": "heading-artwork"
+    ]
   },
   "sections": [
     {
@@ -31,6 +30,10 @@
         "basic-usage"
       ],
       "blocks": [
+        {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
         {
           "kind": "prose",
           "content": [
@@ -154,24 +157,11 @@
           ]
         },
         {
-          "kind": "example",
-          "id": "overlay-ink"
-        },
-        {
           "kind": "prose",
           "content": [
             {
               "kind": "text",
-              "text": "The two samples use the same ink. Try translucent blue, then opaque blue. A translucent layer lets the underlying paper change its appearance. Keep a text value next to the result when people need to identify or reproduce a color precisely."
-            }
-          ]
-        },
-        {
-          "kind": "prose",
-          "content": [
-            {
-              "kind": "text",
-              "text": "You can also replace the color from the parent, as the two buttons do. A controlled picker follows the value you pass, including after a native form reset. Reset the parent’s state in the form’s reset handler when you want to restore the original color there too."
+              "text": "You can also replace the color from the parent. A controlled picker follows the value you pass, including after a native form reset. Reset the parent’s state in the form’s reset handler when you want to restore the original color there too."
             }
           ]
         }
@@ -224,15 +214,24 @@
           ]
         },
         {
-          "kind": "figure",
-          "id": "ink-channels"
+          "kind": "example",
+          "id": "overlay-ink"
         },
         {
           "kind": "prose",
           "content": [
             {
               "kind": "text",
-              "text": "With opacity enabled, the input requests the platform’s alpha control. The browser controls the chooser and determines whether people can edit transparency. The component exposes no open or close event. An RGB-only input can submit an opaque value even while the app previews a translucent color. Applications that require an exact alpha value across browsers need their own way to set it. With opacity disabled, the well drops the alpha pair even if the supplied color includes it."
+              "text": "The two samples use the same ink. Try translucent blue, then opaque blue. A translucent layer lets the underlying paper change its appearance. Keep a text value next to the result when people need to identify or reproduce a color precisely."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "With opacity enabled, the input requests the platform’s alpha control. The browser determines whether people can edit transparency. An RGB-only input can submit an opaque value even while the app previews a translucent color. Applications that require an exact alpha value across browsers need their own way to set it. With opacity disabled, the well drops the alpha pair even if the supplied color includes it."
             }
           ]
         },
@@ -250,6 +249,37 @@
             {
               "kind": "text",
               "text": " for the component’s hex representation. A native form entry can use the browser’s sRGB color syntax when alpha is enabled. A stored hex value and a form entry can therefore describe the same color with different strings."
+            }
+          ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "How this maps to SwiftUI",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "SwiftUI couples a labeled well to a color binding and offers an opacity option. In React, use "
+                },
+                {
+                  "kind": "code",
+                  "text": "value"
+                },
+                {
+                  "kind": "text",
+                  "text": " and "
+                },
+                {
+                  "kind": "code",
+                  "text": "onChange"
+                },
+                {
+                  "kind": "text",
+                  "text": " for that binding. Activating the web input hands the interaction to the browser and operating system. Available tools and dismissal behavior vary, and the component exposes no open-state callback."
+                }
+              ]
             }
           ]
         }
@@ -467,99 +497,43 @@
     {
       "id": "label-color",
       "title": "Save a folder color",
-      "description": "Save the folder’s RGB value when the form is submitted. Reset the field to its original color and check that the saved value stays the same.",
+      "description": "Choose a color and save it. Reset the field and compare it with the last saved value.",
       "source": "template-examples/label-color.tsx"
     },
     {
       "id": "overlay-ink",
       "title": "Preview ink on two backgrounds",
-      "description": "Keep the ink in React state for an immediate preview. The presets update the hex readout and the ink on both papers together.",
+      "description": "Choose an ink or switch between the two blue presets. The paper samples and hex readout update together.",
       "source": "template-examples/overlay-ink.tsx"
     }
   ],
   "figures": [
     {
-      "id": "ink-channels",
-      "title": "Read the alpha pair",
+      "id": "heading-artwork",
+      "title": "Save a folder color",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Choosing a folder color makes the effect of the selection visible."
+        }
+      ],
+      "alt": "The folder color field holds #22668c. Saving the form records that same six-digit value.",
       "kind": "diagram",
       "required": true,
-      "caption": [
-        {
-          "kind": "text",
-          "text": "In "
-        },
-        {
-          "kind": "code",
-          "text": "#22668c80"
-        },
-        {
-          "kind": "text",
-          "text": ", the final pair gives the ink roughly half opacity. The red, green and blue channels stay the same on both papers."
-        }
-      ],
-      "alt": "The hex color splits into RGB digits 22668c and alpha digits 80. The resulting translucent blue looks lighter on white paper and darker on dark paper.",
-      "source": "figure-sources/ink-channels.mjs",
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/ink-channels-light.svg",
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
           "width": 640,
-          "height": 172
+          "height": 260
         },
         "dark": {
-          "source": "template-assets/ink-channels-dark.svg",
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
           "width": 640,
-          "height": 172
+          "height": 260
         }
       },
-      "mobile": {
-        "light": {
-          "source": "template-assets/ink-channels-mobile-light.svg",
-          "width": 328,
-          "height": 240
-        },
-        "dark": {
-          "source": "template-assets/ink-channels-mobile-dark.svg",
-          "width": 328,
-          "height": 240
-        }
-      },
-      "provenance": "template-assets/ink-channels.receipt.json"
-    },
-    {
-      "id": "heading-artwork",
-      "title": "ColorPicker artwork reference",
-      "caption": [
-        {
-          "kind": "text",
-          "text": "Choosing a folder color makes the effect of the selection visible. "
-        },
-        {
-          "kind": "link",
-          "href": "https://app.notion.com/p/4293d5cb95dd812993d0dfa7627a5264",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Provisional artwork · LQ-908J"
-            }
-          ]
-        }
-      ],
-      "alt": "A clear folder beside a fan of colored swatches.",
-      "kind": "reference",
-      "required": true,
-      "assets": {
-        "light": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
-        },
-        "dark": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
-        }
-      },
-      "provenance": "template-assets/references/heading-artwork.json"
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

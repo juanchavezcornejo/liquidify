@@ -1,0 +1,208 @@
+{
+  "title": "How a panel resolves its defaults",
+  "description": "Material and budget each follow three priorities. Explicit Panel values come first, provider defaults second, and regular or low last.",
+  "width": 600,
+  "height": 408,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 35,
+      "y": 45,
+      "width": 254,
+      "height": 318,
+      "rx": 22,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "x": 58,
+      "y": 103,
+      "text": "Material",
+      "size": 34,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "circle",
+      "cx": 70,
+      "cy": 153,
+      "r": 17,
+      "fill": "inset"
+    },
+    {
+      "type": "text",
+      "x": 70,
+      "y": 160,
+      "text": "1",
+      "size": 21,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "x": 101,
+      "y": 161,
+      "text": "Panel material",
+      "size": 24,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "circle",
+      "cx": 70,
+      "cy": 228,
+      "r": 17,
+      "fill": "inset"
+    },
+    {
+      "type": "text",
+      "x": 70,
+      "y": 235,
+      "text": "2",
+      "size": 21,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "x": 101,
+      "y": 236,
+      "text": "Material",
+      "size": 24,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "circle",
+      "cx": 70,
+      "cy": 303,
+      "r": 17,
+      "fill": "inset"
+    },
+    {
+      "type": "text",
+      "x": 70,
+      "y": 310,
+      "text": "3",
+      "size": 21,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "x": 101,
+      "y": 311,
+      "text": "regular",
+      "size": 24,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 311,
+      "y": 45,
+      "width": 254,
+      "height": 318,
+      "rx": 22,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "x": 334,
+      "y": 103,
+      "text": "Budget",
+      "size": 34,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "circle",
+      "cx": 346,
+      "cy": 153,
+      "r": 17,
+      "fill": "inset"
+    },
+    {
+      "type": "text",
+      "x": 346,
+      "y": 160,
+      "text": "1",
+      "size": 21,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "x": 377,
+      "y": 161,
+      "text": "Panel perf",
+      "size": 24,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "circle",
+      "cx": 346,
+      "cy": 228,
+      "r": 17,
+      "fill": "inset"
+    },
+    {
+      "type": "text",
+      "x": 346,
+      "y": 235,
+      "text": "2",
+      "size": 21,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "x": 377,
+      "y": 236,
+      "text": "Backdrop",
+      "size": 24,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "circle",
+      "cx": 346,
+      "cy": 303,
+      "r": 17,
+      "fill": "inset"
+    },
+    {
+      "type": "text",
+      "x": 346,
+      "y": 310,
+      "text": "3",
+      "size": 21,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "x": 377,
+      "y": 311,
+      "text": "low",
+      "size": 24,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    }
+  ]
+}

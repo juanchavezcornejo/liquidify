@@ -10,8 +10,7 @@
         "kind": "text",
         "text": "In a backup summary, “Version” identifies a release number and “Last backup” identifies a date. Each pair stays together when the panel narrows or the reading direction changes."
       }
-    ],
-    "figure": "heading-artwork"
+    ]
   },
   "sections": [
     {
@@ -19,6 +18,10 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
+        {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
         {
           "kind": "prose",
           "content": [
@@ -48,7 +51,7 @@
             },
             {
               "kind": "text",
-              "text": ". For the installed version, the string “2.4.0” preserves all three parts of the release number, including the final zero."
+              "text": ". A version number works well as a string because its dots carry meaning."
             }
           ]
         },
@@ -172,6 +175,29 @@
             {
               "kind": "text",
               "text": " isolates the host so its dots and hyphens keep their intended sequence."
+            }
+          ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "How layout compares with SwiftUI",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "SwiftUI can choose a labeled-content style from its container and format typed values. In React, choose "
+                },
+                {
+                  "kind": "code",
+                  "text": "align"
+                },
+                {
+                  "kind": "text",
+                  "text": " on the row, supply translated labels and format the value in your application. A containing Form or GroupBox provides structure around the row."
+                }
+              ]
             }
           ]
         }
@@ -313,7 +339,7 @@
     {
       "id": "basic",
       "title": "Show the installed version",
-      "description": "Read the “Version” row to find which release is installed.",
+      "description": "Pair a software version with a label a reader can scan.",
       "source": "template-examples/basic.tsx"
     },
     {
@@ -338,78 +364,57 @@
   "figures": [
     {
       "id": "value-paths",
-      "title": "What the trailing slot renders",
-      "kind": "diagram",
-      "required": true,
-      "source": "figure-sources/value-paths.mjs",
-      "assets": {
-        "light": {
-          "source": "template-assets/value-paths-light.svg",
-          "width": 580,
-          "height": 193
-        },
-        "dark": {
-          "source": "template-assets/value-paths-dark.svg",
-          "width": 580,
-          "height": 193
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/value-paths-mobile-light.svg",
-          "width": 320,
-          "height": 281
-        },
-        "dark": {
-          "source": "template-assets/value-paths-mobile-dark.svg",
-          "width": 320,
-          "height": 281
-        }
-      },
-      "provenance": "template-assets/value-paths.receipt.json",
-      "alt": "A string or number goes through Liquidify Text and accepts valueProps. A supplied time element keeps its own typography and dateTime attribute.",
+      "title": "Format a value or supply its element",
       "caption": [
         {
           "kind": "text",
           "text": "Plain content uses the row’s text settings. Passing an element preserves its markup and leaves its typography with the element."
         }
-      ]
+      ],
+      "alt": "A numeric copy count passes through Text and valueProps. A date supplied as a time element retains its own dateTime.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/value-paths.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/value-paths-light.svg",
+          "width": 680,
+          "height": 360
+        },
+        "dark": {
+          "source": "template-assets/illustrations/value-paths-dark.svg",
+          "width": 680,
+          "height": 360
+        }
+      },
+      "provenance": "template-assets/value-paths.receipt.json"
     },
     {
       "id": "heading-artwork",
-      "title": "LabeledContent artwork reference",
+      "title": "A version and its value",
       "caption": [
         {
           "kind": "text",
-          "text": "A label and its value share a row, as in an installed software version. "
-        },
-        {
-          "kind": "link",
-          "href": "https://app.notion.com/p/4293d5cb95dd814690caefac91a33e1a",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Provisional artwork · LQ-908Y"
-            }
-          ]
+          "text": "A label and its value share a row, as in an installed software version."
         }
       ],
-      "alt": "A name mark aligned opposite three blue version markers.",
-      "kind": "reference",
+      "alt": "Version aligns to the leading edge of a single row and 2.4.0 aligns to the trailing edge.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 680,
+          "height": 360
         },
         "dark": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 680,
+          "height": 360
         }
       },
-      "provenance": "template-assets/references/heading-artwork.json"
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [
@@ -427,15 +432,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Use for a display string. Choose "
-        },
-        {
-          "kind": "code",
-          "text": "children"
-        },
-        {
-          "kind": "text",
-          "text": " for other content."
+          "text": "Use for a display string. Choose children for other content."
         }
       ]
     },
@@ -444,15 +441,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Supply the contents of the trailing "
-        },
-        {
-          "kind": "code",
-          "text": "span"
-        },
-        {
-          "kind": "text",
-          "text": ", including a formatted value or a separately named control."
+          "text": "Supply the contents of the trailing span, including a formatted value or a separately named control."
         }
       ]
     },
@@ -461,23 +450,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Use "
-        },
-        {
-          "kind": "code",
-          "text": "baseline"
-        },
-        {
-          "kind": "text",
-          "text": " alignment for text pairs and "
-        },
-        {
-          "kind": "code",
-          "text": "center"
-        },
-        {
-          "kind": "text",
-          "text": " alignment for a taller control."
+          "text": "Use baseline alignment for text pairs and center alignment for a taller control."
         }
       ]
     },
@@ -504,15 +477,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Attach a class to the group "
-        },
-        {
-          "kind": "code",
-          "text": "div"
-        },
-        {
-          "kind": "text",
-          "text": ". Its surrounding container supplies the surface."
+          "text": "Attach a class to the group div. Its surrounding container supplies the surface."
         }
       ]
     },
@@ -521,23 +486,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Read the root "
-        },
-        {
-          "kind": "code",
-          "text": "div"
-        },
-        {
-          "kind": "text",
-          "text": ". Attach a separate "
-        },
-        {
-          "kind": "code",
-          "text": "ref"
-        },
-        {
-          "kind": "text",
-          "text": " to a child control when you need to focus it."
+          "text": "Read the root div. Attach a separate ref to a child control when you need to focus it."
         }
       ]
     }

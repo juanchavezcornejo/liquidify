@@ -1,0 +1,51 @@
+{
+  "title": "An empty reading list",
+  "description": "A bookmark outline sits above No bookmarks yet and a line explaining where saved pages will appear.",
+  "width": 640,
+  "height": 310,
+  "nodes": [
+    {
+      "type": "group",
+      "x": 284,
+      "y": 39,
+      "children": [
+        {
+          "type": "path",
+          "d": "M21 13.5h30a2.1 2.1 0 0 1 2.1 2.1v43.5L36 48l-17.1 11.1V15.6a2.1 2.1 0 0 1 2.1-2.1Z",
+          "stroke": "ink",
+          "fill": "none"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "No bookmarks yet",
+      "x": 320,
+      "y": 168,
+      "size": 35,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Pages you bookmark",
+      "x": 320,
+      "y": 223,
+      "size": 26,
+      "style": "body",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "will appear here.",
+      "x": 320,
+      "y": 256,
+      "size": 26,
+      "style": "body",
+      "align": "middle",
+      "fill": "ink"
+    }
+  ]
+}

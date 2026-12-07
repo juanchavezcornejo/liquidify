@@ -1,0 +1,124 @@
+{
+  "title": "From a collection to its route",
+  "description": "Three panes connect the Coast collection with Harbor loop and its route notes.",
+  "width": 680,
+  "height": 360,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 39,
+      "y": 80,
+      "width": 602,
+      "height": 200,
+      "rx": 20,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 55,
+      "y": 96,
+      "width": 165,
+      "height": 168,
+      "rx": 14,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 234,
+      "y": 96,
+      "width": 170,
+      "height": 168,
+      "rx": 14,
+      "fill": "raised"
+    },
+    {
+      "type": "rect",
+      "x": 418,
+      "y": 96,
+      "width": 207,
+      "height": 168,
+      "rx": 14,
+      "fill": "inset"
+    },
+    {
+      "type": "text",
+      "text": "Collection",
+      "x": 67,
+      "y": 150,
+      "size": 23,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Coast",
+      "x": 67,
+      "y": 205,
+      "size": 33,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Walk",
+      "x": 249,
+      "y": 150,
+      "size": 23,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Harbor",
+      "x": 249,
+      "y": 196,
+      "size": 31,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "loop",
+      "x": 249,
+      "y": 232,
+      "size": 31,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Detail",
+      "x": 433,
+      "y": 150,
+      "size": 23,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Route",
+      "x": 433,
+      "y": 193,
+      "size": 31,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "notes",
+      "x": 433,
+      "y": 229,
+      "size": 31,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    }
+  ]
+}

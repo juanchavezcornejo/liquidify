@@ -26,8 +26,7 @@
         "kind": "text",
         "text": " form to match the interaction."
       }
-    ],
-    "figure": "heading-artwork"
+    ]
   },
   "sections": [
     {
@@ -35,6 +34,10 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
+        {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
         {
           "kind": "prose",
           "content": [
@@ -49,7 +52,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "Give Project overview an "
+              "text": "A navigation row follows an "
             },
             {
               "kind": "code",
@@ -57,7 +60,7 @@
             },
             {
               "kind": "text",
-              "text": " so readers can follow or copy the destination. Notifications uses "
+              "text": "; an action row runs "
             },
             {
               "kind": "code",
@@ -65,7 +68,7 @@
             },
             {
               "kind": "text",
-              "text": " to open preferences in place. Application version needs only a label and detail because it reports a value."
+              "text": "; a static row presents information. The example keeps the destination and local action result in the application."
             }
           ]
         },
@@ -1144,6 +1147,21 @@
       "role": "related",
       "blocks": [
         {
+          "kind": "disclosure",
+          "title": "SwiftUI comparison",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "SwiftUI List and Section provide useful concepts for grouped content and selection. Liquidify expresses the supported subset through compound React children, string selection values, and native browser controls. The host owns scrolling, navigation, editing workflows, and persistence; native SwiftUI gestures and platform adaptation are not implied."
+                }
+              ]
+            }
+          ]
+        },
+        {
           "kind": "reference",
           "reference": "related"
         },
@@ -1158,19 +1176,19 @@
     {
       "id": "grouped",
       "title": "Group destinations, actions, and information",
-      "description": "Open Notifications to reveal its local preferences, then follow Project overview to the destination in this example.",
+      "description": "Follow a real in-page link, open a local preference, and read a static value.",
       "source": "template-examples/grouped.tsx"
     },
     {
       "id": "controlled",
       "title": "Share one choice across sections",
-      "description": "Choose Light in the second section to replace the system choice in the first. Use a controlled value when another control, such as Clear selection, needs to change the same setting.",
+      "description": "Accept parent-controlled changes, skip a disabled option, and clear the selection.",
       "source": "template-examples/controlled.tsx"
     },
     {
       "id": "uncontrolled",
       "title": "Seed an initial choice",
-      "description": "Weekly is selected when the list opens. Choose Daily to see the change reported. Use an initial value when the list can remember subsequent choices on its own.",
+      "description": "Let List own the selected frequency and observe changes.",
       "source": "template-examples/uncontrolled.tsx"
     },
     {
@@ -1195,11 +1213,7 @@
   "figures": [
     {
       "id": "list-anatomy",
-      "title": "Structure and ref ownership",
-      "kind": "diagram",
-      "source": "template-assets/list-anatomy.mjs",
-      "required": true,
-      "alt": "List and Section refs target outer divs. A Section header names the inner list and a footer describes it. Each Item class stays on its li. The ref reaches the anchor, button, radio input, or static li.",
+      "title": "Where item refs point",
       "caption": [
         {
           "kind": "text",
@@ -1230,67 +1244,50 @@
           "text": "."
         }
       ],
+      "alt": "The item class is on the li. The ref reaches an anchor for a destination, a button for an action, a radio input for a choice, or the static li itself.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/list-anatomy.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/list-anatomy-light.svg",
-          "width": 660,
-          "height": 372
+          "source": "template-assets/illustrations/list-anatomy-light.svg",
+          "width": 680,
+          "height": 360
         },
         "dark": {
-          "source": "template-assets/list-anatomy-dark.svg",
-          "width": 660,
-          "height": 372
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/list-anatomy-mobile-light.svg",
-          "width": 320,
-          "height": 464
-        },
-        "dark": {
-          "source": "template-assets/list-anatomy-mobile-dark.svg",
-          "width": 320,
-          "height": 464
+          "source": "template-assets/illustrations/list-anatomy-dark.svg",
+          "width": 680,
+          "height": 360
         }
       },
       "provenance": "template-assets/list-anatomy.receipt.json"
     },
     {
       "id": "heading-artwork",
-      "title": "List artwork reference",
+      "title": "Choose a workspace",
       "caption": [
         {
           "kind": "text",
-          "text": "A list can organize destinations, actions and information while keeping one shared selection. "
-        },
-        {
-          "kind": "link",
-          "href": "https://app.notion.com/p/4293d5cb95dd8174b774c1c31d46b11a",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Provisional artwork · LQ-908AA"
-            }
-          ]
+          "text": "A list can organize destinations, actions and information while keeping one shared selection."
         }
       ],
-      "alt": "Grouped destination rows with a single blue selection marker.",
-      "kind": "reference",
+      "alt": "Engineering, Design and Research form a single list of options. A checkmark marks Design as selected.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 680,
+          "height": 360
         },
         "dark": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 680,
+          "height": 360
         }
       },
-      "provenance": "template-assets/references/heading-artwork.json"
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [
@@ -1299,31 +1296,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Pass "
-        },
-        {
-          "kind": "code",
-          "text": "List.Section"
-        },
-        {
-          "kind": "text",
-          "text": " children directly to "
-        },
-        {
-          "kind": "code",
-          "text": "List"
-        },
-        {
-          "kind": "text",
-          "text": " and "
-        },
-        {
-          "kind": "code",
-          "text": "List.Item"
-        },
-        {
-          "kind": "text",
-          "text": " children directly to each section."
+          "text": "Direct List.Section children; sections contain direct List.Item children."
         }
       ]
     },
@@ -1341,15 +1314,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Supply the current selection in single-selection mode. Pass "
-        },
-        {
-          "kind": "code",
-          "text": "null"
-        },
-        {
-          "kind": "text",
-          "text": " to clear it."
+          "text": "Controlled selection; null displays no selected option. Applies in single-selection mode."
         }
       ]
     },
@@ -1367,7 +1332,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Receives the string for a newly selected, enabled option. In controlled mode, update the value to accept the choice."
+          "text": "Requests the newly selected string once per actual enabled change; the parent owns acceptance in controlled mode."
         }
       ]
     },
@@ -1376,7 +1341,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Give the root group a name when it has no visible label. A single-selection list needs an accessible name."
+          "text": "One way to name the root group; selection Lists need an accessible name."
         }
       ]
     },
@@ -1394,15 +1359,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Identifies the outer root "
-        },
-        {
-          "kind": "code",
-          "text": "div"
-        },
-        {
-          "kind": "text",
-          "text": "."
+          "text": "Identifies the outer root div."
         }
       ]
     },
@@ -1411,15 +1368,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Targets the outer "
-        },
-        {
-          "kind": "code",
-          "text": "div"
-        },
-        {
-          "kind": "text",
-          "text": ". Each section and item has its own ref target."
+          "text": "Targets the outer root div; Section and Item have their own native ref targets."
         }
       ]
     },
@@ -1428,15 +1377,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Adds a caller-owned class to the root "
-        },
-        {
-          "kind": "code",
-          "text": "div"
-        },
-        {
-          "kind": "text",
-          "text": "."
+          "text": "Adds a caller-owned class to the root div."
         }
       ]
     }

@@ -1,0 +1,65 @@
+{
+  "title": "Send a reading guide",
+  "description": "Activity views is the guide to share. Its Share guide action carries the Liquidify share glyph.",
+  "width": 600,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 62,
+      "y": 46,
+      "width": 476,
+      "height": 228,
+      "rx": 22,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "x": 300,
+      "y": 121,
+      "text": "Activity views",
+      "size": 46,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 150,
+      "y": 153,
+      "width": 300,
+      "height": 84,
+      "rx": 25,
+      "fill": "raised"
+    },
+    {
+      "type": "group",
+      "x": 177,
+      "y": 170,
+      "children": [
+        {
+          "type": "path",
+          "d": "M16 16.3h-1.2a5.4 5.4 0 0 0-5.4 5.4v18.4a5.4 5.4 0 0 0 5.4 5.4h18.4a5.4 5.4 0 0 0 5.4-5.4V21.7a5.4 5.4 0 0 0-5.4-5.4H32",
+          "stroke": "ink",
+          "fill": "none"
+        },
+        {
+          "type": "path",
+          "d": "M24 28.4V2.7m-6.3 6.2L24 2.7l6.3 6.2",
+          "stroke": "ink",
+          "fill": "none"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 242,
+      "y": 207,
+      "text": "Share guide",
+      "size": 32,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    }
+  ]
+}

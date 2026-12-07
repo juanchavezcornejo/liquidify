@@ -1,0 +1,78 @@
+{
+  "title": "Group the caption settings",
+  "description": "File name is selected and Capture time is clear in a panel titled Contact sheet captions.",
+  "width": 600,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 75,
+      "y": 42,
+      "width": 450,
+      "height": 236,
+      "rx": 22,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "x": 109,
+      "y": 106,
+      "text": "Contact sheet captions",
+      "size": 32,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 109,
+      "y": 138,
+      "width": 44,
+      "height": 44,
+      "rx": 11,
+      "fill": "inset"
+    },
+    {
+      "type": "group",
+      "x": 107,
+      "y": 136,
+      "children": [
+        {
+          "type": "path",
+          "d": "M10 25 20 35 38 14",
+          "stroke": "ink",
+          "fill": "none"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 175,
+      "y": 172,
+      "text": "File name",
+      "size": 32,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 109,
+      "y": 199,
+      "width": 44,
+      "height": 44,
+      "rx": 11,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "x": 175,
+      "y": 233,
+      "text": "Capture time",
+      "size": 32,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    }
+  ]
+}

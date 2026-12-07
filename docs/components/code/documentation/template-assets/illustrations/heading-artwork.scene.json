@@ -1,0 +1,56 @@
+{
+  "title": "A configuration key inside prose",
+  "description": "A highlighted config.port key sits inside the sentence “Edit config.port to change the port.”",
+  "width": 640,
+  "height": 234,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 34,
+      "y": 52,
+      "width": 572,
+      "height": 130,
+      "rx": 16,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Edit",
+      "x": 62,
+      "y": 127,
+      "size": 27,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 124,
+      "y": 83,
+      "width": 196,
+      "height": 68,
+      "rx": 13,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "config.port",
+      "x": 222,
+      "y": 127,
+      "size": 26,
+      "style": "label",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "to change the port.",
+      "x": 336,
+      "y": 127,
+      "size": 25,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    }
+  ]
+}

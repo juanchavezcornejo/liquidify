@@ -8,10 +8,9 @@
     "introduction": [
       {
         "kind": "text",
-        "text": "Choose the level from the titles around it. On a trip page, “Meeting point” is a second-level heading beneath the trip title. Its size can change without changing its place in the outline."
+        "text": "Choose the heading level from the content around it. A short event title can take up most of the screen and still belong one level below the page title."
       }
-    ],
-    "figure": "heading-artwork"
+    ]
   },
   "sections": [
     {
@@ -19,6 +18,10 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
+        {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
         {
           "kind": "prose",
           "content": [
@@ -53,7 +56,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "The directions sit in a region named “Meeting point”. The section’s "
+              "text": "“Meeting point” labels a section within a trip page. Its visible text also names the region through "
             },
             {
               "kind": "code",
@@ -61,7 +64,7 @@
             },
             {
               "kind": "text",
-              "text": " points to the heading’s "
+              "text": ". Supply a unique "
             },
             {
               "kind": "code",
@@ -69,7 +72,7 @@
             },
             {
               "kind": "text",
-              "text": ", so changing the visible title also updates the region’s accessible name."
+              "text": " on the heading for each region you name."
             }
           ]
         }
@@ -271,6 +274,29 @@
               "text": " can also be applied directly to an individual heading. Keep the same logical order in a right-to-left layout. At narrow widths or increased zoom, check that every line remains visible and the heading still sits with its section."
             }
           ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "How this maps to SwiftUI",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "SwiftUI exposes heading levels to assistive technologies. On the web, "
+                },
+                {
+                  "kind": "code",
+                  "text": "as"
+                },
+                {
+                  "kind": "text",
+                  "text": " supplies that information by choosing a native HTML heading. Liquidify’s visual recipes use CSS media queries. Native Dynamic Type settings and platform point sizes are separate from this web scale."
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -340,7 +366,7 @@
     {
       "id": "basic",
       "title": "Name a meeting point",
-      "description": "Use the same visible title for the section in the heading list and the region that contains the west gate directions.",
+      "description": "Use a visible section heading to name the region that contains its directions.",
       "source": "template-examples/basic.tsx"
     },
     {
@@ -359,78 +385,57 @@
   "figures": [
     {
       "id": "walk-outline",
-      "title": "Heading levels in the walk listing",
-      "kind": "diagram",
-      "required": true,
-      "source": "figure-sources/walk-outline.mjs",
-      "assets": {
-        "light": {
-          "source": "template-assets/walk-outline-light.svg",
-          "width": 512,
-          "height": 182
-        },
-        "dark": {
-          "source": "template-assets/walk-outline-dark.svg",
-          "width": 512,
-          "height": 182
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/walk-outline-mobile-light.svg",
-          "width": 320,
-          "height": 232
-        },
-        "dark": {
-          "source": "template-assets/walk-outline-mobile-dark.svg",
-          "width": 320,
-          "height": 232
-        }
-      },
-      "provenance": "template-assets/walk-outline.receipt.json",
-      "alt": "Evening walks is an h1 with the title recipe. Its two h2 children are After dusk with display and What to bring with section.",
+      "title": "Reading the walk outline",
       "caption": [
         {
           "kind": "text",
           "text": "Heading navigation places both parts of the walk listing at level two, even though the featured walk uses a larger visual recipe."
         }
-      ]
+      ],
+      "alt": "Evening walks is level one. The larger After dusk heading and the smaller What to bring heading both occupy level two.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/walk-outline.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/walk-outline-light.svg",
+          "width": 680,
+          "height": 360
+        },
+        "dark": {
+          "source": "template-assets/illustrations/walk-outline-dark.svg",
+          "width": 680,
+          "height": 360
+        }
+      },
+      "provenance": "template-assets/walk-outline.receipt.json"
     },
     {
       "id": "heading-artwork",
-      "title": "Heading artwork reference",
+      "title": "A heading introduces its section",
       "caption": [
         {
           "kind": "text",
-          "text": "A heading names a place or topic and establishes the hierarchy of the details below it. "
-        },
-        {
-          "kind": "link",
-          "href": "https://app.notion.com/p/4293d5cb95dd8177ba31d860bc14212f",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Provisional artwork · LQ-908V"
-            }
-          ]
+          "text": "A heading names a place or topic and establishes the hierarchy of the details below it."
         }
       ],
-      "alt": "A blue title plaque above smaller marks on a directory.",
-      "kind": "reference",
+      "alt": "Meeting point is the prominent section heading above the sentence “Meet at the west gate at 8 a.m.”",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 680,
+          "height": 360
         },
         "dark": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 680,
+          "height": 360
         }
       },
-      "provenance": "template-assets/references/heading-artwork.json"
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

@@ -1,0 +1,97 @@
+{
+  "title": "Shorten the destination path",
+  "description": "From Notes, Back leaves Chapter on the path. Returning to the root empties the path and reveals Library.",
+  "width": 680,
+  "height": 360,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 40,
+      "y": 45,
+      "width": 600,
+      "height": 270,
+      "rx": 20,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Command",
+      "x": 66,
+      "y": 98,
+      "size": 26,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Visible",
+      "x": 406,
+      "y": 98,
+      "size": 26,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Start",
+      "x": 66,
+      "y": 161,
+      "size": 30,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Notes",
+      "x": 406,
+      "y": 161,
+      "size": 32,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "back()",
+      "x": 66,
+      "y": 223,
+      "size": 31,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Chapter",
+      "x": 406,
+      "y": 223,
+      "size": 32,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "popToRoot()",
+      "x": 66,
+      "y": 284,
+      "size": 31,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Library",
+      "x": 406,
+      "y": 284,
+      "size": 32,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    }
+  ]
+}

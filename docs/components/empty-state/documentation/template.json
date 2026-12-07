@@ -10,8 +10,7 @@
         "kind": "text",
         "text": "Use an empty state in place of missing content, with a clear title, a short explanation, and an action when people can make progress."
       }
-    ],
-    "figure": "heading-artwork"
+    ]
   },
   "sections": [
     {
@@ -20,11 +19,15 @@
       "role": "usage",
       "blocks": [
         {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
+        {
           "kind": "prose",
           "content": [
             {
               "kind": "text",
-              "text": "Show an empty state after the collection has loaded. While the request is pending, show loading feedback. If the request fails, explain the failure and offer a retry when one is available."
+              "text": "Show an empty state once you know why the content area is empty. A new collection can explain what belongs there. A completed search can suggest changing the query. While a request is pending, keep showing loading feedback. If it fails, describe the failure and offer a retry when the application can repeat the request."
             }
           ]
         },
@@ -37,7 +40,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "The title names what is missing. Because readers save bookmarks elsewhere in the app, a short description tells them where those pages will appear. This view needs no action button."
+              "text": "The application decides when to render EmptyState. Start with a title that identifies the missing content. In this example the bookmarks come from another part of the app, so the description tells readers where saved pages will appear. Put instructions people still need after saving above or beside the changing region."
             }
           ]
         }
@@ -74,6 +77,21 @@
             {
               "kind": "text",
               "text": "Add bookmark inserts the named guide in a local list. The application then renders the saved title and moves focus to the persistent Reading list heading. When saving to a server, show the saved item after the request succeeds. If saving fails, keep the person’s input available for another attempt."
+            }
+          ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "Coming from SwiftUI",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "SwiftUI’s ContentUnavailableView combines a label with an optional description and actions. Its search presentation can supply standard copy. With EmptyState, the application writes and localizes the title, description and action labels, filters the results, and decides which view to mount."
+                }
+              ]
             }
           ]
         }
@@ -284,78 +302,57 @@
   "figures": [
     {
       "id": "bookmark-results",
-      "title": "Choose the action from the underlying collection",
+      "title": "Recover from two empty views",
       "caption": [
         {
           "kind": "text",
           "text": "Both views initially show zero bookmarks. Adding a first page changes how many are saved. Clearing a search changes only how many are visible."
         }
       ],
-      "alt": "An empty collection grows from zero saved pages to one after Add bookmark. With two pages already saved, Clear search reveals both without changing the saved count.",
+      "alt": "Adding a bookmark changes the saved count from zero to one. Clearing a search shows the two bookmarks already saved.",
       "kind": "diagram",
       "required": true,
-      "source": "figure-sources/bookmark-results.mjs",
-      "provenance": "template-assets/bookmark-results.receipt.json",
+      "source": "template-assets/illustrations/bookmark-results.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/bookmark-results-light.svg",
-          "width": 600,
-          "height": 174
+          "source": "template-assets/illustrations/bookmark-results-light.svg",
+          "width": 640,
+          "height": 330
         },
         "dark": {
-          "source": "template-assets/bookmark-results-dark.svg",
-          "width": 600,
-          "height": 174
+          "source": "template-assets/illustrations/bookmark-results-dark.svg",
+          "width": 640,
+          "height": 330
         }
       },
-      "mobile": {
-        "light": {
-          "source": "template-assets/bookmark-results-mobile-light.svg",
-          "width": 320,
-          "height": 320
-        },
-        "dark": {
-          "source": "template-assets/bookmark-results-mobile-dark.svg",
-          "width": 320,
-          "height": 320
-        }
-      }
+      "provenance": "template-assets/bookmark-results.receipt.json"
     },
     {
       "id": "heading-artwork",
-      "title": "EmptyState artwork reference",
+      "title": "An empty reading list",
       "caption": [
         {
           "kind": "text",
-          "text": "An empty collection can explain what belongs there and offer a first action. "
-        },
-        {
-          "kind": "link",
-          "href": "https://app.notion.com/p/4293d5cb95dd81878aeed2c2784fb61e",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Provisional artwork · LQ-908Q"
-            }
-          ]
+          "text": "An empty collection can explain what belongs there and offer a first action."
         }
       ],
-      "alt": "An empty archive tray with a folder outline and a small plus control.",
-      "kind": "reference",
+      "alt": "A bookmark outline sits above No bookmarks yet and a line explaining where saved pages will appear.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 310
         },
         "dark": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 310
         }
       },
-      "provenance": "template-assets/references/heading-artwork.json"
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [
@@ -363,29 +360,7 @@
       "name": "title"
     },
     {
-      "name": "headingAs",
-      "note": [
-        {
-          "kind": "text",
-          "text": "Choose a level that fits the surrounding headings. For an empty region directly beneath an "
-        },
-        {
-          "kind": "code",
-          "text": "h2"
-        },
-        {
-          "kind": "text",
-          "text": ", use "
-        },
-        {
-          "kind": "code",
-          "text": "h3"
-        },
-        {
-          "kind": "text",
-          "text": ". The title keeps the same appearance at every level."
-        }
-      ]
+      "name": "headingAs"
     },
     {
       "name": "description",

@@ -1,0 +1,118 @@
+{
+  "title": "What follows a share request",
+  "description": "An unavailable API calls onShare immediately. A fulfilled share calls it later. Canceling calls neither handler. Other failures reach onError when supplied.",
+  "width": 600,
+  "height": 429,
+  "nodes": [
+    {
+      "type": "text",
+      "x": 52,
+      "y": 74,
+      "text": "Share request",
+      "size": 37,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "x": 52,
+      "y": 128,
+      "text": "Outcome",
+      "size": 24,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "x": 337,
+      "y": 128,
+      "text": "Callback",
+      "size": 24,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "x": 52,
+      "y": 187,
+      "text": "API unavailable",
+      "size": 27,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "x": 337,
+      "y": 187,
+      "text": "onShare now",
+      "size": 26,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "x": 52,
+      "y": 248,
+      "text": "Share fulfilled",
+      "size": 27,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "x": 337,
+      "y": 248,
+      "text": "onShare later",
+      "size": 26,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "x": 52,
+      "y": 309,
+      "text": "User cancels",
+      "size": 27,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "x": 337,
+      "y": 309,
+      "text": "None",
+      "size": 26,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "x": 52,
+      "y": 370,
+      "text": "Other rejection",
+      "size": 27,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "x": 337,
+      "y": 370,
+      "text": "onError if set",
+      "size": 26,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "title": "Reveal pickup details",
+  "description": "Pickup instructions open to reveal a reminder to bring the order number to the print counter.",
+  "width": 640,
+  "height": 315,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 72,
+      "y": 43,
+      "width": 496,
+      "height": 229,
+      "rx": 16,
+      "fill": "panel"
+    },
+    {
+      "type": "path",
+      "d": "M102 92 L112 102 L122 92",
+      "stroke": "ink",
+      "fill": "none"
+    },
+    {
+      "type": "text",
+      "text": "Pickup instructions",
+      "x": 146,
+      "y": 105,
+      "size": 30,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 96,
+      "y": 134,
+      "width": 448,
+      "height": 114,
+      "rx": 13,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Bring your order number",
+      "x": 119,
+      "y": 180,
+      "size": 26,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "to the print counter.",
+      "x": 119,
+      "y": 220,
+      "size": 26,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    }
+  ]
+}

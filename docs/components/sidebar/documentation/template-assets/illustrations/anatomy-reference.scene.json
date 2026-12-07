@@ -1,0 +1,297 @@
+{
+  "title": "Sidebar expansion and selection",
+  "description": "The Library sidebar contains a header, Browse section, Shelves group, selected Fieldwork item and Signed in footer. Fieldwork books remain the current view when the Shelves group collapses.",
+  "width": 800,
+  "height": 617,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 55,
+      "y": 55,
+      "width": 320,
+      "height": 430,
+      "rx": 30,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 71,
+      "y": 71,
+      "width": 288,
+      "height": 70,
+      "rx": 18,
+      "fill": "raised"
+    },
+    {
+      "type": "rect",
+      "x": 71,
+      "y": 155,
+      "width": 288,
+      "height": 230,
+      "rx": 18,
+      "fill": "raised"
+    },
+    {
+      "type": "rect",
+      "x": 71,
+      "y": 399,
+      "width": 288,
+      "height": 70,
+      "rx": 18,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Library",
+      "x": 91,
+      "y": 118,
+      "size": 35,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Header",
+      "x": 339,
+      "y": 116,
+      "size": 24,
+      "style": "label",
+      "align": "end",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Browse",
+      "x": 91,
+      "y": 200,
+      "size": 32,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Section",
+      "x": 339,
+      "y": 198,
+      "size": 24,
+      "style": "label",
+      "align": "end",
+      "fill": "ink"
+    },
+    {
+      "type": "group",
+      "x": 91,
+      "y": 221,
+      "children": [
+        {
+          "type": "path",
+          "d": "M17 9.5 12 14.5 7 9.5",
+          "stroke": "ink"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Shelves",
+      "x": 121,
+      "y": 242,
+      "size": 30,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Group",
+      "x": 339,
+      "y": 241,
+      "size": 24,
+      "style": "label",
+      "align": "end",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 91,
+      "y": 263,
+      "width": 248,
+      "height": 54,
+      "rx": 14,
+      "fill": "inset"
+    },
+    {
+      "type": "rect",
+      "x": 102,
+      "y": 276,
+      "width": 4,
+      "height": 28,
+      "rx": 2,
+      "fill": "accent"
+    },
+    {
+      "type": "text",
+      "text": "Fieldwork",
+      "x": 117,
+      "y": 301,
+      "size": 30,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Item",
+      "x": 329,
+      "y": 300,
+      "size": 23,
+      "style": "label",
+      "align": "end",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Studio",
+      "x": 117,
+      "y": 358,
+      "size": 30,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Signed in",
+      "x": 91,
+      "y": 445,
+      "size": 31,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Footer",
+      "x": 339,
+      "y": 443,
+      "size": 24,
+      "style": "label",
+      "align": "end",
+      "fill": "ink"
+    },
+    {
+      "type": "group",
+      "x": 391,
+      "y": 278,
+      "children": [
+        {
+          "type": "path",
+          "d": "M4 12h16m-7-7 7 7-7 7",
+          "stroke": "guide"
+        }
+      ]
+    },
+    {
+      "type": "rect",
+      "x": 431,
+      "y": 170,
+      "width": 314,
+      "height": 240,
+      "rx": 30,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Selected view",
+      "x": 451,
+      "y": 213,
+      "size": 24,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Fieldwork books",
+      "x": 451,
+      "y": 259,
+      "size": 34,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 451,
+      "y": 276,
+      "width": 274,
+      "height": 51,
+      "rx": 13,
+      "fill": "panel"
+    },
+    {
+      "type": "group",
+      "x": 459,
+      "y": 283,
+      "children": [
+        {
+          "type": "path",
+          "d": "M 6 7.5 c 4.8 0 8.1 0.9 12 3.6 C 21.9 8.4 25.2 7.5 30 7.5 v 19.5 c -4.8 0 -8.1 0.9 -12 3.6 C 14.1 27.9 10.8 27 6 27 V 7.5 Z m 12 3.6 v 19.5",
+          "stroke": "ink"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Tide tables",
+      "x": 502,
+      "y": 311,
+      "size": 29,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 451,
+      "y": 339,
+      "width": 274,
+      "height": 51,
+      "rx": 13,
+      "fill": "panel"
+    },
+    {
+      "type": "group",
+      "x": 459,
+      "y": 346,
+      "children": [
+        {
+          "type": "path",
+          "d": "M 6 7.5 c 4.8 0 8.1 0.9 12 3.6 C 21.9 8.4 25.2 7.5 30 7.5 v 19.5 c -4.8 0 -8.1 0.9 -12 3.6 C 14.1 27.9 10.8 27 6 27 V 7.5 Z m 12 3.6 v 19.5",
+          "stroke": "ink"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Birdsong atlas",
+      "x": 502,
+      "y": 374,
+      "size": 29,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Closing Shelves keeps Fieldwork selected.",
+      "x": 400,
+      "y": 560,
+      "size": 29,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    }
+  ]
+}

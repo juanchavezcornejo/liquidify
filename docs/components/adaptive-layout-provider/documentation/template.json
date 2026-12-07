@@ -10,8 +10,7 @@
         "kind": "text",
         "text": "Use AdaptiveLayoutProvider when you own the markup for a layout and several descendants need to read or change its presentation. NavigationSplitView already supplies this context to its children."
       }
-    ],
-    "figure": "heading-artwork"
+    ]
   },
   "sections": [
     {
@@ -19,6 +18,10 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
+        {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
         {
           "kind": "prose",
           "content": [
@@ -49,10 +52,6 @@
             {
               "kind": "text",
               "text": ". Both are also available from the navigation-split-view entry point."
-            },
-            {
-              "kind": "text",
-              "text": " Pass the state values and commands as named props. The reading desk passes the full split-view set so its descendants can request both sidebar and column changes."
             }
           ]
         },
@@ -69,7 +68,7 @@
             },
             {
               "kind": "text",
-              "text": " and requests the opposite of the current sidebar visibility. The hook commits the change and the owner renders the notes. When you supply a controlled column visibility, handle the request in onChange and pass the new value back to the hook."
+              "text": " and requests a visibility change. The owner renders the notes and keeps the disclosure state in sync."
             }
           ]
         },
@@ -81,21 +80,12 @@
     },
     {
       "id": "root-and-scroll-surface",
-      "title": "Anatomy of a custom layout",
+      "title": "Connect the root and scroll surface",
       "role": "topic",
       "blocks": [
         {
           "kind": "figure",
           "id": "anatomy-reference"
-        },
-        {
-          "kind": "prose",
-          "content": [
-            {
-              "kind": "text",
-              "text": "The layout owner creates the state. The provider shares that state and its commands with descendants. The reading desk connects a toggle, a notes region and the scrollable excerpt to the same controller. The transcript connects its footer to the bottom bar so scrolling and editing can change its presentation."
-            }
-          ]
         },
         {
           "kind": "prose",
@@ -189,7 +179,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "Scroll down the transcript to hide its footer. Open the editor to expand the footer, then Tab to Draft note and type. The footer stays visible while the editor is active. Close the editor and scroll down again to resume automatic hiding."
+              "text": "Scroll partway down the transcript to hide its footer. Open the editor, then scroll farther. The tools stay available while you type. Close the editor and scroll down again to resume automatic hiding."
             }
           ]
         },
@@ -403,179 +393,104 @@
   "figures": [
     {
       "id": "editor-scope",
-      "kind": "diagram",
-      "required": true,
-      "title": "A portalled editor",
-      "source": "figure-sources/editor-scope.mjs",
+      "title": "A portal keeps its React parent",
       "caption": [
         {
           "kind": "text",
           "text": "The note editor reads the controller through its React parent. Its input appears at the DOM element passed to createPortal."
         }
       ],
-      "alt": "The React tree places NoteEditor under AdaptiveLayoutProvider. The DOM tree places the draft note input inside the portal destination.",
-      "provenance": "template-assets/editor-scope.receipt.json",
+      "alt": "The note editor inherits its controller through the React tree. Its draft field mounts at the portal destination in the DOM.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/editor-scope.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/editor-scope-light.svg",
-          "width": 720,
-          "height": 134
+          "source": "template-assets/illustrations/editor-scope-light.svg",
+          "width": 640,
+          "height": 372
         },
         "dark": {
-          "source": "template-assets/editor-scope-dark.svg",
-          "width": 720,
-          "height": 134
+          "source": "template-assets/illustrations/editor-scope-dark.svg",
+          "width": 640,
+          "height": 372
         }
       },
-      "mobile": {
-        "light": {
-          "source": "template-assets/editor-scope-mobile-light.svg",
-          "width": 344,
-          "height": 254
-        },
-        "dark": {
-          "source": "template-assets/editor-scope-mobile-dark.svg",
-          "width": 344,
-          "height": 254
-        }
-      }
+      "provenance": "template-assets/editor-scope.receipt.json"
     },
     {
       "id": "heading-artwork",
-      "title": "AdaptiveLayoutProvider artwork reference",
+      "title": "Share a reading layout",
       "caption": [
         {
           "kind": "text",
-          "text": "A child control can ask its surrounding layout to reveal reading notes. "
-        },
-        {
-          "kind": "link",
-          "href": "https://app.notion.com/p/4293d5cb95dd817e844ccc8cfdfde2e6",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Provisional artwork · LQ-908B"
-            }
-          ]
+          "text": "A child control can ask its surrounding layout to reveal reading notes."
         }
       ],
-      "alt": "A reading surface and a margin-notes tray joined by a rail and lever.",
-      "kind": "reference",
+      "alt": "One layout controller connects the reading-notes toggle with the notes region.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 336
         },
         "dark": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 336
         }
       },
-      "provenance": "template-assets/references/heading-artwork.json"
+      "provenance": "template-assets/heading-artwork.receipt.json"
     },
     {
       "id": "anatomy-reference",
-      "title": "One controller, two surfaces",
+      "title": "Connect the reading surfaces",
       "caption": [
         {
           "kind": "text",
-          "text": "The reading desk measures its root and observes its connected excerpt for scroll events. The notes toggle and region share state through context. "
-        },
-        {
-          "kind": "link",
-          "href": "https://app.notion.com/p/4293d5cb95dd817e844ccc8cfdfde2e6",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Provisional artwork · LQ-908B"
-            }
-          ]
+          "text": "The reading desk measures its root and observes its connected excerpt for scroll events. The notes toggle and region share state through context."
         }
       ],
-      "alt": "A reading desk contains a toggle connected to the notes region and a separate scrollable book excerpt. The outer root supplies the width measurement.",
-      "kind": "reference",
+      "alt": "The reading desk supplies the root width. Its book excerpt supplies scroll events. Both connect to one controller.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/anatomy-reference.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/references/anatomy.svg",
-          "width": 600,
-          "height": 450
+          "source": "template-assets/illustrations/anatomy-reference-light.svg",
+          "width": 640,
+          "height": 348
         },
         "dark": {
-          "source": "template-assets/references/anatomy-dark.svg",
-          "width": 600,
-          "height": 450
+          "source": "template-assets/illustrations/anatomy-reference-dark.svg",
+          "width": 640,
+          "height": 348
         }
       },
-      "provenance": "template-assets/references/anatomy-reference.json"
+      "provenance": "template-assets/anatomy-reference.receipt.json"
     }
   ],
   "props": [
     {
-      "name": "children"
+      "name": "controller",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Supply the controller owned by this layout."
+        }
+      ]
     },
     {
-      "name": "topBarState"
-    },
-    {
-      "name": "bottomBarState"
-    },
-    {
-      "name": "sidebarOpen"
-    },
-    {
-      "name": "compactLayout"
-    },
-    {
-      "name": "requestBarState"
-    },
-    {
-      "name": "setSidebarOpen"
-    },
-    {
-      "name": "expand"
-    },
-    {
-      "name": "registerInteraction"
-    },
-    {
-      "name": "registerRegion"
-    },
-    {
-      "name": "getRootProps"
-    },
-    {
-      "name": "getScrollProps"
-    },
-    {
-      "name": "getBarProps"
-    },
-    {
-      "name": "getSidebarProps"
-    },
-    {
-      "name": "columnVisibility"
-    },
-    {
-      "name": "setColumnVisibility"
-    },
-    {
-      "name": "preferredCompactColumn"
-    },
-    {
-      "name": "compactColumn"
-    },
-    {
-      "name": "setPreferredCompactColumn"
-    },
-    {
-      "name": "compactOpen"
-    },
-    {
-      "name": "setCompactOpen"
+      "name": "children",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Descendants, including React portals, can read the controller."
+        }
+      ]
     }
   ],
   "tokens": [],

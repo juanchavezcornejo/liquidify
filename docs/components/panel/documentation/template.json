@@ -8,10 +8,9 @@
     "introduction": [
       {
         "kind": "text",
-        "text": "In a photo editor, the file name and capture time can each appear in a contact sheet caption. A shared title tells readers that both settings change the caption. Panel keeps the group in the page flow."
+        "text": "A photo editor can place caption settings together so people can see which parts of a contact sheet they control. Panel keeps those settings in the page flow. Choose an opaque GroupBox for groups of reading material or when the background makes the labels difficult to read."
       }
-    ],
-    "figure": "heading-artwork"
+    ]
   },
   "sections": [
     {
@@ -19,6 +18,10 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
+        {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
         {
           "kind": "prose",
           "content": [
@@ -40,7 +43,7 @@
             },
             {
               "kind": "text",
-              "text": ". Here, “Contact sheet captions” names both checkboxes as a group. The example keeps a separate value for each detail and uses the selected values to build the caption beneath the panel."
+              "text": ". Here, “Contact sheet captions” names the group. Each checkbox controls one piece of the sample caption, so people can include either detail, both, or neither."
             }
           ]
         },
@@ -107,6 +110,21 @@
             {
               "kind": "text",
               "text": "Reserve glass for a small functional group. When a screen contains several groups of text or settings, separate them with headings, alignment or an opaque GroupBox. Each nested Panel draws another glass surface. Spacing between rows can explain a subgroup without adding another layer."
+            }
+          ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "How Apple’s guidance applies",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Apple describes Liquid Glass as a functional layer for controls and navigation above content. Its materials guidance distinguishes regular and clear glass. SwiftUI GroupBox illustrates a different idea that Panel shares: an optional title gives related children a common context. Panel combines an HTML group in normal flow with Liquidify’s own glass rendering. It supplies neither native window-panel behavior nor automatic placement over media."
+                }
+              ]
             }
           ]
         }
@@ -387,7 +405,7 @@
     {
       "id": "basic",
       "title": "Choose the details in a photo caption",
-      "description": "Select Capture time to add 07:42 beside the file name. Clear File name to leave the time on its own.",
+      "description": "Change the two checkboxes and read the resulting caption beneath the group.",
       "source": "template-examples/basic.tsx"
     },
     {
@@ -400,78 +418,57 @@
   "figures": [
     {
       "id": "surface-defaults-order",
-      "title": "How each surface setting resolves",
-      "kind": "diagram",
-      "required": true,
-      "source": "template-assets/surface-defaults.mjs",
-      "alt": "Material resolves from Panel, then Material, then regular. The rendering budget resolves from Panel perf, then Backdrop, then low.",
+      "title": "How a panel resolves its defaults",
       "caption": [
         {
           "kind": "text",
           "text": "Each setting follows its own list in order. An explicit Panel prop wins in its column. With both providers absent, a panel uses regular material and a low rendering budget."
         }
       ],
-      "provenance": "template-assets/surface-defaults-order.receipt.json",
+      "alt": "Material and budget each follow three priorities. Explicit Panel values come first, provider defaults second, and regular or low last.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/surface-defaults-order.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/surface-defaults-order-light.svg",
-          "width": 598,
-          "height": 253
+          "source": "template-assets/illustrations/surface-defaults-order-light.svg",
+          "width": 600,
+          "height": 408
         },
         "dark": {
-          "source": "template-assets/surface-defaults-order-dark.svg",
-          "width": 598,
-          "height": 253
+          "source": "template-assets/illustrations/surface-defaults-order-dark.svg",
+          "width": 600,
+          "height": 408
         }
       },
-      "mobile": {
-        "light": {
-          "source": "template-assets/surface-defaults-order-mobile-light.svg",
-          "width": 320,
-          "height": 431
-        },
-        "dark": {
-          "source": "template-assets/surface-defaults-order-mobile-dark.svg",
-          "width": 320,
-          "height": 431
-        }
-      }
+      "provenance": "template-assets/surface-defaults-order.receipt.json"
     },
     {
       "id": "heading-artwork",
-      "title": "Panel artwork reference",
+      "title": "Group the caption settings",
       "caption": [
         {
           "kind": "text",
-          "text": "The settings in a panel determine which details appear in a photo caption. "
-        },
-        {
-          "kind": "link",
-          "href": "https://app.notion.com/p/4293d5cb95dd81e2899fed61eb4ae2cf",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Provisional artwork · LQ-908AF"
-            }
-          ]
+          "text": "The settings in a panel determine which details appear in a photo caption."
         }
       ],
-      "alt": "An inspector surface with caption controls beside a landscape print.",
-      "kind": "reference",
+      "alt": "File name is selected and Capture time is clear in a panel titled Contact sheet captions.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 600,
+          "height": 320
         },
         "dark": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 600,
+          "height": 320
         }
       },
-      "provenance": "template-assets/references/heading-artwork.json"
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

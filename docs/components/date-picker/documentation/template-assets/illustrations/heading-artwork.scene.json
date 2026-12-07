@@ -1,0 +1,174 @@
+{
+  "title": "Choose an appointment day",
+  "description": "A November 2026 week runs from Sunday the 22nd to Saturday the 28th. Friday the 27th is selected.",
+  "width": 640,
+  "height": 294,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 40,
+      "y": 43,
+      "width": 560,
+      "height": 209,
+      "rx": 16,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "November 2026",
+      "x": 64,
+      "y": 98,
+      "size": 30,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Su",
+      "x": 92,
+      "y": 153,
+      "size": 24,
+      "style": "body",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "22",
+      "x": 92,
+      "y": 214,
+      "size": 26,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Mo",
+      "x": 168,
+      "y": 153,
+      "size": 24,
+      "style": "body",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "23",
+      "x": 168,
+      "y": 214,
+      "size": 26,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Tu",
+      "x": 244,
+      "y": 153,
+      "size": 24,
+      "style": "body",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "24",
+      "x": 244,
+      "y": 214,
+      "size": 26,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "We",
+      "x": 320,
+      "y": 153,
+      "size": 24,
+      "style": "body",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "25",
+      "x": 320,
+      "y": 214,
+      "size": 26,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Th",
+      "x": 396,
+      "y": 153,
+      "size": 24,
+      "style": "body",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "26",
+      "x": 396,
+      "y": 214,
+      "size": 26,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Fr",
+      "x": 472,
+      "y": 153,
+      "size": 24,
+      "style": "body",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "circle",
+      "cx": 472,
+      "cy": 204,
+      "r": 27,
+      "fill": "inset"
+    },
+    {
+      "type": "text",
+      "text": "27",
+      "x": 472,
+      "y": 214,
+      "size": 26,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Sa",
+      "x": 548,
+      "y": 153,
+      "size": 24,
+      "style": "body",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "28",
+      "x": 548,
+      "y": 214,
+      "size": 26,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    }
+  ]
+}

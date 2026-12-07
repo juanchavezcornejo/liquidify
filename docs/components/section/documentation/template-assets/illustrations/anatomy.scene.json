@@ -1,0 +1,85 @@
+{
+  "title": "Name and describe a group of profile rows",
+  "description": "Profile names the Name and Role rows. A note beneath them says the team can see these details.",
+  "width": 600,
+  "height": 438,
+  "nodes": [
+    {
+      "type": "text",
+      "x": 59,
+      "y": 84,
+      "text": "Profile",
+      "size": 46,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 59,
+      "y": 111,
+      "width": 482,
+      "height": 191,
+      "rx": 22,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "x": 91,
+      "y": 182,
+      "text": "Name",
+      "size": 31,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "x": 509,
+      "y": 182,
+      "text": "Ada Lovelace",
+      "size": 31,
+      "style": "body",
+      "align": "end",
+      "fill": "ink"
+    },
+    {
+      "type": "line",
+      "x1": 90,
+      "y1": 207,
+      "x2": 510,
+      "y2": 207,
+      "stroke": "guide"
+    },
+    {
+      "type": "text",
+      "x": 91,
+      "y": 262,
+      "text": "Role",
+      "size": 31,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "x": 509,
+      "y": 262,
+      "text": "Administrator",
+      "size": 31,
+      "style": "body",
+      "align": "end",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "x": 59,
+      "y": 364,
+      "text": "Your team can see these details.",
+      "size": 30,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    }
+  ]
+}

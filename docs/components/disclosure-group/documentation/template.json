@@ -10,8 +10,7 @@
         "kind": "text",
         "text": "Use a DisclosureGroup when someone can continue with the visible summary and open a specific detail when they need it. The surrounding page moves down to make room."
       }
-    ],
-    "figure": "heading-artwork"
+    ]
   },
   "sections": [
     {
@@ -19,6 +18,10 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
+        {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
         {
           "kind": "prose",
           "content": [
@@ -134,6 +137,45 @@
             {
               "kind": "text",
               "text": "Type an instruction, activate Done editing, then reopen Delivery note. The text survives because the parent keeps the draft in React state. An uncontrolled field inside the group loses its DOM value once collapse finishes. Keep values needed for form submission in the form owner as well."
+            }
+          ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "How this maps to SwiftUI",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "SwiftUI’s DisclosureGroup pairs a label and content with an optional binding to the expanded state. In React, "
+                },
+                {
+                  "kind": "code",
+                  "text": "expanded"
+                },
+                {
+                  "kind": "text",
+                  "text": " supplies that value and "
+                },
+                {
+                  "kind": "code",
+                  "text": "onExpandedChange"
+                },
+                {
+                  "kind": "text",
+                  "text": " reports the requested next value. For a group that owns its state, "
+                },
+                {
+                  "kind": "code",
+                  "text": "defaultExpanded"
+                },
+                {
+                  "kind": "text",
+                  "text": " sets the starting point on mount."
+                }
+              ]
             }
           ]
         }
@@ -336,58 +378,49 @@
     {
       "id": "collection",
       "title": "Reveal pickup instructions",
-      "description": "Keep the order status visible and let the pickup header manage its own open state.",
+      "description": "Open the header to find the collection location. The order status stays visible.",
       "source": "template-examples/collection.tsx"
     },
     {
       "id": "visit",
       "title": "Compare directions for a visit",
-      "description": "Start with the meeting point open. Give each route its own group so visitors can compare both sets of directions.",
+      "description": "Expand the second group and leave both sets of directions open.",
       "source": "template-examples/visit.tsx"
     },
     {
       "id": "delivery",
       "title": "Keep a delivery note",
-      "description": "Store the note and expansion state in the parent so Done editing can close the group without losing the draft.",
+      "description": "Enter a note, finish editing and open the group again to recover the draft.",
       "source": "template-examples/delivery.tsx"
     }
   ],
   "figures": [
     {
       "id": "heading-artwork",
-      "title": "DisclosureGroup artwork reference",
+      "title": "Reveal pickup details",
       "caption": [
         {
           "kind": "text",
-          "text": "Pickup directions can stay folded away until someone asks to see them. "
-        },
-        {
-          "kind": "link",
-          "href": "https://app.notion.com/p/4293d5cb95dd8171867ed4ee3d7f3ee3",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Provisional artwork · LQ-908O"
-            }
-          ]
+          "text": "Pickup directions can stay folded away until someone asks to see them."
         }
       ],
-      "alt": "A hinged glass strip lifts to reveal a small map beneath it.",
-      "kind": "reference",
+      "alt": "Pickup instructions open to reveal a reminder to bring the order number to the print counter.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 315
         },
         "dark": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 315
         }
       },
-      "provenance": "template-assets/references/heading-artwork.json"
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [
@@ -465,15 +498,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Targets the outer "
-        },
-        {
-          "kind": "code",
-          "text": "div"
-        },
-        {
-          "kind": "text",
-          "text": "."
+          "text": "Targets the outer div."
         }
       ]
     }

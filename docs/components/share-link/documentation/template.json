@@ -10,8 +10,7 @@
         "kind": "text",
         "text": "Place ShareLink beside the content someone may want to pass along. The browser supplies the available destinations. Your app supplies the item, the button’s name and a useful alternative when sharing is unavailable."
       }
-    ],
-    "figure": "heading-artwork"
+    ]
   },
   "sections": [
     {
@@ -22,6 +21,10 @@
         "overview"
       ],
       "blocks": [
+        {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
         {
           "kind": "prose",
           "content": [
@@ -160,6 +163,21 @@
             {
               "kind": "text",
               "text": " for the payload’s title. The receiving app decides which fields it uses. ShareLink accepts one string. To share a document through this control, supply a URL the intended recipients can access."
+            }
+          ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "Coming from SwiftUI",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "SwiftUI can share transferable values and offer a custom preview. Liquidify builds a Web Share payload from a string. The browser and operating system choose the share interface, available targets and preview."
+                }
+              ]
             }
           ]
         }
@@ -440,20 +458,20 @@
     {
       "id": "basic",
       "title": "Share a reading guide",
-      "description": "Choose a URL when the recipient needs to open a page. Press Share guide to send its address with a title and message, or reveal the address for copying when sharing is unavailable.",
+      "description": "Share the guide’s address or reveal it for manual copying.",
       "source": "template-examples/basic.tsx"
     },
     {
       "id": "directions",
       "title": "Share meeting directions",
-      "description": "Choose plain text when the recipient needs the directions themselves. Press the share button to send the meeting note. If sharing fails or is unavailable, Copy directions copies the entrance instructions on their own.",
+      "description": "Give someone plain-text directions and offer an explicit copy action if sharing fails or is unavailable.",
       "source": "template-examples/directions.tsx"
     }
   ],
   "figures": [
     {
       "id": "share-outcomes",
-      "title": "Share outcomes",
+      "title": "What follows a share request",
       "caption": [
         {
           "kind": "text",
@@ -468,71 +486,50 @@
           "text": ". The timing differs, and only the unavailable path needs an alternative action."
         }
       ],
-      "alt": "After onClick allows sharing, a missing Web Share API calls onShare immediately. A fulfilled native promise calls it later. AbortError calls neither handler. Other rejections reach onError when supplied.",
+      "alt": "An unavailable API calls onShare immediately. A fulfilled share calls it later. Canceling calls neither handler. Other failures reach onError when supplied.",
       "kind": "diagram",
-      "source": "template-assets/share-outcomes.mjs",
       "required": true,
+      "source": "template-assets/illustrations/share-outcomes.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/share-outcomes-light.svg",
-          "width": 640,
-          "height": 264
+          "source": "template-assets/illustrations/share-outcomes-light.svg",
+          "width": 600,
+          "height": 429
         },
         "dark": {
-          "source": "template-assets/share-outcomes-dark.svg",
-          "width": 640,
-          "height": 264
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/share-outcomes-mobile-light.svg",
-          "width": 320,
-          "height": 384
-        },
-        "dark": {
-          "source": "template-assets/share-outcomes-mobile-dark.svg",
-          "width": 320,
-          "height": 384
+          "source": "template-assets/illustrations/share-outcomes-dark.svg",
+          "width": 600,
+          "height": 429
         }
       },
       "provenance": "template-assets/share-outcomes.receipt.json"
     },
     {
       "id": "heading-artwork",
-      "title": "ShareLink artwork reference",
+      "title": "Send a reading guide",
       "caption": [
         {
           "kind": "text",
-          "text": "Sharing can hand a reading guide’s URL to a destination chosen by the reader. "
-        },
-        {
-          "kind": "link",
-          "href": "https://app.notion.com/p/4293d5cb95dd818e9c84c38d0bd1ebcb",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Provisional artwork · LQ-908AL"
-            }
-          ]
+          "text": "Sharing can hand a reading guide’s URL to a destination chosen by the reader."
         }
       ],
-      "alt": "A reading guide beside a blue arrow emerging from a tray.",
-      "kind": "reference",
+      "alt": "Activity views is the guide to share. Its Share guide action carries the Liquidify share glyph.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 600,
+          "height": 320
         },
         "dark": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 600,
+          "height": 320
         }
       },
-      "provenance": "template-assets/references/heading-artwork.json"
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [
@@ -556,26 +553,12 @@
       "note": [
         {
           "kind": "text",
-          "text": "Supply a nonblank name for every "
-        },
-        {
-          "kind": "code",
-          "text": "ShareLink"
-        },
-        {
-          "kind": "text",
-          "text": ", including the default glyph and text-only labels."
+          "text": "Supply a nonblank name for every ShareLink, including the default glyph and text-only labels."
         }
       ]
     },
     {
-      "name": "children",
-      "note": [
-        {
-          "kind": "text",
-          "text": "A visible label replaces the default glyph. Supply a nonblank accessible name with either a visible label or the glyph alone."
-        }
-      ]
+      "name": "children"
     },
     {
       "name": "leadingIcon"

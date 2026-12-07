@@ -10,8 +10,7 @@
         "kind": "text",
         "text": "Use a toggle when the same setting can be on or off. Use Button for a one-time action and Picker for a choice among mutually exclusive options."
       }
-    ],
-    "figure": "heading-artwork"
+    ]
   },
   "sections": [
     {
@@ -20,13 +19,8 @@
       "role": "usage",
       "blocks": [
         {
-          "kind": "prose",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Choose a Toggle when a setting has two states that people can revisit. “Show preview” names the same setting while the message is visible and while it is hidden. A one-time operation such as sending the message belongs on a Button."
-            }
-          ]
+          "kind": "figure",
+          "id": "heading-artwork"
         },
         {
           "kind": "prose",
@@ -86,7 +80,7 @@
             },
             {
               "kind": "text",
-              "text": " to set its initial value. Omitting both props starts the toggle unchecked. Keep the same state owner after mounting."
+              "text": " to seed local state once. Keep the same owner after mounting. In a React Server Components application, place interactive state in a client component."
             }
           ]
         }
@@ -145,6 +139,21 @@
         {
           "kind": "example",
           "id": "presentations"
+        },
+        {
+          "kind": "disclosure",
+          "title": "SwiftUI comparison",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "SwiftUI binds Toggle to a Boolean and can choose a style from its platform or enclosing context. In React, choose the presentation on each Toggle. Wrapping controls in Form does not choose a variant or connect their values."
+                }
+              ]
+            }
+          ]
         }
       ],
       "aliases": [
@@ -192,15 +201,6 @@
         {
           "kind": "example",
           "id": "checkbox"
-        },
-        {
-          "kind": "prose",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Start with Paths and Contours checked. Select Landmarks to include all three layers, then clear Paths to see the dash return to All layers. Choose Apply layers to record Landmarks and Contours. Reset layers restores the original checkboxes. The applied list still shows the last submission until you apply again."
-            }
-          ]
         },
         {
           "kind": "prose",
@@ -334,15 +334,6 @@
           "content": [
             {
               "kind": "text",
-              "text": "Try Apply with Include notes checked. Clear the checkbox and read the previous export result before choosing Apply again. The second submission omits notes. Reset checks Include notes again and clears this form’s result. Both the reset value and the result message come from the form’s handlers."
-            }
-          ]
-        },
-        {
-          "kind": "prose",
-          "content": [
-            {
-              "kind": "text",
               "text": "Apply reads the hidden field in this form. Reset restores the controlled Boolean in "
             },
             {
@@ -452,7 +443,7 @@
             },
             {
               "kind": "text",
-              "text": " to suit the surrounding controls. The switch and button use green by default. The checkbox uses the app accent. Set "
+              "text": " to suit the surrounding controls. The switch uses green by default and the checkbox uses the app accent. Set "
             },
             {
               "kind": "code",
@@ -510,13 +501,13 @@
     {
       "id": "presentations",
       "title": "Compare the three presentations",
-      "description": "Turn off Show guides, then activate Bold. The formatting message changes while the tool keeps its name. Include notes is an independent checkbox.",
+      "description": "Try each setting and compare where its label and state appear.",
       "source": "template-examples/presentations.tsx"
     },
     {
       "id": "checkbox",
       "title": "Select map layers for export",
-      "description": "Change the map layers, apply the selection, and reset the editable choices independently of the last export.",
+      "description": "Change one layer, or use All layers to select or clear the group.",
       "source": "template-examples/checkbox.tsx"
     },
     {
@@ -529,39 +520,30 @@
   "figures": [
     {
       "id": "heading-artwork",
-      "title": "Toggle artwork reference",
+      "title": "Show or hide a preview",
       "caption": [
         {
           "kind": "text",
-          "text": "A toggle switches one setting between two states, such as showing or hiding a preview. "
-        },
-        {
-          "kind": "link",
-          "href": "https://app.notion.com/p/4293d5cb95dd81b48c90e73b14d7ba4b",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Provisional artwork · LQ-908AW"
-            }
-          ]
+          "text": "A toggle switches one setting between two states, such as showing or hiding a preview."
         }
       ],
-      "alt": "A blue switch with a round knob in front of a message-preview card.",
-      "kind": "reference",
+      "alt": "When Show preview is off, the message preview is hidden. Turning it on reveals a message titled Field notes.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/references/heading.png",
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
           "width": 1080,
-          "height": 720
+          "height": 620
         },
         "dark": {
-          "source": "template-assets/references/heading.png",
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
           "width": 1080,
-          "height": 720
+          "height": 620
         }
       },
-      "provenance": "template-assets/references/heading-artwork.json"
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [
@@ -597,15 +579,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Derive partial selection from the child values. Activating a mixed checkbox requests "
-        },
-        {
-          "kind": "code",
-          "text": "true"
-        },
-        {
-          "kind": "text",
-          "text": "."
+          "text": "Derive partial selection from the child values. Activating a mixed checkbox requests true."
         }
       ]
     },
@@ -629,15 +603,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "All variants forward the same native "
-        },
-        {
-          "kind": "code",
-          "text": "button"
-        },
-        {
-          "kind": "text",
-          "text": " element, including the checkbox."
+          "text": "All variants forward the same native button element, including the checkbox."
         }
       ]
     },
@@ -699,6 +665,16 @@
         {
           "kind": "text",
           "text": "for grouping settings"
+        }
+      ]
+    },
+    {
+      "title": "Checkbox",
+      "href": "/docs/building-blocks/components/checkbox",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for checkbox design guidance"
         }
       ]
     },

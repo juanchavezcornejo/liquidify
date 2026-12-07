@@ -4,14 +4,13 @@
   "slug": "date-picker",
   "status": "draft",
   "header": {
-    "description": "Choose one Gregorian calendar day from an inline month grid.",
+    "description": "Choose a calendar date with a graphical month grid.",
     "introduction": [
       {
         "kind": "text",
         "text": "Use DatePicker when people need to see where a day falls in the week or browse nearby dates. Place the calendar beside the appointment, delivery or other task it affects."
       }
-    ],
-    "figure": "heading-artwork"
+    ]
   },
   "sections": [
     {
@@ -19,6 +18,10 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
+        {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
         {
           "kind": "prose",
           "content": [
@@ -114,33 +117,19 @@
           ]
         },
         {
-          "kind": "prose",
-          "content": [
-            {
-              "kind": "text",
-              "text": "A delivery booking has three dates to keep track of. The day with keyboard focus is where the next key acts. The highlighted day is the candidate the customer has selected. The confirmed day is the one the application last accepted. Store the candidate and confirmation separately so the customer can explore another delivery day without changing the booking."
-            }
-          ]
-        },
-        {
           "kind": "example",
           "id": "controlled"
         },
         {
-          "kind": "prose",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Confirm November 27, the first available day. Then select November 30 and press Right Arrow to move focus to December 1. The grid now shows December, the selected summary still reads November 30, and the confirmation still reads November 27. Press Enter to select December 1."
-            }
-          ]
+          "kind": "figure",
+          "id": "date-commitment"
         },
         {
           "kind": "prose",
           "content": [
             {
               "kind": "text",
-              "text": "Select December 3, the last available day, and confirm it. December 4 is unavailable. The example keeps the confirmation in memory. For a real booking, check availability when the customer confirms, submit the intended local year, month and day, and show the confirmed date after the request succeeds."
+              "text": "The example keeps the confirmed date separately so a new selection can be edited before confirmation. If a form submits the date, serialize the intended local year, month and day in the application. The calendar renders a group and has no native form value. Validate and report any server response as part of the submission."
             }
           ]
         },
@@ -262,47 +251,6 @@
           ]
         },
         {
-          "kind": "prose",
-          "content": [
-            {
-              "kind": "text",
-              "text": "In the delivery example, "
-            },
-            {
-              "kind": "code",
-              "text": "labels.nextMonth"
-            },
-            {
-              "kind": "text",
-              "text": " names the arrow that advances the calendar. "
-            },
-            {
-              "kind": "code",
-              "text": "formatters.monthYearLabel"
-            },
-            {
-              "kind": "text",
-              "text": " supplies the heading that changes as the customer browses. "
-            },
-            {
-              "kind": "code",
-              "text": "formatters.dayLabel"
-            },
-            {
-              "kind": "text",
-              "text": " supplies the short number on a cell, while "
-            },
-            {
-              "kind": "code",
-              "text": "formatters.fullDateLabel"
-            },
-            {
-              "kind": "text",
-              "text": " names that cell with its weekday, month, day and year. The booking summary reuses the full-date formatter so it identifies the same day in the same language."
-            }
-          ]
-        },
-        {
           "kind": "example",
           "id": "formatting"
         },
@@ -367,7 +315,7 @@
     },
     {
       "id": "layout-and-navigation",
-      "title": "Anatomy of the calendar",
+      "title": "Layout and month navigation",
       "role": "topic",
       "blocks": [
         {
@@ -379,7 +327,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "The month and year button names the visible grid. The two arrow buttons change the month, the weekday headings identify the columns, and the day cells let you choose a date. Open the month and year button to replace the grid and arrows with two wheels. After choosing a month and year, close the button to return to the day grid."
+              "text": "Move one month with the two navigation buttons, or open the month/year heading to jump farther. The heading swaps the day grid and navigation buttons for a pair of wheels inside the same card. Pick a month and year, then close the heading to return to days. The selected date stays in place until someone chooses a day."
             }
           ]
         },
@@ -402,6 +350,21 @@
             {
               "kind": "text",
               "text": "Long month headings can wrap. Wheel options can truncate visually, so provide full names for each option."
+            }
+          ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "Coming from SwiftUI",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "The closest SwiftUI configuration is a graphical DatePicker with date-only selection. This release of Liquidify supports one Gregorian day at a time in an inline graphical calendar. Native time entry, countdowns, compact popovers and automatic platform styles are outside its API."
+                }
+              ]
             }
           ]
         }
@@ -538,7 +501,7 @@
     {
       "id": "controlled",
       "title": "Confirm a selected date",
-      "description": "Browse across a month boundary, choose a day within the delivery window, and confirm the booking locally.",
+      "description": "Keep date selection and a separate confirmation action in application state.",
       "source": "template-examples/controlled.tsx"
     },
     {
@@ -562,76 +525,85 @@
   ],
   "figures": [
     {
-      "id": "heading-artwork",
-      "title": "DatePicker artwork reference",
+      "id": "date-commitment",
+      "title": "Browse, select, and confirm",
       "caption": [
         {
           "kind": "text",
-          "text": "Selecting an appointment date identifies one day within the displayed month. "
-        },
-        {
-          "kind": "link",
-          "href": "https://app.notion.com/p/4293d5cb95dd81f9b0fbfb642d97a998",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Provisional artwork · LQ-908M"
-            }
-          ]
+          "text": "Browsing changes the view. Choosing December 2 requests a new value. The delivery example records that date only when the user confirms it."
         }
       ],
-      "alt": "A calendar grid with one day ringed in blue.",
-      "kind": "reference",
+      "alt": "Browsing December keeps November 27 selected. Picking December 2 changes the selection. Confirming stores December 2.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/date-commitment.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/date-commitment-light.svg",
+          "width": 640,
+          "height": 365
         },
         "dark": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/date-commitment-dark.svg",
+          "width": 640,
+          "height": 365
         }
       },
-      "provenance": "template-assets/references/heading-artwork.json"
+      "provenance": "template-assets/date-commitment.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "Choose an appointment day",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Selecting an appointment date identifies one day within the displayed month."
+        }
+      ],
+      "alt": "A November 2026 week runs from Sunday the 22nd to Saturday the 28th. Friday the 27th is selected.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 294
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 294
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
     },
     {
       "id": "anatomy-reference",
-      "title": "One calendar, two navigation views",
+      "title": "Navigate within a calendar month",
       "caption": [
         {
           "kind": "text",
-          "text": "The month heading switches between the day grid and month/year wheels. The arrow controls belong to the day-grid view. "
-        },
-        {
-          "kind": "link",
-          "href": "https://app.notion.com/p/4293d5cb95dd81f9b0fbfb642d97a998",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Provisional artwork · LQ-908M"
-            }
-          ]
+          "text": "The month heading switches between the day grid and month/year wheels. The arrow controls belong to the day-grid view."
         }
       ],
-      "alt": "A November 2026 grid excerpt highlights Friday the 27th among seven dates. A second view shows separate month and year wheels.",
-      "kind": "reference",
+      "alt": "The month heading switches between a grid for choosing a day and wheels for choosing a month and year. Previous and Next belong to the grid.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/anatomy-reference.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/references/anatomy.svg",
-          "width": 600,
-          "height": 450
+          "source": "template-assets/illustrations/anatomy-reference-light.svg",
+          "width": 640,
+          "height": 332
         },
         "dark": {
-          "source": "template-assets/references/anatomy-dark.svg",
-          "width": 600,
-          "height": 450
+          "source": "template-assets/illustrations/anatomy-reference-dark.svg",
+          "width": 640,
+          "height": 332
         }
       },
-      "provenance": "template-assets/references/anatomy-reference.json"
+      "provenance": "template-assets/anatomy-reference.receipt.json"
     }
   ],
   "props": [

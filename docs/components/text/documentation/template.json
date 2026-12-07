@@ -10,8 +10,7 @@
         "kind": "text",
         "text": "A room name, a pickup instruction and an opening-hours note have different jobs. Choose an HTML element for each job, then give the most important information enough size and weight to stand out."
       }
-    ],
-    "figure": "heading-artwork"
+    ]
   },
   "sections": [
     {
@@ -19,6 +18,10 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
+        {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
         {
           "kind": "prose",
           "content": [
@@ -297,11 +300,17 @@
           ]
         },
         {
-          "kind": "prose",
-          "content": [
+          "kind": "disclosure",
+          "title": "Coming from SwiftUI Text",
+          "blocks": [
             {
-              "kind": "text",
-              "text": "Supply translated text and formatted numbers or dates as children. Text displays Markdown punctuation literally. Use HTML elements for emphasis within a translation."
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Apple’s named text styles inform the scale. On the web these styles use CSS tokens. The application supplies translated React children, formats numbers and dates, and chooses markup for inline emphasis. A string containing Markdown is displayed literally."
+                }
+              ]
             }
           ]
         }
@@ -516,7 +525,7 @@
     {
       "id": "basic",
       "title": "Write a pickup instruction",
-      "description": "Use the room heading to locate the pickup instructions. Emphasize “east counter” within the sentence so readers can find the counter, and set the opening days in a separate footnote.",
+      "description": "Give the room name, pickup location and opening hours distinct roles.",
       "source": "template-examples/basic.tsx"
     },
     {
@@ -535,39 +544,30 @@
   "figures": [
     {
       "id": "heading-artwork",
-      "title": "Text artwork reference",
+      "title": "Three levels of pickup information",
       "caption": [
         {
           "kind": "text",
-          "text": "The room name, counter and opening-days note carry different weights in a pickup instruction. "
-        },
-        {
-          "kind": "link",
-          "href": "https://app.notion.com/p/4293d5cb95dd8109806bd4a5bd2b6be4",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Provisional artwork · LQ-908AS"
-            }
-          ]
+          "text": "The room name, counter and opening-days note carry different weights in a pickup instruction."
         }
       ],
-      "alt": "A pickup instruction card with marks at three typographic scales.",
-      "kind": "reference",
+      "alt": "Print room is the heading, east counter is emphasized in the instruction, and opening days appear in smaller text.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 600,
+          "height": 320
         },
         "dark": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 600,
+          "height": 320
         }
       },
-      "provenance": "template-assets/references/heading-artwork.json"
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [
@@ -588,15 +588,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Use "
-        },
-        {
-          "kind": "code",
-          "text": "inherit"
-        },
-        {
-          "kind": "text",
-          "text": " to preserve the surrounding typographic metrics for an inline run. Color and family are separate."
+          "text": "Use inherit to preserve the surrounding typographic metrics for an inline run. Color and family are separate."
         }
       ]
     },

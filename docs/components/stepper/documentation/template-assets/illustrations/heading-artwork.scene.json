@@ -1,0 +1,82 @@
+{
+  "title": "Adjust a print quantity",
+  "description": "Two photo prints cost six dollars. Decrease and increase buttons change the quantity.",
+  "width": 600,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 57,
+      "y": 52,
+      "width": 486,
+      "height": 216,
+      "rx": 22,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "x": 90,
+      "y": 119,
+      "text": "Photo prints",
+      "size": 40,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "x": 90,
+      "y": 196,
+      "text": "2 prints",
+      "size": 34,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "x": 90,
+      "y": 235,
+      "text": "$6.00 total",
+      "size": 25,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 331,
+      "y": 154,
+      "width": 178,
+      "height": 75,
+      "rx": 22,
+      "fill": "raised"
+    },
+    {
+      "type": "group",
+      "x": 343,
+      "y": 167,
+      "children": [
+        {
+          "type": "path",
+          "d": "M9 24h30",
+          "stroke": "ink",
+          "fill": "none"
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "x": 431,
+      "y": 167,
+      "children": [
+        {
+          "type": "path",
+          "d": "M9 24h30M24 9v30",
+          "stroke": "ink",
+          "fill": "none"
+        }
+      ]
+    }
+  ]
+}

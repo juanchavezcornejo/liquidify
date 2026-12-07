@@ -10,8 +10,7 @@
         "kind": "text",
         "text": "A tooltip can explain a detail that the control’s name leaves open. For a Duplicate button, the name identifies the action and the tooltip tells people where the copy will go."
       }
-    ],
-    "figure": "heading-artwork"
+    ]
   },
   "sections": [
     {
@@ -19,6 +18,10 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
+        {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
         {
           "kind": "prose",
           "content": [
@@ -351,7 +354,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "The panel inherits its glass material and backdrop performance settings and uses caption typography. Apply "
+              "text": "The panel uses a frosted glass surface and caption typography. Apply "
             },
             {
               "kind": "code",
@@ -417,13 +420,13 @@
     {
       "id": "duplicate-report",
       "title": "Duplicate a report",
-      "description": "Let Tooltip handle hover and focus when help belongs to a single action. Focus Duplicate to learn where the copy goes, then activate it to increase the report count.",
+      "description": "Hover or focus for the destination, then activate Duplicate to add a copy.",
       "source": "template-examples/duplicate-report.tsx"
     },
     {
       "id": "project-key",
       "title": "Explain a project key",
-      "description": "Control visibility when a separate action needs to show the same help. Edit the key, choose Explain project key, then press Escape. The draft and the visible format instruction stay in place.",
+      "description": "Show help from a separate button and keep the required format beside the field.",
       "source": "template-examples/project-key.tsx"
     }
   ],
@@ -437,71 +440,50 @@
           "text": "The project key keeps its name and format instruction in both states. Showing the tooltip appends a second description about links."
         }
       ],
-      "alt": "Two diagrams of Project key. Both connect to the instruction to use lowercase letters and hyphens. Only Help shown also connects to the text about project links.",
+      "alt": "Project key always has a lowercase-and-hyphens instruction. Showing help adds a description about project links.",
       "kind": "diagram",
       "required": true,
-      "source": "figure-sources/description.mjs",
+      "source": "template-assets/illustrations/description.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/description-light.svg",
-          "width": 700,
-          "height": 154
+          "source": "template-assets/illustrations/description-light.svg",
+          "width": 600,
+          "height": 488
         },
         "dark": {
-          "source": "template-assets/description-dark.svg",
-          "width": 700,
-          "height": 154
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/description-mobile-light.svg",
-          "width": 320,
-          "height": 270
-        },
-        "dark": {
-          "source": "template-assets/description-mobile-dark.svg",
-          "width": 320,
-          "height": 270
+          "source": "template-assets/illustrations/description-dark.svg",
+          "width": 600,
+          "height": 488
         }
       },
       "provenance": "template-assets/description.receipt.json"
     },
     {
       "id": "heading-artwork",
-      "title": "Tooltip artwork reference",
+      "title": "Describe the duplicate action",
       "caption": [
         {
           "kind": "text",
-          "text": "A tooltip can explain a compact control while keeping its action within reach. "
-        },
-        {
-          "kind": "link",
-          "href": "https://app.notion.com/p/4293d5cb95dd81cf8857e07649580465",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Provisional artwork · LQ-908AX"
-            }
-          ]
+          "text": "A tooltip can explain a compact control while keeping its action within reach."
         }
       ],
-      "alt": "A small annotation bubble beside a control marked with a copy glyph.",
-      "kind": "reference",
+      "alt": "The Duplicate button for Quarterly report has the tooltip “Create a copy in this folder.”",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 600,
+          "height": 320
         },
         "dark": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 600,
+          "height": 320
         }
       },
-      "provenance": "template-assets/references/heading-artwork.json"
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

@@ -1,0 +1,85 @@
+{
+  "title": "Separate charges from the total",
+  "description": "A single horizontal rule separates a $24 print and $4 postage charge from their $28 total.",
+  "width": 640,
+  "height": 310,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 88,
+      "y": 39,
+      "width": 464,
+      "height": 232,
+      "rx": 16,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Print",
+      "x": 118,
+      "y": 99,
+      "size": 28,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "$24.00",
+      "x": 522,
+      "y": 99,
+      "size": 28,
+      "style": "body",
+      "align": "end",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Postage",
+      "x": 118,
+      "y": 151,
+      "size": 28,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "$4.00",
+      "x": 522,
+      "y": 151,
+      "size": 28,
+      "style": "body",
+      "align": "end",
+      "fill": "ink"
+    },
+    {
+      "type": "line",
+      "x1": 118,
+      "y1": 177,
+      "x2": 522,
+      "y2": 177,
+      "stroke": "guide"
+    },
+    {
+      "type": "text",
+      "text": "Total",
+      "x": 118,
+      "y": 237,
+      "size": 30,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "$28.00",
+      "x": 522,
+      "y": 237,
+      "size": 30,
+      "style": "strong",
+      "align": "end",
+      "fill": "ink"
+    }
+  ]
+}

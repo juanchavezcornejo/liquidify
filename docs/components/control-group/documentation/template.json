@@ -10,8 +10,7 @@
         "kind": "text",
         "text": "Previous and Next act on the same tour. A shared label tells people what the two commands affect, while each button keeps its own focus, action and availability."
       }
-    ],
-    "figure": "heading-artwork"
+    ]
   },
   "sections": [
     {
@@ -19,6 +18,10 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
+        {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
         {
           "kind": "prose",
           "content": [
@@ -152,6 +155,21 @@
         {
           "kind": "example",
           "id": "placement"
+        },
+        {
+          "kind": "disclosure",
+          "title": "How this compares with SwiftUI",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "SwiftUI can use a ControlGroup label when a toolbar moves its contents into overflow. In React the label names the fieldset. The parent layout determines where the capsule goes when width changes. Presenting commands in a menu requires an explicit menu in the application."
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -327,58 +345,49 @@
     {
       "id": "browse",
       "title": "Browse tour stops",
-      "description": "Disable Previous at the first stop and Next at the last. The other command stays available so the visitor can return.",
+      "description": "Move in either direction and see individual commands become unavailable at the ends of the route.",
       "source": "template-examples/browse.tsx"
     },
     {
       "id": "lock",
       "title": "Lock a layer’s editing controls",
-      "description": "Disable both commands while the layer is locked. Unlocking restores the commands available at its current position.",
+      "description": "Move a layer forward or backward, then lock the group without losing the limits of either command.",
       "source": "template-examples/lock.tsx"
     },
     {
       "id": "placement",
       "title": "Arrange image adjustment controls",
-      "description": "Keep zoom and rotation in separate named groups. At narrow widths the second group moves to a new line with both of its buttons.",
+      "description": "Change magnification and rotation independently. Resize the preview to see complete, named groups wrap.",
       "source": "template-examples/placement.tsx"
     }
   ],
   "figures": [
     {
       "id": "heading-artwork",
-      "title": "ControlGroup artwork reference",
+      "title": "Move between tour stops",
       "caption": [
         {
           "kind": "text",
-          "text": "Previous and next belong together when moving between tour stops. "
-        },
-        {
-          "kind": "link",
-          "href": "https://app.notion.com/p/4293d5cb95dd811ab502df82c7ce0c6d",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Provisional artwork · LQ-908L"
-            }
-          ]
+          "text": "Previous and next belong together when moving between tour stops."
         }
       ],
-      "alt": "A map marker and two directional controls on one rail.",
-      "kind": "reference",
+      "alt": "One Tour stops label names the Previous and Next actions. The current stop is Market hall, second of three.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 302
         },
         "dark": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 302
         }
       },
-      "provenance": "template-assets/references/heading-artwork.json"
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [
@@ -387,15 +396,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Use a "
-        },
-        {
-          "kind": "code",
-          "text": "Button"
-        },
-        {
-          "kind": "text",
-          "text": " for each action."
+          "text": "Use a Button for each action."
         }
       ]
     },
@@ -476,15 +477,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Applied to the "
-        },
-        {
-          "kind": "code",
-          "text": "fieldset"
-        },
-        {
-          "kind": "text",
-          "text": "."
+          "text": "Applied to the fieldset."
         }
       ]
     },
@@ -493,15 +486,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Targets the "
-        },
-        {
-          "kind": "code",
-          "text": "fieldset"
-        },
-        {
-          "kind": "text",
-          "text": "."
+          "text": "Targets the fieldset."
         }
       ]
     }

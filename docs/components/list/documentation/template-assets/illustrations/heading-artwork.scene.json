@@ -1,0 +1,72 @@
+{
+  "title": "Choose a workspace",
+  "description": "Engineering, Design and Research form a single list of options. A checkmark marks Design as selected.",
+  "width": 680,
+  "height": 360,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 86,
+      "y": 39,
+      "width": 508,
+      "height": 282,
+      "rx": 20,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Workspace",
+      "x": 112,
+      "y": 91,
+      "size": 36,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Engineering",
+      "x": 124,
+      "y": 155,
+      "size": 31,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 108,
+      "y": 175,
+      "width": 464,
+      "height": 54,
+      "rx": 12,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Design",
+      "x": 124,
+      "y": 213,
+      "size": 31,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "path",
+      "d": "M529.7 203.95 L539.2 213.45 L556.3 193.5",
+      "stroke": "ink",
+      "fill": "none"
+    },
+    {
+      "type": "text",
+      "text": "Research",
+      "x": 124,
+      "y": 282,
+      "size": 31,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    }
+  ]
+}

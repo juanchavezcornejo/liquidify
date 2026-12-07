@@ -10,8 +10,7 @@
         "kind": "text",
         "text": "Choose the action, its label, and where activation should take the user. A native button can submit a form, while a button-styled anchor can take the reader to a destination."
       }
-    ],
-    "figure": "heading-artwork"
+    ]
   },
   "sections": [
     {
@@ -23,6 +22,10 @@
         "when-to-use"
       ],
       "blocks": [
+        {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
         {
           "kind": "prose",
           "content": [
@@ -90,40 +93,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "When a form owns the action, set "
-            },
-            {
-              "kind": "code",
-              "text": "type=\"submit\""
-            },
-            {
-              "kind": "text",
-              "text": " and save in the form’s "
-            },
-            {
-              "kind": "code",
-              "text": "onSubmit"
-            },
-            {
-              "kind": "text",
-              "text": ". Clicking Save title and pressing Enter in the title field then reach the same handler. The form trims the submitted title, sets "
-            },
-            {
-              "kind": "code",
-              "text": "loading"
-            },
-            {
-              "kind": "text",
-              "text": ", and clears it when the simulated request finishes."
-            }
-          ]
-        },
-        {
-          "kind": "prose",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Replace “Harbor study” with “Tide study” and press Enter. Watch “Saving…” change to “Saved title: Tide study.” Edit the field again and the saved title stays put until you submit. Clearing the field disables Save title."
+              "text": "In the form below, edit the title and select Save title or press Enter in the text field. The form owns the submitted value and the progress message. The example keeps the saved title in memory."
             }
           ]
         },
@@ -168,7 +138,30 @@
             },
             {
               "kind": "text",
-              "text": ". A prominent variant gives an action more visual emphasis."
+              "text": "; a prominent variant expresses emphasis without assigning a primary role."
+            }
+          ]
+        },
+        {
+          "kind": "note",
+          "title": "SwiftUI terminology",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Apple distinguishes a button's style, content, and role. SwiftUI applies styles through modifiers and can adapt buttons to their container. Liquidify exports a React "
+                },
+                {
+                  "kind": "code",
+                  "text": "Button"
+                },
+                {
+                  "kind": "text",
+                  "text": " with explicit props."
+                }
+              ]
             }
           ]
         },
@@ -451,10 +444,6 @@
           ]
         },
         {
-          "kind": "figure",
-          "id": "button-anatomy"
-        },
-        {
           "kind": "prose",
           "content": [
             {
@@ -572,37 +561,7 @@
               "content": [
                 {
                   "kind": "text",
-                  "text": "Use the "
-                },
-                {
-                  "kind": "link",
-                  "href": "/docs/building-blocks/components/button#api-button-prop-onpress",
-                  "content": [
-                    {
-                      "kind": "text",
-                      "text": "pressed-state callback"
-                    }
-                  ]
-                },
-                {
-                  "kind": "text",
-                  "text": " for feedback that lasts while someone holds the control. It receives "
-                },
-                {
-                  "kind": "code",
-                  "text": "true"
-                },
-                {
-                  "kind": "text",
-                  "text": " on press and "
-                },
-                {
-                  "kind": "code",
-                  "text": "false"
-                },
-                {
-                  "kind": "text",
-                  "text": " on release or cancellation. The pointer can leave the button and end that feedback before an action completes. Use "
+                  "text": "A held pointer or key puts the button in its pressed state. Releasing or cancelling the press ends that state. Use "
                 },
                 {
                   "kind": "code",
@@ -610,76 +569,7 @@
                 },
                 {
                   "kind": "text",
-                  "text": " to observe pointer entry and exit. Touch does not report hover."
-                }
-              ]
-            },
-            {
-              "kind": "prose",
-              "content": [
-                {
-                  "kind": "text",
-                  "text": "In "
-                },
-                {
-                  "kind": "link",
-                  "href": "#reading-notes-heading",
-                  "content": [
-                    {
-                      "kind": "text",
-                      "text": "Navigate to reading notes"
-                    }
-                  ]
-                },
-                {
-                  "kind": "text",
-                  "text": ", Add note uses "
-                },
-                {
-                  "kind": "code",
-                  "text": "onClick"
-                },
-                {
-                  "kind": "text",
-                  "text": " to create content once. Read notes then follows its "
-                },
-                {
-                  "kind": "code",
-                  "text": "href"
-                },
-                {
-                  "kind": "text",
-                  "text": ". In "
-                },
-                {
-                  "kind": "link",
-                  "href": "#save-title-heading",
-                  "content": [
-                    {
-                      "kind": "text",
-                      "text": "Save a study title"
-                    }
-                  ]
-                },
-                {
-                  "kind": "text",
-                  "text": ", the submit button leaves the save to the form. Attaching the same save to both "
-                },
-                {
-                  "kind": "code",
-                  "text": "onClick"
-                },
-                {
-                  "kind": "text",
-                  "text": " and "
-                },
-                {
-                  "kind": "code",
-                  "text": "onSubmit"
-                },
-                {
-                  "kind": "text",
-                  "text": " would give one activation two paths to that operation."
+                  "text": " to observe pointer entry and exit. Touch does not report hover. Disabling the control or starting loading ends any active observations."
                 }
               ]
             },
@@ -743,10 +633,6 @@
               ]
             },
             {
-              "kind": "figure",
-              "id": "button-state-comparison"
-            },
-            {
               "kind": "examples",
               "ids": [
                 "states-content"
@@ -758,15 +644,7 @@
               "content": [
                 {
                   "kind": "text",
-                  "text": "The state figure uses the same "
-                },
-                {
-                  "kind": "code",
-                  "text": "borderedProminent"
-                },
-                {
-                  "kind": "text",
-                  "text": " button in each state. Keyboard focus is independent of loading: a loading button can retain focus while its action is suppressed."
+                  "text": "Tab through the example to see keyboard focus on the enabled and loading buttons. The disabled button is skipped."
                 }
               ]
             },
@@ -953,7 +831,7 @@
               "content": [
                 {
                   "kind": "text",
-                  "text": "Focus Read summary and press Enter. The browser moves focus to the Summary section inside the example. Read notes initially keeps its place in the tab order, but activating it leaves the destination alone. Choose Add note, focus Read notes, and press Enter to reach the newly populated Notes section. The app supplies the note and enables the link. The anchor handles the move."
+                  "text": "Both links below have a destination. Read summary works immediately. Read notes can receive focus while disabled. Add note supplies the content and enables its link. Activate either available link to focus and outline its destination."
                 }
               ]
             },
@@ -1273,19 +1151,19 @@
     {
       "id": "basic",
       "title": "A simple action",
-      "description": "Use a prominent native button for the main action. The visible Save changes label also names the button for assistive technology. This example has no save handler.",
+      "description": "Inspect the visible label and accessible name on a prominent native button. This sample shows its initial appearance.",
       "source": "template-examples/basic.jsx"
     },
     {
       "id": "styles",
       "title": "Compare surfaces",
-      "description": "Compare how the same label reads on seven surfaces. Choose plain or borderless for a supporting action, bordered to outline the control, or a prominent surface for the main action. The translucent example follows.",
+      "description": "In reading order the seven samples use automatic, plain, bordered, borderedProminent, borderless, glass, and glassProminent. The translucent sample follows separately.",
       "source": "template-examples/styles.jsx"
     },
     {
       "id": "sizes",
       "title": "Compare control sizes",
-      "description": "Choose a size that fits neighboring controls and leaves enough room to activate the button. The surface, tint, and icon treatment stay the same across all three sizes.",
+      "description": "Compare small, regular, and large on the same blue glassProminent surface.",
       "source": "template-examples/sizes.jsx"
     },
     {
@@ -1296,8 +1174,8 @@
     },
     {
       "id": "states-content",
-      "title": "Availability and icon placement",
-      "description": "Compare an enabled prominent button, a disabled one, and a leading bookmark icon with a label. The save form in Usage demonstrates loading.",
+      "title": "Compare button states",
+      "description": "Tab between the enabled and loading buttons and compare their focus rings with the disabled button.",
       "source": "template-examples/states-content.jsx"
     },
     {
@@ -1339,116 +1217,31 @@
   ],
   "figures": [
     {
-      "id": "button-anatomy",
-      "title": "Button anatomy",
-      "caption": [
-        {
-          "kind": "text",
-          "text": "The label communicates the action; the surface communicates its emphasis."
-        }
-      ],
-      "alt": "Two regular bordered Save changes buttons: one with a leading checkmark and one with a trailing chevron. External labels identify icon placement, label, and surface.",
-      "kind": "retained",
-      "required": true,
-      "assets": {
-        "light": {
-          "source": "template-assets/approved/button-anatomy-light.png",
-          "width": 1280,
-          "height": 960
-        },
-        "dark": {
-          "source": "template-assets/approved/button-anatomy-dark.png",
-          "width": 1280,
-          "height": 960
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/approved/button-anatomy-light-mobile.png",
-          "width": 720,
-          "height": 724
-        },
-        "dark": {
-          "source": "template-assets/approved/button-anatomy-dark-mobile.png",
-          "width": 720,
-          "height": 724
-        }
-      },
-      "provenance": "template-assets/approved/provenance.json"
-    },
-    {
-      "id": "button-state-comparison",
-      "title": "Button states",
-      "caption": [
-        {
-          "kind": "text",
-          "text": "State changes communicate availability and progress without changing the action’s identity."
-        }
-      ],
-      "alt": "The same prominent Save changes Button in default, keyboard focus, disabled, and loading states. Only the focus example has a keyboard ring; loading shows a spinner.",
-      "kind": "retained",
-      "required": true,
-      "assets": {
-        "light": {
-          "source": "template-assets/approved/button-state-comparison-light.png",
-          "width": 1280,
-          "height": 720
-        },
-        "dark": {
-          "source": "template-assets/approved/button-state-comparison-dark.png",
-          "width": 1280,
-          "height": 720
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/approved/button-state-comparison-light-mobile.png",
-          "width": 720,
-          "height": 1312
-        },
-        "dark": {
-          "source": "template-assets/approved/button-state-comparison-dark-mobile.png",
-          "width": 720,
-          "height": 1312
-        }
-      },
-      "provenance": "template-assets/approved/provenance.json"
-    },
-    {
       "id": "heading-artwork",
-      "title": "Button artwork reference",
+      "title": "Submit a study title",
       "caption": [
         {
           "kind": "text",
-          "text": "One press invokes one action. "
-        },
-        {
-          "kind": "link",
-          "href": "https://app.notion.com/p/4293d5cb95dd8118b8b3f4e1171ea1b9",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Provisional artwork · LQ-908G"
-            }
-          ]
+          "text": "One press invokes one action."
         }
       ],
-      "alt": "A single cobalt push button set into a clear base.",
-      "kind": "reference",
+      "alt": "A Save title button points to a separate result showing Harbor study as the saved title.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/references/heading.png",
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
           "width": 1080,
-          "height": 720
+          "height": 418
         },
         "dark": {
-          "source": "template-assets/references/heading.png",
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
           "width": 1080,
-          "height": 720
+          "height": 418
         }
       },
-      "provenance": "template-assets/references/heading-artwork.json"
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [
@@ -1457,15 +1250,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Visible label, or the single element used with "
-        },
-        {
-          "kind": "code",
-          "text": "asChild"
-        },
-        {
-          "kind": "text",
-          "text": "."
+          "text": "Visible label, or the single element used with asChild."
         }
       ]
     },
@@ -1545,23 +1330,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Reports pointer entry/exit as "
-        },
-        {
-          "kind": "code",
-          "text": "true"
-        },
-        {
-          "kind": "text",
-          "text": "/"
-        },
-        {
-          "kind": "code",
-          "text": "false"
-        },
-        {
-          "kind": "text",
-          "text": ". Touch is excluded; disabled/loading closes active observations."
+          "text": "Reports pointer entry/exit as true/false. Touch is excluded; disabled/loading closes active observations."
         }
       ]
     },
@@ -1570,15 +1339,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Primary action with the native React click event. "
-        },
-        {
-          "kind": "code",
-          "text": "preventDefault"
-        },
-        {
-          "kind": "text",
-          "text": " cancels navigation, the glass pop and the slotted child click."
+          "text": "Primary action with the native React click event. preventDefault cancels navigation, the glass pop and the slotted child click."
         }
       ]
     },
@@ -1605,15 +1366,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Required when "
-        },
-        {
-          "kind": "code",
-          "text": "as=\"a\""
-        },
-        {
-          "kind": "text",
-          "text": ". Sets the navigation destination."
+          "text": "Required when as=\"a\". Sets the navigation destination."
         }
       ]
     },
@@ -1631,15 +1384,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "References the rendered button, anchor, or element supplied through "
-        },
-        {
-          "kind": "code",
-          "text": "asChild"
-        },
-        {
-          "kind": "text",
-          "text": "."
+          "text": "References the rendered button, anchor, or element supplied through asChild."
         }
       ]
     },
@@ -1648,15 +1393,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Use "
-        },
-        {
-          "kind": "code",
-          "text": "submit"
-        },
-        {
-          "kind": "text",
-          "text": " deliberately when submitting a form."
+          "text": "Use submit deliberately when submitting a form."
         }
       ]
     },
@@ -1683,23 +1420,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Required for every native, anchor and "
-        },
-        {
-          "kind": "code",
-          "text": "asChild"
-        },
-        {
-          "kind": "text",
-          "text": " "
-        },
-        {
-          "kind": "code",
-          "text": "Button"
-        },
-        {
-          "kind": "text",
-          "text": ", including visible-text controls. Include the visible action text in the name."
+          "text": "Required for every native, anchor and asChild Button, including visible-text controls. Include the visible action text in the name."
         }
       ]
     },

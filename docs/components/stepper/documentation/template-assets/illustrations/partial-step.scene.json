@@ -1,0 +1,124 @@
+{
+  "title": "Clamp the final increase to the maximum",
+  "description": "The sequence 1, 5, 9, 10 advances by four twice and by one at the upper limit.",
+  "width": 600,
+  "height": 290,
+  "nodes": [
+    {
+      "type": "circle",
+      "cx": 73,
+      "cy": 153,
+      "r": 38,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "x": 73,
+      "y": 166,
+      "text": "1",
+      "size": 37,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "path",
+      "d": "M123 153H174m-9 -8 9 8 -9 8",
+      "stroke": "guide",
+      "fill": "none"
+    },
+    {
+      "type": "text",
+      "x": 148.5,
+      "y": 118,
+      "text": "+4",
+      "size": 27,
+      "style": "label",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "circle",
+      "cx": 224,
+      "cy": 153,
+      "r": 38,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "x": 224,
+      "y": 166,
+      "text": "5",
+      "size": 37,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "path",
+      "d": "M274 153H325m-9 -8 9 8 -9 8",
+      "stroke": "guide",
+      "fill": "none"
+    },
+    {
+      "type": "text",
+      "x": 299.5,
+      "y": 118,
+      "text": "+4",
+      "size": 27,
+      "style": "label",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "circle",
+      "cx": 375,
+      "cy": 153,
+      "r": 38,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "x": 375,
+      "y": 166,
+      "text": "9",
+      "size": 37,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "path",
+      "d": "M425 153H476m-9 -8 9 8 -9 8",
+      "stroke": "guide",
+      "fill": "none"
+    },
+    {
+      "type": "text",
+      "x": 450.5,
+      "y": 118,
+      "text": "+1",
+      "size": 27,
+      "style": "label",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "circle",
+      "cx": 526,
+      "cy": 153,
+      "r": 38,
+      "fill": "inset"
+    },
+    {
+      "type": "text",
+      "x": 526,
+      "y": 166,
+      "text": "10",
+      "size": 37,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    }
+  ]
+}

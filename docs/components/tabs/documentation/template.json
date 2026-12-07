@@ -10,8 +10,7 @@
         "kind": "text",
         "text": "Use tabs for peer sections that people revisit, such as Profile and Security. Keep their order stable and choose short names that describe what people will find. An action such as saving a profile belongs inside the panel."
       }
-    ],
-    "figure": "heading-artwork"
+    ]
   },
   "sections": [
     {
@@ -20,13 +19,8 @@
       "role": "usage",
       "blocks": [
         {
-          "kind": "prose",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Choose panel tabs when two peer views share a page. A visitor can move between Profile and Security while staying at the same address. Choose destination links when each section has an address people should be able to share or revisit with Back. A filter such as “Unread” changes the records within a view and belongs in a selection control."
-            }
-          ]
+          "kind": "figure",
+          "id": "heading-artwork"
         },
         {
           "kind": "prose",
@@ -90,21 +84,12 @@
     },
     {
       "id": "choose-the-items",
-      "title": "Anatomy of a tab bar",
+      "title": "Choose the items",
       "role": "topic",
       "blocks": [
         {
           "kind": "figure",
           "id": "anatomy-reference"
-        },
-        {
-          "kind": "prose",
-          "content": [
-            {
-              "kind": "text",
-              "text": "The account bar contains a named tablist, one button per section and a selection indicator. The selected button names the only mounted panel. Its icon helps identify the section visually, while its label and optional badge name the button. In a destination bar the items become links inside a navigation landmark, and your page renders the destination content."
-            }
-          ]
         },
         {
           "kind": "prose",
@@ -172,39 +157,6 @@
               "text": ". Check the longest translated labels at your smallest width. The bar stays horizontal and has no overflow menu. The shipped selection indicator is sized for one through eight items."
             }
           ]
-        },
-        {
-          "kind": "prose",
-          "content": [
-            {
-              "kind": "text",
-              "text": "The supported "
-            },
-            {
-              "kind": "code",
-              "text": "orientation"
-            },
-            {
-              "kind": "text",
-              "text": " is "
-            },
-            {
-              "kind": "code",
-              "text": "\"horizontal\""
-            },
-            {
-              "kind": "text",
-              "text": ". To place the bar above a local panel, use "
-            },
-            {
-              "kind": "code",
-              "text": "contentPlacement=\"bottom\""
-            },
-            {
-              "kind": "text",
-              "text": ". This puts the panel below the bar in the document as well as on screen. If the destinations need a vertical list, use a sidebar."
-            }
-          ]
         }
       ],
       "aliases": [
@@ -256,15 +208,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "The bar sits above both panels so its tabs stay in place when the form changes height. Selecting Brief removes the Notes panel, including its fields. The project stores the installation note in a parent "
-            },
-            {
-              "kind": "code",
-              "text": "useState"
-            },
-            {
-              "kind": "text",
-              "text": " and passes the text back into the field each time Notes mounts. The lighting checkbox belongs to the current panel visit and starts clear whenever the panel mounts."
+              "text": "Tabs mounts one panel keyed by its selected value. Switching away unmounts that panel and discards any state inside it. Keep unfinished edits above Tabs if people should find them when they return. In the example, edit the installation note, read Brief, then return to Notes."
             }
           ]
         },
@@ -275,15 +219,6 @@
         {
           "kind": "figure",
           "id": "panel-lifetime"
-        },
-        {
-          "kind": "prose",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Keep selection and draft text in separate state variables. A tab change can update the visible section without committing the edit. If the note also needs to survive leaving the project or refreshing the page, save it to application storage."
-            }
-          ]
         },
         {
           "kind": "prose",
@@ -341,23 +276,6 @@
         {
           "kind": "example",
           "id": "venue-guide"
-        },
-        {
-          "kind": "prose",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Follow Hours, then Admission, then use the browser’s Back command. The history entry restores the Hours fragment. The example listens for "
-            },
-            {
-              "kind": "code",
-              "text": "hashchange"
-            },
-            {
-              "kind": "text",
-              "text": " and uses that fragment to select the current link and render the opening hours. In a routed application, derive both from the same router location so a direct visit and a return visit agree."
-            }
-          ]
         },
         {
           "kind": "prose",
@@ -668,15 +586,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Targets the outer "
-        },
-        {
-          "kind": "code",
-          "text": "div"
-        },
-        {
-          "kind": "text",
-          "text": ". Find the active tab or link inside it when restoring focus."
+          "text": "Targets the outer div. Find the active tab or link inside it when restoring focus."
         }
       ]
     },
@@ -732,23 +642,7 @@
           "note": [
             {
               "kind": "text",
-              "text": "Required for a panel. On a link it overrides the "
-            },
-            {
-              "kind": "code",
-              "text": "href"
-            },
-            {
-              "kind": "text",
-              "text": " as the identity passed to "
-            },
-            {
-              "kind": "code",
-              "text": "onChange"
-            },
-            {
-              "kind": "text",
-              "text": "."
+              "text": "Required for a panel. On a link it overrides the href as the identity passed to onChange."
             }
           ]
         }
@@ -759,97 +653,76 @@
     {
       "id": "basic",
       "title": "Review account settings",
-      "description": "Choose Security to review two devices. With focus on Security, press Home to return to Profile. Focus stays on the selected tab as its panel changes.",
+      "description": "Switch between Profile and Security to see which devices need review.",
       "source": "template-examples/basic.tsx"
     },
     {
       "id": "project-notes",
       "title": "Preserve an installation note",
-      "description": "Edit the installation note and check Lighting checked for this visit. Choose Brief, then Notes. The note keeps your edit and the checkbox returns to its initial empty state.",
+      "description": "Edit the note, switch to the exhibition brief and return to the note.",
       "source": "template-examples/project-notes.tsx"
     },
     {
       "id": "venue-guide",
       "title": "Follow the visitor guide",
-      "description": "Choose Hours, then Admission. Each destination updates the guide text and address fragment. Use Back to restore Hours and its current-link marker.",
+      "description": "Choose Admission or Hours. Each link updates the address fragment and the guide text.",
       "source": "template-examples/venue-guide.tsx"
     }
   ],
   "figures": [
     {
       "id": "panel-lifetime",
-      "kind": "diagram",
       "title": "Where the draft lives",
-      "source": "figure-sources/panel-lifetime.mjs",
-      "required": true,
-      "alt": "The draft stays in the parent for three selections. The first Notes panel unmounts at Brief. A new Notes panel reads the same draft when selected again.",
       "caption": [
         {
           "kind": "text",
           "text": "The exhibition project keeps the note for as long as its parent is mounted. Returning to Notes creates a fresh field with the text that the parent still holds."
         }
       ],
-      "provenance": "template-assets/panel-lifetime.receipt.json",
+      "alt": "The parent retains the installation note across three selections. The Notes panel and field mount, unmount when Brief opens, and mount again with the same draft when Notes returns.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/panel-lifetime.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/panel-lifetime-light.svg",
-          "width": 640,
-          "height": 150
+          "source": "template-assets/illustrations/panel-lifetime-light.svg",
+          "width": 570,
+          "height": 546
         },
         "dark": {
-          "source": "template-assets/panel-lifetime-dark.svg",
-          "width": 640,
-          "height": 150
+          "source": "template-assets/illustrations/panel-lifetime-dark.svg",
+          "width": 570,
+          "height": 546
         }
       },
-      "mobile": {
-        "light": {
-          "source": "template-assets/panel-lifetime-mobile-light.svg",
-          "width": 320,
-          "height": 250
-        },
-        "dark": {
-          "source": "template-assets/panel-lifetime-mobile-dark.svg",
-          "width": 320,
-          "height": 250
-        }
-      }
+      "provenance": "template-assets/panel-lifetime.receipt.json"
     },
     {
       "id": "heading-artwork",
-      "title": "Tabs artwork reference",
+      "title": "Switch account sections",
       "caption": [
         {
           "kind": "text",
-          "text": "The selected tab identifies the settings panel currently visible. "
-        },
-        {
-          "kind": "link",
-          "href": "https://app.notion.com/p/4293d5cb95dd81b486a5dee4294301ca",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Provisional artwork · LQ-908AR"
-            }
-          ]
+          "text": "The selected tab identifies the settings panel currently visible."
         }
       ],
-      "alt": "Three folder tabs with one blue tab joined to the visible panel.",
-      "kind": "reference",
+      "alt": "Profile and Security share one tab bar. Security is selected above the visible Security settings panel.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 720,
+          "height": 360
         },
         "dark": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 720,
+          "height": 360
         }
       },
-      "provenance": "template-assets/references/heading-artwork.json"
+      "provenance": "template-assets/heading-artwork.receipt.json"
     },
     {
       "id": "anatomy-reference",
@@ -857,35 +730,26 @@
       "caption": [
         {
           "kind": "text",
-          "text": "The account tablist contains a button per section. Selecting Security identifies the mounted panel and its content. "
-        },
-        {
-          "kind": "link",
-          "href": "https://app.notion.com/p/4293d5cb95dd81b486a5dee4294301ca",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Provisional artwork · LQ-908AR"
-            }
-          ]
+          "text": "The account tablist contains a button per section. Selecting Security identifies the mounted panel and its content."
         }
       ],
-      "alt": "A tab bar named Account sections contains Profile and selected Security with badge 2. An arrow connects the selected tab to the Security settings panel.",
-      "kind": "reference",
+      "alt": "The Account sections tablist contains Profile and selected Security, which has a badge of 2. An arrow links Security to the visible Security settings panel.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/anatomy-reference.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/references/anatomy.svg",
-          "width": 600,
-          "height": 450
+          "source": "template-assets/illustrations/anatomy-reference-light.svg",
+          "width": 620,
+          "height": 490
         },
         "dark": {
-          "source": "template-assets/references/anatomy-dark.svg",
-          "width": 600,
-          "height": 450
+          "source": "template-assets/illustrations/anatomy-reference-dark.svg",
+          "width": 620,
+          "height": 490
         }
       },
-      "provenance": "template-assets/references/anatomy-reference.json"
+      "provenance": "template-assets/anatomy-reference.receipt.json"
     }
   ],
   "tokens": [

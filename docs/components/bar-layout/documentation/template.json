@@ -10,8 +10,7 @@
         "kind": "text",
         "text": "Use BarLayout inside your own form, group, or header when you need to decide which content stays centered and which content can expand."
       }
-    ],
-    "figure": "heading-artwork"
+    ]
   },
   "sections": [
     {
@@ -19,6 +18,10 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
+        {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
         {
           "kind": "prose",
           "content": [
@@ -36,53 +39,12 @@
     },
     {
       "id": "center-sizing",
-      "title": "Anatomy of a bar layout",
+      "title": "Choose how the center uses space",
       "role": "topic",
       "blocks": [
         {
           "kind": "figure",
           "id": "anatomy-reference"
-        },
-        {
-          "kind": "prose",
-          "content": [
-            {
-              "kind": "text",
-              "text": "The outer shell holds a single control row. Place the leading action in "
-            },
-            {
-              "kind": "code",
-              "text": "start"
-            },
-            {
-              "kind": "text",
-              "text": ", a count or field in "
-            },
-            {
-              "kind": "code",
-              "text": "center"
-            },
-            {
-              "kind": "text",
-              "text": ", and the trailing action in "
-            },
-            {
-              "kind": "code",
-              "text": "end"
-            },
-            {
-              "kind": "text",
-              "text": ". Use "
-            },
-            {
-              "kind": "code",
-              "text": "sidebar"
-            },
-            {
-              "kind": "text",
-              "text": " for content that belongs beneath all three columns. In the proof viewer, the status line sits outside the bar because it describes the current proof."
-            }
-          ]
         },
         {
           "kind": "prose",
@@ -167,7 +129,7 @@
             },
             {
               "kind": "text",
-              "text": " for content that needs the whole width, such as filter results. Typing changes the draft field value. Pressing Enter or choosing Apply submits the draft and updates the results below the controls. Submit an empty field to restore all four proofs."
+              "text": " for content that needs the whole width, such as the results of a filter. It appears below the controls regardless of its name. Here the application updates the list when the form submits. Press Enter in the field or use Apply to run the same filter."
             }
           ]
         },
@@ -212,7 +174,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "The Notes button requests a change to the controller’s sidebar state. When the controller opens the row, the button reports its expanded state and points to the visible notes. Activating the button again removes the row and keeps keyboard focus on the button. Outside the provider the title still renders and both controller-dependent slots stay empty."
+              "text": "The Notes button reads the same controller as the secondary row. Outside the provider the title still renders, and both controller-dependent slots stay empty. Opening Notes reveals contextual information without moving the button."
             }
           ]
         },
@@ -399,7 +361,7 @@
     {
       "id": "proofs",
       "title": "Step through a set of proofs",
-      "description": "Choose Next to advance the proof and its count together. Previous is disabled on the first proof, and Next is disabled on the last.",
+      "description": "Move between four proofs and see the count and available actions update.",
       "source": "template-examples/proofs.tsx"
     },
     {
@@ -418,114 +380,84 @@
   "figures": [
     {
       "id": "center-space",
-      "title": "How the center uses space",
-      "kind": "diagram",
-      "required": true,
+      "title": "Size the center slot",
       "caption": [
         {
           "kind": "text",
           "text": "With the same unequal side controls, a natural-width center aligns to the bar’s midpoint. A growing center uses the space between the controls."
         }
       ],
-      "alt": "Two rows with identical side controls. The first center is short and balanced around the bar midpoint. The second center stretches from the wider left control to the narrower right control.",
-      "source": "figure-sources/center-space.mjs",
+      "alt": "Two bars share unequal end controls. The compact count sits at the bar midpoint. The growing count spans the space left between Previous and Next.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/center-space.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/center-space-light.svg",
-          "width": 696,
-          "height": 202
+          "source": "template-assets/illustrations/center-space-light.svg",
+          "width": 640,
+          "height": 335
         },
         "dark": {
-          "source": "template-assets/center-space-dark.svg",
-          "width": 696,
-          "height": 202
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/center-space-mobile-light.svg",
-          "width": 328,
-          "height": 202
-        },
-        "dark": {
-          "source": "template-assets/center-space-mobile-dark.svg",
-          "width": 328,
-          "height": 202
+          "source": "template-assets/illustrations/center-space-dark.svg",
+          "width": 640,
+          "height": 335
         }
       },
       "provenance": "template-assets/center-space.receipt.json"
     },
     {
       "id": "heading-artwork",
-      "title": "BarLayout artwork reference",
+      "title": "Review a set of proofs",
       "caption": [
         {
           "kind": "text",
-          "text": "In a proofing workspace, bars frame the content and keep its controls within reach. "
-        },
-        {
-          "kind": "link",
-          "href": "https://app.notion.com/p/4293d5cb95dd81fdb71af22c14990e84",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Provisional artwork · LQ-908F"
-            }
-          ]
+          "text": "In a proofing workspace, bars frame the content and keep its controls within reach."
         }
       ],
-      "alt": "Proof sheets held between two horizontal guide rails.",
-      "kind": "reference",
+      "alt": "Previous and Next flank a count in the center of the proof review bar. The status below identifies the current proof as Harbor.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 286
         },
         "dark": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 286
         }
       },
-      "provenance": "template-assets/references/heading-artwork.json"
+      "provenance": "template-assets/heading-artwork.receipt.json"
     },
     {
       "id": "anatomy-reference",
-      "title": "A bar and its surrounding status",
+      "title": "Slots and the page around them",
       "caption": [
         {
           "kind": "text",
-          "text": "The main row holds the proof navigation controls. A sidebar slot can span that row beneath the controls. The page owns the separate proof status. "
-        },
-        {
-          "kind": "link",
-          "href": "https://app.notion.com/p/4293d5cb95dd81fdb71af22c14990e84",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Provisional artwork · LQ-908F"
-            }
-          ]
+          "text": "The main row holds the proof navigation controls. A sidebar slot can span that row beneath the controls. The page owns the separate proof status."
         }
       ],
-      "alt": "Previous, 1 of 4 and Next sit in the start, center and end slots. A separate band represents the optional sidebar. Proof 1, Harbor appears outside the shell.",
-      "kind": "reference",
+      "alt": "Start, center, and end share the main row. An optional sidebar spans the bar below them. Proof status sits outside the bar.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/anatomy-reference.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/references/anatomy.svg",
-          "width": 600,
-          "height": 450
+          "source": "template-assets/illustrations/anatomy-reference-light.svg",
+          "width": 640,
+          "height": 350
         },
         "dark": {
-          "source": "template-assets/references/anatomy-dark.svg",
-          "width": 600,
-          "height": 450
+          "source": "template-assets/illustrations/anatomy-reference-dark.svg",
+          "width": 640,
+          "height": 350
         }
       },
-      "provenance": "template-assets/references/anatomy-reference.json"
+      "provenance": "template-assets/anatomy-reference.receipt.json"
     }
   ],
   "props": [

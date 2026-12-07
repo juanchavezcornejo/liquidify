@@ -1,0 +1,107 @@
+{
+  "title": "The destination determines the element",
+  "description": "With an href, a link is an anchor activated by Enter. Without an href, it is a button activated by Enter or Space.",
+  "width": 680,
+  "height": 360,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 38,
+      "y": 57,
+      "width": 604,
+      "height": 246,
+      "rx": 20,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Prop",
+      "x": 64,
+      "y": 116,
+      "size": 26,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Element",
+      "x": 242,
+      "y": 116,
+      "size": 26,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Keys",
+      "x": 438,
+      "y": 116,
+      "size": 26,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "href",
+      "x": 64,
+      "y": 190,
+      "size": 34,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Anchor",
+      "x": 242,
+      "y": 190,
+      "size": 32,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Enter",
+      "x": 438,
+      "y": 190,
+      "size": 32,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "No href",
+      "x": 64,
+      "y": 260,
+      "size": 34,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Button",
+      "x": 242,
+      "y": 260,
+      "size": 32,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Enter / Space",
+      "x": 438,
+      "y": 260,
+      "size": 28,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    }
+  ]
+}

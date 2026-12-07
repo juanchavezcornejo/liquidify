@@ -1,0 +1,163 @@
+{
+  "title": "One route at two widths",
+  "description": "Coast, Harbor loop and Route notes occupy adjacent panes in the wide layout. In compact navigation, arrows connect those same stops in order.",
+  "width": 680,
+  "height": 360,
+  "nodes": [
+    {
+      "type": "text",
+      "text": "Wide",
+      "x": 40,
+      "y": 70,
+      "size": 26,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 40,
+      "y": 90,
+      "width": 600,
+      "height": 80,
+      "rx": 20,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 48,
+      "y": 98,
+      "width": 156,
+      "height": 64,
+      "rx": 12,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 212,
+      "y": 98,
+      "width": 204,
+      "height": 64,
+      "rx": 12,
+      "fill": "raised"
+    },
+    {
+      "type": "rect",
+      "x": 424,
+      "y": 98,
+      "width": 208,
+      "height": 64,
+      "rx": 12,
+      "fill": "inset"
+    },
+    {
+      "type": "text",
+      "text": "Coast",
+      "x": 126,
+      "y": 141,
+      "size": 29,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Harbor loop",
+      "x": 314,
+      "y": 141,
+      "size": 29,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Route notes",
+      "x": 528,
+      "y": 141,
+      "size": 29,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Compact",
+      "x": 40,
+      "y": 225,
+      "size": 26,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 40,
+      "y": 246,
+      "width": 131,
+      "height": 64,
+      "rx": 14,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Coast",
+      "x": 105.5,
+      "y": 287,
+      "size": 28,
+      "style": "body",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "path",
+      "d": "M180 278 H212 M202 270 L212 278 L202 286",
+      "stroke": "guide",
+      "fill": "none"
+    },
+    {
+      "type": "rect",
+      "x": 221,
+      "y": 246,
+      "width": 200,
+      "height": 64,
+      "rx": 14,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Harbor loop",
+      "x": 321,
+      "y": 287,
+      "size": 28,
+      "style": "body",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "path",
+      "d": "M430 278 H462 M452 270 L462 278 L452 286",
+      "stroke": "guide",
+      "fill": "none"
+    },
+    {
+      "type": "rect",
+      "x": 471,
+      "y": 246,
+      "width": 169,
+      "height": 64,
+      "rx": 14,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Route notes",
+      "x": 555.5,
+      "y": 287,
+      "size": 27,
+      "style": "body",
+      "align": "middle",
+      "fill": "ink"
+    }
+  ]
+}

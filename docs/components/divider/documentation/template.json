@@ -10,8 +10,7 @@
         "kind": "text",
         "text": "A thin line can show where an itemized list ends or distinguish two groups of details in the same row. Keep labels with the content on each side so readers can tell what changes at the boundary."
       }
-    ],
-    "figure": "heading-artwork"
+    ]
   },
   "sections": [
     {
@@ -19,6 +18,10 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
+        {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
         {
           "kind": "prose",
           "content": [
@@ -52,15 +55,11 @@
           ]
         },
         {
-          "kind": "example",
-          "id": "vertical"
-        },
-        {
           "kind": "prose",
           "content": [
             {
               "kind": "text",
-              "text": "The ferry itinerary measures its container and uses the same width check for both the stop layout and the separator. It keeps departure first as the stops move from a row to a stack."
+              "text": "Choose the orientation from the space the content actually occupies. The ferry itinerary below measures its container. In a wide column it places the stops side by side. When the column narrows, it stacks the stops and changes the rule to horizontal. The departure stays first in both layouts."
             }
           ]
         },
@@ -73,7 +72,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "Set the "
+              "text": "Use the same layout decision for the parent and the "
             },
             {
               "kind": "code",
@@ -81,7 +80,38 @@
             },
             {
               "kind": "text",
-              "text": " prop when the layout changes so assistive technology receives the new axis. A CSS rotation alone changes only how the rule looks."
+              "text": " prop. A CSS rotation alone leaves the separator’s announced axis unchanged. In a right-to-left flex row the stops follow the inherited writing direction and the divider keeps its space on both sides."
+            }
+          ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "How orientation maps to SwiftUI",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "SwiftUI’s Divider takes its direction from the enclosing stack. In React, passing "
+                },
+                {
+                  "kind": "code",
+                  "text": "orientation"
+                },
+                {
+                  "kind": "text",
+                  "text": " updates both the geometry and "
+                },
+                {
+                  "kind": "code",
+                  "text": "aria-orientation"
+                },
+                {
+                  "kind": "text",
+                  "text": ". A flex or grid container does not set that prop for its children."
+                }
+              ]
             }
           ]
         }
@@ -233,12 +263,6 @@
       "source": "template-examples/receipt.tsx"
     },
     {
-      "id": "vertical",
-      "title": "Separate two reading statistics",
-      "description": "A vertical divider spans the height of the page count and reading time shown side by side.",
-      "source": "template-examples/vertical.tsx"
-    },
-    {
       "id": "crossing",
       "title": "Adapt a ferry itinerary to its container",
       "description": "Resize the example to see the same separator change axis between departure and arrival.",
@@ -248,39 +272,30 @@
   "figures": [
     {
       "id": "heading-artwork",
-      "title": "Divider artwork reference",
+      "title": "Separate charges from the total",
       "caption": [
         {
           "kind": "text",
-          "text": "A divider separates the total from the charges that explain it. "
-        },
-        {
-          "kind": "link",
-          "href": "https://app.notion.com/p/4293d5cb95dd81b2af0cf30493e6811d",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Provisional artwork · LQ-908P"
-            }
-          ]
+          "text": "A divider separates the total from the charges that explain it."
         }
       ],
-      "alt": "A blue rule separates itemized marks from a heavier total on a clear receipt.",
-      "kind": "reference",
+      "alt": "A single horizontal rule separates a $24 print and $4 postage charge from their $28 total.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 310
         },
         "dark": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 310
         }
       },
-      "provenance": "template-assets/references/heading-artwork.json"
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

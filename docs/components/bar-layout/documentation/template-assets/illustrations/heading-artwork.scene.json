@@ -1,0 +1,75 @@
+{
+  "title": "Review a set of proofs",
+  "description": "Previous and Next flank a count in the center of the proof review bar. The status below identifies the current proof as Harbor.",
+  "width": 640,
+  "height": 286,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 46,
+      "y": 52,
+      "width": 548,
+      "height": 116,
+      "rx": 16,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 65,
+      "y": 77,
+      "width": 162,
+      "height": 66,
+      "rx": 33.0,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Previous",
+      "x": 146.0,
+      "y": 118.5,
+      "size": 25,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "1 of 4",
+      "x": 320,
+      "y": 123,
+      "size": 30,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 445,
+      "y": 77,
+      "width": 130,
+      "height": 66,
+      "rx": 33.0,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Next",
+      "x": 510.0,
+      "y": 118.5,
+      "size": 25,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Proof 1 · Harbor",
+      "x": 320,
+      "y": 222,
+      "size": 27,
+      "style": "body",
+      "align": "middle",
+      "fill": "ink"
+    }
+  ]
+}

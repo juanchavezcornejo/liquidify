@@ -10,8 +10,7 @@
         "kind": "text",
         "text": "Use a page control for a set of peers, such as stops on a walking tour or exposures on a film roll. The dots select a position. Your application supplies the content at that position. If people choose destinations by name, visible tabs or a list make those choices easier to find."
       }
-    ],
-    "figure": "heading-artwork"
+    ]
   },
   "sections": [
     {
@@ -19,6 +18,10 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
+        {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
         {
           "kind": "prose",
           "content": [
@@ -200,7 +203,7 @@
             },
             {
               "kind": "text",
-              "text": " for a persistent glass plate. The plate inherits its material and rendering quality from the surrounding providers. Choose "
+              "text": " for a persistent frosted plate. Choose "
             },
             {
               "kind": "code",
@@ -242,6 +245,21 @@
             {
               "kind": "text",
               "text": " for discrete activation by pointer or keyboard. With scrubbing off, the interacting plate stays hidden."
+            }
+          ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "Compare the native page style",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "SwiftUI’s PageTabViewStyle applies to a scrolling TabView and can configure its index display. In React, PageControl supplies the indicator separately. Place it alongside your own content and choose its visibility and backing independently."
+                }
+              ]
             }
           ]
         }
@@ -444,97 +462,76 @@
     {
       "id": "basic",
       "title": "Follow a walking tour",
-      "description": "Use a controlled index when each stop has its own content. Select Signal tower to update the panel and its accessible name together.",
+      "description": "Use the same index to select a stop, render its description and name its panel.",
       "source": "template-examples/basic.tsx"
     },
     {
       "id": "window",
       "title": "Resize a film roll",
-      "description": "Keep one index for the whole film roll when the controls need to fit a narrow column. Narrow the row to hide neighboring exposures while exposure 12 stays selected.",
+      "description": "Switch the available width while preserving the selected exposure and its original number.",
       "source": "template-examples/window.tsx"
     },
     {
       "id": "rtl",
       "title": "Read a guide from right to left",
-      "description": "Give an Arabic guide a right-to-left row and localized page names. Focus the market dot and press Left to reach the tower, one chapter farther along in reading order.",
+      "description": "Use a visible Arabic heading and localized chapter names with the effective text direction.",
       "source": "template-examples/rtl.tsx"
     }
   ],
   "figures": [
     {
       "id": "page-window",
-      "title": "Original positions across two row widths",
-      "kind": "diagram",
-      "required": true,
-      "source": "template-assets/page-window.mjs",
-      "alt": "With exposure 12 selected, seven slots show exposures 9 through 15. Three slots show exposures 11 through 13. Both use zero-based index 11.",
+      "title": "The selected exposure keeps its index",
       "caption": [
         {
           "kind": "text",
           "text": "The film roll has 24 exposures at either width. Shrinking the window removes neighbors while exposure 12 keeps its original name and index."
         }
       ],
-      "provenance": "template-assets/page-window.receipt.json",
+      "alt": "Both windows select exposure 12. Seven slots cover 9 through 15. Three slots cover 11 through 13.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/page-window.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/page-window-light.svg",
-          "width": 620,
-          "height": 222
+          "source": "template-assets/illustrations/page-window-light.svg",
+          "width": 600,
+          "height": 390
         },
         "dark": {
-          "source": "template-assets/page-window-dark.svg",
-          "width": 620,
-          "height": 222
+          "source": "template-assets/illustrations/page-window-dark.svg",
+          "width": 600,
+          "height": 390
         }
       },
-      "mobile": {
-        "light": {
-          "source": "template-assets/page-window-mobile-light.svg",
-          "width": 320,
-          "height": 266
-        },
-        "dark": {
-          "source": "template-assets/page-window-mobile-dark.svg",
-          "width": 320,
-          "height": 266
-        }
-      }
+      "provenance": "template-assets/page-window.receipt.json"
     },
     {
       "id": "heading-artwork",
-      "title": "PageControl artwork reference",
+      "title": "One stop in the harbor walk",
       "caption": [
         {
           "kind": "text",
-          "text": "The current indicator shows which stop in a walking tour is on screen. "
-        },
-        {
-          "kind": "link",
-          "href": "https://app.notion.com/p/4293d5cb95dd8132a182d29553595864",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Provisional artwork · LQ-908AE"
-            }
-          ]
+          "text": "The current indicator shows which stop in a walking tour is on screen."
         }
       ],
-      "alt": "A folded tour map above five page indicators with one highlighted.",
-      "kind": "reference",
+      "alt": "Signal tower is stop three of three. The third dot is selected below its name.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 600,
+          "height": 320
         },
         "dark": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 600,
+          "height": 320
         }
       },
-      "provenance": "template-assets/references/heading-artwork.json"
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

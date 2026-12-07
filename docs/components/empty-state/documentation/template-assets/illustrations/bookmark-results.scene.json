@@ -1,0 +1,98 @@
+{
+  "title": "Recover from two empty views",
+  "description": "Adding a bookmark changes the saved count from zero to one. Clearing a search shows the two bookmarks already saved.",
+  "width": 640,
+  "height": 330,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 46,
+      "y": 43,
+      "width": 548,
+      "height": 108,
+      "rx": 16,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Add bookmark",
+      "x": 68,
+      "y": 86,
+      "size": 26,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "0 saved",
+      "x": 241,
+      "y": 126,
+      "size": 23,
+      "style": "body",
+      "align": "end",
+      "fill": "ink"
+    },
+    {
+      "type": "path",
+      "d": "M265 117 H329 M321 110 L329 117 L321 124",
+      "stroke": "guide",
+      "fill": "none"
+    },
+    {
+      "type": "text",
+      "text": "1 saved",
+      "x": 353,
+      "y": 126,
+      "size": 23,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 46,
+      "y": 179,
+      "width": 548,
+      "height": 108,
+      "rx": 16,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Clear search",
+      "x": 68,
+      "y": 222,
+      "size": 26,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "0 visible",
+      "x": 241,
+      "y": 262,
+      "size": 23,
+      "style": "body",
+      "align": "end",
+      "fill": "ink"
+    },
+    {
+      "type": "path",
+      "d": "M265 253 H329 M321 246 L329 253 L321 260",
+      "stroke": "guide",
+      "fill": "none"
+    },
+    {
+      "type": "text",
+      "text": "2 visible",
+      "x": 353,
+      "y": 262,
+      "size": 23,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    }
+  ]
+}

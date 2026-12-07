@@ -1,0 +1,106 @@
+{
+  "title": "Format a value or supply its element",
+  "description": "A numeric copy count passes through Text and valueProps. A date supplied as a time element retains its own dateTime.",
+  "width": 680,
+  "height": 360,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 42,
+      "y": 42,
+      "width": 596,
+      "height": 120,
+      "rx": 20,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 42,
+      "y": 198,
+      "width": 596,
+      "height": 120,
+      "rx": 20,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Copies retained",
+      "x": 68,
+      "y": 92,
+      "size": 32,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "3",
+      "x": 612,
+      "y": 92,
+      "size": 32,
+      "style": "strong",
+      "align": "end",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "number",
+      "x": 68,
+      "y": 135,
+      "size": 26,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Text + valueProps",
+      "x": 293,
+      "y": 135,
+      "size": 25,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Last backup",
+      "x": 68,
+      "y": 248,
+      "size": 32,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "18 April 2026",
+      "x": 612,
+      "y": 248,
+      "size": 30,
+      "style": "body",
+      "align": "end",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "element",
+      "x": 68,
+      "y": 291,
+      "size": 26,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "time + dateTime",
+      "x": 293,
+      "y": 291,
+      "size": 25,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    }
+  ]
+}

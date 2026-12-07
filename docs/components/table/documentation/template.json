@@ -10,8 +10,7 @@
         "kind": "text",
         "text": "Use a table when someone needs to scan down a column or compare values across a row. Give each column a short heading that says what its values mean. A list suits records that people read one at a time."
       }
-    ],
-    "figure": "heading-artwork"
+    ]
   },
   "sections": [
     {
@@ -19,6 +18,10 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
+        {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
         {
           "kind": "prose",
           "content": [
@@ -89,21 +92,12 @@
     },
     {
       "id": "semantic-content",
-      "title": "Anatomy of a table",
+      "title": "Author semantic content",
       "role": "topic",
       "blocks": [
         {
           "kind": "figure",
           "id": "anatomy-reference"
-        },
-        {
-          "kind": "prose",
-          "content": [
-            {
-              "kind": "text",
-              "text": "The caption names the whole table. In Publication projects, each row is one project and each column names an attribute you can compare across projects. The headers stay associated with the data cells inside a horizontally scrollable region."
-            }
-          ]
         },
         {
           "kind": "prose",
@@ -149,15 +143,6 @@
       "title": "Selection and sorting",
       "role": "topic",
       "blocks": [
-        {
-          "kind": "prose",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Field guide starts selected. Check Atlas, then sort by Pages. Research notes moves to the top. Field guide and Atlas stay checked, and the selected count stays at two."
-            }
-          ]
-        },
         {
           "kind": "prose",
           "content": [
@@ -309,9 +294,13 @@
           "content": [
             {
               "kind": "text",
-              "text": "Collapsing a parent unmounts its child rows. To preserve an unfinished edit, store the draft in application state keyed by the child’s stable row ID. When the parent expands again, use that ID to restore the field value."
+              "text": "Collapse Field guide to remove Introduction from the rendered table. Its selection and expansion IDs can survive, while its field unmounts. Store each note by project ID above the table if the draft should still be there when the reader expands the project again."
             }
           ]
+        },
+        {
+          "kind": "example",
+          "id": "hierarchy"
         }
       ]
     },
@@ -333,7 +322,7 @@
             },
             {
               "kind": "text",
-              "text": " to let people show, hide or move columns. Choose a fixed width token for a column with a fixed purpose. Give a column a width object with a minimum, ideal and maximum to expose a range control with named steps. The settings keep at least one visible column. Save that state in your application to keep it between visits."
+              "text": " to let people show, hide or move columns. Choose a fixed width token for a column with a fixed purpose. Give a column a width object with a minimum, ideal and maximum to expose a range control with named steps. The settings keep at least one visible column. This example holds the settings in React state so Reset columns can restore the starting order and widths. Save that state in your application to keep it between visits."
             }
           ]
         },
@@ -358,16 +347,7 @@
             },
             {
               "kind": "text",
-              "text": " supplies the content of the first visible data cell. Selection and row action cells stay available."
-            }
-          ]
-        },
-        {
-          "kind": "prose",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Open Columns below, turn on Show Owner, and move Owner earlier to see it beside Project. Turn off Show Status, then focus Width of Project and use the arrow keys to resize it. Reset columns restores the initial visibility, order, and widths."
+              "text": " supplies the content of the first visible data cell. Here it combines the project, status and owner. Selection and row action cells stay available."
             }
           ]
         },
@@ -493,7 +473,7 @@
             [
               {
                 "kind": "text",
-                "text": "Use Tab to reach the scroll region and interactive controls. Sort and disclosure buttons support keyboard activation, and selection uses native radios for one row and checkbox Toggles for multiple rows. Rows and data cells retain native table semantics. With hidden column headers, the header sort buttons and select-all checkbox are omitted."
+                "text": "Use Tab to reach the scroll region and interactive controls. Sort and disclosure buttons support keyboard activation, and selection follows native radio or checkbox behavior. Rows and data cells retain native table semantics. With hidden column headers, the header sort buttons and select-all checkbox are omitted."
               }
             ],
             [
@@ -644,7 +624,7 @@
     {
       "id": "selection",
       "title": "Choose and sort projects",
-      "description": "Select several projects, then sort by project name or page count. Each checkbox follows its project when the rows move.",
+      "description": "Sort the first table by project or page count. Use the second table to select several records.",
       "source": "template-examples/selection.tsx"
     },
     {
@@ -652,6 +632,12 @@
       "title": "Clear a team selection",
       "description": "Keep the selected people in React state and enable the table-level command when a person is checked.",
       "source": "template-examples/data.tsx"
+    },
+    {
+      "id": "hierarchy",
+      "title": "Keep notes when rows collapse",
+      "description": "Own drafts outside the cell renderer so they survive unmounting.",
+      "source": "template-examples/hierarchy.tsx"
     },
     {
       "id": "columns",
@@ -670,10 +656,6 @@
     {
       "id": "ownership",
       "title": "Follow a selection through a sort",
-      "kind": "diagram",
-      "required": true,
-      "source": "template-figures/ownership.mjs",
-      "alt": "Field guide stays selected as the Pages column requests ascending order. The application sorts the records by page count, moving Field guide from first to second while its ID stays guide.",
       "caption": [
         {
           "kind": "text",
@@ -688,67 +670,50 @@
           "text": " still identifies Field guide after Research notes moves ahead of it."
         }
       ],
+      "alt": "Field guide stays selected as the application sorts by Pages in ascending order. Research notes moves to the first row, Field guide moves to the second row, and the selected ID stays guide.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/ownership.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/ownership-light.svg",
-          "width": 960,
-          "height": 310
+          "source": "template-assets/illustrations/ownership-light.svg",
+          "width": 900,
+          "height": 793
         },
         "dark": {
-          "source": "template-assets/ownership-dark.svg",
-          "width": 960,
-          "height": 310
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/ownership-light-mobile.svg",
-          "width": 360,
-          "height": 600
-        },
-        "dark": {
-          "source": "template-assets/ownership-dark-mobile.svg",
-          "width": 360,
-          "height": 600
+          "source": "template-assets/illustrations/ownership-dark.svg",
+          "width": 900,
+          "height": 793
         }
       },
       "provenance": "template-assets/ownership.receipt.json"
     },
     {
       "id": "heading-artwork",
-      "title": "Table artwork reference",
+      "title": "Sorting changes row order",
       "caption": [
         {
           "kind": "text",
-          "text": "Aligned columns make project records comparable. A sort changes their order. "
-        },
-        {
-          "kind": "link",
-          "href": "https://app.notion.com/p/4293d5cb95dd8196bff4d5b30a4d76aa",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Provisional artwork · LQ-908AQ"
-            }
-          ]
+          "text": "Aligned columns make project records comparable. A sort changes their order."
         }
       ],
-      "alt": "A ruled grid with a distinct header and a blue sort arrow.",
-      "kind": "reference",
+      "alt": "Two tables share Project and Pages columns. A descending Pages sort moves Atlas with 120 pages above Field guide with 42 pages.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 624,
+          "height": 370
         },
         "dark": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 624,
+          "height": 370
         }
       },
-      "provenance": "template-assets/references/heading-artwork.json"
+      "provenance": "template-assets/heading-artwork.receipt.json"
     },
     {
       "id": "anatomy-reference",
@@ -756,35 +721,26 @@
       "caption": [
         {
           "kind": "text",
-          "text": "The row header Field guide and column header Next milestone identify the meaning of the Editorial review cell. "
-        },
-        {
-          "kind": "link",
-          "href": "https://app.notion.com/p/4293d5cb95dd8196bff4d5b30a4d76aa",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Provisional artwork · LQ-908AQ"
-            }
-          ]
+          "text": "The row header Field guide and column header Next milestone identify the meaning of the Editorial review cell."
         }
       ],
-      "alt": "A table captioned Publication schedule highlights the header Next milestone and the row header Field guide, which together identify the Editorial review data cell.",
-      "kind": "reference",
+      "alt": "In Publication schedule, leaders connect the Next milestone column header and Field guide row header to their labels. Editorial review is highlighted at their intersection.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/anatomy-reference.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/references/anatomy.svg",
+          "source": "template-assets/illustrations/anatomy-reference-light.svg",
           "width": 600,
-          "height": 450
+          "height": 510
         },
         "dark": {
-          "source": "template-assets/references/anatomy-dark.svg",
+          "source": "template-assets/illustrations/anatomy-reference-dark.svg",
           "width": 600,
-          "height": 450
+          "height": 510
         }
       },
-      "provenance": "template-assets/references/anatomy-reference.json"
+      "provenance": "template-assets/anatomy-reference.receipt.json"
     }
   ],
   "props": [
@@ -796,15 +752,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Typed-data mode only. Use "
-        },
-        {
-          "kind": "code",
-          "text": "children"
-        },
-        {
-          "kind": "text",
-          "text": " for authored semantic content."
+          "text": "Typed-data mode only. Use children for authored semantic content."
         }
       ]
     },
@@ -840,15 +788,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Single selection tracks one row ID or "
-        },
-        {
-          "kind": "code",
-          "text": "null"
-        },
-        {
-          "kind": "text",
-          "text": ", and multiple selection tracks a list of IDs. Display-only tables have no selection state."
+          "text": "Single selection uses one string ID or null. Multiple uses a readonly array of IDs. Display-only mode has no selection state."
         }
       ]
     },
@@ -857,15 +797,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Controlled selection. Omit "
-        },
-        {
-          "kind": "code",
-          "text": "defaultValue"
-        },
-        {
-          "kind": "text",
-          "text": " when supplied."
+          "text": "Controlled selection. Omit defaultValue when supplied."
         }
       ]
     },
@@ -874,39 +806,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Seeds uncontrolled selection when "
-        },
-        {
-          "kind": "code",
-          "text": "selectionMode"
-        },
-        {
-          "kind": "text",
-          "text": " is "
-        },
-        {
-          "kind": "code",
-          "text": "\"single\""
-        },
-        {
-          "kind": "text",
-          "text": " or "
-        },
-        {
-          "kind": "code",
-          "text": "\"multiple\""
-        },
-        {
-          "kind": "text",
-          "text": ". Omit "
-        },
-        {
-          "kind": "code",
-          "text": "value"
-        },
-        {
-          "kind": "text",
-          "text": " when supplying this prop."
+          "text": "Uncontrolled selection seed. Omit value when supplied."
         }
       ]
     },
@@ -927,15 +827,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Sets the active sort descriptors in controlled mode. Apply them to the records passed to "
-        },
-        {
-          "kind": "code",
-          "text": "items"
-        },
-        {
-          "kind": "text",
-          "text": "."
+          "text": "Controlled descriptors. The application sorts items. Omit defaultSortOrder."
         }
       ]
     },
@@ -986,15 +878,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "The "
-        },
-        {
-          "kind": "code",
-          "text": "firstColumn"
-        },
-        {
-          "kind": "text",
-          "text": " policy responds to the width of the table container. Selection and action cells remain available."
+          "text": "The firstColumn policy responds to the width of the table container. Selection and action cells remain available."
         }
       ]
     },
@@ -1048,23 +932,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Validate the transfer data and update the records in "
-        },
-        {
-          "kind": "code",
-          "text": "onDrop"
-        },
-        {
-          "kind": "text",
-          "text": ". If a source row disappears, "
-        },
-        {
-          "kind": "code",
-          "text": "Table"
-        },
-        {
-          "kind": "text",
-          "text": " cancels the pending move."
+          "text": "Validate data and perform mutations in the application. OnDrop returns acceptance, synchronously or asynchronously. An incomplete source set cancels the entire uncommitted move."
         }
       ]
     },
@@ -1073,7 +941,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Supply names and formatters for each enabled selection, customization, hierarchy or drag control."
+          "text": "Supply strings and formatters for enabled features. The callable selection and customization forms require their relevant fields. Hierarchy and drag options also validate their required text at render time."
         }
       ]
     },
@@ -1085,15 +953,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Applies to the native "
-        },
-        {
-          "kind": "code",
-          "text": "table"
-        },
-        {
-          "kind": "text",
-          "text": " element."
+          "text": "Applies to the native table element."
         }
       ]
     },
@@ -1125,6 +985,16 @@
     }
   ],
   "related": [
+    {
+      "title": "Data table",
+      "href": "/docs/building-blocks/components/data-table",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for choosing columns and planning data operations."
+        }
+      ]
+    },
     {
       "title": "Lists",
       "href": "/docs/building-blocks/components/list",

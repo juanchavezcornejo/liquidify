@@ -10,8 +10,7 @@
         "kind": "text",
         "text": "A Banner can explain a condition that persists, confirm a change, or offer a way to recover from a problem."
       }
-    ],
-    "figure": "heading-artwork"
+    ]
   },
   "sections": [
     {
@@ -20,11 +19,15 @@
       "role": "usage",
       "blocks": [
         {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
+        {
           "kind": "prose",
           "content": [
             {
               "kind": "text",
-              "text": "Place the banner beside the content it describes. Use "
+              "text": "Place the banner close to the files, settings, or work it describes. Lead with what changed. Add a message for the consequence or next step, and use "
             },
             {
               "kind": "code",
@@ -32,7 +35,7 @@
             },
             {
               "kind": "text",
-              "text": " to list affected entries, such as downloaded maps. Because the maps are already available when the library opens, the example leaves the notice in place and makes its list available without a live announcement."
+              "text": " when several affected entries are easier to scan as a list."
             }
           ]
         },
@@ -141,7 +144,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "Keep the file state separate from the notice’s visibility. Show location updates the message while the file stays archived. Undo archive restores the file and closes the notice. Dismissing the notice leaves Restore field notes available for later."
+              "text": "In this example, Show location changes the message. Undo archive restores the file and closes the notice. The dismiss button hides only the notice, so the file stays archived and the separate Restore field notes button remains available."
             }
           ]
         },
@@ -409,11 +412,7 @@
   "figures": [
     {
       "id": "announcement",
-      "kind": "diagram",
-      "source": "figure-sources/announcement.mjs",
       "title": "How a notice gets its role",
-      "required": true,
-      "alt": "A static notice is a region for any status. Live info, success and neutral notices are polite status regions. Live warning and error notices are assertive alerts.",
       "caption": [
         {
           "kind": "text",
@@ -436,67 +435,50 @@
           "text": " determines the urgency exposed to assistive technology."
         }
       ],
+      "alt": "With live set to false, any Banner status renders a region with no live announcement. A live info, success, or neutral notice uses a polite status region. A live warning or error uses an assertive alert.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/announcement.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/announcement-light.svg",
-          "width": 696,
-          "height": 186
+          "source": "template-assets/illustrations/announcement-light.svg",
+          "width": 960,
+          "height": 732
         },
         "dark": {
-          "source": "template-assets/announcement-dark.svg",
-          "width": 696,
-          "height": 186
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/announcement-mobile-light.svg",
-          "width": 328,
-          "height": 404
-        },
-        "dark": {
-          "source": "template-assets/announcement-mobile-dark.svg",
-          "width": 328,
-          "height": 404
+          "source": "template-assets/illustrations/announcement-dark.svg",
+          "width": 960,
+          "height": 732
         }
       },
       "provenance": "template-assets/announcement.receipt.json"
     },
     {
       "id": "heading-artwork",
-      "title": "Banner artwork reference",
+      "title": "A notice beside the current content",
       "caption": [
         {
           "kind": "text",
-          "text": "A banner can announce that maps are ready for offline use while the map stays visible. "
-        },
-        {
-          "kind": "link",
-          "href": "https://app.notion.com/p/4293d5cb95dd819794e0c089c610ef1d",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Provisional artwork · LQ-908E"
-            }
-          ]
+          "text": "A banner can announce that maps are ready for offline use while the map stays visible."
         }
       ],
-      "alt": "A narrow notification ribbon and check mark across a folded trail map.",
-      "kind": "reference",
+      "alt": "A banner titled Two maps are available offline sits above a trail map that remains visible.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 960,
+          "height": 640
         },
         "dark": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 960,
+          "height": 640
         }
       },
-      "provenance": "template-assets/references/heading-artwork.json"
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

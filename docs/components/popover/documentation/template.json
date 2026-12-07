@@ -10,8 +10,7 @@
         "kind": "text",
         "text": "An audio guide can keep its track list visible while someone checks a recording or edits its title. A Popover anchors that temporary content to its trigger, leaving the surrounding page available."
       }
-    ],
-    "figure": "heading-artwork"
+    ]
   },
   "sections": [
     {
@@ -19,6 +18,10 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
+        {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
         {
           "kind": "prose",
           "content": [
@@ -64,24 +67,15 @@
             {
               "kind": "figure",
               "id": "anatomy-reference"
-            },
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
             {
-              "kind": "prose",
-              "content": [
-                {
-                  "kind": "text",
-                  "text": "The trigger anchors the panel and reports whether it is open. In the recording example, opening Show details moves focus to the panel because its heading and description contain no controls. Escape closes the panel and returns focus to Show details."
-                }
-              ]
-            },
-            {
-              "kind": "prose",
-              "content": [
-                {
-                  "kind": "text",
-                  "text": "A button provides pointer, Enter and Space activation. A custom trigger must pass the injected event handlers, attributes and ref through to one focusable DOM element. Text, fragments and arrays cannot provide that anchor. Keep essential information visible in the page if readers need it throughout their task."
-                }
-              ]
+              "kind": "text",
+              "text": "A button provides pointer, Enter and Space activation. A custom trigger must pass the injected event handlers, attributes and ref through to one focusable DOM element. Text, fragments and arrays cannot provide that anchor. Keep essential information visible in the page if readers need it throughout their task."
             }
           ]
         }
@@ -239,6 +233,21 @@
               "text": "Ordinary long text can wrap. When vertical content overflows, the inner body becomes a keyboard-focusable scroll area. Size wide tables, images and preformatted content in your own layout so they fit. If the task needs more room, choose a Sheet or a dedicated page in your responsive layout."
             }
           ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "How this differs from SwiftUI",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "SwiftUI’s popover modifier takes a presentation binding, attachment anchor and content closure. On iPhone it can adapt to a sheet. Liquidify takes a trigger element and React children, and keeps its anchored panel at compact widths. The requested placement describes the side of the trigger. The browser resolves the final position against available space."
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -326,7 +335,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "Choose a "
+              "text": "The panel uses frosted glass unless you choose another "
             },
             {
               "kind": "code",
@@ -334,7 +343,7 @@
             },
             {
               "kind": "text",
-              "text": " for this panel when it needs a specific glass treatment. "
+              "text": ". "
             },
             {
               "kind": "code",
@@ -419,75 +428,57 @@
   "figures": [
     {
       "id": "heading-artwork",
-      "title": "Popover artwork reference",
+      "title": "Details beside a recording",
       "caption": [
         {
           "kind": "text",
-          "text": "Recording details appear beside the item being inspected. "
-        },
-        {
-          "kind": "link",
-          "href": "https://app.notion.com/p/4293d5cb95dd81968082c930f241ca6f",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Provisional artwork · LQ-908AH"
-            }
-          ]
+          "text": "Recording details appear beside the item being inspected."
         }
       ],
-      "alt": "A small information card points back to a recording waveform.",
-      "kind": "reference",
+      "alt": "An Audio guide track and its Show details trigger sit next to a Recording details card describing the east pier at dawn.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 600,
+          "height": 320
         },
         "dark": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 600,
+          "height": 320
         }
       },
-      "provenance": "template-assets/references/heading-artwork.json"
+      "provenance": "template-assets/heading-artwork.receipt.json"
     },
     {
       "id": "anatomy-reference",
-      "title": "The trigger and the named panel",
+      "title": "Focus enters the information panel and returns",
       "caption": [
         {
           "kind": "text",
-          "text": "Show details anchors an informational panel separately named Recording details. Opening focuses the panel and Escape returns focus to the trigger. "
-        },
-        {
-          "kind": "link",
-          "href": "https://app.notion.com/p/4293d5cb95dd81968082c930f241ca6f",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Provisional artwork · LQ-908AH"
-            }
-          ]
+          "text": "Show details anchors an informational panel separately named Recording details. Opening focuses the panel and Escape returns focus to the trigger."
         }
       ],
-      "alt": "An arrow leads from Show details to the Recording details panel. The focused panel contains the description; a return path labelled Escape leads back to the trigger.",
-      "kind": "reference",
+      "alt": "Show details opens the Recording details panel and focuses it. Escape returns focus to Show details.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/anatomy-reference.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/references/anatomy.svg",
+          "source": "template-assets/illustrations/anatomy-reference-light.svg",
           "width": 600,
-          "height": 450
+          "height": 410
         },
         "dark": {
-          "source": "template-assets/references/anatomy-dark.svg",
+          "source": "template-assets/illustrations/anatomy-reference-dark.svg",
           "width": 600,
-          "height": 450
+          "height": 410
         }
       },
-      "provenance": "template-assets/references/anatomy-reference.json"
+      "provenance": "template-assets/anatomy-reference.receipt.json"
     }
   ],
   "props": [
@@ -519,7 +510,21 @@
       "name": "align"
     },
     {
-      "name": "material"
+      "name": "material",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Popover supplies "
+        },
+        {
+          "kind": "code",
+          "text": "frosted"
+        },
+        {
+          "kind": "text",
+          "text": " to its glass surface when this prop is omitted. Pass a material explicitly to change the panel."
+        }
+      ]
     },
     {
       "name": "perf"

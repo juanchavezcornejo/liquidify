@@ -10,8 +10,7 @@
         "kind": "text",
         "text": "A recording can be saved, discarded, or left open for editing. An ActionSheet puts those choices next to the trigger and leaves the surrounding page visible."
       }
-    ],
-    "figure": "heading-artwork"
+    ]
   },
   "sections": [
     {
@@ -19,6 +18,10 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
+        {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
         {
           "kind": "prose",
           "content": [
@@ -57,21 +60,12 @@
     },
     {
       "id": "choosing-actions",
-      "title": "Anatomy of an action sheet",
+      "title": "Choose and order the actions",
       "role": "topic",
       "blocks": [
         {
           "kind": "figure",
           "id": "anatomy-reference"
-        },
-        {
-          "kind": "prose",
-          "content": [
-            {
-              "kind": "text",
-              "text": "In the recording example, Finish recording opens a menu beside the trigger. The header identifies the current take, and three action rows let the person discard it, save it, or keep editing. Saving or discarding advances the take number. Keep editing closes the menu and leaves the current take in place."
-            }
-          ]
         },
         {
           "kind": "prose",
@@ -295,7 +289,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "In the print example, Add one copy updates the header and leaves the menu open. At three copies the Add row becomes disabled. Queue adds the selected quantity to the total and closes the menu. Opening the menu again starts a new batch of one."
+              "text": "In this example, adding a copy keeps the sheet open. Queuing the proof updates a local counter, then the close request resets the quantity. A real printing workflow would also handle submission progress and errors."
             }
           ]
         },
@@ -398,7 +392,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "Use "
+              "text": "The sheet uses frosted glass unless you select another "
             },
             {
               "kind": "code",
@@ -406,7 +400,7 @@
             },
             {
               "kind": "text",
-              "text": " to choose a glass surface for the panel. Apply "
+              "text": ". Apply "
             },
             {
               "kind": "code",
@@ -476,114 +470,84 @@
   "figures": [
     {
       "id": "action-dismissal",
-      "kind": "diagram",
-      "title": "Action dismissal",
-      "source": "figure-sources/action-dismissal.mjs",
-      "required": true,
+      "title": "What closes an action sheet?",
       "caption": [
         {
           "kind": "text",
           "text": "An action can suppress its own dismissal request. In controlled mode the parent decides when a requested close takes effect."
         }
       ],
-      "alt": "After an enabled row runs its handler, calling preventDefault skips automatic dismissal. Otherwise the sheet requests dismissal.",
+      "alt": "After an action handler runs, preventing the default skips the dismissal request. Otherwise the sheet requests dismissal.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/action-dismissal.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/action-dismissal-light.svg",
-          "width": 720,
-          "height": 206
+          "source": "template-assets/illustrations/action-dismissal-light.svg",
+          "width": 640,
+          "height": 356
         },
         "dark": {
-          "source": "template-assets/action-dismissal-dark.svg",
-          "width": 720,
-          "height": 206
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/action-dismissal-mobile-light.svg",
-          "width": 344,
-          "height": 206
-        },
-        "dark": {
-          "source": "template-assets/action-dismissal-mobile-dark.svg",
-          "width": 344,
-          "height": 206
+          "source": "template-assets/illustrations/action-dismissal-dark.svg",
+          "width": 640,
+          "height": 356
         }
       },
       "provenance": "template-assets/action-dismissal.receipt.json"
     },
     {
       "id": "heading-artwork",
-      "title": "ActionSheet artwork reference",
+      "title": "Finish a recording",
       "caption": [
         {
           "kind": "text",
-          "text": "Finishing a recording presents a choice about what to do with the take. "
-        },
-        {
-          "kind": "link",
-          "href": "https://app.notion.com/p/4293d5cb95dd8145b7fde7fc2dd9b0db",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Provisional artwork · LQ-908A"
-            }
-          ]
+          "text": "Finishing a recording presents a choice about what to do with the take."
         }
       ],
-      "alt": "A recording reel above a drawer with two separate action strips.",
-      "kind": "reference",
+      "alt": "Finish recording branches to three choices for the same take: discard, save, or keep editing.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 328
         },
         "dark": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 328
         }
       },
-      "provenance": "template-assets/references/heading-artwork.json"
+      "provenance": "template-assets/heading-artwork.receipt.json"
     },
     {
       "id": "anatomy-reference",
-      "title": "Recording actions",
+      "title": "Choose the next take",
       "caption": [
         {
           "kind": "text",
-          "text": "The recording trigger opens three choices. Save and discard advance the take. Keep editing closes the menu and preserves it. "
-        },
-        {
-          "kind": "link",
-          "href": "https://app.notion.com/p/4293d5cb95dd8145b7fde7fc2dd9b0db",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Provisional artwork · LQ-908A"
-            }
-          ]
+          "text": "The recording trigger opens three choices. Save and discard advance the take. Keep editing closes the menu and preserves it."
         }
       ],
-      "alt": "A recording trigger points to a menu headed Finish take 1. The first enabled action is focused. The three rows are Discard recording, Save recording and Keep editing.",
-      "kind": "reference",
+      "alt": "Discard recording and Save recording advance to take 2. Keep editing returns to take 1.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/anatomy-reference.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/references/anatomy.svg",
-          "width": 600,
-          "height": 450
+          "source": "template-assets/illustrations/anatomy-reference-light.svg",
+          "width": 640,
+          "height": 365
         },
         "dark": {
-          "source": "template-assets/references/anatomy-dark.svg",
-          "width": 600,
-          "height": 450
+          "source": "template-assets/illustrations/anatomy-reference-dark.svg",
+          "width": 640,
+          "height": 365
         }
       },
-      "provenance": "template-assets/references/anatomy-reference.json"
+      "provenance": "template-assets/anatomy-reference.receipt.json"
     }
   ],
   "props": [
@@ -624,7 +588,13 @@
       "name": "placement"
     },
     {
-      "name": "material"
+      "name": "material",
+      "note": [
+        {
+          "kind": "text",
+          "text": "ActionSheet supplies frosted glass when this prop is omitted."
+        }
+      ]
     },
     {
       "name": "perf"

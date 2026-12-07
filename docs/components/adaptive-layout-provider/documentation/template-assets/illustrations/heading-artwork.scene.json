@@ -1,0 +1,90 @@
+{
+  "title": "Share a reading layout",
+  "description": "One layout controller connects the reading-notes toggle with the notes region.",
+  "width": 640,
+  "height": 336,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 56,
+      "y": 36,
+      "width": 528,
+      "height": 264,
+      "rx": 16,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Reading desk",
+      "x": 320,
+      "y": 89,
+      "size": 33,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 177,
+      "y": 110,
+      "width": 286,
+      "height": 60,
+      "rx": 30.0,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Layout controller",
+      "x": 320.0,
+      "y": 149.18,
+      "size": 27,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "path",
+      "d": "M320 182 V201 M190 218 V201 H450 V218",
+      "stroke": "guide",
+      "fill": "none"
+    },
+    {
+      "type": "rect",
+      "x": 85,
+      "y": 231,
+      "width": 211,
+      "height": 50,
+      "rx": 25.0,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Notes toggle",
+      "x": 190.5,
+      "y": 263.82,
+      "size": 23,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 344,
+      "y": 231,
+      "width": 211,
+      "height": 50,
+      "rx": 25.0,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Notes region",
+      "x": 449.5,
+      "y": 263.82,
+      "size": 23,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    }
+  ]
+}

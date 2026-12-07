@@ -10,8 +10,7 @@
         "kind": "text",
         "text": "Use TextEditor for meeting notes, messages, and other drafts where the writer decides where paragraphs begin. It renders a native multiline textarea inside a glass surface. For a single line or a multiline field with a clear action, use TextField."
       }
-    ],
-    "figure": "heading-artwork"
+    ]
   },
   "sections": [
     {
@@ -20,11 +19,15 @@
       "role": "usage",
       "blocks": [
         {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
+        {
           "kind": "prose",
           "content": [
             {
               "kind": "text",
-              "text": "Use an uncontrolled editor when the form only needs the notes on submission. Keep a visible label above the editor and connect it with "
+              "text": "Keep a visible label above the editor and connect it with "
             },
             {
               "kind": "code",
@@ -541,6 +544,37 @@
       "role": "related",
       "blocks": [
         {
+          "kind": "disclosure",
+          "title": "Coming from SwiftUI",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "SwiftUI’s string binding corresponds to a React "
+                },
+                {
+                  "kind": "code",
+                  "text": "value"
+                },
+                {
+                  "kind": "text",
+                  "text": " paired with "
+                },
+                {
+                  "kind": "code",
+                  "text": "onChange"
+                },
+                {
+                  "kind": "text",
+                  "text": ". Use Liquidify’s textarea for plain text. Attributed text, selection bindings, and platform formatting toolbars belong to other editing APIs."
+                }
+              ]
+            }
+          ]
+        },
+        {
           "kind": "reference",
           "reference": "related"
         },
@@ -577,39 +611,30 @@
   "figures": [
     {
       "id": "heading-artwork",
-      "title": "TextEditor artwork reference",
+      "title": "A multiline meeting note",
       "caption": [
         {
           "kind": "text",
-          "text": "A multiline editor gives meeting notes room to grow as the draft changes. "
-        },
-        {
-          "kind": "link",
-          "href": "https://app.notion.com/p/4293d5cb95dd8151ab16e053a2ec164a",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Provisional artwork · LQ-908AT"
-            }
-          ]
+          "text": "A multiline editor gives meeting notes room to grow as the draft changes."
         }
       ],
-      "alt": "A multiline writing surface with an insertion caret and a pen nib.",
-      "kind": "reference",
+      "alt": "A Meeting notes field contains the lines “Confirm the proof.” and “Send the revision.” with a caret after the second line.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 600,
+          "height": 320
         },
         "dark": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 600,
+          "height": 320
         }
       },
-      "provenance": "template-assets/references/heading-artwork.json"
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [
@@ -711,12 +736,12 @@
   ],
   "related": [
     {
-      "title": "TextField",
-      "href": "/docs/building-blocks/components/text-field",
+      "title": "Text input",
+      "href": "/docs/building-blocks/components/text-input",
       "description": [
         {
           "kind": "text",
-          "text": "for a single line of plain text, such as a name or title."
+          "text": "for choosing between short fields and longer writing."
         }
       ]
     },

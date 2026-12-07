@@ -10,8 +10,7 @@
         "kind": "text",
         "text": "Place the indicator near the operation it describes. An upload can report the bytes it has sent. A search for available audio inputs can only tell you that it is still looking. Choose a label and a visual form that communicate what you know."
       }
-    ],
-    "figure": "heading-artwork"
+    ]
   },
   "sections": [
     {
@@ -19,6 +18,10 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
+        {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
         {
           "kind": "prose",
           "content": [
@@ -115,7 +118,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "Compare the three tracks below. With reduced motion enabled, the unknown-total segment rests in the middle. A measured value of zero leaves the rail empty, and two completed tracks out of five fill two fifths of it."
+              "text": "The three tracks below show why substituting zero for an unknown total can mislead. The first two have completed no measurable work, yet only one has a known starting value. With reduced motion, the unknown-total segment rests in the middle."
             }
           ]
         },
@@ -133,6 +136,21 @@
                 {
                   "kind": "text",
                   "text": "A finite linear fraction is clamped to the interval from zero to one. A nonfinite number, such as the result of dividing zero by zero, gives the linear bar an unknown state. Guard the denominator in your application and derive the visible label from the same measurement as the fill. The component has no total or formatting callback."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "Compare SwiftUI ProgressView",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "SwiftUI can take a value and a separate total, or update a timer interval. ProgressIndicator reads one fraction each time React renders it. The React circular form always shows activity. Use the linear form for measurable work."
                 }
               ]
             }
@@ -307,19 +325,19 @@
     {
       "id": "basic",
       "title": "Report an upload in megabytes",
-      "description": "When the upload reports bytes sent and total bytes, use their fraction for the bar and its visible percentage. Choose Send next 3 MB to advance from 64% to 76%.",
+      "description": "Advance the byte count and format its fraction as a percentage.",
       "source": "template-examples/basic.tsx"
     },
     {
       "id": "search",
       "title": "Find an audio input",
-      "description": "Device discovery has no total to measure. Leave the value unset and choose Simulate device response to replace the spinner with the name of the microphone.",
+      "description": "Keep the spinner visible until a simulated device response arrives.",
       "source": "template-examples/search.tsx"
     },
     {
       "id": "import",
       "title": "Move from discovery to a known total",
-      "description": "Keep a linear rail when the total will become available during the task. Choose Read track list to move from an unknown total to 0 of 3, then import each track.",
+      "description": "Read the track list, then import the three tracks on the same rail.",
       "source": "template-examples/import.tsx"
     },
     {
@@ -332,39 +350,30 @@
   "figures": [
     {
       "id": "heading-artwork",
-      "title": "ProgressIndicator artwork reference",
+      "title": "A measured upload",
       "caption": [
         {
           "kind": "text",
-          "text": "When the total is known, upload progress can show how much work is complete. "
-        },
-        {
-          "kind": "link",
-          "href": "https://app.notion.com/p/4293d5cb95dd817492fdd4cfe5853436",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Provisional artwork · LQ-908AI"
-            }
-          ]
+          "text": "When the total is known, upload progress can show how much work is complete."
         }
       ],
-      "alt": "A clear channel partly filled by a blue upload bar.",
-      "kind": "reference",
+      "alt": "An upload bar is 64 percent full, representing 16 of 25 megabytes sent.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 600,
+          "height": 320
         },
         "dark": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 600,
+          "height": 320
         }
       },
-      "provenance": "template-assets/references/heading-artwork.json"
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [
@@ -403,15 +412,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "The class is added to the "
-        },
-        {
-          "kind": "code",
-          "text": "progressbar"
-        },
-        {
-          "kind": "text",
-          "text": " root. The indicator draws no glass surface."
+          "text": "The class is added to the progressbar root. The indicator draws no glass surface."
         }
       ]
     },
@@ -420,15 +421,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Points to the root HTML "
-        },
-        {
-          "kind": "code",
-          "text": "div"
-        },
-        {
-          "kind": "text",
-          "text": " for either visual form."
+          "text": "Points to the root HTML div for either visual form."
         }
       ]
     }

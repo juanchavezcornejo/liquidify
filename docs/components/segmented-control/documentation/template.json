@@ -10,8 +10,7 @@
         "kind": "text",
         "text": "A segmented control keeps every choice visible. Its sliding indicator marks the current value, so someone comparing two views or changing a time range can see both their selection and the alternatives."
       }
-    ],
-    "figure": "heading-artwork"
+    ]
   },
   "sections": [
     {
@@ -20,20 +19,15 @@
       "role": "usage",
       "blocks": [
         {
-          "kind": "prose",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Use a segmented control when people can compare a small set of choices that change the same view. In the review queue, Open and Resolved filter one collection. Use Tabs when each choice opens its own panel or destination. Give the group a visible name and each option a short label that will fit beside the others."
-            }
-          ]
+          "kind": "figure",
+          "id": "heading-artwork"
         },
         {
           "kind": "prose",
           "content": [
             {
               "kind": "text",
-              "text": "Focus Open and press Right Arrow. The control skips Held, lands on Resolved, and requests that value. The application uses it to show the resolved review. Turn off Include resolved reviews while Resolved is selected. The application removes that option and switches both the checked radio and the results back to Open. Reset review filter restores the initial choices."
+              "text": "Give the group a name that identifies the decision and each segment a short, distinct label. In this review queue, the visible heading names the control. Choosing Open or Resolved updates the queue summary through the same state that drives the selection."
             }
           ]
         },
@@ -225,15 +219,6 @@
                   "text": "A missing value leaves the group with no checked radio and hides the indicator. The first enabled option then receives the tab stop. If the matching option becomes disabled, the control looks forward for an enabled choice, then backward. An entirely disabled collection has no available choice. Reconciliation updates the displayed state without requesting a change from the owner."
                 }
               ]
-            },
-            {
-              "kind": "prose",
-              "content": [
-                {
-                  "kind": "text",
-                  "text": "Decide what should happen to the displayed records when the selected filter disappears. The review queue explicitly selects Open in the same event that removes Resolved. If the parent kept the missing value, the indicator would disappear while the application could still show resolved records."
-                }
-              ]
             }
           ]
         }
@@ -266,15 +251,6 @@
             {
               "kind": "text",
               "text": " when the control shares a toolbar with other content. Both modes divide the track into equal columns. A longer label can therefore affect the width needed by every segment."
-            }
-          ]
-        },
-        {
-          "kind": "prose",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Select Use a narrow row and compare the space after Month in each group. The full track follows the width offered by its container. The fitted track uses only the width it needs when room permits. Select Day in one row and Month in the other. Each group keeps its own period as you switch back to the wider row."
             }
           ]
         },
@@ -500,58 +476,49 @@
     {
       "id": "basic",
       "title": "Filter a review queue",
-      "description": "Filter the queue with the arrow keys. Remove the selected filter, then reset the form to make that choice available again.",
+      "description": "Switch between open and resolved reviews. The checked radio and the summary read from the same application state.",
       "source": "template-examples/basic.tsx"
     },
     {
       "id": "frequency",
       "title": "Restore a digest preference",
-      "description": "Use a starting value for a preference that a form can restore. Select Hourly, then choose Restore weekly digest to return to Weekly. Daily stays visible while delivery is paused.",
+      "description": "Move between the available frequencies, then use the form’s reset button to return to Weekly.",
       "source": "template-examples/frequency.tsx"
     },
     {
       "id": "distribution",
       "title": "Compare full and compact tracks",
-      "description": "Use a narrow row to compare how the full and fitted tracks share space between Day, Week and Month.",
+      "description": "Resize the preview and compare the available width with the width required by Day, Week and Month. The two groups can be explored independently.",
       "source": "template-examples/distribution.tsx"
     }
   ],
   "figures": [
     {
       "id": "heading-artwork",
-      "title": "SegmentedControl artwork reference",
+      "title": "Switch the review queue",
       "caption": [
         {
           "kind": "text",
-          "text": "One active segment identifies the current view of a review queue. "
-        },
-        {
-          "kind": "link",
-          "href": "https://app.notion.com/p/4293d5cb95dd8159aed6e173ab6488bd",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Provisional artwork · LQ-908AK"
-            }
-          ]
+          "text": "One active segment identifies the current view of a review queue."
         }
       ],
-      "alt": "Three joined segments with a blue selection in the middle.",
-      "kind": "reference",
+      "alt": "Open is selected alongside Resolved. Its queue contains two open reviews.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 600,
+          "height": 320
         },
         "dark": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 600,
+          "height": 320
         }
       },
-      "provenance": "template-assets/references/heading-artwork.json"
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "tokens": [],

@@ -1,0 +1,62 @@
+{
+  "title": "Commands for the current project",
+  "description": "The Project actions trigger opens two commands, Duplicate project and Pin project.",
+  "width": 680,
+  "height": 360,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 44,
+      "y": 134,
+      "width": 226,
+      "height": 92,
+      "rx": 20,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Project actions",
+      "x": 157,
+      "y": 190,
+      "size": 27,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "path",
+      "d": "M281 180 H323 M313 172 L323 180 L313 188",
+      "stroke": "guide",
+      "fill": "none"
+    },
+    {
+      "type": "rect",
+      "x": 334,
+      "y": 98,
+      "width": 302,
+      "height": 164,
+      "rx": 20,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Duplicate project",
+      "x": 355,
+      "y": 164,
+      "size": 30,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Pin project",
+      "x": 355,
+      "y": 228,
+      "size": 30,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    }
+  ]
+}

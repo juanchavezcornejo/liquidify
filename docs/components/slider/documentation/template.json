@@ -10,8 +10,7 @@
         "kind": "text",
         "text": "Use a slider when people can judge a setting by its effect, such as the size of an image. Show the result nearby so they can try several values. For a task that starts with a known number, offer numeric entry."
       }
-    ],
-    "figure": "heading-artwork"
+    ]
   },
   "sections": [
     {
@@ -20,11 +19,15 @@
       "role": "usage",
       "blocks": [
         {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
+        {
           "kind": "prose",
           "content": [
             {
               "kind": "text",
-              "text": "Give the setting a visible name. When each adjustment should take effect immediately, update the preview from the same value as the slider. Here, one press of Right Arrow grows the stamp by five percentage points and updates both its readout and spoken value."
+              "text": "Give the setting a visible name. In this example, dragging the thumb scales the mountain stamp. The readout and accessible value text use the same percentage as the image."
             }
           ]
         },
@@ -108,15 +111,6 @@
             {
               "kind": "text",
               "text": "Steps start at the minimum. A scale from 10 to 30 in steps of 5 includes 10, 15, 20, 25 and 30. If the maximum is 27 instead, a request for 27 snaps to 25. Choose a step that divides the span when both endpoints matter."
-            }
-          ]
-        },
-        {
-          "kind": "prose",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Choose the unit before choosing the increment. The stamp stores size as a percentage, so a step of 5 moves from 50% to 55%. If your image editor stores a scale factor instead, convert 55% to 0.55 where you apply the transform. Keep the slider, its endpoint labels, and its spoken readout in the same units."
             }
           ]
         }
@@ -207,15 +201,6 @@
         {
           "kind": "figure",
           "id": "pointer-direction"
-        },
-        {
-          "kind": "prose",
-          "content": [
-            {
-              "kind": "text",
-              "text": "To compare directions, turn on Right-to-left track in the brightness form below. Press near the left edge to choose a high percentage. With the thumb focused, Home still selects 0% and Right Arrow then selects 5%. Direction changes where the value appears on the track. The keyboard commands keep their numeric meaning."
-            }
-          ]
         },
         {
           "kind": "table",
@@ -329,10 +314,6 @@
           "content": [
             {
               "kind": "text",
-              "text": "When a setting needs confirmation, keep the editable value separate from the saved value. "
-            },
-            {
-              "kind": "text",
               "text": "Slider renders a focusable "
             },
             {
@@ -358,15 +339,6 @@
             {
               "kind": "text",
               "text": " handler."
-            }
-          ]
-        },
-        {
-          "kind": "prose",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Drag the brightness thumb while watching the percentage, then release it. The pointer message changes to “Pointer adjustment ended.” With the slider focused, press End to preview 100%, then choose Save. Return focus to the slider and press Home to preview 0%. The saved result still reads 100%. Reset brings the editable percentage back to 50%, ready for a new adjustment."
             }
           ]
         },
@@ -547,85 +519,64 @@
     {
       "id": "form-reset",
       "title": "Save a brightness setting",
-      "description": "Compare the live percentage, pointer feedback, and last saved brightness. Switch the track direction to try the same range from the other end.",
+      "description": "Change the value with the arrow keys, then save. Reset restores the editing value to 50%.",
       "source": "template-examples/form-reset.tsx"
     }
   ],
   "figures": [
     {
       "id": "pointer-direction",
-      "kind": "diagram",
       "title": "Where higher values fall on the track",
-      "source": "figure-sources/pointer-direction.mjs",
-      "required": true,
-      "alt": "Two number lines. From left to right the first reads 0%, 50%, 100% and the second reads 100%, 50%, 0%. Each arrow points toward 100%.",
       "caption": [
         {
           "kind": "text",
           "text": "Follow the arrow to raise the value with a pointer. Right Arrow and Up Arrow increase the number in both reading directions."
         }
       ],
-      "provenance": "template-assets/pointer-direction.receipt.json",
+      "alt": "Two number lines show left-to-right and right-to-left reading directions. The first rises from 0% on the left to 100% on the right. The second rises from 0% on the right to 100% on the left. Both arrows point toward 100%.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/pointer-direction.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/pointer-direction-light.svg",
-          "width": 620,
-          "height": 124
+          "source": "template-assets/illustrations/pointer-direction-light.svg",
+          "width": 720,
+          "height": 350
         },
         "dark": {
-          "source": "template-assets/pointer-direction-dark.svg",
-          "width": 620,
-          "height": 124
+          "source": "template-assets/illustrations/pointer-direction-dark.svg",
+          "width": 720,
+          "height": 350
         }
       },
-      "mobile": {
-        "light": {
-          "source": "template-assets/pointer-direction-mobile-light.svg",
-          "width": 320,
-          "height": 236
-        },
-        "dark": {
-          "source": "template-assets/pointer-direction-mobile-dark.svg",
-          "width": 320,
-          "height": 236
-        }
-      }
+      "provenance": "template-assets/pointer-direction.receipt.json"
     },
     {
       "id": "heading-artwork",
-      "title": "Slider artwork reference",
+      "title": "Adjust a stamp preview",
       "caption": [
         {
           "kind": "text",
-          "text": "Moving a slider changes a value across a range, such as the size of a stamp. "
-        },
-        {
-          "kind": "link",
-          "href": "https://app.notion.com/p/4293d5cb95dd81c1ab07e21d9da9d9b1",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Provisional artwork · LQ-908AO"
-            }
-          ]
+          "text": "Moving a slider changes a value across a range, such as the size of a stamp."
         }
       ],
-      "alt": "A blue thumb on a horizontal track above a stamp impression.",
-      "kind": "reference",
+      "alt": "At 50 percent the slider thumb is centered and the image icon is smaller. At 80 percent the thumb is farther right and the same icon grows inside the preview area.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/references/heading.png",
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
           "width": 1080,
-          "height": 720
+          "height": 620
         },
         "dark": {
-          "source": "template-assets/references/heading.png",
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
           "width": 1080,
-          "height": 720
+          "height": 620
         }
       },
-      "provenance": "template-assets/references/heading-artwork.json"
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [
@@ -693,6 +644,16 @@
     }
   ],
   "related": [
+    {
+      "title": "Number input",
+      "href": "/docs/building-blocks/components/number-input",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for entering a known numeric value"
+        }
+      ]
+    },
     {
       "title": "Forms",
       "href": "/docs/building-blocks/patterns/forms",

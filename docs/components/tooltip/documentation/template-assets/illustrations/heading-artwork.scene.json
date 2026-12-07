@@ -1,0 +1,62 @@
+{
+  "title": "Describe the duplicate action",
+  "description": "The Duplicate button for Quarterly report has the tooltip “Create a copy in this folder.”",
+  "width": 600,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "text",
+      "x": 300,
+      "y": 87,
+      "text": "Quarterly report",
+      "size": 39,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 195,
+      "y": 111,
+      "width": 210,
+      "height": 70,
+      "rx": 22,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "x": 300,
+      "y": 157,
+      "text": "Duplicate",
+      "size": 32,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "path",
+      "d": "M288 212 300 198 312 212Z",
+      "stroke": "none",
+      "fill": "inset"
+    },
+    {
+      "type": "rect",
+      "x": 84,
+      "y": 211,
+      "width": 432,
+      "height": 60,
+      "rx": 15,
+      "fill": "inset"
+    },
+    {
+      "type": "text",
+      "x": 300,
+      "y": 251,
+      "text": "Create a copy in this folder",
+      "size": 28,
+      "style": "body",
+      "align": "middle",
+      "fill": "ink"
+    }
+  ]
+}

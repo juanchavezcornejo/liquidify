@@ -10,8 +10,7 @@
         "kind": "text",
         "text": "A bookmark can stand for a saved article, a collection of favorites or the action of saving. Give it words that describe its meaning in this particular place."
       }
-    ],
-    "figure": "heading-artwork"
+    ]
   },
   "sections": [
     {
@@ -19,6 +18,10 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
+        {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
         {
           "kind": "prose",
           "content": [
@@ -81,7 +84,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "Set the presentation on each Label. Start with "
+              "text": "Start with "
             },
             {
               "kind": "code",
@@ -318,6 +321,29 @@
               "text": " keeps the association local if several editors appear together. The visible label stays in place when the input value changes."
             }
           ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "How this maps to SwiftUI Label",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "SwiftUI offers title-and-icon, title-only and icon-only styles. A SwiftUI container can choose or propagate a style. In Liquidify, set "
+                },
+                {
+                  "kind": "code",
+                  "text": "variant"
+                },
+                {
+                  "kind": "text",
+                  "text": " on each Label whose presentation should change. Window size and toolbar membership do not select a different variant automatically."
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -411,7 +437,7 @@
     {
       "id": "basic",
       "title": "Identify a collection",
-      "description": "The word “Favorites” identifies the collection even if a reader skips the decorative bookmark.",
+      "description": "Pair the Favorites title with a decorative bookmark.",
       "source": "template-examples/basic.tsx"
     },
     {
@@ -436,78 +462,57 @@
   "figures": [
     {
       "id": "field-association",
-      "title": "How a field gets its name",
-      "kind": "diagram",
-      "required": true,
-      "source": "figure-sources/field-association.mjs",
-      "assets": {
-        "light": {
-          "source": "template-assets/field-association-light.svg",
-          "width": 580,
-          "height": 130
-        },
-        "dark": {
-          "source": "template-assets/field-association-dark.svg",
-          "width": 580,
-          "height": 130
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/field-association-mobile-light.svg",
-          "width": 320,
-          "height": 222
-        },
-        "dark": {
-          "source": "template-assets/field-association-mobile-dark.svg",
-          "width": 320,
-          "height": 222
-        }
-      },
-      "provenance": "template-assets/field-association.receipt.json",
-      "alt": "An HTML label containing “Collection name” connects to the input rendered by TextField through matching htmlFor and id values.",
+      "title": "Connect a title to the field",
       "caption": [
         {
           "kind": "text",
           "text": "Label supplies the words inside the native label. The matching IDs connect those words to the input and make the title a click target for focusing it."
         }
-      ]
+      ],
+      "alt": "Collection name sits inside an HTML label. Its htmlFor matches the input id below, where the value is Weekend reading.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/field-association.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/field-association-light.svg",
+          "width": 680,
+          "height": 360
+        },
+        "dark": {
+          "source": "template-assets/illustrations/field-association-dark.svg",
+          "width": 680,
+          "height": 360
+        }
+      },
+      "provenance": "template-assets/field-association.receipt.json"
     },
     {
       "id": "heading-artwork",
-      "title": "Label artwork reference",
+      "title": "A title and its leading icon",
       "caption": [
         {
           "kind": "text",
-          "text": "An icon and a title identify one collection together. "
-        },
-        {
-          "kind": "link",
-          "href": "https://app.notion.com/p/4293d5cb95dd818092c9eec98f7f3a22",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Provisional artwork · LQ-908X"
-            }
-          ]
+          "text": "An icon and a title identify one collection together."
         }
       ],
-      "alt": "A folder pictogram and title mark mounted on the same nameplate.",
-      "kind": "reference",
+      "alt": "A bookmark appears immediately before the collection title Favorites.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 680,
+          "height": 360
         },
         "dark": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 680,
+          "height": 360
         }
       },
-      "provenance": "template-assets/references/heading-artwork.json"
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [
@@ -561,15 +566,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Attach a class to the outer "
-        },
-        {
-          "kind": "code",
-          "text": "span"
-        },
-        {
-          "kind": "text",
-          "text": "."
+          "text": "Attach a class to the outer span."
         }
       ]
     },
@@ -578,15 +575,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Read the outer "
-        },
-        {
-          "kind": "code",
-          "text": "span"
-        },
-        {
-          "kind": "text",
-          "text": ", including when the inner title uses another element."
+          "text": "Read the outer span, including when the inner title uses another element."
         }
       ]
     }

@@ -10,8 +10,7 @@
         "kind": "text",
         "text": "Keep the field’s purpose visible as people type. Use a growing field for a short description, and TextEditor for longer writing."
       }
-    ],
-    "figure": "heading-artwork"
+    ]
   },
   "sections": [
     {
@@ -19,6 +18,10 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
+        {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
         {
           "kind": "disclosure",
           "title": "Import TextField and its styles",
@@ -124,7 +127,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "Choose a surface that fits the form. In a row that already has a background, a plain field lets the row provide the boundary. A rounded field gives a standalone input its own visible surface."
+              "text": "Use the same field treatment for related inputs. Compare the labeled variants below before choosing a more prominent surface for a primary entry point."
             }
           ]
         },
@@ -157,7 +160,7 @@
             },
             {
               "kind": "text",
-              "text": " provides a rounded glass surface. "
+              "text": " provides a rounded glass surface; "
             },
             {
               "kind": "code",
@@ -165,7 +168,7 @@
             },
             {
               "kind": "text",
-              "text": " uses a capsule shape for a prominent entry point."
+              "text": " uses a capsule shape. These choices change the appearance, not how the value is managed."
             }
           ]
         },
@@ -1147,39 +1150,30 @@
   "figures": [
     {
       "id": "heading-artwork",
-      "title": "TextField artwork reference",
+      "title": "A label stays visible during text entry",
       "caption": [
         {
           "kind": "text",
-          "text": "A visible label continues to identify an editable value as it changes. "
-        },
-        {
-          "kind": "link",
-          "href": "https://app.notion.com/p/4293d5cb95dd810c91c7e58934623f11",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Provisional artwork · LQ-908AU"
-            }
-          ]
+          "text": "A visible label continues to identify an editable value as it changes."
         }
       ],
-      "alt": "A single entry line with a label above it and a caret inside.",
-      "kind": "reference",
+      "alt": "In both rows the field is labeled Search notes. Before entry the field shows A title or keyword. After entry it contains Meeting notes and a clear action.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 960,
+          "height": 640
         },
         "dark": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 960,
+          "height": 640
         }
       },
-      "provenance": "template-assets/references/heading-artwork.json"
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [
@@ -1278,23 +1272,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Required when "
-        },
-        {
-          "kind": "code",
-          "text": "clearable"
-        },
-        {
-          "kind": "text",
-          "text": " is "
-        },
-        {
-          "kind": "code",
-          "text": "true"
-        },
-        {
-          "kind": "text",
-          "text": "; name the clear action for assistive technology."
+          "text": "Required when clearable is true; name the clear action for assistive technology."
         }
       ]
     },
@@ -1330,23 +1308,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Choose the native "
-        },
-        {
-          "kind": "code",
-          "text": "input"
-        },
-        {
-          "kind": "text",
-          "text": " or "
-        },
-        {
-          "kind": "code",
-          "text": "textarea"
-        },
-        {
-          "kind": "text",
-          "text": " contract."
+          "text": "Choose the native input or textarea contract."
         }
       ]
     },
@@ -1355,15 +1317,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Mask single-line entry; unavailable with "
-        },
-        {
-          "kind": "code",
-          "text": "multiline"
-        },
-        {
-          "kind": "text",
-          "text": "."
+          "text": "Mask single-line entry; unavailable with multiline."
         }
       ]
     },
@@ -1399,15 +1353,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Set the initial multiline row count; omit for the native "
-        },
-        {
-          "kind": "code",
-          "text": "textarea"
-        },
-        {
-          "kind": "text",
-          "text": " height."
+          "text": "Set the initial multiline row count; omit for the native textarea height."
         }
       ]
     },
@@ -1452,23 +1398,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Target the "
-        },
-        {
-          "kind": "code",
-          "text": "input"
-        },
-        {
-          "kind": "text",
-          "text": " or "
-        },
-        {
-          "kind": "code",
-          "text": "textarea"
-        },
-        {
-          "kind": "text",
-          "text": " for the selected mode."
+          "text": "Target the input or textarea for the selected mode."
         }
       ]
     },
@@ -1540,15 +1470,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Mark application validation failure; explicit "
-        },
-        {
-          "kind": "code",
-          "text": "aria-invalid"
-        },
-        {
-          "kind": "text",
-          "text": " takes precedence."
+          "text": "Mark application validation failure; explicit aria-invalid takes precedence."
         }
       ]
     },
@@ -1609,6 +1531,16 @@
   ],
   "tokens": [],
   "related": [
+    {
+      "title": "Text input guidance",
+      "href": "/docs/building-blocks/components/text-input",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for labels, help, and validation across a form."
+        }
+      ]
+    },
     {
       "title": "TextEditor",
       "href": "/docs/building-blocks/components/text-editor",

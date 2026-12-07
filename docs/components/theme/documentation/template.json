@@ -10,8 +10,7 @@
         "kind": "text",
         "text": "Let everyday content follow the reader’s system appearance. A fixed scheme is useful when checking a print proof or previewing a cover against a dark surface."
       }
-    ],
-    "figure": "heading-artwork"
+    ]
   },
   "sections": [
     {
@@ -19,6 +18,10 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
+        {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
         {
           "kind": "prose",
           "content": [
@@ -236,6 +239,29 @@
               "text": "Open the notice, then change the preview appearance. The notice updates while it is open. The example also copies the opener’s text direction when it opens. A local token palette needs its own provider at the destination. For a modal, use Dialog, whose overlay carries the scheme and manages focus and dismissal."
             }
           ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "SwiftUI comparison",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Setting SwiftUI’s "
+                },
+                {
+                  "kind": "code",
+                  "text": "colorScheme"
+                },
+                {
+                  "kind": "text",
+                  "text": " environment value affects a view and its children. SwiftUI can also propagate a preferred color scheme up to an enclosing presentation. Liquidify Theme applies downward through the DOM, and its React context exposes the declared choice. CSS resolves the effective colors."
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -363,19 +389,19 @@
     {
       "id": "dynamic",
       "title": "Change appearance while editing",
-      "description": "Choose system when the editor should follow the reader’s device. Type a message, then select Light or Dark to preview the same draft in a fixed appearance.",
+      "description": "Switch between system, light and dark without remounting the draft.",
       "source": "template-examples/dynamic.tsx"
     },
     {
       "id": "nested",
       "title": "Keep a nested preview dark",
-      "description": "Fix the cover to dark when its artwork needs a predictable background. Change the system appearance to see the inset reader preview adapt while the cover and both proof sheets keep their colors.",
+      "description": "Compare a fixed dark cover with a system-aware reader preview inside two independent proofs.",
       "source": "template-examples/nested.tsx"
     },
     {
       "id": "tokens",
       "title": "Customize both label palettes",
-      "description": "Choose a pair of label colors when the title needs a custom palette in both appearances. Put the token provider around both proofs so the light sheet uses deep blue and the dark sheet uses pale peach.",
+      "description": "Apply token overrides before the light and dark scopes.",
       "source": "template-examples/tokens.tsx"
     },
     {
@@ -388,39 +414,30 @@
   "figures": [
     {
       "id": "heading-artwork",
-      "title": "Theme artwork reference",
+      "title": "Limit the appearance change to one subtree",
       "caption": [
         {
           "kind": "text",
-          "text": "A nested preview can keep its own appearance while the surrounding editor changes. "
-        },
-        {
-          "kind": "link",
-          "href": "https://app.notion.com/p/4293d5cb95dd81bdb39bfdf3d61d77d8",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Provisional artwork · LQ-908AV"
-            }
-          ]
+          "text": "A nested preview can keep its own appearance while the surrounding editor changes."
         }
       ],
-      "alt": "The same editing surface spans a light and dark palette, with a smaller dark inset.",
-      "kind": "reference",
+      "alt": "A Message preview scope is nested inside the application. The appearance choice applies to that preview.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 600,
+          "height": 320
         },
         "dark": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 600,
+          "height": 320
         }
       },
-      "provenance": "template-assets/references/heading-artwork.json"
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [
@@ -432,15 +449,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Use "
-        },
-        {
-          "kind": "code",
-          "text": "system"
-        },
-        {
-          "kind": "text",
-          "text": " when a nested preview should follow the reader’s system preference even inside a fixed parent."
+          "text": "Use system when a nested preview should follow the reader’s system preference even inside a fixed parent."
         }
       ]
     }

@@ -10,8 +10,7 @@
         "kind": "text",
         "text": "Keep the main action visible. Use Menu for related commands that people need less often, such as duplicating a project or exporting a report."
       }
-    ],
-    "figure": "heading-artwork"
+    ]
   },
   "sections": [
     {
@@ -19,6 +18,10 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
+        {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
         {
           "kind": "prose",
           "content": [
@@ -36,7 +39,7 @@
     },
     {
       "id": "grouping",
-      "title": "Anatomy of a command menu",
+      "title": "Groups and submenus",
       "role": "topic",
       "blocks": [
         {
@@ -48,7 +51,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "The trigger names the menu. Its panel shows one level of commands at a time. A labelled section such as Organize keeps related commands in the same keyboard order. An unlabelled section starts with a separator. A submenu such as Export replaces these rows with a second level. Right Arrow enters Export and focuses the first format. Left Arrow restores focus to Export in the parent menu."
+              "text": "Make the most useful actions easy to scan. A labelled section names a group and keeps its rows in the current keyboard order. An unlabelled section begins with a separator. A submenu replaces the visible rows on the same surface. Use it when one label, such as Export, helps people predict the commands inside."
             }
           ]
         },
@@ -194,7 +197,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "Use the plain accent-text trigger for inline commands or the button style for a glass capsule. Both styles accept small and regular sizes. Keep an unavailable command visible with its item-level "
+              "text": "Use the plain accent-text trigger for an inline command group or the button style for a glass capsule. Size applies to the capsule. Keep an unavailable command visible with its item-level "
             },
             {
               "kind": "code",
@@ -435,7 +438,30 @@
             },
             {
               "kind": "text",
-              "text": " stays on its button. The panel inherits its glass material from Material and its performance mode from Backdrop. Apply theme tokens where the portalled panel can inherit them."
+              "text": " stays on its button. Apply shared theme tokens where the portalled panel can inherit them. The panel uses a fixed frosted material."
+            }
+          ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "Adapting a SwiftUI menu",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Build the command tree with "
+                },
+                {
+                  "kind": "code",
+                  "text": "items"
+                },
+                {
+                  "kind": "text",
+                  "text": " and supply text in the application’s language. A press always opens the React menu. If a native design has a separate primary action, give it its own button. The command tree accepts string row labels and an optional leading icon."
+                }
+              ]
             }
           ]
         },
@@ -465,19 +491,19 @@
     {
       "id": "basic",
       "title": "Run a project command",
-      "description": "Choose Duplicate project to increment the copy count. Reopen the menu and choose Pin project to change the command to Unpin project.",
+      "description": "Keep the result of each command in application state.",
       "source": "template-examples/basic.tsx"
     },
     {
       "id": "grouped",
       "title": "Organize related commands",
-      "description": "Move through Organize to Export to see which rows share a level. Choose Archive project to open a separate confirmation dialog.",
+      "description": "Compare a labelled group, drill-in submenu and separate destructive action.",
       "source": "template-examples/grouped.tsx"
     },
     {
       "id": "controlled",
       "title": "Own the open state",
-      "description": "Show commands opens the menu from a second button. Press Escape to request dismissal and see the parent update its status.",
+      "description": "Accept presentation changes in the parent.",
       "source": "template-examples/controlled.tsx"
     },
     {
@@ -508,75 +534,57 @@
   "figures": [
     {
       "id": "heading-artwork",
-      "title": "Menu artwork reference",
+      "title": "Commands for the current project",
       "caption": [
         {
           "kind": "text",
-          "text": "A trigger opens commands that apply to the current project. "
-        },
-        {
-          "kind": "link",
-          "href": "https://app.notion.com/p/4293d5cb95dd81ba9763d49fffb7a0d6",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Provisional artwork · LQ-908AB"
-            }
-          ]
+          "text": "A trigger opens commands that apply to the current project."
         }
       ],
-      "alt": "A command key beside a suspended palette with one highlighted row.",
-      "kind": "reference",
+      "alt": "The Project actions trigger opens two commands, Duplicate project and Pin project.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 680,
+          "height": 360
         },
         "dark": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 680,
+          "height": 360
         }
       },
-      "provenance": "template-assets/references/heading-artwork.json"
+      "provenance": "template-assets/heading-artwork.receipt.json"
     },
     {
       "id": "anatomy-reference",
-      "title": "Moving between command levels",
+      "title": "Move between command levels",
       "caption": [
         {
           "kind": "text",
-          "text": "The Export submenu replaces the parent level. Right Arrow focuses the first format. Left Arrow returns focus to Export. "
-        },
-        {
-          "kind": "link",
-          "href": "https://app.notion.com/p/4293d5cb95dd81ba9763d49fffb7a0d6",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Provisional artwork · LQ-908AB"
-            }
-          ]
+          "text": "The Export submenu replaces the parent level. Right Arrow focuses the first format. Left Arrow returns focus to Export."
         }
       ],
-      "alt": "Two sequential menu levels show the focused Export row in the parent and Export PDF in the submenu. Arrows identify Right to enter and Left to return.",
-      "kind": "reference",
+      "alt": "Right Arrow from Export focuses Export PDF in the submenu. Left Arrow returns focus to Export.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/anatomy-reference.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/references/anatomy.svg",
-          "width": 600,
-          "height": 450
+          "source": "template-assets/illustrations/anatomy-reference-light.svg",
+          "width": 680,
+          "height": 360
         },
         "dark": {
-          "source": "template-assets/references/anatomy-dark.svg",
-          "width": 600,
-          "height": 450
+          "source": "template-assets/illustrations/anatomy-reference-dark.svg",
+          "width": 680,
+          "height": 360
         }
       },
-      "provenance": "template-assets/references/anatomy-reference.json"
+      "provenance": "template-assets/anatomy-reference.receipt.json"
     }
   ],
   "props": [

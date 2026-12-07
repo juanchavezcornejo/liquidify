@@ -10,8 +10,7 @@
         "kind": "text",
         "text": "Use an Alert to confirm an irreversible change or resolve a problem with a short, specific response. An undo action or an inline message can handle routine feedback while someone keeps working."
       }
-    ],
-    "figure": "heading-artwork"
+    ]
   },
   "sections": [
     {
@@ -19,6 +18,10 @@
       "title": "Usage",
       "role": "usage",
       "blocks": [
+        {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
         {
           "kind": "prose",
           "content": [
@@ -216,7 +219,7 @@
             },
             {
               "kind": "text",
-              "text": " when the action needs one piece of information. Keep its draft separate from the saved value so canceling a rename preserves the original name. A blank submission keeps the field open for correction. A valid submission saves the trimmed name."
+              "text": " when one answer resolves the interruption. Keep a draft separate from the saved value. Here, a blank name leaves the alert open with an error, Cancel preserves the original name, and Rename applies a trimmed value to local state."
             }
           ]
         },
@@ -366,7 +369,7 @@
     {
       "id": "discard",
       "title": "Confirm discarding an unsaved take",
-      "description": "Choose Keep take to return to the recording, or Discard take to remove it. After discarding, record another take to try again.",
+      "description": "Compare canceling the interruption with discarding the recording.",
       "source": "template-examples/discard.tsx"
     },
     {
@@ -379,39 +382,30 @@
   "figures": [
     {
       "id": "heading-artwork",
-      "title": "Alert artwork reference",
+      "title": "Decide whether to discard a take",
       "caption": [
         {
           "kind": "text",
-          "text": "Discarding an unsaved take gives the person recording it a decision to make. "
-        },
-        {
-          "kind": "link",
-          "href": "https://app.notion.com/p/4293d5cb95dd813a944cf556b988883d",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Provisional artwork · LQ-908C"
-            }
-          ]
+          "text": "Discarding an unsaved take gives the person recording it a decision to make."
         }
       ],
-      "alt": "A tape loop paused over a confirmation gate with two decision keys.",
-      "kind": "reference",
+      "alt": "An unsaved recording leads to a decision between keeping and discarding the take.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 324
         },
         "dark": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 324
         }
       },
-      "provenance": "template-assets/references/heading-artwork.json"
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

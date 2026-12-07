@@ -1,0 +1,67 @@
+{
+  "title": "One backup schedule",
+  "description": "Frequency and Time share the Backup schedule group. Their values are Daily and 03:00 UTC.",
+  "width": 680,
+  "height": 360,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 72,
+      "y": 52,
+      "width": 536,
+      "height": 256,
+      "rx": 20,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Backup schedule",
+      "x": 104,
+      "y": 122,
+      "size": 41,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Frequency",
+      "x": 104,
+      "y": 199,
+      "size": 31,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Daily",
+      "x": 576,
+      "y": 199,
+      "size": 31,
+      "style": "body",
+      "align": "end",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Time",
+      "x": 104,
+      "y": 261,
+      "size": 31,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "03:00 UTC",
+      "x": 576,
+      "y": 261,
+      "size": 31,
+      "style": "body",
+      "align": "end",
+      "fill": "ink"
+    }
+  ]
+}

@@ -26,8 +26,7 @@
         "kind": "text",
         "text": " for an identifier within a sentence."
       }
-    ],
-    "figure": "heading-artwork"
+    ]
   },
   "sections": [
     {
@@ -39,6 +38,10 @@
         "basic-usage"
       ],
       "blocks": [
+        {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
         {
           "kind": "prose",
           "content": [
@@ -293,6 +296,39 @@
       ],
       "blocks": [
         {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Pass the listing through "
+            },
+            {
+              "kind": "code",
+              "text": "source"
+            },
+            {
+              "kind": "text",
+              "text": ". Use "
+            },
+            {
+              "kind": "code",
+              "text": "actions"
+            },
+            {
+              "kind": "text",
+              "text": " for controls beside the header metadata and "
+            },
+            {
+              "kind": "code",
+              "text": "footer"
+            },
+            {
+              "kind": "text",
+              "text": " for context below the listing. The ref points to the outer frame."
+            }
+          ]
+        },
+        {
           "kind": "reference",
           "reference": "props"
         }
@@ -338,91 +374,70 @@
     {
       "id": "include-list",
       "title": "Copy a configuration file",
-      "description": "Offer a copy action when the reader needs the whole file. Copy the JSON, including its indentation and final newline, then save it as guides.json.",
+      "description": "Copy the JSON, including its indentation and final newline. The filename and save instruction stay on the page.",
       "source": "template-examples/include-list.tsx"
     },
     {
       "id": "shell-tokens",
       "title": "Compare highlighted and plain source",
-      "description": "Use highlighting to help readers distinguish the command from its option. Toggle it off to inspect the same source as plain text.",
+      "description": "Switch syntax highlighting off and on. The command retains its space and final newline in both views.",
       "source": "template-examples/shell-tokens.tsx"
     }
   ],
   "figures": [
     {
       "id": "command-boundaries",
-      "title": "Whitespace is part of the token sequence",
-      "kind": "diagram",
-      "required": true,
+      "title": "Keep whitespace between tokens",
       "caption": [
         {
           "kind": "text",
           "text": "These four pieces join to the original shell command. The space and final line feed each need an entry when the neighboring tokens omit them."
         }
       ],
-      "alt": "The word pnpm, a space, the option --version and a final line feed appear in order. Brackets identify the command and option, and marks reveal the two whitespace characters.",
-      "source": "figure-sources/command-boundaries.mjs",
+      "alt": "Four labeled pieces form pnpm --version followed by a line feed: command, space, option, and newline.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/command-boundaries.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/command-boundaries-light.svg",
+          "source": "template-assets/illustrations/command-boundaries-light.svg",
           "width": 640,
-          "height": 164
+          "height": 271
         },
         "dark": {
-          "source": "template-assets/command-boundaries-dark.svg",
+          "source": "template-assets/illustrations/command-boundaries-dark.svg",
           "width": 640,
-          "height": 164
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/command-boundaries-mobile-light.svg",
-          "width": 328,
-          "height": 164
-        },
-        "dark": {
-          "source": "template-assets/command-boundaries-mobile-dark.svg",
-          "width": 328,
-          "height": 164
+          "height": 271
         }
       },
       "provenance": "template-assets/command-boundaries.receipt.json"
     },
     {
       "id": "heading-artwork",
-      "title": "CodeBlock artwork reference",
+      "title": "Copy the file contents",
       "caption": [
         {
           "kind": "text",
-          "text": "A complete configuration sample can be read together and copied. "
-        },
-        {
-          "kind": "link",
-          "href": "https://app.notion.com/p/4293d5cb95dd8155b1b0e53909efb5af",
-          "content": [
-            {
-              "kind": "text",
-              "text": "Provisional artwork · LQ-908I"
-            }
-          ]
+          "text": "A complete configuration sample can be read together and copied."
         }
       ],
-      "alt": "An indented panel of code-like strokes beside a small copy symbol.",
-      "kind": "reference",
+      "alt": "The guides.json filename sits above the source. Only the file contents connect to the clipboard. The save instruction sits below.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 332
         },
         "dark": {
-          "source": "template-assets/references/heading.png",
-          "width": 1080,
-          "height": 720
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 332
         }
       },
-      "provenance": "template-assets/references/heading-artwork.json"
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [
