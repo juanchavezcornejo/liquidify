@@ -23,6 +23,7 @@
       "types": "./dist/entries/button.d.ts",
       "import": "./dist/entries/button.js"
     },
+    "./button/styles.css": "./dist/styles/components/button.css",
     "./toggle": {
       "types": "./dist/entries/toggle.d.ts",
       "import": "./dist/entries/toggle.js"

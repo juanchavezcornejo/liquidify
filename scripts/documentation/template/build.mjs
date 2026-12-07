@@ -2,7 +2,7 @@ import { access, mkdir, readFile, rm, writeFile } from "node:fs/promises"
 import { dirname, relative, resolve } from "node:path"
 import { propDisplayTypes } from "../api-types.mjs"
 import { validateArtworkReference } from "../artwork-reference.mjs"
-import { assertSchema, context, hash, json, pageDirectory, readJson } from "../build.mjs"
+import { assertSchema, context, evidenceDiagnostic, hash, json, pageDirectory, readJson } from "../build.mjs"
 import { resolveLinkedComponents } from "../linked-components.mjs"
 import {
   compactProp,
@@ -189,7 +189,9 @@ export async function resolveTemplate(ctx, component, page) {
         await asset(source, `examples/${example.id}/${path}`)
       }
     } catch (error) {
-      diagnostics.push(`Example ${example.id}: run docs:examples --template ${page.slug} (${error.message})`)
+      diagnostics.push(
+        `Example ${example.id}: run docs:examples --template ${page.slug} (${evidenceDiagnostic(root, error)})`,
+      )
     }
   }
   for (const figure of page.figures) {
@@ -270,7 +272,7 @@ export async function resolveTemplate(ctx, component, page) {
                 throw new Error(`asset receipt mismatch: ${size}/${theme}`)
             }
       } catch (error) {
-        diagnostics.push(`Figure ${figure.id}: ${error.message}`)
+        diagnostics.push(`Figure ${figure.id}: ${evidenceDiagnostic(root, error)}`)
       }
     }
     figures[figure.id] = {

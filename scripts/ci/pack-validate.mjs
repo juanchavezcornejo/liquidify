@@ -15,9 +15,10 @@
  * (`turbo run build`) so the prepack rebuild has its workspace deps present.
  */
 import { execFileSync } from "node:child_process"
-import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs"
+import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { validateCatalog } from "../../packages/@liquidify/mcp/dist/catalog.js"
 import { checkDocumentationExports } from "../documentation/check-exports.mjs"
 import { validatePackedTargets } from "./pack-contract.mjs"
 
@@ -27,6 +28,9 @@ const PACKAGES = readdirSync("packages/@liquidify")
   .map((pkg) => pkg.name)
 
 let failed = 0
+const output = process.argv[2]
+const metadata = []
+let bundled
 for (const pkg of PACKAGES) {
   const dir = mkdtempSync(join(tmpdir(), "lqpack-"))
   try {
@@ -45,6 +49,10 @@ for (const pkg of PACKAGES) {
     const packed = JSON.parse(readFileSync(join(root, "package.json"), "utf8"))
 
     validatePackedTargets(root, packed)
+    if (packed.exports?.["./metadata.json"]) {
+      metadata.push(JSON.parse(readFileSync(join(root, packed.exports["./metadata.json"]), "utf8")))
+    }
+    if (pkg === "@liquidify/mcp") bundled = JSON.parse(readFileSync(join(root, "dist/catalog.json"), "utf8"))
     if (pkg === "@liquidify/react") {
       for (const name of ["tokens", "motion", "glass"]) {
         mkdirSync(join(dir, name), { recursive: true })
@@ -64,7 +72,12 @@ for (const pkg of PACKAGES) {
       failed = 1
     }
 
-    if (!failed) console.log(`✓ ${pkg} packs cleanly (exports resolve, no workspace: leak)`)
+    // Let the consumer budget job install the exact artifact validated above.
+    if (output) {
+      mkdirSync(output, { recursive: true })
+      copyFileSync(join(dir, tgz), join(output, tgz))
+    }
+    console.log(`✓ ${pkg} packs cleanly (exports resolve, no workspace: leak)`)
   } catch (e) {
     console.error(`✗ ${pkg}: pack failed — ${e.message}`)
     failed = 1
@@ -73,4 +86,13 @@ for (const pkg of PACKAGES) {
   }
 }
 
+if (!failed) {
+  const fingerprints = (catalog) =>
+    validateCatalog(catalog)
+      .map((item) => item.fingerprint)
+      .sort()
+  if (JSON.stringify(fingerprints(metadata)) !== JSON.stringify(fingerprints(bundled)))
+    throw new Error("Packed MCP catalog differs from the packed runtime metadata")
+  console.log("✓ packed MCP catalog matches the runtime packages")
+}
 process.exit(failed)
