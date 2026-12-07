@@ -1,3 +1,10 @@
 <base href="/playground/" />
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
 <meta name="liquidify-surface" content="public-playground" />
+<script>
+  if (!location.search && !location.hash) {
+    const url = new URL(location.href);
+    url.searchParams.set("path", "/story/controls-button--default");
+    history.replaceState(history.state, "", url);
+  }
+</script>

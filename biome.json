@@ -13,6 +13,8 @@
       "apps/*/src/**",
       "apps/*/.vitepress/**",
       "apps/*/.storybook/**",
+      "apps/*/.storybook-public/**",
+      "apps/playground/catalog/**",
       "scripts/checks/*.ts",
       "scripts/**/*.mjs"
     ],
@@ -86,7 +88,14 @@
   },
   "overrides": [
     {
-      "includes": ["apps/*/.storybook/**", "apps/*/.vitepress/**", "apps/*/src/stories/**", "**/*.stories.tsx"],
+      "includes": [
+        "apps/*/.storybook/**",
+        "apps/*/.storybook-public/**",
+        "apps/playground/catalog/**",
+        "apps/*/.vitepress/**",
+        "apps/*/src/stories/**",
+        "**/*.stories.tsx"
+      ],
       "linter": {
         "rules": {
           "style": {

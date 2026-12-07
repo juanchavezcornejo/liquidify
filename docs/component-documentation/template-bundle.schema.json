@@ -154,6 +154,10 @@
             "type": "string",
             "minLength": 1
           },
+          "memberAnchor": {
+            "type": "string",
+            "pattern": "^api-[a-z0-9-]+$"
+          },
           "href": {
             "type": "string",
             "minLength": 1,
