@@ -1,0 +1,177 @@
+{
+  "title": "Reveal extra AppBar actions",
+  "description": "More stays visible when the disclosure opens to show Mark for review. Local state or the controlled parent commits opening. Escape inside or the action can request dismissal. Opening leaves focus in place, and closing from inside normally returns it to More.",
+  "width": 570,
+  "height": 624,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 48,
+      "y": 48,
+      "width": 474,
+      "height": 105,
+      "rx": 22,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Closed",
+      "x": 285,
+      "y": 83,
+      "size": 24,
+      "style": "label",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 225,
+      "y": 94,
+      "width": 120,
+      "height": 44,
+      "rx": 22.0,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "More",
+      "x": 285.0,
+      "y": 124.5,
+      "size": 25,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "More requests a toggle",
+      "x": 285,
+      "y": 185,
+      "size": 27,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Local state or parent commits",
+      "x": 285,
+      "y": 217,
+      "size": 24,
+      "style": "body",
+      "align": "middle",
+      "fill": "secondary"
+    },
+    {
+      "type": "path",
+      "d": "M285 229 V254 M277 245 L285 254 L293 245",
+      "stroke": "guide"
+    },
+    {
+      "type": "rect",
+      "x": 48,
+      "y": 263,
+      "width": 474,
+      "height": 105,
+      "rx": 22,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Open",
+      "x": 285,
+      "y": 298,
+      "size": 24,
+      "style": "label",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 106,
+      "y": 309,
+      "width": 120,
+      "height": 44,
+      "rx": 22.0,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "More",
+      "x": 166.0,
+      "y": 339.5,
+      "size": 25,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 242,
+      "y": 309,
+      "width": 222,
+      "height": 44,
+      "rx": 22.0,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Mark for review",
+      "x": 353.0,
+      "y": 339.5,
+      "size": 25,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 48,
+      "y": 392,
+      "width": 474,
+      "height": 184,
+      "rx": 22,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Escape or the action can close it",
+      "x": 72,
+      "y": 431,
+      "size": 25,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Opening leaves focus in place.",
+      "x": 72,
+      "y": 475,
+      "size": 24,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Closing from inside normally",
+      "x": 72,
+      "y": 505,
+      "size": 24,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "returns focus to More.",
+      "x": 72,
+      "y": 535,
+      "size": 24,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    }
+  ]
+}

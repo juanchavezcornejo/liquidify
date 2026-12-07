@@ -1,6 +1,6 @@
 # Figure production and review
 
-Choose figures for a teaching purpose, not an image quota. Use actual component captures for anatomy, appearance and states. Use code-driven diagrams for relationships; never present generated illustrations as proof of component behavior.
+Choose figures for a teaching purpose, not an image quota. Capture the running component when a reader needs to see its appearance or behavior. For labeled anatomy, spacing, relationships, state comparisons, or interaction schematics, use the [Liquidify documentation image skill](../../skills/liquidify-docs-image/SKILL.md). Derive labels and measurements from the documented implementation. Keep the editable scene beside the figure sources and render both themes.
 
 Every capture references a documented example ID and uses that example's actual source. The `docs:capture` command (with `--template` for template sources) first type-checks and bundles it against built package exports, then uses a real browser to capture both themes. Keep captures compact enough to show the relevant parts without unnecessary whitespace. The source schema bounds dimensions and requires alt text and a semantic caption.
 

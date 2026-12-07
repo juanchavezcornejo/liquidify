@@ -1,0 +1,108 @@
+{
+  "title": "A notice beside the current content",
+  "description": "A banner titled Two maps are available offline sits above a trail map that remains visible.",
+  "width": 960,
+  "height": 640,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 68,
+      "y": 72,
+      "width": 824,
+      "height": 496,
+      "rx": 42,
+      "fill": "panel"
+    },
+    {
+      "type": "path",
+      "d": "M 164 289 C 234 270 269 284 320 317 C 369 350 411 351 480 332 C 553 312 591 338 646 362 C 701 385 760 376 796 353",
+      "stroke": "guide",
+      "fill": "none"
+    },
+    {
+      "type": "path",
+      "d": "M 164 323 C 258 293 274 336 341 363 C 410 391 448 381 508 368 C 582 351 605 392 659 407 C 715 423 771 417 796 401",
+      "stroke": "guide",
+      "fill": "none"
+    },
+    {
+      "type": "path",
+      "d": "M 164 476 C 230 431 271 478 357 501 C 415 516 465 498 517 487 C 581 471 625 489 652 524",
+      "stroke": "guide",
+      "fill": "none"
+    },
+    {
+      "type": "path",
+      "d": "M 164 510 C 217 472 267 507 318 522 C 344 530 373 533 400 530",
+      "stroke": "guide",
+      "fill": "none"
+    },
+    {
+      "type": "path",
+      "d": "M 727 522 C 686 492 675 454 631 454 C 594 454 557 477 509 447 C 466 420 411 422 372 445 C 334 466 304 437 275 410 C 250 386 226 383 201 392",
+      "stroke": "ink",
+      "fill": "none"
+    },
+    {
+      "type": "circle",
+      "cx": 201,
+      "cy": 392,
+      "r": 9,
+      "fill": "ink"
+    },
+    {
+      "type": "circle",
+      "cx": 727,
+      "cy": 522,
+      "r": 9,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 96,
+      "y": 100,
+      "width": 768,
+      "height": 128,
+      "rx": 34,
+      "fill": "raised"
+    },
+    {
+      "type": "group",
+      "x": 111,
+      "y": 128,
+      "children": [
+        {
+          "type": "circle",
+          "cx": 36,
+          "cy": 36,
+          "r": 27,
+          "fill": "none",
+          "stroke": "ink"
+        },
+        {
+          "type": "circle",
+          "cx": 36,
+          "cy": 24,
+          "r": 3.6,
+          "fill": "ink"
+        },
+        {
+          "type": "path",
+          "d": "M36 34.5V51",
+          "stroke": "ink",
+          "fill": "none"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Two maps are available offline",
+      "x": 201,
+      "y": 178,
+      "size": 40,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    }
+  ]
+}

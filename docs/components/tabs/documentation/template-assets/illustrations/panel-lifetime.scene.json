@@ -1,0 +1,153 @@
+{
+  "title": "Where the draft lives",
+  "description": "The parent retains the installation note across three selections. The Notes panel and field mount, unmount when Brief opens, and mount again with the same draft when Notes returns.",
+  "width": 570,
+  "height": 546,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 48,
+      "y": 48,
+      "width": 474,
+      "height": 82,
+      "rx": 20,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Parent keeps the installation note",
+      "x": 285,
+      "y": 98,
+      "size": 26,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "line",
+      "x1": 73,
+      "y1": 198,
+      "x2": 73,
+      "y2": 438,
+      "stroke": "guide"
+    },
+    {
+      "type": "circle",
+      "cx": 73,
+      "cy": 198,
+      "r": 7,
+      "fill": "accent"
+    },
+    {
+      "type": "circle",
+      "cx": 73,
+      "cy": 312,
+      "r": 7,
+      "fill": "accent"
+    },
+    {
+      "type": "circle",
+      "cx": 73,
+      "cy": 438,
+      "r": 7,
+      "fill": "accent"
+    },
+    {
+      "type": "rect",
+      "x": 96,
+      "y": 150,
+      "width": 426,
+      "height": 96,
+      "rx": 18,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 96,
+      "y": 264,
+      "width": 426,
+      "height": 96,
+      "rx": 18,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 96,
+      "y": 378,
+      "width": 426,
+      "height": 120,
+      "rx": 18,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Open Notes",
+      "x": 120,
+      "y": 189,
+      "size": 29,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Field mounts",
+      "x": 120,
+      "y": 224,
+      "size": 26,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Open Brief",
+      "x": 120,
+      "y": 303,
+      "size": 29,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Notes field unmounts",
+      "x": 120,
+      "y": 338,
+      "size": 26,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Return to Notes",
+      "x": 120,
+      "y": 418,
+      "size": 29,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "A new field reads the note",
+      "x": 120,
+      "y": 454,
+      "size": 26,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "from the parent.",
+      "x": 120,
+      "y": 484,
+      "size": 26,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    }
+  ]
+}

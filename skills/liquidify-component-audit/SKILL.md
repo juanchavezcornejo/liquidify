@@ -55,3 +55,5 @@ Read [reporting](references/reporting.md) before making applicability or severit
 - [Provenance](references/provenance.md): upstream inspiration, licenses and revisions.
 
 The canonical skill lives in the library's `skills/` directory. Installed copies/links must refer to the same version. Do not edit the installed copy independently.
+
+When a finding calls for an explanatory diagram, name `$liquidify-docs-image` in the documentation handoff. Use observed component captures as visual audit evidence.

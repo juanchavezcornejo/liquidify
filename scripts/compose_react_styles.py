@@ -122,12 +122,12 @@ SECTIONS: list[tuple[int, str]] = [
     (10356, "code"),
     (10367, "figure"),
     (10386, "table"),
-    (10651, "code-block"),
-    (10754, "navigation-stack"),
-    (10825, "navigation-split-view"),
-    (10871, "code-block"),
-    (10875, "table"),
-    (10879, "navigation-split-view"),
+    (10656, "code-block"),
+    (10759, "navigation-stack"),
+    (10830, "navigation-split-view"),
+    (10876, "code-block"),
+    (10880, "table"),
+    (10884, "navigation-split-view"),
 ]
 
 # Components that reuse another component's selectors as descendants (genuine
@@ -139,7 +139,7 @@ COMPONENT_DEPS: dict[str, list[str]] = {
     # ProgressIndicator's primitive labels and labelProps use Text's CSS axes.
     "progress-indicator": ["text"],
     "heading": ["text"],
-    "table": ["button", "text"],
+    "table": ["button", "disclosure-group", "slider", "text", "toggle"],
     "code-block": ["button", "icon", "text"],
     "code": ["text"],
     "figure": ["text"],

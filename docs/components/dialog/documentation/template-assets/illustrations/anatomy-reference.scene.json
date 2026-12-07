@@ -1,0 +1,183 @@
+{
+  "title": "Content inside the dialog",
+  "description": "Leaders identify the title, description, Project name accessory field, and actions in a Create a project dialog.",
+  "width": 990,
+  "height": 634,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 53,
+      "y": 56,
+      "width": 526,
+      "height": 522,
+      "rx": 43,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Create a project",
+      "x": 85,
+      "y": 139,
+      "size": 44,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Choose a name you can",
+      "x": 85,
+      "y": 207,
+      "size": 34,
+      "style": "body",
+      "align": "start",
+      "fill": "secondary"
+    },
+    {
+      "type": "text",
+      "text": "recognize later.",
+      "x": 85,
+      "y": 248,
+      "size": 34,
+      "style": "body",
+      "align": "start",
+      "fill": "secondary"
+    },
+    {
+      "type": "rect",
+      "x": 85,
+      "y": 289,
+      "width": 462,
+      "height": 152,
+      "rx": 26,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Project name",
+      "x": 107,
+      "y": 331,
+      "size": 30,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 107,
+      "y": 348,
+      "width": 418,
+      "height": 66,
+      "rx": 16,
+      "fill": "inset"
+    },
+    {
+      "type": "text",
+      "text": "Untitled project",
+      "x": 130,
+      "y": 391,
+      "size": 33,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 85,
+      "y": 474,
+      "width": 167,
+      "height": 68,
+      "rx": 34,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 266,
+      "y": 474,
+      "width": 281,
+      "height": 68,
+      "rx": 34,
+      "fill": "inset"
+    },
+    {
+      "type": "text",
+      "text": "Cancel",
+      "x": 168.5,
+      "y": 520,
+      "size": 34,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Create project",
+      "x": 406.5,
+      "y": 520,
+      "size": 34,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "callout",
+      "text": "Title",
+      "x": 633,
+      "y": 137,
+      "size": 34,
+      "anchor": [
+        579,
+        124
+      ],
+      "end": [
+        617,
+        124
+      ]
+    },
+    {
+      "type": "callout",
+      "text": "Description",
+      "x": 633,
+      "y": 229,
+      "size": 34,
+      "anchor": [
+        579,
+        216
+      ],
+      "end": [
+        617,
+        216
+      ]
+    },
+    {
+      "type": "callout",
+      "text": "Accessory field",
+      "x": 633,
+      "y": 378,
+      "size": 34,
+      "anchor": [
+        579,
+        365
+      ],
+      "end": [
+        617,
+        365
+      ]
+    },
+    {
+      "type": "callout",
+      "text": "Actions",
+      "x": 633,
+      "y": 520,
+      "size": 34,
+      "anchor": [
+        579,
+        507
+      ],
+      "end": [
+        617,
+        507
+      ]
+    }
+  ]
+}

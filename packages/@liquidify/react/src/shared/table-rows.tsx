@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
 } from "react"
+import { Toggle } from "../components/toggle/toggle"
 import { Button } from "../components/button/button"
 import type {
   TableColumn,
@@ -183,20 +184,24 @@ export function TableRows<T>({
           >
             {mode !== "none" && (
               <td>
-                <input
-                  type={mode === "single" ? "radio" : "checkbox"}
-                  name={mode === "single" ? `${id}-selection` : undefined}
-                  aria-label={labels.selectRow(rowName)}
-                  checked={selected.has(row.id)}
-                  disabled={data.isRowSelectable?.(row.item) === false}
-                  onChange={(event) =>
-                    select(
-                      row,
-                      event.target.checked,
-                      "shiftKey" in event.nativeEvent && event.nativeEvent.shiftKey === true,
-                    )
-                  }
-                />
+                {mode === "single" ? (
+                  <input
+                    type="radio"
+                    name={`${id}-selection`}
+                    aria-label={labels.selectRow(rowName)}
+                    checked={selected.has(row.id)}
+                    disabled={data.isRowSelectable?.(row.item) === false}
+                    onChange={event => select(row, event.target.checked, false)}
+                  />
+                ) : (
+                  <Toggle
+                    variant="checkbox"
+                    aria-label={labels.selectRow(rowName)}
+                    checked={selected.has(row.id)}
+                    disabled={data.isRowSelectable?.(row.item) === false}
+                    onClick={event => select(row, !selected.has(row.id), event.shiftKey)}
+                  />
+                )}
               </td>
             )}
             {visibleColumns.map((column, index) => (

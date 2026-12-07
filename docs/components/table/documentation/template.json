@@ -19,6 +19,10 @@
       "role": "usage",
       "blocks": [
         {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
+        {
           "kind": "prose",
           "content": [
             {
@@ -91,6 +95,10 @@
       "title": "Author semantic content",
       "role": "topic",
       "blocks": [
+        {
+          "kind": "figure",
+          "id": "anatomy-reference"
+        },
         {
           "kind": "prose",
           "content": [
@@ -286,13 +294,9 @@
           "content": [
             {
               "kind": "text",
-              "text": "Collapse Field guide to remove Introduction from the rendered table. Its selection and expansion IDs can survive, while its field unmounts. Store each note by project ID above the table if the draft should still be there when the reader expands the project again."
+              "text": "Collapsing a parent unmounts its child rows. To preserve an unfinished edit, store the draft in application state keyed by the child’s stable row ID. When the parent expands again, use that ID to restore the field value."
             }
           ]
-        },
-        {
-          "kind": "example",
-          "id": "hierarchy"
         }
       ]
     },
@@ -314,7 +318,7 @@
             },
             {
               "kind": "text",
-              "text": " to let people show, hide or move columns. Choose a fixed width token for a column with a fixed purpose. Give a column a width object with a minimum, ideal and maximum to expose a range control with named steps. The settings keep at least one visible column. This example holds the settings in React state so Reset columns can restore the starting order and widths. Save that state in your application to keep it between visits."
+              "text": " to let people show, hide or move columns. Choose a fixed width token for a column with a fixed purpose. Give a column a width object with a minimum, ideal and maximum to expose a range control with named steps. The settings keep at least one visible column. Save that state in your application to keep it between visits."
             }
           ]
         },
@@ -339,7 +343,16 @@
             },
             {
               "kind": "text",
-              "text": " supplies the content of the first visible data cell. Here it combines the project, status and owner. Selection and row action cells stay available."
+              "text": " supplies the content of the first visible data cell. Selection and row action cells stay available."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Open Columns below, turn on Show Owner, and move Owner earlier to see it beside Project. Turn off Show Status, then focus Width of Project and use the arrow keys to resize it. Reset columns restores the initial visibility, order, and widths."
             }
           ]
         },
@@ -465,7 +478,7 @@
             [
               {
                 "kind": "text",
-                "text": "Use Tab to reach the scroll region and interactive controls. Sort and disclosure buttons support keyboard activation, and selection follows native radio or checkbox behavior. Rows and data cells retain native table semantics. With hidden column headers, the header sort buttons and select-all checkbox are omitted."
+                "text": "Use Tab to reach the scroll region and interactive controls. Sort and disclosure buttons support keyboard activation, and selection uses native radios for one row and checkbox Toggles for multiple rows. Rows and data cells retain native table semantics. With hidden column headers, the header sort buttons and select-all checkbox are omitted."
               }
             ],
             [
@@ -626,12 +639,6 @@
       "source": "template-examples/data.tsx"
     },
     {
-      "id": "hierarchy",
-      "title": "Keep notes when rows collapse",
-      "description": "Own drafts outside the cell renderer so they survive unmounting.",
-      "source": "template-examples/hierarchy.tsx"
-    },
-    {
       "id": "columns",
       "title": "Customize project columns",
       "description": "Change column order, visibility or width, then reset the settings. A narrow container shows the project summary.",
@@ -648,10 +655,6 @@
     {
       "id": "ownership",
       "title": "Follow a selection through a sort",
-      "kind": "diagram",
-      "required": true,
-      "source": "template-figures/ownership.mjs",
-      "alt": "Field guide stays selected as the Pages column requests ascending order. The application sorts the records by page count, moving Field guide from first to second while its ID stays guide.",
       "caption": [
         {
           "kind": "text",
@@ -666,31 +669,77 @@
           "text": " still identifies Field guide after Research notes moves ahead of it."
         }
       ],
+      "alt": "Field guide stays selected as the application sorts by Pages in ascending order. Research notes moves to the first row, Field guide moves to the second row, and the selected ID stays guide.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/ownership.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/ownership-light.svg",
-          "width": 960,
-          "height": 310
+          "source": "template-assets/illustrations/ownership-light.svg",
+          "width": 900,
+          "height": 793
         },
         "dark": {
-          "source": "template-assets/ownership-dark.svg",
-          "width": 960,
-          "height": 310
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/ownership-light-mobile.svg",
-          "width": 360,
-          "height": 600
-        },
-        "dark": {
-          "source": "template-assets/ownership-dark-mobile.svg",
-          "width": 360,
-          "height": 600
+          "source": "template-assets/illustrations/ownership-dark.svg",
+          "width": 900,
+          "height": 793
         }
       },
       "provenance": "template-assets/ownership.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "Sorting changes row order",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Aligned columns make project records comparable. A sort changes their order."
+        }
+      ],
+      "alt": "Two tables share Project and Pages columns. A descending Pages sort moves Atlas with 120 pages above Field guide with 42 pages.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 624,
+          "height": 370
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 624,
+          "height": 370
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
+    },
+    {
+      "id": "anatomy-reference",
+      "title": "How a cell gets its context",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The row header Field guide and column header Next milestone identify the meaning of the Editorial review cell."
+        }
+      ],
+      "alt": "In Publication schedule, leaders connect the Next milestone column header and Field guide row header to their labels. Editorial review is highlighted at their intersection.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/anatomy-reference.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/anatomy-reference-light.svg",
+          "width": 600,
+          "height": 510
+        },
+        "dark": {
+          "source": "template-assets/illustrations/anatomy-reference-dark.svg",
+          "width": 600,
+          "height": 510
+        }
+      },
+      "provenance": "template-assets/anatomy-reference.receipt.json"
     }
   ],
   "props": [

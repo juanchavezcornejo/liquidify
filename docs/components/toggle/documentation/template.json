@@ -19,6 +19,10 @@
       "role": "usage",
       "blocks": [
         {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
+        {
           "kind": "prose",
           "content": [
             {
@@ -556,6 +560,33 @@
         }
       },
       "provenance": "template-assets/components-toggle-overview.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "Show or hide a preview",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "A toggle switches one setting between two states, such as showing or hiding a preview."
+        }
+      ],
+      "alt": "When Show preview is off, the message preview is hidden. Turning it on reveals a message titled Field notes.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 1080,
+          "height": 620
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 1080,
+          "height": 620
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

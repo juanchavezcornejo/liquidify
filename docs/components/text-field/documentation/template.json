@@ -19,6 +19,10 @@
       "role": "usage",
       "blocks": [
         {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
+        {
           "kind": "disclosure",
           "title": "Import TextField and its styles",
           "blocks": [
@@ -1186,6 +1190,33 @@
         }
       },
       "provenance": "template-assets/field-anatomy.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "A label stays visible during text entry",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "A visible label continues to identify an editable value as it changes."
+        }
+      ],
+      "alt": "In both rows the field is labeled Search notes. Before entry the field shows A title or keyword. After entry it contains Meeting notes and a clear action.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 960,
+          "height": 640
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 960,
+          "height": 640
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

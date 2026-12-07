@@ -10476,11 +10476,16 @@ label.lq-list-control {
 .lq-table[data-variant="bordered"] {
   border: var(--lq-space-1) solid var(--lq-table-separator);
 }
-.lq-table[data-alternating="true"] > tbody > tr:nth-child(even) > :is(th, td) {
+.lq-table:where([data-alternating="true"]) > tbody > tr:nth-child(even) > :is(th, td) {
   background: var(--lq-color-bg-secondary);
 }
 .lq-table > tbody > tr[data-selected="true"] > :is(th, td) {
-  background: var(--lq-color-bg-tertiary);
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+  background: color-mix(
+    in srgb,
+    var(--lq-color-accent) 24%,
+    light-dark(var(--lq-color-bg-primary), var(--lq-color-system-gray-6-default-dark))
+  );
 }
 @media (hover: hover) and (pointer: fine) {
   .lq-table:not([data-hover-effect="false"])
@@ -10586,9 +10591,9 @@ label.lq-list-control {
   gap: var(--lq-space-8);
   padding-block: var(--lq-space-8);
 }
-.lq-table-column-settings label {
-  display: inline-flex;
-  align-items: center;
+.lq-table-width-control {
+  display: grid;
+  inline-size: min(100%, 12rem);
   gap: var(--lq-space-8);
 }
 .lq-table-customization {

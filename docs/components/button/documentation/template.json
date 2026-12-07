@@ -23,6 +23,10 @@
       ],
       "blocks": [
         {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
+        {
           "kind": "prose",
           "content": [
             {
@@ -1303,6 +1307,33 @@
         }
       },
       "provenance": "template-assets/approved/provenance.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "Submit a study title",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "One press invokes one action."
+        }
+      ],
+      "alt": "A Save title button points to a separate result showing Harbor study as the saved title.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 1080,
+          "height": 418
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 1080,
+          "height": 418
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

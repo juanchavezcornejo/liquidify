@@ -19,6 +19,10 @@
       "role": "usage",
       "blocks": [
         {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
+        {
           "kind": "prose",
           "content": [
             {
@@ -408,11 +412,7 @@
   "figures": [
     {
       "id": "announcement",
-      "kind": "diagram",
-      "source": "figure-sources/announcement.mjs",
       "title": "How a notice gets its role",
-      "required": true,
-      "alt": "A static notice is a region for any status. Live info, success and neutral notices are polite status regions. Live warning and error notices are assertive alerts.",
       "caption": [
         {
           "kind": "text",
@@ -435,31 +435,50 @@
           "text": " determines the urgency exposed to assistive technology."
         }
       ],
+      "alt": "With live set to false, any Banner status renders a region with no live announcement. A live info, success, or neutral notice uses a polite status region. A live warning or error uses an assertive alert.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/announcement.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/announcement-light.svg",
-          "width": 696,
-          "height": 186
+          "source": "template-assets/illustrations/announcement-light.svg",
+          "width": 960,
+          "height": 732
         },
         "dark": {
-          "source": "template-assets/announcement-dark.svg",
-          "width": 696,
-          "height": 186
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/announcement-mobile-light.svg",
-          "width": 328,
-          "height": 404
-        },
-        "dark": {
-          "source": "template-assets/announcement-mobile-dark.svg",
-          "width": 328,
-          "height": 404
+          "source": "template-assets/illustrations/announcement-dark.svg",
+          "width": 960,
+          "height": 732
         }
       },
       "provenance": "template-assets/announcement.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "A notice beside the current content",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "A banner can announce that maps are ready for offline use while the map stays visible."
+        }
+      ],
+      "alt": "A banner titled Two maps are available offline sits above a trail map that remains visible.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 960,
+          "height": 640
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 960,
+          "height": 640
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

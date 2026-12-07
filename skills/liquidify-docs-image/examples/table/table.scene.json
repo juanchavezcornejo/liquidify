@@ -1,0 +1,238 @@
+{
+  "title": "Sorting changes row order",
+  "description": "Two tables share Project and Pages columns. A descending Pages sort moves Atlas with 120 pages above Field guide with 42 pages.",
+  "width": 624,
+  "height": 370,
+  "nodes": [
+    {
+      "type": "text",
+      "text": "Original order",
+      "x": 173,
+      "y": 74,
+      "size": 23,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "group",
+      "x": 50,
+      "y": 95,
+      "children": [
+        {
+          "type": "rect",
+          "x": 0,
+          "y": 0,
+          "width": 246,
+          "height": 225,
+          "rx": 0,
+          "fill": "panel"
+        },
+        {
+          "type": "rect",
+          "x": 0,
+          "y": 0,
+          "width": 246,
+          "height": 75,
+          "rx": 0,
+          "fill": "raised"
+        },
+        {
+          "type": "text",
+          "text": "Project",
+          "x": 13,
+          "y": 45,
+          "size": 23,
+          "style": "strong",
+          "align": "start",
+          "fill": "ink"
+        },
+        {
+          "type": "text",
+          "text": "Pages",
+          "x": 153,
+          "y": 45,
+          "size": 21,
+          "style": "strong",
+          "align": "start",
+          "fill": "ink"
+        },
+        {
+          "type": "text",
+          "text": "Field guide",
+          "x": 13,
+          "y": 120,
+          "size": 23,
+          "style": "body",
+          "align": "start",
+          "fill": "ink"
+        },
+        {
+          "type": "text",
+          "text": "42",
+          "x": 233,
+          "y": 120,
+          "size": 23,
+          "style": "label",
+          "align": "end",
+          "fill": "ink"
+        },
+        {
+          "type": "text",
+          "text": "Atlas",
+          "x": 13,
+          "y": 195,
+          "size": 23,
+          "style": "body",
+          "align": "start",
+          "fill": "ink"
+        },
+        {
+          "type": "text",
+          "text": "120",
+          "x": 233,
+          "y": 195,
+          "size": 23,
+          "style": "label",
+          "align": "end",
+          "fill": "ink"
+        }
+      ],
+      "clip": {
+        "type": "rect",
+        "x": 0,
+        "y": 0,
+        "width": 246,
+        "height": 225,
+        "rx": 15
+      }
+    },
+    {
+      "type": "text",
+      "text": "Pages, descending",
+      "x": 451,
+      "y": 74,
+      "size": 23,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "group",
+      "x": 328,
+      "y": 95,
+      "children": [
+        {
+          "type": "rect",
+          "x": 0,
+          "y": 0,
+          "width": 246,
+          "height": 225,
+          "rx": 0,
+          "fill": "panel"
+        },
+        {
+          "type": "rect",
+          "x": 0,
+          "y": 0,
+          "width": 246,
+          "height": 75,
+          "rx": 0,
+          "fill": "raised"
+        },
+        {
+          "type": "text",
+          "text": "Project",
+          "x": 13,
+          "y": 45,
+          "size": 23,
+          "style": "strong",
+          "align": "start",
+          "fill": "ink"
+        },
+        {
+          "type": "text",
+          "text": "Pages",
+          "x": 153,
+          "y": 45,
+          "size": 21,
+          "style": "strong",
+          "align": "start",
+          "fill": "ink"
+        },
+        {
+          "type": "group",
+          "x": 221,
+          "y": 28,
+          "children": [
+            {
+              "type": "path",
+              "d": "m 3.45 6.21 4.83 4.83 4.83 -4.83",
+              "stroke": "ink"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Atlas",
+          "x": 13,
+          "y": 120,
+          "size": 23,
+          "style": "body",
+          "align": "start",
+          "fill": "ink"
+        },
+        {
+          "type": "text",
+          "text": "120",
+          "x": 233,
+          "y": 120,
+          "size": 23,
+          "style": "label",
+          "align": "end",
+          "fill": "ink"
+        },
+        {
+          "type": "text",
+          "text": "Field guide",
+          "x": 13,
+          "y": 195,
+          "size": 23,
+          "style": "body",
+          "align": "start",
+          "fill": "ink"
+        },
+        {
+          "type": "text",
+          "text": "42",
+          "x": 233,
+          "y": 195,
+          "size": 23,
+          "style": "label",
+          "align": "end",
+          "fill": "ink"
+        }
+      ],
+      "clip": {
+        "type": "rect",
+        "x": 0,
+        "y": 0,
+        "width": 246,
+        "height": 225,
+        "rx": 15
+      }
+    },
+    {
+      "type": "group",
+      "x": 296.4,
+      "y": 193.4,
+      "children": [
+        {
+          "type": "path",
+          "d": "M 5.2 15.6 h 20.8 m -9.1 -9.1 9.1 9.1 -9.1 9.1",
+          "stroke": "ink"
+        }
+      ]
+    }
+  ]
+}
