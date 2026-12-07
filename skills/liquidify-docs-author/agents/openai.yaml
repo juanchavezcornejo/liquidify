@@ -1,0 +1,4 @@
+interface:
+  display_name: "Liquidify documentation author"
+  short_description: "Write Liquidify guidance in a formal documentation style"
+  default_prompt: "Use $liquidify-docs-author to write the Color documentation page using verified Liquidify tokens."

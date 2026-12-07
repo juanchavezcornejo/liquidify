@@ -3,7 +3,7 @@
 import { useGlass } from "@liquidify/glass"
 import { GlassMorphBoundary, useGlassMorphSurface } from "@liquidify/motion/react"
 import { type AriaAttributes, type MouseEvent, type ReactElement, type ReactNode, useId, useMemo } from "react"
-import type { SizedControlProps, TintableControlProps } from "../../liquid-component-props"
+import type { LiquidTintValue, SizedControlProps, TintableControlProps } from "../../liquid-component-props"
 import { ControlGroupContext, useControlGroup } from "../../shared/control-group-context"
 import { type LabelProps, TextLabel } from "../../shared/text-label"
 import type { Size } from "../../sizing"
@@ -16,6 +16,12 @@ export interface ControlGroupProps
   extends SizedControlProps<HTMLFieldSetElement>,
     TintableControlProps<HTMLFieldSetElement>,
     Pick<AriaAttributes, "aria-label" | "aria-labelledby" | "aria-describedby"> {
+  /**
+   * References the elements that name the group. A supplied reference takes precedence over the visible label.
+   * @defaultValue - Visible group label without aria-label → label ID
+   * - Otherwise → unset
+   */
+  "aria-labelledby"?: AriaAttributes["aria-labelledby"]
   /** Related controls, normally existing Button components. Each owns its onClick. */
   readonly children: ReactNode
   /** Visible group label; use aria-label for an unnamed visual surface.
@@ -26,10 +32,18 @@ export interface ControlGroupProps
    * @defaultValue undefined
    */
   readonly labelProps?: LabelProps
-  /** Default child size; an explicit child size wins.
-   * @defaultValue "regular", or the enclosing ControlGroup size
+  /**
+   * Default child size; an explicit child size wins.
+   * @defaultValue - Nested group → enclosing group size
+   * - Outermost group → "regular"
    */
   readonly size?: ControlGroupSize
+  /**
+   * Sets the accent inherited by child Buttons. Nested groups inherit an enclosing tint, and an explicit child tint takes precedence.
+   * @defaultValue - Nested group → enclosing group tint
+   * - Outermost group → child or system accent
+   */
+  readonly tint?: LiquidTintValue
   /** Disable the group. A disabled ancestor always wins over a child's false.
    * @defaultValue false
    */

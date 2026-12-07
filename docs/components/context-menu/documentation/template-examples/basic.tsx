@@ -1,3 +1,5 @@
+import { Heading } from "@liquidify/react/heading"
+import { Text } from "@liquidify/react/text"
 import { Button } from "@liquidify/react/button"
 import { useId, useState } from "react"
 import { ContextMenu } from "@liquidify/react/context-menu"
@@ -34,9 +36,9 @@ export default function Example() {
         ]}
       >
         <article className="context-card">
-          <h3 id={titleId}>Weekend itinerary</h3>
-          <p>Coastal walk · Saturday morning</p>
-          {showDetails && <p>Meet at the north trail entrance at 9:00.</p>}
+          <Heading as="h3" id={titleId}>Weekend itinerary</Heading>
+          <Text as="p">Coastal walk · Saturday morning</Text>
+          {showDetails && <Text as="p">Meet at the north trail entrance at 9:00.</Text>}
         </article>
       </ContextMenu>
       <div className="context-actions">
@@ -47,7 +49,7 @@ export default function Example() {
           {detailsLabel}
         </Button>
       </div>
-      <p role="status">{message}</p>
+      <Text as="p" role="status">{message}</Text>
     </div>
   )
 }

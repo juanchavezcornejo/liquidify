@@ -8,9 +8,10 @@
     "introduction": [
       {
         "kind": "text",
-        "text": "A bookmark beside an article can mark a favorite. The same bookmark inside a button can let someone change that state. Decide what the mark means in its surroundings before choosing where to put its accessible name."
+        "text": "A bookmark beside an article title can tell readers they saved it. If readers can also change that state, put the bookmark in a button and give the button a name."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -31,7 +32,7 @@
             },
             {
               "kind": "text",
-              "text": " to draw a registered glyph. Here the ribbon carries the only favorite indicator next to the article title. The application supplies "
+              "text": " to draw a registered glyph. Beside “Night trains of Europe,” the bookmark is the only sign that the article is a favorite. Give the image the same meaning with "
             },
             {
               "kind": "code",
@@ -39,7 +40,7 @@
             },
             {
               "kind": "text",
-              "text": " so someone reading the item can discover the same detail."
+              "text": "."
             }
           ]
         },
@@ -275,21 +276,6 @@
               "text": "Icon renders a static SVG. Give keyboard focus, activation, pressed state and an adequate target area to its enclosing control. Keep essential or unfamiliar meanings visible in text when the artwork alone would be ambiguous. Choose a localized name that describes the meaning here, such as “Favorite”, instead of the shape “ribbon”."
             }
           ]
-        },
-        {
-          "kind": "disclosure",
-          "title": "How this maps to SwiftUI Image",
-          "blocks": [
-            {
-              "kind": "prose",
-              "content": [
-                {
-                  "kind": "text",
-                  "text": "SwiftUI distinguishes decorative images from images whose labels describe a control. In React, use the accessible name of the actual button or link for an action, and the name of the SVG for a standalone image. Liquidify draws from its own registry and your SVG content. SF Symbols names and platform rendering modes belong to Apple’s image APIs."
-                }
-              ]
-            }
-          ]
         }
       ]
     },
@@ -424,7 +410,7 @@
     {
       "id": "basic",
       "title": "Mark a favorite article",
-      "description": "Expose a bookmark as a named image beside an article title.",
+      "description": "Read the article title and its “Favorite” indicator as two pieces of information.",
       "source": "template-examples/basic.tsx"
     },
     {
@@ -485,6 +471,42 @@
           "text": "The same bookmark drawing can accompany visible text, carry a name of its own or sit inside a named control. Only the control receives keyboard focus."
         }
       ]
+    },
+    {
+      "id": "heading-artwork",
+      "title": "Icon artwork reference",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "A familiar glyph can identify the action that marks an article as a favorite. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd8179bf2ac50768010ffb",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908W"
+            }
+          ]
+        }
+      ],
+      "alt": "A blue bookmark glyph at the corner of an article card.",
+      "kind": "reference",
+      "required": true,
+      "assets": {
+        "light": {
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
+        },
+        "dark": {
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
+        }
+      },
+      "provenance": "template-assets/references/heading-artwork.json"
     }
   ],
   "props": [

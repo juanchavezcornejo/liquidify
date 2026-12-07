@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { useId, useState } from "react"
 import { Alert } from "@liquidify/react/alert"
 import { Button } from "@liquidify/react/button"
@@ -21,7 +22,7 @@ export default function RenameCollection() {
 
   return (
     <div data-doc-example data-preview="overlay">
-      <p role="status">Collection name: {name}</p>
+      <Text as="p" role="status">Collection name: {name}</Text>
       <Button aria-label="Rename collection" onClick={beginRename}>Rename collection</Button>
       <Alert
         open={open}
@@ -45,7 +46,7 @@ export default function RenameCollection() {
         ]}
       >
         <div className="collection-name-field">
-          <label htmlFor={fieldId}>Collection name</label>
+          <label htmlFor={fieldId}><Text variant="inherit" color="inherit">Collection name</Text></label>
           <TextField
             id={fieldId}
             value={draft}
@@ -53,7 +54,7 @@ export default function RenameCollection() {
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? errorId : undefined}
           />
-          {error && <p role="alert" id={errorId}>{error}</p>}
+          {error && <Text as="p" role="alert" id={errorId}>{error}</Text>}
         </div>
       </Alert>
     </div>

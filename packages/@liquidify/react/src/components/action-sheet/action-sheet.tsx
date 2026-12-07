@@ -18,7 +18,7 @@ import { resolveActiveId, resolveCollection } from "../../shared/collection/coll
  * leaving the menu** (APG menu keyboard pattern).
  *
  * The panel reuses {@link Alert}'s / {@link Modal}'s look and feel — the same
- * frosted glass default, card padding, and tonal action pills — so an anchored
+ * provider-aware glass surface, card padding, and tonal action pills — so an anchored
  * ActionSheet and a centered Alert read as one family; only the anchoring (no
  * scrim) differs.
  *
@@ -119,31 +119,42 @@ export interface ActionSheetProps extends PresentationalProps<HTMLDivElement> {
   /** The action rows, each carrying a stable `id` (keying + reconciliation identity). */
   readonly actions: readonly ActionSheetAction[]
 
-  /** Optional title — shown in the header only when `titleVisibility="visible"`. */
+  /** Names the action sheet’s visible header when titleVisibility is set to visible. */
   readonly title?: string
 
-  /** Optional secondary message — shown beneath the title when the header is visible. */
+  /** Adds a supporting message below the visible title. */
   readonly message?: string
 
-  /** Whether the title/message header shows. `visible` shows it; `automatic`/`hidden` omit it. */
+  /**
+   * Controls visibility of the title and supporting message.
+   * @defaultValue "automatic"
+   */
   readonly titleVisibility?: ActionSheetTitleVisibility
 
-  /** Which side of the trigger the panel sits on. Forwarded to Popup. Defaults to `"bottom"`. */
+  /**
+   * Chooses which side of the trigger displays the action sheet.
+   * @defaultValue "bottom"
+   */
   readonly placement?: ActionSheetPlacement
 
-  /** Controlled open state. Passing it switches ActionSheet to controlled mode. */
+  /**
+   * Sets visibility in controlled mode. Omit it to let the component manage visibility from defaultOpen.
+   */
   readonly open?: boolean
 
-  /** Uncontrolled seed for the open state (default `false`). */
+  /**
+   * Uncontrolled seed for the open state (default `false`).
+   * @defaultValue false
+   */
   readonly defaultOpen?: boolean
 
   /** Fires with the next open state on every close path (action, Escape, outside tap, focus-loss). */
   readonly onOpenChange?: (open: boolean) => void
 
-  /** Per-instance typography override spread last into the header `title` Text (ADR-0028). */
+  /** Adjusts the typography of the header title. */
   readonly labelProps?: LabelProps
 
-  /** Per-instance typography override spread last into the header `message` Text (ADR-0028). */
+  /** Adjusts the typography of the header message. */
   readonly messageProps?: LabelProps
 }
 
@@ -251,7 +262,7 @@ export const ActionSheet = ({
         ref={ref}
         role="menu"
         closeOnFocusOut
-        material={material ?? "frosted"}
+        material={material}
         perf={perf}
         className={["lq-action-sheet", className].filter(Boolean).join(" ")}
         aria-label={ariaLabel}

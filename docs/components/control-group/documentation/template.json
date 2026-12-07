@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Previous and Next act on the same tour. A shared label tells people what the two commands affect, while each button keeps its own focus, action and availability."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -149,27 +150,8 @@
           ]
         },
         {
-          "kind": "figure",
-          "id": "named-groups"
-        },
-        {
           "kind": "example",
           "id": "placement"
-        },
-        {
-          "kind": "disclosure",
-          "title": "How this compares with SwiftUI",
-          "blocks": [
-            {
-              "kind": "prose",
-              "content": [
-                {
-                  "kind": "text",
-                  "text": "SwiftUI can use a ControlGroup label when a toolbar moves its contents into overflow. In React the label names the fieldset. The parent layout determines where the capsule goes when width changes. Presenting commands in a menu requires an explicit menu in the application."
-                }
-              ]
-            }
-          ]
         }
       ]
     },
@@ -345,61 +327,58 @@
     {
       "id": "browse",
       "title": "Browse tour stops",
-      "description": "Move in either direction and see individual commands become unavailable at the ends of the route.",
+      "description": "Disable Previous at the first stop and Next at the last. The other command stays available so the visitor can return.",
       "source": "template-examples/browse.tsx"
     },
     {
       "id": "lock",
       "title": "Lock a layer’s editing controls",
-      "description": "Move a layer forward or backward, then lock the group without losing the limits of either command.",
+      "description": "Disable both commands while the layer is locked. Unlocking restores the commands available at its current position.",
       "source": "template-examples/lock.tsx"
     },
     {
       "id": "placement",
       "title": "Arrange image adjustment controls",
-      "description": "Change magnification and rotation independently. Resize the preview to see complete, named groups wrap.",
+      "description": "Keep zoom and rotation in separate named groups. At narrow widths the second group moves to a new line with both of its buttons.",
       "source": "template-examples/placement.tsx"
     }
   ],
   "figures": [
     {
-      "id": "named-groups",
-      "title": "Two tasks, two capsules",
+      "id": "heading-artwork",
+      "title": "ControlGroup artwork reference",
       "caption": [
         {
           "kind": "text",
-          "text": "Magnification and rotation each retain their label and pair of actions as the available width changes. The wrapping parent moves the entire second group."
+          "text": "Previous and next belong together when moving between tour stops. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd811ab502df82c7ce0c6d",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908L"
+            }
+          ]
         }
       ],
-      "alt": "Magnification groups Zoom out with Zoom in. Rotation groups Turn left with Turn right. Each label sits above its own pair.",
-      "kind": "capture",
+      "alt": "A map marker and two directional controls on one rail.",
+      "kind": "reference",
       "required": true,
-      "example": "placement",
       "assets": {
         "light": {
-          "source": "figures/named-groups-light.png",
-          "width": 536,
-          "height": 156
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
         },
         "dark": {
-          "source": "figures/named-groups-dark.png",
-          "width": 536,
-          "height": 156
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
         }
       },
-      "mobile": {
-        "light": {
-          "source": "figures/named-groups-mobile-light.png",
-          "width": 320,
-          "height": 255
-        },
-        "dark": {
-          "source": "figures/named-groups-mobile-dark.png",
-          "width": 320,
-          "height": 255
-        }
-      },
-      "provenance": "template-assets/named-groups.receipt.json"
+      "provenance": "template-assets/references/heading-artwork.json"
     }
   ],
   "props": [
@@ -408,7 +387,15 @@
       "note": [
         {
           "kind": "text",
-          "text": "Use a Button for each action."
+          "text": "Use a "
+        },
+        {
+          "kind": "code",
+          "text": "Button"
+        },
+        {
+          "kind": "text",
+          "text": " for each action."
         }
       ]
     },
@@ -489,7 +476,15 @@
       "note": [
         {
           "kind": "text",
-          "text": "Applied to the fieldset."
+          "text": "Applied to the "
+        },
+        {
+          "kind": "code",
+          "text": "fieldset"
+        },
+        {
+          "kind": "text",
+          "text": "."
         }
       ]
     },
@@ -498,7 +493,15 @@
       "note": [
         {
           "kind": "text",
-          "text": "Targets the fieldset."
+          "text": "Targets the "
+        },
+        {
+          "kind": "code",
+          "text": "fieldset"
+        },
+        {
+          "kind": "text",
+          "text": "."
         }
       ]
     }

@@ -763,9 +763,9 @@ describe("DatePicker — glass surface + className", () => {
     expect(classes).toContain("custom-x")
   })
 
-  it("stamps the frosted glass surface (a fixed engine detail, not a prop)", () => {
+  it("stamps the regular glass surface (a provider fallback, not a prop)", () => {
     render(labelled({ defaultValue: SEP_23_2021 }))
-    expect(screen.getByRole("group", NAME)).toHaveAttribute("data-glass-material", "frosted")
+    expect(screen.getByRole("group", NAME)).toHaveAttribute("data-glass-material", "regular")
   })
 })
 

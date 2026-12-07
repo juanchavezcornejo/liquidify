@@ -107,7 +107,7 @@ describe("ActionSheet — trigger + open/close", () => {
     expect(panel).toHaveClass("lq-glass")
   })
 
-  it("defaults the panel glass material to frosted (matching Alert)", () => {
+  it("defaults the panel glass material to regular (matching Alert)", () => {
     render(
       <ActionSheet
         aria-label="Actions"
@@ -117,7 +117,7 @@ describe("ActionSheet — trigger + open/close", () => {
       />,
     )
     const panel = document.querySelector(".lq-action-sheet") as HTMLElement
-    expect(panel).toHaveAttribute("data-glass-material", "frosted")
+    expect(panel).toHaveAttribute("data-glass-material", "regular")
   })
 })
 

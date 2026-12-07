@@ -1,5 +1,6 @@
 "use client"
 
+import { Text } from "@liquidify/react/text"
 import { Button, Theme, useThemeContext, type ThemeScheme } from "@liquidify/react"
 import { useState } from "react"
 import { createPortal } from "react-dom"
@@ -14,8 +15,8 @@ function PortalNotice() {
   const notice = (
     <aside dir={direction} className="theme-example theme-portal" aria-label="Portalled appearance notice">
       <div className="theme-panel">
-        <strong>Proof ready</strong>
-        <p>The station guide is ready to review.</p>
+        <Text as="strong" variant="inherit" color="inherit" weight="bold">Proof ready</Text>
+        <Text as="p">The station guide is ready to review.</Text>
       </div>
     </aside>
   )
@@ -47,7 +48,7 @@ export default function ThemePortals() {
       <AppearancePicker value={scheme} onChange={setScheme} />
       <Theme type={scheme}>
         <section className="theme-panel">
-          <p>The notice opens at the document body.</p>
+          <Text as="p">The notice opens at the document body.</Text>
           <PortalNotice />
         </section>
       </Theme>

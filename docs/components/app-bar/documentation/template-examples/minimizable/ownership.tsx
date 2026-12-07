@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { useState } from "react"
 import { Button, NavigationSplitView, AppBar } from "@liquidify/react"
 import "@liquidify/tokens/variables.css"
@@ -33,7 +34,7 @@ export default function Ownership() {
           <Button aria-label="Minimize the bar" onClick={() => setMinimized(true)}>
             Minimize bar
           </Button>
-          <p>The center region follows the bar. Help keeps its independent expanded state.</p>
+          <Text as="p">The center region follows the bar. Help keeps its independent expanded state.</Text>
         </NavigationSplitView>
       </div>
     </div>

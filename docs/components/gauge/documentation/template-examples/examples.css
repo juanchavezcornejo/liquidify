@@ -10,6 +10,10 @@
   color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
 }
 
+.gauge-example-stack {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .gauge-example-scope {
   max-inline-size: 26rem;
   margin-inline: auto;
@@ -25,6 +29,7 @@
 }
 
 .gauge-example-field {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: var(--lq-space-8);
 }

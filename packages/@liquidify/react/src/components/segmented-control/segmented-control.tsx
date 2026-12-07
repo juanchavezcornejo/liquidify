@@ -28,7 +28,7 @@ import { edgeIndex as sharedEdgeIndex, indexOf as sharedIndexOf, stepIndex } fro
  * the track and the `useGlass` surface — which follows the ambient `<Material>`
  * (material) and `<Backdrop>` (perf) like Button, with no `material` / `perf`
  * knob. Inside it sits the shared
- * {@link Thumb} indicator pill (a `material="clear"` GlassPrimitive wrapping a
+ * {@link Thumb} indicator pill (a GlassPrimitive that inherits the same providers and wraps a
  * white "coat" whose opacity is `calc(1 - --lq-lens-progress)`) and one
  * `role="radio"` segment per item.
  *
@@ -123,55 +123,32 @@ interface SegmentedControlBaseProps
   extends SizedControlProps<HTMLDivElement>,
     Pick<AriaAttributes, "aria-label" | "aria-labelledby"> {
   /**
-   * The segments — 2..N {@link SegmentedControl.Item} children, rendered
-   * equal-width (children role: `items`). Only `SegmentedControl.Item` children
-   * are read; any non-`Item` node (a `Fragment`, a wrapper, stray text) is a
-   * **dev-mode `console.error`** and is filtered in production. Each `Item`'s
-   * `value` is the collection identity (resolved through `shared/collection`) —
-   * duplicate `value`s are a dev-mode error (first wins in production); duplicate
-   * visible **labels** are always supported.
+   * Supplies the SegmentedControl.Item children in display order. Wrap each segment directly in an Item so the control can include it.
+   * @remarks children role: `items`.
    */
   readonly children: ReactNode
 
   /**
-   * Per-instance typography override for the segment labels, forwarded to the
-   * internal {@link Text} (ADR-0028). Token-backed axes only; the HIG default is
-   * `variant="body"` with `color="inherit"`, so each label adopts the segment's
-   * own selected/unselected colour (system-gray-1 unselected, primary selected).
-   * Applies only to string/number segment labels — an `<Icon>` segment passes
-   * through unwrapped.
+   * Adjusts the typography of string or numeric segment labels. A custom element retains its own presentation.
    */
   readonly labelProps?: LabelProps
 
   /**
-   * Controlled selected value. Passing this switches SegmentedControl to controlled
-   * mode: the rendered selection always reflects this value and the consumer
-   * owns it via {@link SegmentedControlProps.onChange}. A `value` that matches no
-   * `.Item` resolves to **no selection** (no segment `aria-checked`, the pill
-   * hidden at index 0, roving `tabIndex` on the first enabled segment) — it never
-   * silently selects index 0. Switching between controlled and uncontrolled after
-   * mount is a dev-mode `console.error`.
+   * Sets the selected item in controlled mode. An unmatched value clears the selection and leaves the first enabled item in the tab order.
    */
   readonly value?: string
 
   /**
-   * Uncontrolled seed for the internal selection (read once at mount; ignored
-   * once {@link SegmentedControlProps.value} is supplied). A native form reset
-   * silently restores this mount-time seed; controlled owners keep their value.
-   * A cancelled reset changes nothing. A seed that matches no
-   * `.Item` resolves to no selection, like a missing controlled `value`.
-   *
-   * @defaultValue the first child's `value`
+   * Seeds uncontrolled selection at mount. A native form reset restores that seed unless canceled, and unmatched values leave the selection empty.
+   * @defaultValue - With segments → first segment’s value
+   * - With no segments → ""
    */
   readonly defaultValue?: string
 
   /**
-   * Fires with the next selected item's `value` whenever the selection moves —
-   * pointer tap, drag-release, or a keyboard arrow / Home / End. Runs through the
-   * shared {@link useControllableState} triad, so it fires **at most once per
-   * accepted change** in both controlled and uncontrolled modes: a no-op
-   * re-selection, a disabled interaction, and a parent-driven controlled `value`
-   * change all emit nothing.
+   * Receives the next value on a pointer press or keyboard selection. Dragging the selected
+   * segment onto another enabled segment calls this before the pointer is released.
+   * Repeated selections, disabled segments and parent updates do not trigger it.
    */
   readonly onChange?: (next: string) => void
 
@@ -180,28 +157,18 @@ interface SegmentedControlBaseProps
    * (every segment `tabIndex={-1}`), and all interaction is suppressed. Since
    * the root is a `<div role="radiogroup">` (no native `disabled`), this sets
    * `aria-disabled` plus a `data-disabled` styling hook.
+   * @defaultValue false
    */
   readonly disabled?: boolean
 
   /**
-   * Width distribution — the `NSSegmentedControl.Distribution` analogue.
-   * `"fill"` (the default) makes the control **fill its container**
-   * (`display: grid`); `"fit"` makes it **hug its content**
-   * (`display: inline-grid`). Either way the segments stay equal-width; only
-   * container-fill vs content-hug differs. Resolved via the `data-distribution`
-   * attribute selector in `styles.css`.
-   *
+   * Fill stretches the group across its container, and fit sizes it to its contents. Both keep the segments equal in width.
    * @defaultValue `"fill"`
    */
   readonly distribution?: "fill" | "fit"
 
   /**
-   * Size of the control — the full canonical {@link SegmentedControlSize} scale
-   * (`mini · small · regular · large · xlarge`). SegmentedControl is the exception that
-   * ships all five sizes (owner change). Resolved to geometry via the `data-size`
-   * attribute selector in `styles.css`; across the five sizes only the box
-   * scales — the label font-size stays constant.
-   *
+   * Sets the size of all segments, from mini through xlarge.
    * @defaultValue `"regular"`
    */
   readonly size?: SegmentedControlSize
@@ -345,7 +312,7 @@ export const SegmentedControlRoot = /* @__PURE__ */ (() => {
     // `<Material default>` (material) and `<Backdrop type>` (perf) via `useGlass`;
     // SegmentedControl exposes no `material` / `perf` prop (the surface is the
     // component's own engine detail, not a consumer knob). The moving indicator
-    // keeps its own fixed clear/high glass via <Thumb>.
+    // inherits the same providers through <Thumb>.
     const {
       props: { className: glassClassName, ...glassAttrs },
     } = useGlass({ className })

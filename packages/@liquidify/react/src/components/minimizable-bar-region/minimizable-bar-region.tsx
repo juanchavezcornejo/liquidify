@@ -1,6 +1,6 @@
 "use client"
 
-import { GlassPrimitive } from "@liquidify/glass"
+import { GlassPrimitive, useMaterialContext } from "@liquidify/glass"
 import { GlassEffectContainer } from "@liquidify/motion/react"
 import { type ReactNode, type Ref, useContext, useId, useLayoutEffect, useRef, useState } from "react"
 import type { ControlProps } from "../../liquid-component-props"
@@ -15,13 +15,28 @@ export interface AppBarMinimizableRegionProps extends ControlProps<HTMLDivElemen
   /** Multiple owned elements cannot be merged onto one child. */
   asChild?: never
   ref?: Ref<HTMLDivElement>
-  /** Layout mode follows the containing bar. Independent mode owns a presentation triad. */
+  /**
+   * Follows the containing bar or manages minimization independently.
+   * @defaultValue "layout"
+   */
   mode?: "layout" | "independent"
   /** Overrides AppBar context when composing a custom headless header or footer. */
   placement?: AdaptiveBarPlacement
+  /**
+   * Controls whether the region is minimized. Omit it to follow the containing bar or use the region’s local state.
+   */
   minimized?: boolean
+  /**
+   * Seeds local minimization. Supplying a seed opts out of following the bar.
+   * @defaultValue - Layout-managed → follows the containing bar
+   * - Independent → false
+   */
   defaultMinimized?: boolean
   onMinimizedChange?: (minimized: boolean) => void
+  /**
+   * Animates transitions between expanded and minimized presentations.
+   * @defaultValue true
+   */
   animated?: boolean
   trigger?: (props: AdaptiveRegionTriggerProps) => ReactNode
   onExpandAutoFocus?: (event: Event) => void
@@ -31,9 +46,15 @@ export interface AppBarMinimizableRegionProps extends ControlProps<HTMLDivElemen
   expandLabel: string
   /** Omit when the icon alone is enough; expandLabel always supplies the accessible name. */
   compactLabel?: string
+  /**
+   * Provides the icon for the compact expansion trigger.
+   */
   compactIcon?: ReactNode
   className?: string
-  /** Full-width fields and navigation shells may fill their bar region. */
+  /**
+   * Full-width fields and navigation shells may fill their bar region.
+   * @defaultValue false
+   */
   grow?: boolean
 }
 
@@ -70,6 +91,9 @@ export function MinimizableBarRegion({
   ref,
   mode = "layout",
   placement: placementProp,
+  /**
+   * Controls whether the region is minimized. Omit it to follow the containing bar or use the region’s local state.
+   */
   minimized: minimizedProp,
   defaultMinimized,
   onMinimizedChange,
@@ -83,6 +107,7 @@ export function MinimizableBarRegion({
   className = "",
   grow = false,
 }: AppBarMinimizableRegionProps) {
+  const material = useMaterialContext()?.defaultMaterial
   const layout = useAdaptiveLayoutContext()
   const contextPlacement = useContext(AdaptiveBarContext)
   const placement = placementProp ?? contextPlacement ?? "bottom"
@@ -186,6 +211,7 @@ export function MinimizableBarRegion({
     <GlassEffectContainer
       ref={rootRef}
       materialComponent={GlassPrimitive}
+      material={material}
       animated={animated}
       transitionKey={minimized}
       spacing={spacing}

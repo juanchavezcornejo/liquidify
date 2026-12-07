@@ -19,6 +19,7 @@ body {
 }
 .control-example {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: start;
   gap: var(--lq-space-16);
   padding: var(--lq-space-24);
@@ -31,4 +32,15 @@ body {
   max-inline-size: 100%;
   flex-wrap: wrap;
   gap: var(--lq-space-24);
+}
+
+.layer-actions {
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  padding: var(--lq-space-4);
+}
+
+@media (max-width: 16rem) {
+  .control-example { padding-inline: 0; }
 }

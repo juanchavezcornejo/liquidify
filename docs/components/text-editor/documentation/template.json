@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Use TextEditor for meeting notes, messages, and other drafts where the writer decides where paragraphs begin. It renders a native multiline textarea inside a glass surface. For a single line or a multiline field with a clear action, use TextField."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -23,7 +24,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "Keep a visible label above the editor and connect it with "
+              "text": "Use an uncontrolled editor when the form only needs the notes on submission. Keep a visible label above the editor and connect it with "
             },
             {
               "kind": "code",
@@ -207,10 +208,6 @@
         {
           "kind": "example",
           "id": "sizing"
-        },
-        {
-          "kind": "figure",
-          "id": "sizing-comparison"
         },
         {
           "kind": "prose",
@@ -544,37 +541,6 @@
       "role": "related",
       "blocks": [
         {
-          "kind": "disclosure",
-          "title": "Coming from SwiftUI",
-          "blocks": [
-            {
-              "kind": "prose",
-              "content": [
-                {
-                  "kind": "text",
-                  "text": "SwiftUI’s string binding corresponds to a React "
-                },
-                {
-                  "kind": "code",
-                  "text": "value"
-                },
-                {
-                  "kind": "text",
-                  "text": " paired with "
-                },
-                {
-                  "kind": "code",
-                  "text": "onChange"
-                },
-                {
-                  "kind": "text",
-                  "text": ". Use Liquidify’s textarea for plain text. Attributed text, selection bindings, and platform formatting toolbars belong to other editing APIs."
-                }
-              ]
-            }
-          ]
-        },
-        {
           "kind": "reference",
           "reference": "related"
         },
@@ -610,43 +576,40 @@
   ],
   "figures": [
     {
-      "id": "sizing-comparison",
-      "title": "Reserve space or let the draft grow",
+      "id": "heading-artwork",
+      "title": "TextEditor artwork reference",
       "caption": [
         {
           "kind": "text",
-          "text": "With the same eight-line draft, fixed shows three rows, relative shows five before scrolling, and content expands to show all eight. The fixed editor also has a vertical resize handle. These captures show a browser with content sizing."
+          "text": "A multiline editor gives meeting notes room to grow as the draft changes. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd8151ab16e053a2ec164a",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908AT"
+            }
+          ]
         }
       ],
-      "alt": "Three labeled editors show the same eight-line notes: fixed with a three-row viewport and resize handle, relative with a five-row viewport, and content with the full draft visible.",
-      "kind": "capture",
-      "example": "sizing",
+      "alt": "A multiline writing surface with an insertion caret and a pen nib.",
+      "kind": "reference",
       "required": true,
       "assets": {
         "light": {
-          "source": "template-assets/sizing-comparison-light.png",
-          "width": 960,
-          "height": 264
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
         },
         "dark": {
-          "source": "template-assets/sizing-comparison-dark.png",
-          "width": 960,
-          "height": 264
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
         }
       },
-      "mobile": {
-        "light": {
-          "source": "template-assets/sizing-comparison-mobile-light.png",
-          "width": 320,
-          "height": 596
-        },
-        "dark": {
-          "source": "template-assets/sizing-comparison-mobile-dark.png",
-          "width": 320,
-          "height": 596
-        }
-      },
-      "provenance": "template-assets/sizing-comparison.receipt.json"
+      "provenance": "template-assets/references/heading-artwork.json"
     }
   ],
   "props": [
@@ -748,12 +711,12 @@
   ],
   "related": [
     {
-      "title": "Text input",
-      "href": "/docs/building-blocks/components/text-input",
+      "title": "TextField",
+      "href": "/docs/building-blocks/components/text-field",
       "description": [
         {
           "kind": "text",
-          "text": "for choosing between short fields and longer writing."
+          "text": "for a single line of plain text, such as a name or title."
         }
       ]
     },

@@ -47,8 +47,7 @@ system appearance (bright near-white frosted in light, charcoal/graphite frosted
 in dark), engine-owned through Popup's `GlassPrimitive`; Tooltip never references
 glass tokens directly (ADR-0025). It is a **presentational surface**
 (`TooltipProps extends PresentationalProps`, ADR-0023): the consumer may choose
-the panel's glass `material` (default `frosted`, an inference matching the
-anchored-surface family — Open questions §6).
+the panel's glass `material` (inherits `Material.default`, falling back to `regular`).
 
 ## Anatomy
 
@@ -96,7 +95,7 @@ per-section container / `within`), never by label text.
 |--------------|------------|-------|
 | States & Content | States | `hidden` (trigger only) and `shown` (label, short text) side by side. |
 | Placement | Placement | the label anchored on each `placement` edge of the trigger (`top` (default) / `bottom` / `left` / `right`), the panel tracking the anchor. |
-| Materials | Material | the label across the `frosted` (default) / `regular` / `clear` glass materials (glass-v2 charter). |
+| Materials | Material | the label across the `frosted` / `regular` (provider-free fallback) / `clear` glass materials (glass-v2 charter). |
 | Controlled | States | a live, controlled label — `open` + `onOpenChange` round-trip through parent `useState`, caption mirrors the presentation state. |
 
 > **StorySection vocab note:** `States & Content` and `Placement` are in the
@@ -140,7 +139,7 @@ signatures are the documented SwiftUI declarations, none invented):
 | `attachmentAnchor` (no `.help` analogue) | `align?: "start" \| "center" \| "end"` (`"center"` default) | Popup's cross-axis alignment. |
 | (system-owned show delay) | `delay?: number` (ms) | Hover-open delay; keyboard-focus opens immediately (APG). Apple exposes no public value → a token-backed default (`--lq-tooltip-delay`, value TBD) is proposed (Open questions §7). *Inference.* |
 | `UIToolTipInteraction` open/close (system) | `open?` / `defaultOpen?` / `onOpenChange?` | Presentation triad (ADR-0015 / ADR-0017) — **optional**; the primary driver is hover/focus, not a controlled click. `open` is controlled iff `open !== undefined` (audit §8). Whether to expose the triad at all is Open questions §5. |
-| (presentation chrome) | `material?` / `perf?` | `PresentationalProps` (ADR-0023) — the label's glass surface (default `frosted`, an inference — no sim; Open questions §6). Materials: `frosted` · `regular` · `clear`. The base is tint-free (no `tint` axis). |
+| (presentation chrome) | `material?` / `perf?` | `PresentationalProps` (ADR-0023) — the label's glass surface (inherits `Material.default`, falling back to `regular`). Materials: `frosted` · `regular` · `clear`. The base is tint-free (no `tint` axis). |
 | `.help` supplies the a11y help/hint | `aria-label` / `aria-labelledby` | The label text is the accessible **description** of the trigger (`aria-describedby`), not a name; a supplied `aria-label` names the panel itself only if needed. |
 | (no SwiftUI analogue) | `ref?: Ref<HTMLDivElement>` | `TooltipProps extends PresentationalProps<HTMLDivElement>` — forwarded to the semantic root, the portalled `role="tooltip"` glass panel; attached while shown, `null` while hidden. |
 
@@ -380,7 +379,7 @@ Toggle.
 - **Compound `Tooltip.Trigger` / `Tooltip.Content` API** — v1 proposes the single
   `label` + `trigger` prop shape (mirroring `.help(text)`); a compound
   subcomponent API (mirroring Popover) is deferred (Open questions §8).
-- **A dedicated "tooltip" glass material** — v1 defaults to `frosted`; a distinct
+- **A dedicated "tooltip" glass material** — the label inherits the enclosing material; a distinct
   lighter/vibrant material echoing the historical macOS tooltip is deferred
   pending a design call (Open questions §6).
 - **GPU shader passes** — CSS/SVG only (ADR-0011); the fade is the engine's

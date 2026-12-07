@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "A walking guide can show a list of routes beside the instructions for one walk. In a narrow window, the same guide lets people choose a route, read its instructions and return to the list."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -70,6 +71,51 @@
       ]
     },
     {
+      "id": "anatomy",
+      "title": "Anatomy of a split view",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "figure",
+          "id": "anatomy-reference"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The sidebar lists the collections. An optional middle column ("
+            },
+            {
+              "kind": "code",
+              "text": "content"
+            },
+            {
+              "kind": "text",
+              "text": ") lists the walks in the selected collection. The detail ("
+            },
+            {
+              "kind": "code",
+              "text": "children"
+            },
+            {
+              "kind": "text",
+              "text": ") shows the selected walk’s route notes. Your app owns both selections, so changing collections can reset the walk to one that belongs there."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Each leading slot can receive the layout controller. In the compact stack, choosing a collection requests the middle column, and choosing a walk requests the detail. Back returns focus to the choice that opened the column. In a wide view, the same selections update the neighboring columns in place."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "three-columns",
       "title": "Browsing three levels",
       "role": "topic",
@@ -102,10 +148,6 @@
         {
           "kind": "example",
           "id": "three-columns"
-        },
-        {
-          "kind": "figure",
-          "id": "walk-columns"
         },
         {
           "kind": "prose",
@@ -895,19 +937,19 @@
     {
       "id": "basic",
       "title": "Choose a walk",
-      "description": "Select a walk to read its route. In the compact stack, return to the collection with Back to walks.",
+      "description": "Choose Garden path to replace the harbor instructions with directions from the greenhouse. In a narrow view, Back to walks returns focus to Garden path.",
       "source": "template-examples/basic.tsx"
     },
     {
       "id": "three-columns",
       "title": "Browse a collection and its walks",
-      "description": "Choose a collection, then a walk. The detail follows both selections.",
+      "description": "Choose Woodland to load its walks and select Cedar grove. Then choose Creek trail to read its route notes. In the compact stack, Back retraces those two selections.",
       "source": "template-examples/three-columns.tsx"
     },
     {
       "id": "controlled",
       "title": "Keep trip notes pinned",
-      "description": "Use a wide window to try hiding a pinned sidebar, then unpin it and compare the result.",
+      "description": "In a wide view, try hiding the pinned notes. The owner keeps them visible and explains why. Unpin the notes and hide them again to see the same request take effect.",
       "source": "template-examples/controlled.tsx"
     },
     {
@@ -919,44 +961,76 @@
   ],
   "figures": [
     {
-      "id": "walk-columns",
-      "title": "One collection at two widths",
-      "kind": "capture",
-      "example": "three-columns",
-      "required": true,
-      "brief": "Capture the three-level walking guide with the Coast collection selected. At compact width show the seeded middle column and Back.",
-      "alt": "The walking guide has Coast and Harbor loop selected. A wide layout shows Collections, Coast walks and the route notes together. A narrow layout shows Coast walks and Back.",
+      "id": "heading-artwork",
+      "title": "NavigationSplitView artwork reference",
       "caption": [
         {
           "kind": "text",
-          "text": "Coast and Harbor loop stay selected at both widths. With enough space, the walk list sits between the collections and the route notes. The compact view opens on the walk list, one step from either neighbor."
+          "text": "Each selection narrows the route from a collection to the details of one walk. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd81d69dbcca635287c623",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908AC"
+            }
+          ]
         }
       ],
+      "alt": "Three connected panes lead from a collection through routes to a contour map.",
+      "kind": "reference",
+      "required": true,
       "assets": {
         "light": {
-          "source": "template-assets/walk-columns-light.png",
-          "width": 960,
-          "height": 260
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
         },
         "dark": {
-          "source": "template-assets/walk-columns-dark.png",
-          "width": 960,
-          "height": 260
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
         }
       },
-      "mobile": {
+      "provenance": "template-assets/references/heading-artwork.json"
+    },
+    {
+      "id": "anatomy-reference",
+      "title": "One selection across three columns",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Wide layouts update the neighboring content in place. Compact layouts traverse the same collection, walk and detail in sequence. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd81d69dbcca635287c623",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908AC"
+            }
+          ]
+        }
+      ],
+      "alt": "The wide split view shows Coast in the sidebar, Harbor loop in content and Route notes in detail. In compact navigation the same three choices form a path.",
+      "kind": "reference",
+      "required": true,
+      "assets": {
         "light": {
-          "source": "template-assets/walk-columns-mobile-light.png",
-          "width": 360,
-          "height": 280
+          "source": "template-assets/references/anatomy.svg",
+          "width": 600,
+          "height": 450
         },
         "dark": {
-          "source": "template-assets/walk-columns-mobile-dark.png",
-          "width": 360,
-          "height": 280
+          "source": "template-assets/references/anatomy-dark.svg",
+          "width": 600,
+          "height": 450
         }
       },
-      "provenance": "template-assets/walk-columns.receipt.json"
+      "provenance": "template-assets/references/anatomy-reference.json"
     }
   ],
   "props": [
@@ -979,7 +1053,21 @@
       "name": "value"
     },
     {
-      "name": "defaultValue"
+      "name": "defaultValue",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Seeds column visibility in uncontrolled mode. Omit "
+        },
+        {
+          "kind": "code",
+          "text": "value"
+        },
+        {
+          "kind": "text",
+          "text": " when supplying this prop."
+        }
+      ]
     },
     {
       "name": "onChange"

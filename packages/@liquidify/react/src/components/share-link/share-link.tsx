@@ -37,7 +37,7 @@
  *
  * @example
  * ```tsx
- * <ShareLink item="https://liquidify.dev" subject="Liquidify" />
+ * <ShareLink item="https://liquidify.dev" subject="Liquidify" aria-label="Share Liquidify" />
  * ```
  *
  * @example
@@ -56,7 +56,7 @@
 import type { MouseEvent, ReactElement, ReactNode } from "react"
 import { useEffect, useRef } from "react"
 import { Icon } from "../../icon"
-import type { SizedControlProps, TintableControlProps } from "../../liquid-component-props"
+import type { LiquidTintValue, SizedControlProps, TintableControlProps } from "../../liquid-component-props"
 import { requireText } from "../../shared/consumer-text"
 import type { ButtonSize, ButtonVariant } from "../button/button"
 import { Link } from "../link/link"
@@ -78,15 +78,12 @@ export type { ButtonSize, ButtonVariant, LiquidColor } from "../button/button"
  */
 interface ShareLinkCommonProps extends SizedControlProps<HTMLButtonElement>, TintableControlProps<HTMLButtonElement> {
   /**
-   * The content to share — SwiftUI `ShareLink(item:)`. A value that parses as an
-   * absolute URL is shared as the payload's `url`; anything else as its `text`.
-   * Required: a ShareLink with nothing to share has no meaning.
+   * Sets the content to share. Absolute URLs are shared as links and other strings as text.
    */
   readonly item: string
 
   /**
-   * Optional share title — SwiftUI `ShareLink(subject:)`. Maps to the Web Share
-   * payload's `title` (e.g. the pre-filled subject line of an email share).
+   * Adds a title to the share payload, such as the subject of an email.
    */
   readonly subject?: string
 
@@ -97,24 +94,19 @@ interface ShareLinkCommonProps extends SizedControlProps<HTMLButtonElement>, Tin
   readonly message?: string
 
   /**
-   * Consumer-owned visible content. Without content or icon slots, a decorative
-   * share glyph renders; no text is invented.
-   * Omit alongside a {@link leadingIcon} / {@link trailingIcon} for an
-   * icon-only trigger (supply an `aria-label` in that case).
-   *
-   * children role: `label` (token parity — ShareLink's text renders through
-   * Button, via Link; no `labelProps` seam, per ADR-0028 rule 3 / charter §2
-   * rule 5).
+   * Provides the visible share label. Supply aria-label even when the button displays text.
+   * @remarks children role: label.
    */
   readonly children?: ReactNode
 
   /**
-   * Leading glyph, forwarded to {@link Link}. Supplying either icon slot
-   * suppresses the default `share` glyph so the consumer's icon stands alone.
+   * Displays a glyph before the content. Supplying either icon replaces the default share glyph.
    */
   readonly leadingIcon?: ReactNode
 
-  /** Trailing glyph, forwarded to {@link Link}. */
+  /**
+   * Displays a glyph after the content.
+   */
   readonly trailingIcon?: ReactNode
 
   /** Runs once before sharing. Calling preventDefault() cancels the share invocation. */
@@ -135,39 +127,43 @@ interface ShareLinkCommonProps extends SizedControlProps<HTMLButtonElement>, Tin
   readonly onShare?: (item: string) => void
 
   /**
-   * Called when the native share sheet rejects for a reason other than the
-   * user cancelling it (`AbortError`, which is always swallowed silently, as on
-   * iOS). Web Share can reject for e.g. a malformed payload or a permissions
-   * failure; without a handler the failure is handed to
-   * {@link globalThis.reportError} as a documented fallback — surfacing to the
-   * global error-reporting path (`window.onerror` / devtools) rather than being
-   * silently lost.
+   * Receives native share failures other than user cancellation. Without a handler, the failure is reported through the global error handler.
    */
   readonly onError?: (error: unknown) => void
 
-  /** Glass style, delegated to {@link Link}. Defaults to `"automatic"`. */
+  /**
+   * Selects the visual style of the share trigger.
+   * @defaultValue "automatic"
+   */
   readonly variant?: ButtonVariant
 
   /**
-   * Control size, delegated to {@link Link} — narrows the inherited
-   * {@link SizedControlProps} `size` axis to the three sizes the glass surface ships.
+   * Sets the size of the share button. An explicit size overrides the group size.
+   * @defaultValue - In a ControlGroup → group size
+   * - Standalone → "regular"
    */
   readonly size?: ButtonSize
 
-  /** Disables the control, delegated to {@link Link}. */
+  /**
+   * Prevents activation. A disabled ControlGroup also disables the button, even when this prop is false.
+   * @defaultValue - In a disabled ControlGroup → true
+   * - Otherwise → false
+   */
   readonly disabled?: boolean
 
-  /** Accessible name; required for custom children or icon slots. */
-  readonly "aria-label"?: string
-
-  // `tint` (system accent), `className` (surface class), and `ref` are inherited
-  // from TintableControlProps / SizedControlProps and forwarded to Link.
+  /**
+   * Sets the button accent. An explicit tint overrides the group tint.
+   * @defaultValue - In a tinted ControlGroup → group tint
+   * - Otherwise → no tint override
+   */
+  readonly tint?: LiquidTintValue
 }
 
 /**
  * Every ShareLink requires its consumer-owned accessible name.
  */
 export interface ShareLinkProps extends ShareLinkCommonProps {
+  /** Supplies the required nonblank accessible name, including when the button has visible text. */
   readonly "aria-label": string
 }
 

@@ -127,6 +127,40 @@ import { AdaptiveLayoutProvider, NavigationSplitView, useNavigationSplitView, Bu
 import { useAdaptiveLayoutContext } from "@liquidify/react/navigation-split-view"
 import { AppBar } from "@liquidify/react/app-bar"
 import { AppBar as RootAppBar } from "@liquidify/react"
+import { CodeBlock as PublicCodeBlock, type CodeBlockLabels, type DatePickerLabels, type TableLabels } from "@liquidify/react"
+import type { CodeBlockLabels as SubpathCodeLabels } from "@liquidify/react/code-block"
+import type { DatePickerLabels as SubpathDateLabels } from "@liquidify/react/date-picker"
+import type { TableLabels as SubpathTableLabels } from "@liquidify/react/table"
+import type { AppBarExpandableRegionLabels } from "@liquidify/react/app-bar"
+import type { NavigationSplitViewSlot, NavigationSplitViewBarOptions, NavigationSplitViewCompactNavigation,
+  NavigationSplitViewContentProps, NavigationSplitViewSidebarProps, NavigationSplitViewSidebarContentProps,
+  NavigationSplitViewToggleLabels } from "@liquidify/react/navigation-split-view"
+const codeLabels: CodeBlockLabels = {copy:"Copy", copied:"Copied", copyFailed:"Copy failed", code:"Source"}
+const subpathCodeLabels: SubpathCodeLabels = codeLabels
+const withCopy = <PublicCodeBlock source="npm test" labels={subpathCodeLabels}/>
+const withFilename = <PublicCodeBlock source="npm test" filename="README" labels={{copy:"Copy",copied:"Copied",copyFailed:"Try again"}}/>
+const plain = <PublicCodeBlock source="npm test" showCopyButton={false} labels={{code:"Source"}}/>
+// @ts-expect-error Copying requires the failure label even with a filename.
+const missingCopy = <PublicCodeBlock source="npm test" filename="README" labels={{copy:"Copy",copied:"Copied"}}/>
+// @ts-expect-error A region with no filename still requires labels.code.
+const unnamed = <PublicCodeBlock source="npm test" showCopyButton={false} labels={{}}/>
+const toggleSlot: NavigationSplitViewSlot = controller => String(controller.sidebarOpen)
+const barOptions: NavigationSplitViewBarOptions = {start:toggleSlot, onStateChange:(state,details)=>void [state,details.reason]}
+const compact: NavigationSplitViewCompactNavigation = {label:"Shelf", expandLabel:"Expand shelf"}
+const toggleLabels: NavigationSplitViewToggleLabels = {show:"Show shelf",hide:"Hide shelf"}
+const regionLabels: AppBarExpandableRegionLabels = {expand:"Open",close:"Close"}
+const sidebarProps: NavigationSplitViewSidebarProps = {"aria-label":"Shelf"}
+const sidebarContentProps: NavigationSplitViewSidebarContentProps = {onClick:event=>{const el:HTMLDivElement=event.currentTarget;void el}}
+const contentProps: NavigationSplitViewContentProps = {role:"main"}
+const split = <NavigationSplitView skipLinkLabel="Skip" compactNavigation={compact} sidebarToggleLabels={toggleLabels}
+ sidebarProps={sidebarProps} sidebarContentProps={sidebarContentProps} contentProps={contentProps}
+ sidebarToggle={toggleSlot} topBar={barOptions} bottomBar={null}>Shelf</NavigationSplitView>
+// @ts-expect-error A compact navigation control requires its restore name.
+const unnamedControl: NavigationSplitViewCompactNavigation = {label:"Shelf"}
+// @ts-expect-error A bar cannot have both controlled and initial state.
+const conflictingState: NavigationSplitViewBarOptions = {state:"expanded",defaultState:"minimized"}
+function labelImports(date:DatePickerLabels,table:TableLabels):[SubpathDateLabels,SubpathTableLabels]{return [date,table]}
+void [withCopy, withFilename, plain, missingCopy, unnamed, regionLabels, split, unnamedControl, conflictingState, labelImports]
 function ReadContext() {
   const layout = useAdaptiveLayoutContext()
   assert.equal(layout?.topBarState, "minimized")
@@ -136,7 +170,13 @@ function Mixed() {
   const rootRef = useRef<HTMLElement>(null)
   const scrollRef = useRef<HTMLElement>(null)
   const controller = useNavigationSplitView({ rootRef, scrollRef, topBar: { defaultState: "minimized" } })
-  return <AdaptiveLayoutProvider controller={controller}><ReadContext /></AdaptiveLayoutProvider>
+  // @ts-expect-error The provider only accepts individual capabilities.
+  const legacy = <AdaptiveLayoutProvider controller={controller}><ReadContext /></AdaptiveLayoutProvider>
+  const { setCompactOpen, ...incomplete } = controller
+  // @ts-expect-error A split-view controller must provide its complete command set.
+  const partial = <AdaptiveLayoutProvider {...incomplete}><ReadContext /></AdaptiveLayoutProvider>
+  void [legacy, partial]
+  return <AdaptiveLayoutProvider {...controller}><ReadContext /></AdaptiveLayoutProvider>
 }
 assert.match(renderToString(<Mixed />), /data-minimized="true"/)
 assert.match(renderToString(<NavigationSplitView skipLinkLabel="Skip to content" topBar={null} bottomBar={null}>Content</NavigationSplitView>), /Content/)

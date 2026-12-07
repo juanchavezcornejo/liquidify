@@ -87,8 +87,10 @@ export function inspectStructure(page, component, validate) {
   if (blocks.filter((block) => block.kind === "reference" && block.reference === "resources").length > 1)
     throw new Error("Developer resources must be rendered only once")
   const renderedExamples = [],
-    renderedFigures = [],
+    renderedFigures = page.header.figure ? [page.header.figure] : [],
     galleryIds = []
+  if (page.header.figure && !figures.has(page.header.figure))
+    throw new Error(`Unknown heading figure: ${page.header.figure}`)
   for (const block of blocks) {
     if (block.kind === "example" || block.kind === "examples") {
       galleryIds.push(block.kind === "example" ? `preview-${block.id}` : (block.id ?? `preview-${block.ids.join("-")}`))

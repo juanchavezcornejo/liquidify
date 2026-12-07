@@ -15,7 +15,7 @@ const notes = [
 export default function App() {
   const [note, setNote] = useState(notes[0]!)
   return (
-    <div data-doc-example="navigation-split-view" data-preview="overlay">
+    <div className="split-example-viewport" data-doc-example="navigation-split-view" data-preview="overlay">
       <NavigationSplitView
         title="Ferry guide"
         skipLinkLabel="Skip to ferry guide"

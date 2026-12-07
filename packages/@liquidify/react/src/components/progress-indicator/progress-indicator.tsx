@@ -96,31 +96,14 @@ interface ProgressIndicatorBaseProps
   extends SizedControlProps<HTMLDivElement>,
     Pick<AriaAttributes, "aria-label" | "aria-labelledby"> {
   /**
-   * Display variant — `"circular"` renders the spoked spinner; `"linear"` renders
-   * the horizontal pill track + fill. When omitted, the variant resolves by `value`
-   * presence: `undefined` → `"circular"`, number → `"linear"` (the SwiftUI
-   * `.progressViewStyle(.automatic)` analogue).
-   *
-   * An explicit `variant` overrides which shape renders, but **does not**
-   * grant a circular indicator determinacy: `variant="circular"` is always
-   * indeterminate, regardless of `value` (audit §7 P2 — a determinate ARIA
-   * state over a perpetually-spinning visual disagreed with the eyes).
-   * Determinacy is scoped to `variant="linear"` only.
+   * Selects a circular spinner or a linear track. Only the linear track can display determinate progress.
+   * @defaultValue - With value → "linear"
+   * - Without value → "circular"
    */
   readonly variant?: "circular" | "linear"
 
   /**
-   * Fractional progress value in `[0, 1]`. Applies **only when the resolved
-   * `variant` is `"linear"`** — on `variant="circular"` the value is ignored
-   * for ARIA/state purposes and the spinner stays indeterminate. When omitted
-   * (`undefined`) or nonfinite, the linear indicator is **indeterminate** — a
-   * segment sweeps across the bar without a completion fraction. Reduced motion
-   * leaves the segment stationary and centered. A finite linear value is
-   * **determinate** — the fill encodes the fraction. Out-of-range values are
-   * clamped silently.
-   *
-   * This is a **one-way display prop**: `ProgressIndicator` reads it but never
-   * calls back with a new value.
+   * A finite value fills the linear indicator from 0 to 1, clamping out-of-range values. Omitted or nonfinite values leave a linear indicator indeterminate, and circular indicators always remain indeterminate.
    */
   readonly value?: number
 
@@ -136,28 +119,18 @@ interface ProgressIndicatorBaseProps
   readonly children?: ReactNode
 
   /**
-   * Per-instance typography override for the visible label, forwarded to the
-   * internal {@link Text} (ADR-0028). Token-backed axes only; the HIG default is
-   * `variant="body"` with `color="secondary"` (circular) / `"primary"` (linear).
-   * Applies only when {@link ProgressIndicatorProps.children} is a string/number.
+   * Adjusts the typography of the visible text label.
    */
   readonly labelProps?: LabelProps
 
   /**
-   * Size of the circular spinner, drawn from the subset `"small" | "regular" | "large"`.
-   * The linear bar has a fixed geometry (Apple ships a single bar height) — the
-   * `size` prop applies **only to the circular variant**.
-   *
+   * Sets the size of the circular spinner. The linear bar has a fixed height.
    * @defaultValue `"regular"`
    */
   readonly size?: ProgressIndicatorSize
 
   /**
-   * Accent of the linear fill, including its indeterminate segment, applied
-   * through token-backed CSS. Named system colors use the restricted
-   * {@link LIQUID_COLORS} palette (ADR-0024). The default is system blue.
-   * Ignored by circular indicators, whose spinner remains neutral.
-   *
+   * Sets the linear fill color, including the moving segment during indeterminate progress. The circular spinner stays neutral.
    * @defaultValue `"blue"`
    */
   readonly tint?: LiquidTintValue

@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Place ShareLink beside the content someone may want to pass along. The browser supplies the available destinations. Your app supplies the item, the button’s name and a useful alternative when sharing is unavailable."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -159,21 +160,6 @@
             {
               "kind": "text",
               "text": " for the payload’s title. The receiving app decides which fields it uses. ShareLink accepts one string. To share a document through this control, supply a URL the intended recipients can access."
-            }
-          ]
-        },
-        {
-          "kind": "disclosure",
-          "title": "Coming from SwiftUI",
-          "blocks": [
-            {
-              "kind": "prose",
-              "content": [
-                {
-                  "kind": "text",
-                  "text": "SwiftUI can share transferable values and offer a custom preview. Liquidify builds a Web Share payload from a string. The browser and operating system choose the share interface, available targets and preview."
-                }
-              ]
             }
           ]
         }
@@ -454,13 +440,13 @@
     {
       "id": "basic",
       "title": "Share a reading guide",
-      "description": "Share the guide’s address or reveal it for manual copying.",
+      "description": "Choose a URL when the recipient needs to open a page. Press Share guide to send its address with a title and message, or reveal the address for copying when sharing is unavailable.",
       "source": "template-examples/basic.tsx"
     },
     {
       "id": "directions",
       "title": "Share meeting directions",
-      "description": "Give someone plain-text directions and offer an explicit copy action if sharing fails or is unavailable.",
+      "description": "Choose plain text when the recipient needs the directions themselves. Press the share button to send the meeting note. If sharing fails or is unavailable, Copy directions copies the entrance instructions on their own.",
       "source": "template-examples/directions.tsx"
     }
   ],
@@ -511,6 +497,42 @@
         }
       },
       "provenance": "template-assets/share-outcomes.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "ShareLink artwork reference",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Sharing can hand a reading guide’s URL to a destination chosen by the reader. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd818e9c84c38d0bd1ebcb",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908AL"
+            }
+          ]
+        }
+      ],
+      "alt": "A reading guide beside a blue arrow emerging from a tray.",
+      "kind": "reference",
+      "required": true,
+      "assets": {
+        "light": {
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
+        },
+        "dark": {
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
+        }
+      },
+      "provenance": "template-assets/references/heading-artwork.json"
     }
   ],
   "props": [
@@ -534,12 +556,26 @@
       "note": [
         {
           "kind": "text",
-          "text": "Supply a nonblank name for every ShareLink, including the default glyph and text-only labels."
+          "text": "Supply a nonblank name for every "
+        },
+        {
+          "kind": "code",
+          "text": "ShareLink"
+        },
+        {
+          "kind": "text",
+          "text": ", including the default glyph and text-only labels."
         }
       ]
     },
     {
-      "name": "children"
+      "name": "children",
+      "note": [
+        {
+          "kind": "text",
+          "text": "A visible label replaces the default glyph. Supply a nonblank accessible name with either a visible label or the glyph alone."
+        }
+      ]
     },
     {
       "name": "leadingIcon"

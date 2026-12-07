@@ -75,25 +75,12 @@ export type { PresentationalProps } from "../../liquid-component-props"
  */
 export interface PanelProps extends PresentationalProps<HTMLDivElement> {
   /**
-   * The card's title (`GlassPanel(label:)` / SwiftUI `GroupBox(_:content:)`).
-   * A `string` routes through the `TextLabel` guard into an internal `Text`
-   * (`variant="headline"`, `weight="semibold"`, `color="secondary"` by
-   * default, overridable per-instance via `labelProps`) carrying the id the
-   * root's `aria-labelledby` targets. A `ReactNode` (e.g. an icon+text
-   * composite) passes through unwrapped so the caller keeps ownership of its
-   * own typography and icon (`labelProps` has no effect on this shape).
-   * Omitted, or supplied as a non-renderable value (`false` / `null` /
-   * `true` / `""`), renders no label region and no `aria-labelledby` — an
-   * intentionally unnamed group.
+   * Names the group through its visible title. Text uses labelProps, and a custom element supplies its own typography. An empty label omits the title and its naming relationship.
    */
   readonly label?: ReactNode
 
   /**
-   * Per-instance typography override for a `string` `label` (ADR-0028,
-   * charter §2) — spread last onto the internal `Text` so an explicit value
-   * wins over the `headline`/`semibold`/`secondary` default. No effect when
-   * `label` is a `ReactNode` (passes through `TextLabel` unwrapped) or
-   * omitted/non-renderable.
+   * Adjusts the typography of a text title. A custom title element keeps its own presentation.
    */
   readonly labelProps?: LabelProps
 
@@ -105,9 +92,8 @@ export interface PanelProps extends PresentationalProps<HTMLDivElement> {
   readonly id?: string
 
   /**
-   * The grouped content (`{ … }` content closure, children role: `content`) —
-   * content-agnostic: hosts `LabeledContent` rows, a `Toggle`, a
-   * `ProgressIndicator`, or a nested `Panel`/`GroupBox`.
+   * Places the group’s controls or other content inside the panel.
+   * @remarks children role: `content`.
    */
   readonly children: ReactNode
 }

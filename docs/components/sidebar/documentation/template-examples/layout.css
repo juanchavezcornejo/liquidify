@@ -24,10 +24,3 @@
 .library-detail {
   gap: var(--lq-space-16);
 }
-
-.library-books {
-  display: grid;
-  gap: var(--lq-space-8);
-  margin: 0;
-  padding-inline-start: var(--lq-space-20);
-}

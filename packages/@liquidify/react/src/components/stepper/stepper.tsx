@@ -4,7 +4,7 @@
  * Stepper — the discrete-step value control of the `\@liquidify/react` package.
  *
  * The web analogue of SwiftUI `Stepper(value:in:step:)`. A single horizontal
- * glass capsule (`GlassPrimitive material="regular"`) hosts two equal-width
+ * glass capsule (`GlassPrimitive`) hosts two equal-width
  * segments (decrement `−` / increment `+`) split by a hairline divider. The
  * value-mode root is a focusable `<div role="spinbutton">` carrying the accessible
  * value attributes and keyboard handler; callback mode is a labelled group of
@@ -26,8 +26,8 @@
  * @remarks
  * Spec: LQ-713. Geometry, colour, and interaction resolve entirely through
  * `var(--lq-*)` tokens via `data-*` attribute selectors in `styles.css`; no
- * raw units live in source (ADR-0003). The glass material is fixed to `regular`
- * (the frosted pill), not a consumer knob. No tint axis (demo renders an
+ * raw units live in source (ADR-0003). The capsule inherits material and perf from the enclosing
+ * glass providers, falling back to regular and low. No tint axis (demo renders an
  * untinted capsule).
  *
  * @example
@@ -81,11 +81,7 @@ interface StepperCommonProps
   readonly children?: ReactNode
 
   /**
-   * Per-instance typography override for the visible label, forwarded to the
-   * internal {@link Text} (ADR-0028). Token-backed axes only (`variant`,
-   * `weight`, `color`, `tint`, `tracking`, …); the HIG default is
-   * `variant="body"` / `color="primary"`. Applies only when {@link StepperCommonProps.children}
-   * is a string/number — a label element the consumer passes is rendered as-is.
+   * Adjusts the typography of a visible text label. A custom label element retains its own presentation.
    */
   readonly labelProps?: LabelProps
 
@@ -95,9 +91,7 @@ interface StepperCommonProps
   readonly decrementLabel: string
 
   /**
-   * Fires `true` when a segment pointer press begins and a balancing `false`
-   * on release, cancellation, disable, or unmount. Keyboard changes do not
-   * emit editing callbacks — the SwiftUI `onEditingChanged` analogue.
+   * Receives true at the start of a pointer press and false on release, cancellation, disable or unmount. Keyboard input does not trigger this callback.
    */
   readonly onEditingChanged?: (editing: boolean) => void
 
@@ -106,6 +100,7 @@ interface StepperCommonProps
    * the root; `disabled` on each segment button; `tabIndex={-1}` on the root.
    * Disabling during a press cancels that press, including its later native
    * click if re-enabled before the physical pointer is released.
+   * @defaultValue false
    */
   readonly disabled?: boolean
 }
@@ -118,17 +113,17 @@ interface StepperCommonProps
  */
 export interface StepperValueProps extends StepperCommonProps {
   /**
-   * Controlled value. Passing this switches Stepper to controlled mode: the
-   * rendered value always reflects this (clamped) and the consumer owns it
-   * via {@link StepperValueProps.onChange}.
+   * Supply the number to control updates, or omit it to manage the value internally from defaultValue. Callback mode has no numeric value.
    */
   readonly value?: number
 
   /**
-   * Uncontrolled seed for the internal value (ignored once
-   * {@link StepperValueProps.value} is supplied). Clamped into `[min, max]`.
-   *
-   * @defaultValue `min` (when bounded), else `0`
+   * Seeds the uncontrolled numeric value once, clamped between the bounds. Reversed finite bounds swap before clamping, and nonfinite bounds are ignored.
+   * @defaultValue - Controlled value → unused
+   * - Uncontrolled with finite min → min
+   * - Uncontrolled without finite min and with a negative finite max → max
+   * - Other uncontrolled ranges → 0
+   * - Callback mode → unavailable
    */
   readonly defaultValue?: number
 
@@ -225,7 +220,7 @@ export type StepperProps =
  *
  * Renders a plain `<div>` root (the geometry and value-mode keyboard
  * target — NOT a glass surface) wrapping a single
- * `GlassPrimitive material="regular"` capsule that holds both segments and the
+ * `GlassPrimitive` capsule that holds both segments and the
  * hairline divider. The root draws no glass of its own.
  *
  * @param props - See {@link StepperProps}.
@@ -468,7 +463,6 @@ export const Stepper = ({
       </TextLabel>
       <GlassPrimitive
         as="span"
-        material="regular"
         shape="pill"
         className="lq-stepper-capsule"
         // Idle interactive control → ground on the tighter "idle" elevation

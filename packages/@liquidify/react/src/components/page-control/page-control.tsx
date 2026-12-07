@@ -33,7 +33,7 @@ import { requireAccessibleName, requireTextCallback } from "../../shared/consume
  * reveals its plate off.
  * Selection is conveyed by **size + brightness**,
  * never colour (ADR-0019) — there is no `tint` axis. The single glass surface is
- * the optional frosted backing plate (`GlassPrimitive material="frosted"`,
+ * the optional glass backing plate (`GlassPrimitive`,
  * `aria-hidden`); the root itself draws no material.
  *
  * PageControl is a sized interactive control:
@@ -90,24 +90,21 @@ const MAX_VISIBLE_PAGES = 7
  * Extends {@link SizedControlProps}`<HTMLDivElement>` — PageControl carries the
  * `size` axis narrowed to {@link PageControlSize}, but no `tint` (ADR-0019): the
  * dots stay system-neutral, and no `material` / `perf` (ADR-0023): the backing
- * plate's material is a fixed engine detail.
+ * plate inherits the enclosing glass settings.
  */
 interface PageControlBaseProps extends SizedControlProps<HTMLDivElement> {
   /** Total pages. A finite nonnegative integer; invalid counts render no pages. */
   readonly count: number
 
   /**
-   * Size of the dot row — the `regular · large` subset of the canonical
-   * {@link SizedControlProps.size | size scale} (ADR-0018). Resolved to
-   * geometry via `data-size` attribute selectors in `styles.css`; the root
-   * stamps `data-size` **unconditionally** (the Button/Toggle pattern), so both
-   * values are always addressable in CSS and tests.
-   *
+   * Sets the size of the page indicator dots.
    * @defaultValue `"regular"`
    */
   readonly size?: PageControlSize
 
-  /** Controlled 0-based index. Nonfinite or fractional values resolve to 0; finite integers clamp to the page range. */
+  /**
+   * Sets the current page index in controlled mode. Omit it to let the control update the index from defaultValue.
+   */
   readonly value?: number
 
   /** Uncontrolled index seed, with the same numeric policy as value. @defaultValue `0` */
@@ -127,21 +124,8 @@ interface PageControlBaseProps extends SizedControlProps<HTMLDivElement> {
   readonly indexDisplay?: "always" | "automatic" | "never"
 
   /**
-   * Whether/when the frosted backing plate renders. `"always"` keeps it
-   * mounted; `"interacting"` mounts it only while the user is scrubbing (a
-   * held pointer that has travelled — a plain dot tap never reveals it);
-   * `"automatic"` / `"never"` never mount it. `"interacting"` therefore has no
-   * effect under `allowsContinuousInteraction={false}`, where no scrub exists.
-   *
-   * Maps SwiftUI
-   * `PageIndexViewStyle.BackgroundDisplayMode.interactive` (the plate reveals
-   * only during a live dot interaction) to the React value `"interacting"` —
-   * a deliberately different spelling from the removed `GlassMaterial` tier
-   * of the same era (D6, ADR-0010), which `material_scale.py` bans from
-   * `packages/*` source on an unrelated axis (the glass-surface material,
-   * not this presentational display enum). See spec.md `## Variants` for the
-   * full SwiftUI → React naming rationale.
-   *
+   * Always shows the backing plate, while interacting shows it only during scrubbing.
+   * Automatic and never hide the plate, and disabling continuous interaction prevents scrubbing.
    * @defaultValue `"automatic"`
    */
   readonly backgroundDisplay?: "always" | "interacting" | "automatic" | "never"
@@ -150,12 +134,7 @@ interface PageControlBaseProps extends SizedControlProps<HTMLDivElement> {
   readonly hidesForSinglePage?: boolean
 
   /**
-   * Enables press-drag scrubbing across the dot row (`UIPageControl`'s
-   * continuous interaction): the pressed pointer commits the dot it settles
-   * over, dot-to-dot, until release. When `false`, only a discrete dot tap
-   * (and the keyboard) can change the page, and `backgroundDisplay="interacting"`
-   * never reveals its plate — there is no scrub to reveal it for.
-   *
+   * Enables dragging across the dots to change pages continuously. Turning it off retains tap and keyboard navigation and prevents the interacting background from appearing.
    * @defaultValue `true`
    */
   readonly allowsContinuousInteraction?: boolean
@@ -163,7 +142,10 @@ interface PageControlBaseProps extends SizedControlProps<HTMLDivElement> {
   /** Disables the whole control. @defaultValue `false` */
   readonly disabled?: boolean
 
-  /** Base id for the deterministic per-dot ids (`${id}-tab-${i}`). */
+  /**
+   * Sets the base used for individual page tab IDs.
+   * @defaultValue generated ID prefix
+   */
   readonly id?: string
 
   /** Required accessible name (the tablist renders no visible label). */
@@ -534,13 +516,7 @@ export const PageControl = ({
     >
       <span ref={metricsRef} className="lq-page-control-metrics" role="presentation" />
       {plateVisible ? (
-        <GlassPrimitive
-          key="plate"
-          aria-hidden="true"
-          material="frosted"
-          shape="pill"
-          className="lq-page-control-plate"
-        />
+        <GlassPrimitive key="plate" aria-hidden="true" shape="pill" className="lq-page-control-plate" />
       ) : null}
       {dots}
     </div>

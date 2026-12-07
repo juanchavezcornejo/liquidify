@@ -66,7 +66,7 @@ import type { ControlProps } from "../../liquid-component-props"
  * (charter §4 — `<section>` has no narrower DOM interface than `HTMLElement`).
  */
 export interface EmptyStateProps extends ControlProps {
-  /** The accessible name — required; rendered as the heading-level title. */
+  /** Sets the heading text and accessible name of the empty state. */
   readonly title: string
 
   /**
@@ -91,10 +91,8 @@ export interface EmptyStateProps extends ControlProps {
   readonly icon?: ReactNode
 
   /**
-   * Freeform slot the caller composes their own content into (SwiftUI
-   * `actions: () -> Actions`) — typically `<Button>`s, e.g.
-   * `variant="borderedProminent"` for the primary action. Rendered inside the
-   * component's actions wrapper; the caller owns the supplied content.
+   * Places caller-provided content below the description, typically one or more recovery actions.
+   * @remarks children role: `accessory`.
    */
   readonly children?: ReactNode
 }

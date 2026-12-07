@@ -10,7 +10,15 @@ export interface HeadingProps
   readonly children?: ReactNode
   /** Semantic heading level. @defaultValue `"h2"` */
   readonly as?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6"
-  /** Visual recipe, independent of heading level. @defaultValue inferred from the heading level */
+  /**
+   * Visual recipe, independent of heading level.
+   * @defaultValue - as="h1" → "title"
+   * - as="h2" → "section"
+   * - as="h3" → "subsection"
+   * - as="h4" → "subsection"
+   * - as="h5" → "subsection"
+   * - as="h6" → "subsection"
+   */
   readonly variant?: TextResponsiveStyle
 }
 /** Semantic level and responsive visual hierarchy are independent. */

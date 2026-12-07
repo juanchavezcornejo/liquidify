@@ -25,13 +25,17 @@ const contexts = /* @__PURE__ */ (() =>
 export const AdaptiveLayoutContext = /* @__PURE__ */ (() => contexts.layout)()
 export const AdaptiveBarContext = /* @__PURE__ */ (() => contexts.bar)()
 
-export interface AdaptiveLayoutProviderProps {
-  controller: AdaptiveLayoutController
+type SplitCapabilities = Omit<NavigationSplitViewController, keyof AdaptiveLayoutController>
+type AdaptiveOnly = AdaptiveLayoutController & { [Field in keyof SplitCapabilities]?: never }
+
+/** Supply the adaptive fields alone or the complete split-view capabilities. */
+export type AdaptiveLayoutProviderProps = (AdaptiveOnly | NavigationSplitViewController) & {
+  /** Descendants that read the layout, including React portals. */
   children: ReactNode
 }
 
 /** Share a headless controller with regions, custom controls, and React portals. */
-export function AdaptiveLayoutProvider({ controller, children }: AdaptiveLayoutProviderProps) {
+export function AdaptiveLayoutProvider({ children, ...controller }: AdaptiveLayoutProviderProps) {
   return <AdaptiveLayoutContext.Provider value={controller}>{children}</AdaptiveLayoutContext.Provider>
 }
 
@@ -60,7 +64,7 @@ export function useAdaptiveLayoutInteraction({ active, target }: AdaptiveLayoutI
 /** Returns the containing split-view controller, or null in a standalone bar layout. */
 export function useNavigationSplitViewContext(): NavigationSplitViewController | null {
   const controller = useAdaptiveLayoutContext()
-  return controller && "setPreferredCompactColumn" in controller && "setCompactOpen" in controller
+  return controller && "setCompactOpen" in controller && typeof controller.setCompactOpen === "function"
     ? (controller as NavigationSplitViewController)
     : null
 }

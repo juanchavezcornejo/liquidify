@@ -1,0 +1,17 @@
+{
+  "format": "liquidify-artwork-reference-v1",
+  "ticket": "LQ-908AH",
+  "ticketUrl": "https://app.notion.com/p/4293d5cb95dd81968082c930f241ca6f",
+  "method": "Pillow RGB PNG, resized proportionally to 1080 pixels wide with Lanczos sampling",
+  "assets": {
+    "template-assets/references/heading.png": {
+      "origin": "artwork-references/popover/concept.png",
+      "sha256": "fa2206c01e2856a0e950d9b1daad6017a7081da1af0616caae49fdca75af20c6",
+      "sourceSha256": "b5818ff5700cc0d876034c4813fbd1385c7c1ec23d3a3233df417d7baa90a27f"
+    }
+  },
+  "authoring": {
+    "tool": "Built-in ImageGen",
+    "prompt": "Use case: illustration-story. Landscape 3:2 editorial illustration for a technical component page in an original optical-glass object series. The subject must read as one clear physical metaphor in a small thumbnail. A recording waveform plaque next to a compact elevated translucent information card, attached by a small triangular pointer aimed at the waveform. No full-screen overlay. Art direction: restrained photographic still life of expertly milled translucent glass on matte warm ivory paper, strong sapphire edge and a restrained tea-green accent, soft natural contact shadow, macro-sharp etched details, close nearly frontal or oblique angle chosen for the subject. Form fills the central two-thirds, comfortable space all round. No words, readable letters, body text, numbers, logos, watermarks, devices, or unrelated decorative objects. Typographic lines are abstract strokes. Show exactly the requested hierarchy. This is a concept illustration, not a screenshot."
+  }
+}

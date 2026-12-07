@@ -5,6 +5,7 @@ html, body {
 html[data-theme="light"] { color-scheme: light; }
 html[data-theme="dark"] { color-scheme: dark; }
 .tour-example {
+  grid-template-columns: minmax(0, 1fr);
   min-inline-size: 0;
   box-sizing: border-box;
   display: grid;

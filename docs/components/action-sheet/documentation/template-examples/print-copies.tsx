@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { useState } from "react"
 import { ActionSheet } from "@liquidify/react/action-sheet"
 import { Button } from "@liquidify/react/button"
@@ -42,7 +43,7 @@ export default function PrintCopies() {
           { id: "cancel", label: "Cancel", role: "cancel" },
         ]}
       />
-      <p role="status">Proof copies in the local queue: {queued}</p>
+      <Text as="p" role="status">Proof copies in the local queue: {queued}</Text>
     </div>
   )
 }

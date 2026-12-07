@@ -76,7 +76,7 @@
     "liquidify-component-docs": {
       "sourceType": "local",
       "skillPath": ".claude/skills/liquidify-component-docs/SKILL.md",
-      "computedHash": "1cbcd58e49c62fb539f22bc6a072dd57b18cd7e43e2d736889073f40effbb170"
+      "computedHash": "de44f676a59b7c7d8b8cff7d21f38b491d4765786db9213342b3c9bd57a803e6"
     },
     "liquidify-component-audit": {
       "sourceType": "local",

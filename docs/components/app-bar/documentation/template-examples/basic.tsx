@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { useState } from "react"
 import { AppBar, Button } from "@liquidify/react"
 import "@liquidify/react/styles.css"
@@ -19,7 +20,7 @@ export default function RecordingQueue() {
                 Next
               </Button>
             ),
-            center: <strong>Take {recording}</strong>,
+            center: <Text as="strong" variant="inherit" color="inherit" weight="bold">Take {recording}</Text>,
             end: (
               <AppBar.ExpandableRegion
                 label="More"
@@ -38,7 +39,7 @@ export default function RecordingQueue() {
           }}
         />
       </div>
-      <p role="status">{message}</p>
+      <Text as="p" role="status">{message}</Text>
     </div>
   )
 }

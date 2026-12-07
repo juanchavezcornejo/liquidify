@@ -26,7 +26,7 @@ export interface TemplateSection { id: string; title: string; role: 'usage' | 't
 export interface TemplateExample { id: string; title: string; description: string; source: string }
 export interface FigureAsset { source: string; width: number; height: number }
 export interface TemplateFigure {
-  id: string; title: string; caption: Inline[]; alt: string; kind: 'capture' | 'diagram' | 'retained'; required: boolean
+  id: string; title: string; caption: Inline[]; alt: string; kind: 'capture' | 'diagram' | 'retained' | 'reference'; required: boolean
   example?: string; source?: string; assets?: {light: FigureAsset; dark: FigureAsset}; mobile?: {light: FigureAsset; dark: FigureAsset}; provenance?: string; brief?: string
 }
 export interface SourceReference { sourceId: string; relationship: 'direct' | 'related'; rationale: string; adaptation: string; headings: string[]; description?: Inline[] }
@@ -34,7 +34,7 @@ export interface RelatedLink { title: string; href: string; description?: Inline
 export interface SourceRecord { id: string; kind: 'apple-hig' | 'apple-swiftui'; title: string; url: string; markdownUrl: string; status: 'retrieved' | 'unavailable'; retrievedAt: string; sha256?: string; headings: string[]; error?: string; review?: {reviewer: string; reviewedAt: string; sha256: string; headings: string[]} }
 export interface ComponentTemplate {
   $schema: string; schemaVersion: 4; slug: string; status: 'draft' | 'ready'
-  header: {description: string; introduction: Inline[]}
+  header: {description: string; introduction: Inline[]; figure?: string}
   sections: TemplateSection[]; examples: TemplateExample[]; figures: TemplateFigure[]
   linkedComponents?: LinkedComponentSelection[]
   props: PropSelection[]; tokens: TokenSelection[]; related: (RelatedLink | SourceReference)[]
@@ -43,7 +43,8 @@ export interface ComponentTemplate {
   figureBriefs?: string[]
   review?: {reviewer: string; reviewedAt: string; evidence: string; content: string; figures: string}
 }
-export interface Prop { name: string; type: string; displayTypes: string[]; required: boolean; requirement: 'required' | 'conditional' | 'optional'; description: string; defaultValue?: string; declaredIn: string }
+export interface NamedTypeReference { name: string; description: string; definition?: string; nullable?: boolean; fields: { name: string; type: string; optional: boolean; description: string }[] }
+export interface Prop { typeReference?: NamedTypeReference; name: string; type: string; displayTypes: string[]; required: boolean; requirement: 'required' | 'conditional' | 'optional'; description: string; defaultValue?: string; declaredIn: string }
 export interface TemplateBundle {
   format: 'liquidify-component-template'; schemaVersion: 5; slug: string; package: {name: string; version: string}; page: ComponentTemplate
   linkedComponents: LinkedComponent[]

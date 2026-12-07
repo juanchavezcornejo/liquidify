@@ -1,0 +1,17 @@
+{
+  "format": "liquidify-artwork-reference-v1",
+  "ticket": "LQ-908AN",
+  "ticketUrl": "https://app.notion.com/p/4293d5cb95dd814db95ddcd134267a6d",
+  "method": "Pillow RGB PNG, resized proportionally to 1080 pixels wide with Lanczos sampling",
+  "assets": {
+    "template-assets/references/heading.png": {
+      "origin": "artwork-references/sidebar/concept.png",
+      "sha256": "0849f280f6995b2e6c37d9a2ee987d206bf437340af9b97636c28cfc7118e9e3",
+      "sourceSha256": "7320eac551c2ddf6225dfb82b89d097a1d68e6f65a31b7fa397d61b860155dce"
+    }
+  },
+  "authoring": {
+    "tool": "Built-in ImageGen",
+    "prompt": "Use case: illustration-story. Landscape 3:2 editorial illustration for a technical component page in an original optical-glass object series. The subject must read as one clear physical metaphor in a small thumbnail. A slim upright library navigation rail beside a much larger reading pane. An indigo selected shelf line and expanded nested folder groups form a compact visual hierarchy. Art direction: restrained photographic still life of expertly milled translucent glass on matte warm ivory paper, strong sapphire edge and a restrained tea-green accent, soft natural contact shadow, macro-sharp etched details, close nearly frontal or oblique angle chosen for the subject. Form fills the central two-thirds, comfortable space all round. No words, readable letters, body text, numbers, logos, watermarks, devices, or unrelated decorative objects. Typographic lines are abstract strokes. Show exactly the requested hierarchy. This is a concept illustration, not a screenshot."
+  }
+}

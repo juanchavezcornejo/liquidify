@@ -1,3 +1,5 @@
+import { List } from "@liquidify/react/list"
+import { Text } from "@liquidify/react/text"
 import { useId, useState } from "react"
 import { BarLayout } from "@liquidify/react/bar-layout"
 import { Button } from "@liquidify/react/button"
@@ -18,15 +20,15 @@ export default function FilterProofs() {
       event.preventDefault()
       setQuery(draft)
     }}>
-      <label htmlFor={fieldId}>Filter proofs by name</label>
+      <label htmlFor={fieldId}><Text variant="inherit" color="inherit">Filter proofs by name</Text></label>
       <BarLayout
         shouldGrow
         center={<TextField id={fieldId} value={draft} onChange={setDraft} />}
         end={<Button type="submit" aria-label="Apply filter">Apply</Button>}
         sidebar={
           <div className="proof-results">
-            <p role="status">{matches.length} {matches.length === 1 ? "proof" : "proofs"} found</p>
-            {matches.length > 0 && <ul>{matches.map(name => <li key={name}>{name}</li>)}</ul>}
+            <Text as="p" role="status">{matches.length} {matches.length === 1 ? "proof" : "proofs"} found</Text>
+            {matches.length > 0 && <List><List.Section>{matches.map(name => <List.Item key={name} label={name} />)}</List.Section></List>}
           </div>
         }
       />

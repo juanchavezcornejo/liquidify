@@ -30,8 +30,7 @@ the shared primitives).
 
 Menu is an **interactive, sizable control** (`MenuProps extends
 SizedControlProps<HTMLButtonElement>`, ADR-0023): the consumer chooses the
-trigger `size` and `style`, while the popover's `frosted` glass `material` is a
-fixed engine detail the component owns (a control never exposes `material` —
+trigger `size` and `style`, while the popover inherits glass material and perf from its providers (a control never exposes `material` —
 that lives on `PresentationalProps` surfaces only). The trigger draws the
 system accent; it is **not** tinted from the `LiquidColor` palette (no
 `tint` axis — see Out of scope / Variants), mirroring the sim and ContextMenu.
@@ -59,7 +58,7 @@ DOM shape:
     `…/sizes-small--open.png`).
 - The **panel** — `<Popup.Content role="menu">`, the portalled glass box
   (`.lq-menu-panel`), anchored below the trigger. Popup owns this surface via
-  `GlassPrimitive`, `frosted` material, `--lq-radius-14`, `overflow: hidden`
+  `GlassPrimitive`, inherited material, `--lq-radius-14`, `overflow: hidden`
   so rows sit flush — matching Picker's listbox and ContextMenu's panel so
   every menu in the library reads as one surface (`…/basic--open.png`). Inside:
   - **Rows** — the vertical list of `MenuRow` items
@@ -124,8 +123,8 @@ union, each node carrying a required stable `id`:
   submenu; its parent row carries a trailing chevron, `aria-haspopup="menu"`,
   and `aria-expanded`.
 
-The panel's glass `material` is fixed to `frosted` (engine-owned, not a
-consumer prop — Menu extends `SizedControlProps`, ADR-0023). The trigger is
+The panel inherits Material.default and Backdrop.type, with regular material
+and low perf when neither provider is present. The trigger is
 **not** tintable: it draws the system accent only, with no `tint` prop (mirrors
 the sim's accent-only triggers and ContextMenu's tint-free base — see Out of
 scope).
@@ -336,7 +335,7 @@ selectors (`data-style`, `data-size`, `data-role`, `data-state`,
   `--lq-radius-pill`; Regular is visibly larger than Small
   (`…/sizes-regular--open.png` vs `…/sizes-small--open.png`).
 - **Panel:** glass surface via Popup's `GlassPrimitive` (engine-owned
-  `--lq-glass-*`, `frosted` material); `--lq-menu-min-width` (content floor,
+  `--lq-glass-*`, inherited material); `--lq-menu-min-width` (content floor,
   matching Picker's listbox), `--lq-radius-14` (panel corner), zero inset +
   `overflow: hidden` so rows sit flush; `--lq-shadow-presentational`
   (elevation, from `.lq-popup-content`).
@@ -469,8 +468,7 @@ Commands use `onClick(event)` exactly once for pointer, Enter and Space. `preven
   fire-and-forget `onClick` and the menu dismisses. There is no
   value-bearing controlled state (contrast Picker's `selection`).
 - **`material` / `perf` props** — Menu extends `SizedControlProps`, not
-  `PresentationalProps`; the panel's `frosted` glass is a fixed engine detail
-  the component owns (ADR-0023).
+  `PresentationalProps`; the panel inherits its material and perf from its providers (ADR-0023).
 - **`tint` axis** — the trigger draws the system accent only; there is no
   `tint` prop (mirrors the sim's accent-only triggers and ContextMenu's
   tint-free base, P0.B6). Adopting a tintable trigger without a reference frame

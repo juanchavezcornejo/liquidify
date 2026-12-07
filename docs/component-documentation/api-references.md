@@ -14,6 +14,10 @@ Render each generated alternative in Code, with top-level union separators outsi
 
 Examples: `(undefined | "button") | ("a")` becomes `"button" | "a"`; `(() => void) | undefined` becomes `function`; `(false | undefined) | (true)` becomes `boolean`. Do not change a component API merely to simplify its documentation label.
 
+Keep property descriptions to one or two sentences. Add a third when it explains a consequence such as loss of focus or a rejected value. Give optional scalar settings their effective default when omission and explicitly passing that value have equivalent behavior. Describe controlled and uncontrolled modes when omission selects a different owner or behavior.
+
+Use a multiline `@defaultValue` list for conditional defaults. Write one `- condition → result` line for each mode, including modes with the same result. The official table presents these as individual list items. A bare `undefined` default produces an empty cell. A quoted string value such as `"undefined"` and descriptions of meaningful omission remain intact.
+
 ## Deterministic checks
 
 ```sh
@@ -46,3 +50,5 @@ Chromium and WebKit passed 108 browser checks covering light/dark themes, 390/10
 TextField and Dialog package documentation aliases now target their current templates with explicit user approval. Historical readers and fixtures remain. Template adoption remains 3 drafts, 54 not authored, and 0 ready. No package version or approval receipt changed.
 
 The unrelated website styling gate still reports four pre-existing token overrides in `components/preview-styles/inline.css` (lines 4, 5, 12, 13). Missing package/MCP build artifacts encountered during verification were rebuilt through the normal generators; their checks subsequently passed.
+
+A property declaration may use `@referenceType` to identify the public type that explains its fields. The compiler resolves the name in the declaration’s scope. The compact label and expandable details are generated together, while the original callable property type still controls assignability. Native forwarding aliases show their React element signature. Object fields and callback signatures come from the named declaration, including consumer guidance in each field’s JSDoc. Conditional label requirements stay in the component’s public prop union and in the relevant field descriptions.

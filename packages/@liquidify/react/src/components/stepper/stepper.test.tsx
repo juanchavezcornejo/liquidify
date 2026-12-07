@@ -112,6 +112,16 @@ describe("Stepper — ARIA spinbutton contract", () => {
     expect(sb).toHaveFocus()
   })
 
+  it.each([
+    [{ max: -5 }, "-5"],
+    [{ min: 9, max: -5 }, "9"],
+    [{ min: Number.NaN, max: -5 }, "-5"],
+    [{ max: 5 }, "0"],
+  ] as const)("exposes the omitted seed within the normalized bounds %o", (bounds, expected) => {
+    render(labelled(bounds))
+    expect(screen.getByRole("spinbutton", { name: LABEL })).toHaveAttribute("aria-valuenow", expected)
+  })
+
   it("forwards an explicit aria-valuetext", () => {
     render(labelled({ min: 0, max: 10, defaultValue: 3, "aria-valuetext": "3 guests" }))
     expect(screen.getByRole("spinbutton", { name: LABEL })).toHaveAttribute("aria-valuetext", "3 guests")

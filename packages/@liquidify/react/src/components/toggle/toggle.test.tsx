@@ -566,13 +566,11 @@ describe("Toggle — glass surface + className", () => {
     expect(classes).toContain("custom-x")
   })
 
-  it("stamps data-glass-material (clear) and the fixed data-glass-perf on the track", () => {
-    // Both are component-owned engine details, not public props: the track is
-    // always clear material at the high perf budget.
+  it("uses the engine defaults for the track without providers", () => {
     render(labelled())
     const sw = screen.getByRole("switch", NAME)
-    expect(sw).toHaveAttribute("data-glass-material", "clear")
-    expect(sw).toHaveAttribute("data-glass-perf", "high")
+    expect(sw).toHaveAttribute("data-glass-material", "regular")
+    expect(sw).toHaveAttribute("data-glass-perf", "low")
   })
 
   it("renders a glass thumb (GlassPrimitive) carrying the lq-toggle-thumb class", () => {
@@ -582,23 +580,22 @@ describe("Toggle — glass surface + className", () => {
     expect(thumb).toHaveClass("lq-glass")
   })
 
-  it("keeps the fixed high perf budget regardless of the enclosing Backdrop", () => {
-    // perf is not a public prop; the track pins data-glass-perf=high itself.
+  it("inherits the enclosing Backdrop budget", () => {
     render(
-      <Backdrop type="low">
+      <Backdrop type="high">
         <Toggle aria-label="Wi-Fi" />
       </Backdrop>,
     )
     expect(screen.getByRole("switch", NAME)).toHaveAttribute("data-glass-perf", "high")
   })
 
-  it("ignores the Material default (thumb + track are fixed to clear)", () => {
+  it("inherits the Material default", () => {
     render(
       <Material default="frosted">
         <Toggle aria-label="Wi-Fi" />
       </Material>,
     )
-    expect(screen.getByRole("switch", NAME)).toHaveAttribute("data-glass-material", "clear")
+    expect(screen.getByRole("switch", NAME)).toHaveAttribute("data-glass-material", "frosted")
   })
 })
 

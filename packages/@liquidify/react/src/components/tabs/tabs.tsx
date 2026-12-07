@@ -80,66 +80,43 @@ const TAB_SELECTOR = ".lq-tabs-tab"
  */
 export interface TabsProps extends TintableControlProps<HTMLDivElement> {
   /**
-   * The tabs, rendered in order — 1..N {@link Tabs.Item} children (children
-   * role: `items`). Only `Tabs.Item` children are read; any non-`Item` node (a
-   * `Fragment`, a wrapper, stray text) is a **dev-mode `console.error`** and is
-   * filtered in production.
+   * Supply Tabs.Item elements as direct children in the order they should appear.
    */
   readonly children: ReactNode
 
-  /** Uniform typography overrides for string/number item labels (ADR-0028). */
+  /** Adjusts the typography of text labels across the tab bar. */
   readonly labelProps?: LabelProps
 
   /**
-   * Controlled selected-tab key. Passing this switches Tabs to controlled
-   * mode: the rendered selection always reflects this value and the consumer
-   * owns it via {@link TabsProps.onChange}.
+   * Sets the selected tab in controlled mode. Use onChange to update the selected key.
    */
   readonly value?: string
 
   /**
-   * Uncontrolled seed for the internal selection (ignored once
-   * {@link TabsProps.value} is supplied). Invalid in navigation mode — a nav
-   * bar's selection is route-derived, so an uncontrolled seed is a dev-mode
-   * `console.error` and is ignored (an unmatched route must select nothing,
-   * never fall back to the first link).
-   *
-   * @defaultValue the first `Tabs.Item`'s `value` (tab mode only)
+   * Sets the initial uncontrolled tab selection. Navigation mode derives selection from the route and ignores this prop.
+   * @defaultValue - Tab mode → first item’s value
+   * - Navigation mode → unused
    */
   readonly defaultValue?: string
 
   /**
-   * Fires with the newly selected tab's `value` on activation. A same-value
-   * activation is dropped (no-op policy, ADR-0015). In navigation mode this is
-   * the SPA interception hook: when wired, a plain left-click is
-   * `preventDefault()`ed and `onChange` fires with the item's identity
-   * (`value ?? href`) so the consumer's router owns the transition; modified
-   * clicks always navigate natively.
+   * Receives the new tab value when selection changes. In navigation mode, supplying this callback
+   * lets your router handle plain link clicks using the item's value or, when omitted, its href.
+   * Modified clicks keep native link behavior.
    */
   readonly onChange?: (value: string) => void
 
   /**
    * When `true`, the whole control is dimmed, removed from the tab order, and
    * all interaction is suppressed.
+   * @defaultValue false
    */
   readonly disabled?: boolean
 
   /**
-   * Which side of the tab bar the active tab's content (the `Tabs.Item`
-   * children) is rendered on.
-   *
-   * `"top"` — the reference iOS arrangement: the panel sits **above** a bottom
-   * tab bar. `"bottom"` — the bar leads and the panel sits **below** it, the
-   * familiar web/macOS arrangement.
-   *
-   * The two regions are reordered in the DOM, not merely visually, so the
-   * reading and focus order always match what is on screen (APG Tabs). The root
-   * also stamps `data-content-placement` for styling.
-   *
-   * Invalid in navigation mode (no panel exists) — a dev-mode `console.error`,
-   * and the prop is ignored.
-   *
-   * @defaultValue `"top"`
+   * Places the active panel above or below the tab bar in reading order. Navigation mode renders links only.
+   * @defaultValue - Tab mode → "top"
+   * - Navigation mode → unused
    */
   readonly contentPlacement?: "top" | "bottom"
 
@@ -152,8 +129,7 @@ export interface TabsProps extends TintableControlProps<HTMLDivElement> {
   readonly orientation?: "horizontal"
 
   /**
-   * Accessible name for the bar — the `role="tablist"` in tab mode, the `<nav>`
-   * landmark in navigation mode. Required (no default text).
+   * Names the tablist in tab mode or the navigation landmark in link mode. Use aria-labelledby to reference an existing visible name.
    */
   readonly "aria-label"?: string
 
@@ -236,7 +212,7 @@ export const TabsRoot = /* @__PURE__ */ (() => {
     const barRef = useRef<HTMLElement | null>(null)
     const {
       props: { className: glassClassName, ...glassAttrs },
-    } = useGlass({ material: "regular", perf: "high" })
+    } = useGlass()
 
     // The selection chip — the only moving glass. Bound to the liquid-lens
     // controller so it glides between tabs on activation (same magnification

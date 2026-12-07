@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { Button } from "@liquidify/react/button"
 import { ControlGroup } from "@liquidify/react/control-group"
 import { useState } from "react"
@@ -30,7 +31,7 @@ export default function BrowseStops() {
           Next
         </Button>
       </ControlGroup>
-      <p role="status">Stop {index + 1} of {stops.length} · {stops[index]}</p>
+      <Text as="p" role="status">Stop {index + 1} of {stops.length} · {stops[index]}</Text>
     </div>
   )
 }

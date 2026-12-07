@@ -8,7 +8,7 @@ function DraftField({ label }: { label: string }) {
   const id = useId()
   return (
     <div className="navigation-example-field">
-      <label htmlFor={id}>{label}</label>
+      <label htmlFor={id}><Text variant="inherit" color="inherit">{label}</Text></label>
       <TextField id={id} defaultValue="" />
     </div>
   )

@@ -144,14 +144,14 @@ describe("Popover — trigger + open/close", () => {
     expect(panel).toHaveClass("lq-glass")
   })
 
-  it("defaults the panel glass material to frosted (matching Alert / ActionSheet)", () => {
+  it("defaults the panel glass material to regular (matching Alert / ActionSheet)", () => {
     render(
       <Popover aria-label="Popover" trigger={trigger} defaultOpen>
         Body
       </Popover>,
     )
     const panel = document.querySelector(".lq-popover") as HTMLElement
-    expect(panel).toHaveAttribute("data-glass-material", "frosted")
+    expect(panel).toHaveAttribute("data-glass-material", "regular")
   })
 
   it("renders no scrim (non-modal disclosure, contrast Alert)", () => {

@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Use an Alert to confirm an irreversible change or resolve a problem with a short, specific response. An undo action or an inline message can handle routine feedback while someone keeps working."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -215,13 +216,9 @@
             },
             {
               "kind": "text",
-              "text": " when one answer resolves the interruption. Keep a draft separate from the saved value. Here, a blank name leaves the alert open with an error, Cancel preserves the original name, and Rename applies a trimmed value to local state."
+              "text": " when the action needs one piece of information. Keep its draft separate from the saved value so canceling a rename preserves the original name. A blank submission keeps the field open for correction. A valid submission saves the trimmed name."
             }
           ]
-        },
-        {
-          "kind": "figure",
-          "id": "rename-anatomy"
         },
         {
           "kind": "example",
@@ -369,7 +366,7 @@
     {
       "id": "discard",
       "title": "Confirm discarding an unsaved take",
-      "description": "Compare canceling the interruption with discarding the recording.",
+      "description": "Choose Keep take to return to the recording, or Discard take to remove it. After discarding, record another take to try again.",
       "source": "template-examples/discard.tsx"
     },
     {
@@ -381,43 +378,40 @@
   ],
   "figures": [
     {
-      "id": "rename-anatomy",
-      "kind": "capture",
-      "example": "rename",
-      "title": "One field before the decision",
-      "required": true,
-      "alt": "Rename collection alert with explanatory text, a labeled Collection name field, and Cancel and Rename actions.",
+      "id": "heading-artwork",
+      "title": "Alert artwork reference",
       "caption": [
         {
           "kind": "text",
-          "text": "The title names the decision. The message explains where the result will appear. The field has its own label, and its value remains editable before either action is chosen."
+          "text": "Discarding an unsaved take gives the person recording it a decision to make. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd813a944cf556b988883d",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908C"
+            }
+          ]
         }
       ],
+      "alt": "A tape loop paused over a confirmation gate with two decision keys.",
+      "kind": "reference",
+      "required": true,
       "assets": {
         "light": {
-          "source": "template-assets/rename-light.png",
-          "width": 520,
-          "height": 440
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
         },
         "dark": {
-          "source": "template-assets/rename-dark.png",
-          "width": 520,
-          "height": 440
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
         }
       },
-      "mobile": {
-        "light": {
-          "source": "template-assets/rename-mobile-light.png",
-          "width": 320,
-          "height": 480
-        },
-        "dark": {
-          "source": "template-assets/rename-mobile-dark.png",
-          "width": 320,
-          "height": 480
-        }
-      },
-      "provenance": "template-assets/rename-anatomy.receipt.json"
+      "provenance": "template-assets/references/heading-artwork.json"
     }
   ],
   "props": [

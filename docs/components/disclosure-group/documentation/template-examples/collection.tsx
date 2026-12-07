@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { DisclosureGroup } from "@liquidify/react/disclosure-group"
 import "@liquidify/tokens/variables.css"
 import "@liquidify/glass/glass.css"
@@ -7,9 +8,13 @@ import "./preview.css"
 export default function CollectionDetails() {
   return (
     <div className="disclosure-example" data-doc-example>
-      <p className="disclosure-summary">Your print is ready for collection.</p>
+      <div className="disclosure-summary">
+        <Text as="p">Your print is ready for collection.</Text>
+      </div>
       <DisclosureGroup label="Pickup instructions">
-        <p className="disclosure-detail">Bring your order number to the print counter on the ground floor.</p>
+        <div className="disclosure-detail">
+          <Text as="p">Bring your order number to the print counter on the ground floor.</Text>
+        </div>
       </DisclosureGroup>
     </div>
   )

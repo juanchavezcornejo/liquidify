@@ -34,9 +34,9 @@ describe("Thumb", () => {
     expect(thumb).toHaveClass("lq-glass")
   })
 
-  it("is a clear-material glass surface (the fixed engine detail, not a knob)", () => {
+  it("uses regular material without a provider", () => {
     const { container } = render(<Thumb />)
-    expect(container.querySelector(".lq-thumb")).toHaveAttribute("data-glass-material", "clear")
+    expect(container.querySelector(".lq-thumb")).toHaveAttribute("data-glass-material", "regular")
   })
 
   it("wraps a single decorative coat carrying the base lq-thumb-coat class", () => {

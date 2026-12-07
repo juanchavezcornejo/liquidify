@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { TextField } from "@liquidify/react/text-field"
 import { Button } from "@liquidify/react/button"
 import { useId, useState } from "react"
@@ -29,7 +30,7 @@ export default function Example() {
           ]}
         >
           <div className="context-card context-draft">
-            <label htmlFor={titleId}>Draft title</label>
+            <label htmlFor={titleId}><Text variant="inherit" color="inherit">Draft title</Text></label>
             <TextField id={titleId} name="title" value={draft} onChange={setDraft} />
             <Button variant="plain" type="submit" aria-label="Save draft">
               Save draft
@@ -37,7 +38,7 @@ export default function Example() {
           </div>
         </ContextMenu>
       </form>
-      <p role="status">{saved}</p>
+      <Text as="p" role="status">{saved}</Text>
     </div>
   )
 }

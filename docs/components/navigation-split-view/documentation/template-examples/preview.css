@@ -12,3 +12,9 @@ html[data-theme="dark"] { color-scheme: dark; }
   gap: var(--lq-space-12);
   padding: var(--lq-space-16);
 }
+
+.split-example-viewport {
+  display: flex;
+  flex-direction: column;
+  block-size: clamp(20rem, 75vw, 36rem);
+}

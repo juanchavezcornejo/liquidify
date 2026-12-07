@@ -1,5 +1,6 @@
 "use client";
 
+import { Text } from "@liquidify/react/text";
 import { useId, useState } from "react";
 import { LabeledContent } from "@liquidify/react/labeled-content";
 import { Toggle } from "@liquidify/react/toggle";
@@ -12,7 +13,7 @@ export default function BackupPreference() {
 
   return (
     <div data-doc-example className="detail-example">
-      <LabeledContent align="center" label={<span id={labelId}>Automatic backups</span>}>
+      <LabeledContent align="center" label={<Text variant="inherit" color="inherit" id={labelId}>Automatic backups</Text>}>
         <Toggle
           variant="switch"
           size="regular"

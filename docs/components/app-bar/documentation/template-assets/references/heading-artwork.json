@@ -1,0 +1,17 @@
+{
+  "format": "liquidify-artwork-reference-v1",
+  "ticket": "LQ-908D",
+  "ticketUrl": "https://app.notion.com/p/4293d5cb95dd819f8a62ebf09c300637",
+  "method": "Pillow RGB PNG, resized proportionally to 1080 pixels wide with Lanczos sampling",
+  "assets": {
+    "template-assets/references/heading.png": {
+      "origin": "artwork-references/app-bar/concept.png",
+      "sha256": "c53d7abd52177f0b4b2f0a6798ecea9f2f5f238fd4fb736210ca105f91e45b23",
+      "sourceSha256": "cb9346e256eb26a704f47502fbfc61296c768b8eb0d611c5240981da39f61f3b"
+    }
+  },
+  "authoring": {
+    "tool": "Built-in ImageGen",
+    "prompt": "Use case: illustration-story. A landscape editorial concept image for Liquidify's AppBar reference, 3:2 composition. Make an original tactile optical-glass still life of an application toolbar, an oblong horizontal assembly suspended a little above a warm ivory drawing table. From the left: one tiny circular engraved back chevron on a compact translucent round piece, a wider ink-blue translucent title region represented by two fine engraved horizontal strokes, and two smaller independent pill-shaped actions on the right. A second narrower translucent piece partly telescopes behind the center of the assembly, suggesting a bar can condense. Restrained cobalt, tea-green tinted rims, convincing soft contact shadows and rippled refraction, an oblique but almost frontal editorial product photograph, one architectural pencil construction line permitted. Components register as compact toolbar controls and read at thumbnail scale. Beautiful functional industrial design, with the assembly occupying two-thirds of frame, a quiet neutral background and generous breathing room. No lettering, words, numbers, logo, watermark, device bezel, extra cards or diagrams. It is a conceptual illustration, never a screenshot."
+  }
+}

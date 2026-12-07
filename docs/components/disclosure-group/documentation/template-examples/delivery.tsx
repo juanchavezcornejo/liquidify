@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { useId, useState } from "react"
 import { Button } from "@liquidify/react/button"
 import { DisclosureGroup } from "@liquidify/react/disclosure-group"
@@ -16,7 +17,7 @@ export default function DeliveryNote() {
     <div className="disclosure-example" data-doc-example>
       <DisclosureGroup label="Delivery note" expanded={expanded} onExpandedChange={setExpanded}>
         <div className="disclosure-editor">
-          <label htmlFor={fieldId}>Instructions for the courier</label>
+          <label htmlFor={fieldId}><Text variant="inherit" color="inherit">Instructions for the courier</Text></label>
           <TextField id={fieldId} value={note} onChange={setNote} />
           <Button type="button" aria-label="Done editing" variant="bordered" onClick={() => setExpanded(false)}>
             Done editing

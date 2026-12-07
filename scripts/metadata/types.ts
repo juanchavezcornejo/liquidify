@@ -38,6 +38,14 @@ export interface CatalogPropBranch {
   readonly defaultValue?: string
 }
 
+export interface NamedTypeReference {
+  readonly name: string
+  readonly description: string
+  readonly definition?: string
+  readonly nullable?: boolean
+  readonly fields: readonly { name: string; type: string; optional: boolean; description: string }[]
+}
+
 export interface CatalogProp {
   readonly name: string
   readonly type: string
@@ -45,6 +53,7 @@ export interface CatalogProp {
   readonly description: string
   readonly defaultValue?: string
   readonly declaredIn: string
+  readonly typeReference?: NamedTypeReference
   /** Allowed union branches, present only when the property's contract varies. */
   readonly branches?: readonly CatalogPropBranch[]
 }

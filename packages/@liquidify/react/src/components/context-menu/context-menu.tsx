@@ -26,7 +26,7 @@
  * @remarks
  * Spec: LQ-721. `ContextMenuProps extends PresentationalProps<HTMLDivElement>`
  * (ADR-0023) — ContextMenu is a presentational surface, so the consumer may
- * choose the panel's glass `material` (default `frosted`, matching
+ * choose the panel's glass `material` (inheriting the provider, matching
  * Alert/ActionSheet). The base is tint-free (P0.B6): items take the
  * `default`/`destructive` role palette, so there is no `tint` axis to accept —
  * `tint=` type-rejects. The forwarded `ref` targets the **source host**
@@ -62,7 +62,6 @@
  * </ContextMenu>
  * ```
  */
-import type { GlassMaterial } from "@liquidify/glass"
 import {
   type KeyboardEvent,
   type MouseEvent,
@@ -114,29 +113,35 @@ export interface ContextMenuItem {
 
 /** Props for {@link ContextMenu}. */
 interface ContextMenuBaseProps extends PresentationalProps<HTMLDivElement> {
-  /** The source (`children` role: `trigger`) — wrapped invisibly, wired with the three `useLongPress` open gestures. */
+  /**
+   * Provides the element that opens the menu through a context-menu gesture, long press or keyboard invocation.
+   * @remarks children role: `trigger`.
+   */
   readonly children: ReactNode
 
   /**
-   * Panel glass material. Defaults to `"frosted"`, including inside a Material
-   * provider; pass a material explicitly to override this component default.
-   * @defaultValue `"frosted"`
+   * Provides the action rows in display order. Give each row a stable ID.
    */
-  readonly material?: GlassMaterial
-
-  /** The menu's action rows; each carries a stable `id` (§16.6). */
   readonly items: readonly ContextMenuItem[]
 
   /** Render-prop; when supplied, replaces the lifted source while the menu is open. */
   readonly preview?: () => ReactNode
 
-  /** Which side of the source the panel sits on. Forwarded to Popup. Defaults to `"bottom"`. */
+  /**
+   * Chooses which side of the source displays the menu.
+   * @defaultValue "bottom"
+   */
   readonly placement?: ContextMenuPlacement
 
-  /** Controlled open state. Passing it switches ContextMenu to controlled mode. */
+  /**
+   * Sets visibility in controlled mode. Omit it to let the component manage visibility from defaultOpen.
+   */
   readonly open?: boolean
 
-  /** Uncontrolled seed for the open state (default `false`). */
+  /**
+   * Uncontrolled seed for the open state (default `false`).
+   * @defaultValue false
+   */
   readonly defaultOpen?: boolean
 
   /** Fires with the next open state on every open/close path. */
@@ -146,7 +151,7 @@ interface ContextMenuBaseProps extends PresentationalProps<HTMLDivElement> {
   readonly "aria-label"?: string
   readonly "aria-labelledby"?: string
 
-  /** Per-instance typography override spread last into every item's label (ADR-0028), applied uniformly over all rows. */
+  /** Adjusts label typography for all menu items. */
   readonly labelProps?: LabelProps
 }
 
@@ -290,7 +295,7 @@ export const ContextMenu = ({
       <Popup.Content
         role="menu"
         closeOnFocusOut
-        material={material ?? "frosted"}
+        material={material}
         perf={perf}
         className={["lq-context-menu-panel", className].filter(Boolean).join(" ")}
         aria-label={ariaLabel}

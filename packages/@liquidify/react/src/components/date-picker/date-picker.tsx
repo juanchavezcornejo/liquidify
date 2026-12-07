@@ -6,8 +6,8 @@
  * The web analogue of SwiftUI `DatePicker(_:selection:)` with
  * `.datePickerStyle(.graphical)`: a header naming the visible month, a row of
  * weekday initials, and a 7-column grid of day cells, one of which may be
- * selected. Renders Apple's Liquid Glass on its own frosted card via the
- * CSS/SVG engine (ADR-0009) — a fixed engine detail (no `material`/`perf`).
+ * selected. Renders Apple's Liquid Glass on its own card via the
+ * CSS/SVG engine, inheriting its Material and Backdrop settings.
  *
  * It extends {@link ControlProps}`<HTMLDivElement>` (ADR-0023; charter §4 — the
  * root is a `<div role="group">`, so `ref` is the concrete `HTMLDivElement`)
@@ -78,10 +78,15 @@ const sanitize = (d: Date | undefined): Date | undefined => (d !== undefined && 
 
 /** Required caller-owned action names. */
 export interface DatePickerLabels {
+  /** Names the previous-month button. */
   readonly previousMonth: string
+  /** Names the next-month button. */
   readonly nextMonth: string
+  /** Names the month and year selection group. */
   readonly monthAndYear: string
+  /** Names the month selector. */
   readonly month: string
+  /** Names the year selector. */
   readonly year: string
 }
 
@@ -90,8 +95,7 @@ export interface DatePickerLabels {
  *
  * Extends {@link ControlProps}`<HTMLDivElement>` (ADR-0023; charter §4) — the
  * plain, tint-free, non-sized control base, narrowed to the concrete
- * `role="group"` root: no `tint`, no `size`, no `material`/`perf` (the frosted
- * card material is a fixed engine detail).
+ * `role="group"` root: no `tint`, no `size`, no per-instance `material`/`perf` props.
  *
  * @remarks
  * `.graphical` renders no visible title, so an accessible name **must** be
@@ -101,19 +105,12 @@ interface DatePickerBaseProps
   extends ControlProps<HTMLDivElement>,
     Pick<AriaAttributes, "aria-label" | "aria-labelledby"> {
   /**
-   * Controlled selection. Passing this switches DatePicker to controlled mode
-   * (consumer owns it via {@link DatePickerProps.onChange}). Continuous-domain
-   * `Date`, not the catalog's usual `string` — a documented narrowing of the
-   * ADR-0015 shape. An Invalid Date is rejected (dev warning) and the control
-   * falls back to its deterministic default.
+   * Sets the selected date in controlled mode. Omit it to use the internal selection from defaultValue. An invalid date falls back to the default.
    */
   readonly value?: Date
 
   /**
-   * Uncontrolled seed (ignored once {@link DatePickerProps.value} is supplied).
-   * For deterministic SSR, supply this; otherwise the seed resolves to the
-   * client's "today" at mount.
-   *
+   * Sets the initial uncontrolled selection. Supply a date for a predictable initial render, or omit it to use the current day at mount.
    * @defaultValue today's date, resolved once at mount
    */
   readonly defaultValue?: Date
@@ -126,16 +123,12 @@ interface DatePickerBaseProps
   readonly onChange?: (next: Date) => void
 
   /**
-   * Earliest selectable day (inclusive). Days before `min` are `aria-disabled`
-   * + `data-disabled`, non-selectable, and excluded from the roving tabindex;
-   * `min`'s year lowers the year wheel's range. Invalid → ignored (dev warning).
-   * The web analogue of `DatePicker(_:in:)`'s lower bound.
+   * Sets the earliest selectable day and the first year shown in the year wheel. Earlier days cannot receive focus or be selected, and invalid bounds are ignored.
    */
   readonly min?: Date
 
   /**
-   * Latest selectable day (inclusive) — the upper-bound counterpart of
-   * {@link DatePickerProps.min}; `max`'s year raises the year wheel's range.
+   * Sets the last selectable day and the latest year in the year wheel.
    */
   readonly max?: Date
 
@@ -143,15 +136,13 @@ interface DatePickerBaseProps
   readonly firstDayOfWeek?: 0 | 1 | 2 | 3 | 4 | 5 | 6
 
   /**
-   * Per-instance typography overrides for the header's month-year label,
-   * threaded verbatim into the internal `DisclosureGroup`'s own `labelProps`
-   * (ADR-0028). Omitted → DisclosureGroup's headline/bold/primary defaults.
+   * Adjusts the typography of the month and year in the calendar header.
    */
   readonly labelProps?: LabelProps
 
   /**
-   * Caller-owned navigation and month/year action names. Date names and numerals
-   * and numerals are supplied exclusively by formatters.
+   * Names the calendar navigation and month/year controls. Supply formatted dates and numerals through formatters.
+   * @referenceType DatePickerLabels
    */
   readonly labels: DatePickerLabels
 
@@ -162,13 +153,12 @@ interface DatePickerBaseProps
    * When `true`, dims the control, sets `aria-disabled`/`data-disabled` on the
    * root, removes every day cell from the tab order, and natively disables both
    * chevron `<button>`s.
+   * @defaultValue false
    */
   readonly disabled?: boolean
 
   /**
-   * Visual style — a single-member, forward-compatible axis. `"graphical"` is
-   * the default and only member in v1; `.compact`/`.wheel` are Out of scope.
-   *
+   * Selects the graphical calendar presentation.
    * @defaultValue `"graphical"`
    */
   readonly variant?: "graphical"
@@ -185,7 +175,7 @@ export type DatePickerProps = DatePickerLabelProps | DatePickerReferenceProps
 /**
  * DatePicker — the glass month-grid calendar of `\@liquidify/react`.
  *
- * Renders a `<div role="group">` (the frosted `useGlass` card) with a
+ * Renders a `<div role="group">` (the `useGlass` card) with a
  * `DisclosureGroup`-driven month-year header (disclosing two `Picker wheel`
  * selectors) + prev/next chevron `<button>`s, a `role="row"` of seven
  * `role="columnheader"` weekday cells, and a `role="grid"` of `role="gridcell"`
@@ -261,10 +251,10 @@ export const DatePicker = /* @__PURE__ */ (() => {
 
     const format = useMemo(() => resolveCalendarFormat({ firstDayOfWeek, formatters }), [firstDayOfWeek, formatters])
 
-    // The frosted card material is a fixed engine detail, never a consumer prop.
+    // The calendar surface inherits the nearest Material and Backdrop settings.
     const {
       props: { className: glassClassName, ...glassAttrs },
-    } = useGlass({ className, material: "frosted" })
+    } = useGlass({ className })
 
     // Dev-only: warn on an Invalid Date so the silent fall-back is a diagnosed
     // choice. `error` read off `console` at call time keeps test spies observable.

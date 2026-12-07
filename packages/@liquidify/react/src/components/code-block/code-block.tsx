@@ -14,6 +14,20 @@ export interface CodeToken {
   /** Semantic highlighting token. @defaultValue `undefined` */
   readonly kind?: string
 }
+/** Consumer-owned code-region and clipboard text. Supply the fields used by the chosen presentation. */
+export interface CodeBlockLabels {
+  /** Name of the copy action. Required when the copy button is enabled. */
+  readonly copy: string
+  /** Feedback after copying. Required when the copy button is enabled. */
+  readonly copied: string
+  /** Feedback after copying fails. Required when the copy button is enabled. */
+  readonly copyFailed: string
+  /** Accessible name for the code region. Required when filename is omitted. */
+  readonly code: string
+}
+
+type CopyLabels = Omit<CodeBlockLabels, "code"> & Partial<Pick<CodeBlockLabels, "code">>
+
 interface CodeBlockBaseProps
   extends ComposedProps<HTMLDivElement>,
     Omit<ComponentPropsWithRef<"div">, "children" | "style" | "className" | "ref" | "dangerouslySetInnerHTML"> {
@@ -31,40 +45,30 @@ interface CodeBlockBaseProps
   readonly actions?: ReactNode
   /** Content after the source frame. @defaultValue `undefined` */
   readonly footer?: ReactNode
-  /** Whether to render the clipboard action. @defaultValue `true` */
+  /**
+   * Whether to render the clipboard action.
+   * @defaultValue true
+   */
   readonly showCopyButton?: boolean
-  /** Consumer-owned names and feedback. Copy text is required when copying is enabled; code is required without a filename. */
-  readonly labels?: {
-    readonly copy?: string
-    readonly copied?: string
-    readonly copyFailed?: string
-    readonly code?: string
-  }
+  /** Consumer-owned names and feedback for the code region and copy button.
+   * @referenceType CodeBlockLabels
+   */
+  readonly labels?: Partial<CodeBlockLabels>
 }
 
 interface CodeBlockCopyFilenameProps extends CodeBlockBaseProps {
   readonly filename: string
-  readonly labels: {
-    readonly copy: string
-    readonly copied: string
-    readonly copyFailed: string
-    readonly code?: string
-  }
+  readonly labels: CopyLabels
 }
 interface CodeBlockCopyLabelProps extends CodeBlockBaseProps {
-  readonly labels: {
-    readonly copy: string
-    readonly copied: string
-    readonly copyFailed: string
-    readonly code: string
-  }
+  readonly labels: CodeBlockLabels
 }
 interface CodeBlockPlainFilenameProps extends CodeBlockBaseProps {
   readonly filename: string
   readonly showCopyButton: false
 }
 interface CodeBlockPlainLabelProps extends CodeBlockBaseProps {
-  readonly labels: NonNullable<CodeBlockBaseProps["labels"]> & { readonly code: string }
+  readonly labels: Partial<CodeBlockLabels> & Pick<CodeBlockLabels, "code">
   readonly showCopyButton: false
 }
 export type CodeBlockProps =

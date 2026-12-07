@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { useId } from "react"
 import { TextEditor, type TextEditorSizing } from "@liquidify/react/text-editor"
 import "@liquidify/react/styles.css"
@@ -29,7 +30,7 @@ export default function Example() {
         const fieldId = `${id}-${sizing}`
         return (
           <div key={sizing} className="docs-text-editor-group">
-            <label htmlFor={fieldId}>{sizing}</label>
+            <label htmlFor={fieldId}><Text variant="inherit" color="inherit">{sizing}</Text></label>
             <TextEditor
               id={fieldId}
               aria-describedby={`${fieldId}-help`}
@@ -39,7 +40,7 @@ export default function Example() {
               resizable={sizing === "fixed" ? "vertical" : "none"}
               defaultValue={notes}
             />
-            <p id={`${fieldId}-help`}>{descriptions[sizing]}</p>
+            <Text as="p" id={`${fieldId}-help`}>{descriptions[sizing]}</Text>
           </div>
         )
       })}

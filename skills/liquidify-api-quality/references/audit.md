@@ -36,3 +36,15 @@ For missing templates, inspect the component and available legacy documentation,
 For each confirmed finding, include severity, affected layer, source location or reproducible check, observed behavior, proposed correction, compatibility impact, and the regression test that would establish the fix. Use priority according to developer impact; cosmetic label defects are not runtime failures. Keep design preferences and evidence gaps separate from confirmed defects.
 
 Summarize passing checks and limitations. Report “no confirmed defects” when appropriate; previously observed Button, TextField, and Dialog issues may already be fixed. Do not present remembered failures as current evidence. End with the concrete proposed scope, without modifying files or marking review status.
+
+## Check the rendered API reference
+
+- Compare optionality and defaults with every applicable public branch. Show an optional `id` as optional `string`. Describe generated IDs only when the implementation supplies them. Show `defaultValue` as optional wherever omission is supported and preserve controlled and uncontrolled restrictions.
+- Check the reader-facing order independently of the default. In EmptyState’s API reference, list `headingAs` from `h1` through `h6` and verify the default against the shipped component. Display `aria-invalid` as `boolean`, `"false"`, `"true"`, `"grammar"`, `"spelling"`.
+- Render identifiers, literals and expressions in API notes with Liquidify Code. Put each branch on its own line. In the following rendered example, the keywords and arrow are plain text.
+
+  if `currentValueLabel ≠ blank` → `currentValueLabel`  
+  else `aria-valuetext`
+
+- Keep longer walkthroughs in the main sections. Named types such as `DatePickerLabels` get always-visible headings under their own names, retaining existing anchors.
+- On multi-component pages, check that the family tab bar and panels fill the parent. Tabs share the width equally when labels fit. On narrow screens, confirm every label stays readable and reachable. Verify keyboard selection, direct prop links (including a prop in an inactive panel) and browser Back.

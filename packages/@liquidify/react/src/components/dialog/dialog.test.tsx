@@ -40,6 +40,18 @@ const okAction = [{ id: "ok", label: "OK" }] as const
 // ---------------------------------------------------------------------------
 // 1. Open / closed
 // ---------------------------------------------------------------------------
+const ControlledDialogHarness = (): ReactElement => {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)}>
+        trigger
+      </button>
+      <Dialog title="Saved" actions={okAction} open={open} onOpenChange={setOpen} />
+    </>
+  )
+}
+
 describe("Dialog — open/closed", () => {
   it("renders nothing while closed", () => {
     render(<Dialog title="Saved" actions={okAction} />)
@@ -357,18 +369,7 @@ describe("Dialog — controlled / dismissal", () => {
   })
 
   it("drives open state from a parent (controlled round-trip)", () => {
-    const Harness = (): ReactElement => {
-      const [open, setOpen] = useState(false)
-      return (
-        <>
-          <button type="button" onClick={() => setOpen(true)}>
-            trigger
-          </button>
-          <Dialog title="Saved" actions={okAction} open={open} onOpenChange={setOpen} />
-        </>
-      )
-    }
-    render(<Harness />)
+    render(<ControlledDialogHarness />)
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole("button", { name: "trigger" }))
     expect(screen.getByRole("dialog")).toBeInTheDocument()
@@ -488,18 +489,7 @@ describe("Dialog — focus (Overlay matrix)", () => {
   })
 
   it("returns focus to the invoking element on close", () => {
-    const Harness = (): ReactElement => {
-      const [open, setOpen] = useState(false)
-      return (
-        <>
-          <button type="button" onClick={() => setOpen(true)}>
-            trigger
-          </button>
-          <Dialog title="Saved" actions={okAction} open={open} onOpenChange={setOpen} />
-        </>
-      )
-    }
-    render(<Harness />)
+    render(<ControlledDialogHarness />)
     const trigger = screen.getByRole("button", { name: "trigger" })
     trigger.focus()
     fireEvent.click(trigger)
@@ -688,9 +678,9 @@ describe("Dialog — glass surface", () => {
     expect(card).toHaveAttribute("data-glass-material", "frosted")
   })
 
-  it("defaults the card material to frosted when none is given", () => {
+  it("defaults the card material to regular when none is given", () => {
     render(<Dialog title="Saved" actions={okAction} defaultOpen />)
-    expect(document.querySelector(".lq-dialog")).toHaveAttribute("data-glass-material", "frosted")
+    expect(document.querySelector(".lq-dialog")).toHaveAttribute("data-glass-material", "regular")
   })
 })
 

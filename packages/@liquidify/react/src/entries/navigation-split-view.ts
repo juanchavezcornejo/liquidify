@@ -2,8 +2,13 @@ import "../styles/components/navigation-split-view.css"
 
 export type {
   NavigationSplitViewBarOptions,
+  NavigationSplitViewCompactNavigation,
+  NavigationSplitViewContentProps,
   NavigationSplitViewProps,
+  NavigationSplitViewSidebarContentProps,
+  NavigationSplitViewSidebarProps,
   NavigationSplitViewSlot,
+  NavigationSplitViewToggleLabels,
 } from "../components/navigation-split-view/navigation-split-view"
 export { NavigationSplitView } from "../components/navigation-split-view/navigation-split-view"
 export type { AdaptiveLayoutInteractionOptions, AdaptiveLayoutProviderProps } from "../shared/adaptive-layout-context"

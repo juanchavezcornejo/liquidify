@@ -1,3 +1,6 @@
+import { Heading } from "@liquidify/react/heading";
+import { List } from "@liquidify/react/list";
+import { Text } from "@liquidify/react/text";
 import { useRef, useState } from "react";
 import { Button } from "@liquidify/react/button";
 import { EmptyState } from "@liquidify/react/empty-state";
@@ -21,8 +24,8 @@ export default function App() {
 
   return (
     <main data-doc-example className="bookmark-example">
-      <h2 className="bookmark-heading">Search bookmarks</h2>
-      <label htmlFor="bookmark-query">Search by title</label>
+      <Heading as="h2">Search bookmarks</Heading>
+      <label htmlFor="bookmark-query"><Text variant="inherit" color="inherit">Search by title</Text></label>
       <TextField id="bookmark-query" type="search" ref={field} value={query} onChange={setQuery} />
       {matches.length === 0 ? (
         <EmptyState
@@ -36,7 +39,11 @@ export default function App() {
         </EmptyState>
       ) : (
         <section aria-label={term ? "Matching bookmarks" : "All bookmarks"}>
-          <ul>{matches.map((title) => <li key={title}>{title}</li>)}</ul>
+          <List>
+            <List.Section>
+              {matches.map((title) => <List.Item key={title} label={title} />)}
+            </List.Section>
+          </List>
           <Button aria-label="Reset search example" variant="plain" onClick={() => changeSearch(initialQuery)}>
             Reset search example
           </Button>

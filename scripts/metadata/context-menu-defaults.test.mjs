@@ -3,7 +3,7 @@ import { test } from "node:test"
 import { register } from "tsx/esm/api"
 import ts from "typescript-classic"
 
-test("ContextMenu metadata uses the concrete frosted material default", async () => {
+test("ContextMenu documents the provider and fallback for each glass setting", async () => {
   const unregister = register()
   const { propsForSymbol } = await import("./catalog-props.mts")
   unregister()
@@ -17,8 +17,11 @@ test("ContextMenu metadata uses the concrete frosted material default", async ()
   const symbol = checker
     .getExportsOfModule(checker.getSymbolAtLocation(file))
     .find((value) => value.name === "ContextMenu")
-  const material = propsForSymbol(checker, symbol, (value) => value).find((value) => value.name === "material")
-  assert.match(material.defaultValue, /frosted/)
-  assert.match(material.description, /frosted/)
-  assert.doesNotMatch(material.description, /inherits the enclosing/)
+  const props = propsForSymbol(checker, symbol, (value) => value)
+  const material = props.find((prop) => prop.name === "material")
+  const perf = props.find((prop) => prop.name === "perf")
+  assert.equal(material.defaultValue, '`<Material default>` → "regular"')
+  assert.match(material.description, /inherit the enclosing Material provider/u)
+  assert.equal(perf.defaultValue, '`<Backdrop default>` → "low"')
+  assert.match(perf.description, /Backdrop type="high".*other backdrop types use the low budget/u)
 })

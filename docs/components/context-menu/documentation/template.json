@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Use a context menu for commands that belong to one item, such as pinning an itinerary. Give people a visible way to perform the same actions in the main interface."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -38,6 +39,15 @@
         {
           "kind": "example",
           "id": "basic"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Right-click Weekend itinerary and choose Pin itinerary. The visible button now reads Unpin itinerary. Use that button to undo the change, then focus Weekend itinerary and press Enter. Pin itinerary is available again and has keyboard focus. Both entry points read the same pinned state and call the same handler."
+            }
+          ]
         }
       ],
       "aliases": [
@@ -83,6 +93,15 @@
           ]
         },
         {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use a visible opener when people need to discover the commands before they know the gesture. Choose Show document actions, then Archive document. The card now says Archived. Reopen the actions and choose Restore document to reverse the change. The page owns the document state separately from whether the menu is open."
+            }
+          ]
+        },
+        {
           "kind": "example",
           "id": "controlled"
         },
@@ -91,7 +110,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "The anchored menu leaves the page interactive. Escape closes the menu and returns focus to the connected source. Tab and Shift+Tab request dismissal and let focus move on. A pointer press or focus change outside also requests dismissal."
+              "text": "Open the menu again and press Escape. Focus returns to the Document actions group around the Travel notes card, even when you opened it with Show document actions. Reopen from the group and press Tab or Shift+Tab to leave the menu and continue through the page. Pressing or focusing outside also requests dismissal."
             }
           ]
         }
@@ -108,6 +127,15 @@
             {
               "kind": "text",
               "text": "Native inputs, textareas, buttons, and links retain their own editing and activation behavior inside the source. Enter and Space from a descendant belong to that descendant; the explicit ContextMenu key can reveal its enclosing actions. Completing a pointer hold opens the menu and consumes that gesture’s source click, so it does not also submit a nested form."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Change Draft title and press Enter in the field to submit it. Now press and hold Save draft until the menu opens, then release and choose Duplicate draft. The field gains “(copy)” while the saved title stays the same. A regular click on Save draft commits the edited title."
             }
           ]
         },
@@ -161,6 +189,15 @@
             {
               "kind": "text",
               "text": " synchronously to keep the menu open while updating a row or waiting for an asynchronous operation. The application handles completion and errors."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Open the actions for A quieter coastline and activate Save to reading list. The focused row changes to Saved to reading list and the menu stays open. Choose Done to close it. The two rows show how to keep related work together while leaving an explicit way to finish."
             }
           ]
         },
@@ -221,9 +258,22 @@
     },
     {
       "id": "preview",
-      "title": "Source and preview",
+      "title": "Anatomy of a context menu",
       "role": "topic",
       "blocks": [
+        {
+          "kind": "figure",
+          "id": "anatomy-reference"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The source is the focusable host for the item. Its optional preview replaces the item while the menu is open. The separate action panel contains the item’s commands and stays anchored to the source."
+            }
+          ]
+        },
         {
           "kind": "prose",
           "content": [
@@ -236,10 +286,6 @@
         {
           "kind": "example",
           "id": "preview"
-        },
-        {
-          "kind": "figure",
-          "id": "source-preview-actions"
         }
       ]
     },
@@ -431,7 +477,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "The panel defaults to frosted even inside a Material provider with a different default. Set material explicitly for an instance override. className customizes the panel through documented tokens; ref targets the always-attached source div rather than the portalled panel. labelProps applies typography uniformly to item labels."
+              "text": "Use a Material provider to choose the surface for a group of menus. An individual menu can override that choice with its material prop. Apply className to style the panel and labelProps to style its item labels. The ref points to the source element throughout the interaction."
             }
           ]
         },
@@ -492,68 +538,100 @@
     {
       "id": "dynamic-items",
       "title": "Update a command list",
-      "description": "Replace the first command after loading while retaining stable identities for the remaining commands.",
+      "description": "Open the Trail map actions and keep focus on Download file. When Open downloaded file replaces it, the new command receives focus.",
       "source": "template-examples/dynamic-items.tsx"
     },
     {
       "id": "preview",
       "title": "Source, preview, and action panel",
-      "description": "Compare the resting source with the preview that replaces it while its action menu is open.",
+      "description": "Press Escape in the open itinerary menu. The meeting instructions disappear. Press Enter on the focused source to show the preview and commands again.",
       "source": "template-examples/preview.tsx"
     },
     {
       "id": "direction",
       "title": "Local text direction",
-      "description": "Inherit an RTL or LTR scope through the portal and mirror logical placement.",
+      "description": "Open the Arabic document actions and check the order of the Arabic text and Project 123. Dismiss, switch direction, and reopen to compare the alignment.",
       "source": "template-examples/direction.tsx"
     },
     {
       "id": "material",
-      "title": "Choose a material explicitly",
-      "description": "Compare the frosted default with an explicit instance material.",
+      "title": "Inherit or override a material",
+      "description": "Open Inherited clear material, dismiss with Escape, then open Explicit regular material. Compare the two action panels against the same backdrop.",
       "source": "template-examples/material.tsx"
     }
   ],
   "figures": [
     {
-      "id": "source-preview-actions",
-      "title": "Source, preview, and action panel",
+      "id": "heading-artwork",
+      "title": "ContextMenu artwork reference",
       "caption": [
         {
           "kind": "text",
-          "text": "The resting source stays compact. The open instance replaces its source content with a preview and anchors a separate action panel nearby."
+          "text": "Context commands belong to the item from which the menu was opened. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd8199bda1c5fb2de6964e",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908K"
+            }
+          ]
         }
       ],
-      "alt": "A compact itinerary card and its expanded preview, with Copy details and Delete itinerary in a separate menu below the preview.",
-      "kind": "capture",
-      "example": "preview",
+      "alt": "A command palette floating beside the corner of a stack of proofs.",
+      "kind": "reference",
       "required": true,
       "assets": {
         "light": {
-          "source": "figures/source-preview-actions-light.png",
-          "width": 760,
-          "height": 320
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
         },
         "dark": {
-          "source": "figures/source-preview-actions-dark.png",
-          "width": 760,
-          "height": 320
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
         }
       },
-      "brief": "Capture the documented preview comparison in both themes with all labels and actions visible.",
-      "provenance": "template-assets/source-preview-actions.receipt.json",
-      "mobile": {
+      "provenance": "template-assets/references/heading-artwork.json"
+    },
+    {
+      "id": "anatomy-reference",
+      "title": "A stable host and its action panel",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The optional preview replaces the source children while the commands appear in a separate panel anchored to the same host. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd8199bda1c5fb2de6964e",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908K"
+            }
+          ]
+        }
+      ],
+      "alt": "The stable Weekend itinerary host contains its expanded preview. A line points to a separate action panel with Copy details and Delete itinerary.",
+      "kind": "reference",
+      "required": true,
+      "assets": {
         "light": {
-          "source": "figures/source-preview-actions-mobile-light.png",
-          "width": 328,
-          "height": 495
+          "source": "template-assets/references/anatomy.svg",
+          "width": 600,
+          "height": 450
         },
         "dark": {
-          "source": "figures/source-preview-actions-mobile-dark.png",
-          "width": 328,
-          "height": 495
+          "source": "template-assets/references/anatomy-dark.svg",
+          "width": 600,
+          "height": 450
         }
-      }
+      },
+      "provenance": "template-assets/references/anatomy-reference.json"
     }
   ],
   "props": [

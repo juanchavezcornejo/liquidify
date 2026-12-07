@@ -8,9 +8,10 @@
     "introduction": [
       {
         "kind": "text",
-        "text": "A photo editor can place caption settings together so people can see which parts of a contact sheet they control. Panel keeps those settings in the page flow. Choose an opaque GroupBox for groups of reading material or when the background makes the labels difficult to read."
+        "text": "In a photo editor, the file name and capture time can each appear in a contact sheet caption. A shared title tells readers that both settings change the caption. Panel keeps the group in the page flow."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -39,7 +40,7 @@
             },
             {
               "kind": "text",
-              "text": ". Here, “Contact sheet captions” names the group. Each checkbox controls one piece of the sample caption, so people can include either detail, both, or neither."
+              "text": ". Here, “Contact sheet captions” names both checkboxes as a group. The example keeps a separate value for each detail and uses the selected values to build the caption beneath the panel."
             }
           ]
         },
@@ -106,21 +107,6 @@
             {
               "kind": "text",
               "text": "Reserve glass for a small functional group. When a screen contains several groups of text or settings, separate them with headings, alignment or an opaque GroupBox. Each nested Panel draws another glass surface. Spacing between rows can explain a subgroup without adding another layer."
-            }
-          ]
-        },
-        {
-          "kind": "disclosure",
-          "title": "How Apple’s guidance applies",
-          "blocks": [
-            {
-              "kind": "prose",
-              "content": [
-                {
-                  "kind": "text",
-                  "text": "Apple describes Liquid Glass as a functional layer for controls and navigation above content. Its materials guidance distinguishes regular and clear glass. SwiftUI GroupBox illustrates a different idea that Panel shares: an optional title gives related children a common context. Panel combines an HTML group in normal flow with Liquidify’s own glass rendering. It supplies neither native window-panel behavior nor automatic placement over media."
-                }
-              ]
             }
           ]
         }
@@ -401,7 +387,7 @@
     {
       "id": "basic",
       "title": "Choose the details in a photo caption",
-      "description": "Change the two checkboxes and read the resulting caption beneath the group.",
+      "description": "Select Capture time to add 07:42 beside the file name. Clear File name to leave the time on its own.",
       "source": "template-examples/basic.tsx"
     },
     {
@@ -450,6 +436,42 @@
           "height": 431
         }
       }
+    },
+    {
+      "id": "heading-artwork",
+      "title": "Panel artwork reference",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The settings in a panel determine which details appear in a photo caption. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd81e2899fed61eb4ae2cf",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908AF"
+            }
+          ]
+        }
+      ],
+      "alt": "An inspector surface with caption controls beside a landscape print.",
+      "kind": "reference",
+      "required": true,
+      "assets": {
+        "light": {
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
+        },
+        "dark": {
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
+        }
+      },
+      "provenance": "template-assets/references/heading-artwork.json"
     }
   ],
   "props": [

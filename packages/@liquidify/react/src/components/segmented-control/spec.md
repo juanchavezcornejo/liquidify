@@ -34,7 +34,7 @@ DOM root is a `<div role="radiogroup">` with a required accessible name
 (`aria-label` / `aria-labelledby`; it renders no group text of its own). The
 root *is* the track and the `useGlass` surface — it follows the ambient
 `<Material>` (material) and `<Backdrop>` (perf) like Button, exposing no
-`material` / `perf` prop. Only the indicator pill is fixed to `material="clear"`.
+`material` / `perf` prop. The indicator pill inherits the same providers.
 It carries `data-state` (idle / dragging), `data-disabled`,
 `data-size`, `data-count`, and `data-distribution` (`"fill"` — the default — fills the
 container; `"fit"` hugs the content). There is **no `data-tint`** —
@@ -61,7 +61,7 @@ duplicate `value`s are a dev-mode error (first wins in production).
 
 Inside the track:
 
-1. **Indicator pill** — one `GlassPrimitive material="clear" perf="high"
+1. **Indicator pill** — one `GlassPrimitive
    shape="pill"` wrapping one `aria-hidden` opaque "coat" whose opacity is
    `calc(1 - var(--lq-lens-progress))`, so the pill reads as a solid translucent
    grey glass slab at rest and reveals the magnifier lens mid-glide (identical
@@ -118,8 +118,7 @@ SegmentedControl has two variants on one axis — segment **content**:
 Both are equal-width and share every other axis; content is the only
 difference. The shared `material` axis is **not** exposed as a prop (ADR-0016) —
 the track follows the ambient `<Material>` / `<Backdrop>` like Button, while the
-indicator pill is fixed to `material="clear"` so its glass reads through the
-coat. There is **no `tint` axis** (owner change):
+indicator pill inherits material and perf from the enclosing providers. There is **no `tint` axis** (owner change):
 the indicator is always neutral glass, so there is no accent to recolour and no
 tint variant. There are **no** hairline dividers (out of scope) and no
 multi-select.
@@ -356,8 +355,7 @@ not inline `style` (only the engine's lens custom-prop carve-out via
   the visible capsule is the engine's refraction + specular rim (no painted grey
   rail). The track follows the enclosing `<Material>` / `<Backdrop>` like Button,
   exposing no `material` / `perf` prop. Radius `--lq-radius-pill`.
-- **Selected indicator (lighter translucent grey glass pill):** `GlassPrimitive
-  material="clear"`; the rest coat is a **translucent** lighter grey (NOT opaque)
+- **Selected indicator (lighter translucent grey glass pill):** `GlassPrimitive`; the rest coat is a **translucent** lighter grey (NOT opaque)
   = `color-mix(in srgb, light-dark(var(--lq-color-bg-primary),
   …light-grey…) <indicator-alpha>%, transparent)` + `--lq-shadow-ambient-1`,
   opacity `calc(1 - var(--lq-lens-progress))`. `--lq-segmented-control-indicator-alpha`

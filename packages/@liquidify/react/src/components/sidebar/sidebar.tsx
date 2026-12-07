@@ -18,7 +18,7 @@ import {
   useRef,
 } from "react"
 import { Icon } from "../../icon"
-import type { ControlProps, TintableControlProps } from "../../liquid-component-props"
+import type { ControlProps, LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
 import { useForwardedRef } from "../../shared/merge-refs"
 import { ariaDataProps } from "../../shared/passthrough"
 import { type LabelProps, TextLabel } from "../../shared/text-label"
@@ -29,8 +29,16 @@ import { Button } from "../button/button"
 export interface SidebarProps
   extends TintableControlProps<HTMLElement>,
     Pick<AriaAttributes, "aria-label" | "aria-labelledby"> {
-  /** Scroll the full sidebar, including its header, or only its content. */
+  /**
+   * Selects whether the entire sidebar scrolls or its header and footer stay in place.
+   * @defaultValue "content"
+   */
   readonly scrollArea?: "content" | "sidebar"
+  /**
+   * Sets the accent color of the sidebar.
+   * @defaultValue "accent"
+   */
+  readonly tint?: LiquidTintValue
   /** Navigation content and optional direct Header/Footer slots. @defaultValue undefined */
   readonly children?: ReactNode
   /** Controlled selected identity; null explicitly means no selection. @defaultValue undefined */
@@ -47,7 +55,10 @@ export interface SidebarProps
 
 /** Fixed content preceding the independently scrollable navigation body. */
 export interface SidebarHeaderProps extends ControlProps<HTMLDivElement> {
-  /** Keep the header visible while the full sidebar scrolls. */
+  /**
+   * Keep the header visible while the full sidebar scrolls.
+   * @defaultValue false
+   */
   readonly sticky?: boolean
   /** Caller-owned content, including search or account controls. @defaultValue undefined */
   readonly children?: ReactNode
@@ -56,8 +67,8 @@ export interface SidebarHeaderProps extends ControlProps<HTMLDivElement> {
 /** Fixed content following the independently scrollable navigation body. */
 export interface SidebarFooterProps extends ControlProps<HTMLDivElement> {
   /**
-   * Caller-owned footer content.
-   * children role: `content`.
+   * Provides the visible footer content.
+   * @remarks children role: `content`.
    * @defaultValue undefined
    */
   readonly children?: ReactNode
@@ -85,7 +96,10 @@ export interface SidebarGroupProps extends ControlProps<HTMLDivElement> {
   readonly labelProps?: LabelProps
   /** Nested content stays mounted while hidden, preserving local state. @defaultValue undefined */
   readonly children?: ReactNode
-  /** Controlled expansion. @defaultValue undefined */
+  /**
+   * Sets expansion in controlled mode. Omit it to manage expansion internally from defaultExpanded.
+   * @defaultValue undefined
+   */
   readonly expanded?: boolean
   /** Initial uncontrolled expansion. @defaultValue false */
   readonly defaultExpanded?: boolean
@@ -96,7 +110,10 @@ export interface SidebarGroupProps extends ControlProps<HTMLDivElement> {
 interface SidebarItemContentProps {
   /** Stable selection identity independent of label or destination. */
   readonly value: string
-  /** Visible label and accessible-name source. children role: label */
+  /**
+   * Provides the visible item label and its accessible name.
+   * @remarks children role: `label`.
+   */
   readonly children: ReactNode
   /** Optional decorative leading icon. @defaultValue undefined */
   readonly icon?: ReactNode
@@ -117,7 +134,12 @@ export interface SidebarLinkItemProps extends ControlProps<HTMLAnchorElement>, S
   readonly href: string
   /** Native browsing context; non-self targets do not change local selection. @defaultValue undefined */
   readonly target?: string
-  /** Native link relationship; blank targets receive noopener noreferrer. @defaultValue undefined */
+  /**
+   * Sets the link relationship. Links targeting _blank append noopener and noreferrer to any supplied tokens, including on disabled links. Other links forward the supplied value.
+   * @defaultValue - Link targeting "_blank" (ASCII case-insensitive) → "noopener noreferrer"
+   * - Other link targets → omitted
+   * - Selection button → unavailable
+   */
   readonly rel?: string
 }
 
@@ -129,7 +151,12 @@ export interface SidebarSelectionItemProps extends ControlProps<HTMLButtonElemen
   readonly href?: never
   /** Browsing contexts belong to link rows only. @defaultValue undefined */
   readonly target?: never
-  /** Link relationships belong to link rows only. @defaultValue undefined */
+  /**
+   * Applies to links. Selection buttons omit the rel attribute.
+   * @defaultValue - Link targeting "_blank" (ASCII case-insensitive) → "noopener noreferrer"
+   * - Other link targets → omitted
+   * - Selection button → unavailable
+   */
   readonly rel?: never
 }
 
@@ -437,7 +464,7 @@ export function SidebarRoot({
     }
   }, [root, scrollArea, slots.header])
   const context = useMemo(() => ({ value: selection, select }), [selection, select])
-  const { props: glassProps } = useGlass({ material: "regular", perf: "low" })
+  const { props: glassProps } = useGlass()
   const { className: glassClassName, ...glassAttrs } = glassProps
   return (
     <SidebarContext value={context}>

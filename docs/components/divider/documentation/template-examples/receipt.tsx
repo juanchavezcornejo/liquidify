@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { Divider } from "@liquidify/react/divider"
 import "@liquidify/tokens/variables.css"
 import "@liquidify/glass/glass.css"
@@ -7,10 +8,10 @@ import "./preview.css"
 export default function OrderTotal() {
   return (
     <div className="divider-example" data-doc-example>
-      <p className="divider-amount"><span>Print</span><span>$24.00</span></p>
-      <p className="divider-amount"><span>Postage</span><span>$4.00</span></p>
+      <div className="divider-amount"><Text variant="inherit" color="inherit">Print</Text><Text variant="inherit" color="inherit">$24.00</Text></div>
+      <div className="divider-amount"><Text variant="inherit" color="inherit">Postage</Text><Text variant="inherit" color="inherit">$4.00</Text></div>
       <Divider orientation="horizontal" />
-      <p className="divider-amount"><strong>Total</strong><strong>$28.00</strong></p>
+      <div className="divider-amount"><Text as="strong" variant="inherit" color="inherit" weight="bold">Total</Text><Text as="strong" variant="inherit" color="inherit" weight="bold">$28.00</Text></div>
     </div>
   )
 }

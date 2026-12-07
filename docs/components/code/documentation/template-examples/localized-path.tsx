@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { useId, useState } from "react"
 import { Code } from "@liquidify/react/code"
 import { Picker } from "@liquidify/react/picker"
@@ -6,7 +7,7 @@ import "./example.css"
 
 const languages = [
   { value: "en", label: "English" },
-  { value: "ar", label: <span lang="ar">العربية</span> },
+  { value: "ar", label: <Text variant="inherit" color="inherit" lang="ar">العربية</Text> },
 ]
 
 const directory = "preferences/accessibility/keyboard/shortcuts"
@@ -19,12 +20,12 @@ export default function LocalizedPath() {
   return (
     <div data-doc-example className="code-example">
       <div className="code-example-language">
-        <strong id={labelId}>Instruction language</strong>
+        <Text as="strong" variant="inherit" color="inherit" weight="bold" id={labelId}>Instruction language</Text>
         <Picker aria-labelledby={labelId} items={languages} variant="radioGroup" value={language} onChange={setLanguage} />
       </div>
-      <p lang={language} dir={language === "ar" ? "rtl" : "ltr"}>
+      <Text as="p" lang={language} dir={language === "ar" ? "rtl" : "ltr"}>
         {language === "ar" ? <>افتح المجلد {path} لتعديل الاختصارات.</> : <>Open the {path} folder to edit shortcuts.</>}
-      </p>
+      </Text>
     </div>
   )
 }

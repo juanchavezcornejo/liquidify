@@ -81,6 +81,9 @@
                   "type": "string",
                   "minLength": 1
                 }
+              },
+              "typeReference": {
+                "$ref": "#/$defs/namedTypeReference"
               }
             },
             "required": [
@@ -502,6 +505,9 @@
                   "items": {
                     "$ref": "https://liquidify.dev/schemas/component-template-v4.json#/$defs/inline"
                   }
+                },
+                "typeReference": {
+                  "$ref": "#/$defs/namedTypeReference"
                 }
               },
               "required": [
@@ -551,5 +557,61 @@
     "linkedComponents"
   ],
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://liquidify.dev/schemas/component-template-bundle-v5.json"
+  "$id": "https://liquidify.dev/schemas/component-template-bundle-v5.json",
+  "$defs": {
+    "namedTypeReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "definition": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nullable": {
+          "type": "boolean"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "type": {
+                "type": "string",
+                "minLength": 1
+              },
+              "optional": {
+                "type": "boolean"
+              },
+              "description": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "type",
+              "optional",
+              "description"
+            ]
+          }
+        }
+      },
+      "required": [
+        "name",
+        "description",
+        "fields"
+      ]
+    }
+  }
 }

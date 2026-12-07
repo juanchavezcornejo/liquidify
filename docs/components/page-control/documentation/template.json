@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Use a page control for a set of peers, such as stops on a walking tour or exposures on a film roll. The dots select a position. Your application supplies the content at that position. If people choose destinations by name, visible tabs or a list make those choices easier to find."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -199,7 +200,7 @@
             },
             {
               "kind": "text",
-              "text": " for a persistent frosted plate. Choose "
+              "text": " for a persistent glass plate. The plate inherits its material and rendering quality from the surrounding providers. Choose "
             },
             {
               "kind": "code",
@@ -241,21 +242,6 @@
             {
               "kind": "text",
               "text": " for discrete activation by pointer or keyboard. With scrubbing off, the interacting plate stays hidden."
-            }
-          ]
-        },
-        {
-          "kind": "disclosure",
-          "title": "Compare the native page style",
-          "blocks": [
-            {
-              "kind": "prose",
-              "content": [
-                {
-                  "kind": "text",
-                  "text": "SwiftUI’s PageTabViewStyle applies to a scrolling TabView and can configure its index display. In React, PageControl supplies the indicator separately. Place it alongside your own content and choose its visibility and backing independently."
-                }
-              ]
             }
           ]
         }
@@ -458,19 +444,19 @@
     {
       "id": "basic",
       "title": "Follow a walking tour",
-      "description": "Use the same index to select a stop, render its description and name its panel.",
+      "description": "Use a controlled index when each stop has its own content. Select Signal tower to update the panel and its accessible name together.",
       "source": "template-examples/basic.tsx"
     },
     {
       "id": "window",
       "title": "Resize a film roll",
-      "description": "Switch the available width while preserving the selected exposure and its original number.",
+      "description": "Keep one index for the whole film roll when the controls need to fit a narrow column. Narrow the row to hide neighboring exposures while exposure 12 stays selected.",
       "source": "template-examples/window.tsx"
     },
     {
       "id": "rtl",
       "title": "Read a guide from right to left",
-      "description": "Use a visible Arabic heading and localized chapter names with the effective text direction.",
+      "description": "Give an Arabic guide a right-to-left row and localized page names. Focus the market dot and press Left to reach the tower, one chapter farther along in reading order.",
       "source": "template-examples/rtl.tsx"
     }
   ],
@@ -513,6 +499,42 @@
           "height": 266
         }
       }
+    },
+    {
+      "id": "heading-artwork",
+      "title": "PageControl artwork reference",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The current indicator shows which stop in a walking tour is on screen. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd8132a182d29553595864",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908AE"
+            }
+          ]
+        }
+      ],
+      "alt": "A folded tour map above five page indicators with one highlighted.",
+      "kind": "reference",
+      "required": true,
+      "assets": {
+        "light": {
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
+        },
+        "dark": {
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
+        }
+      },
+      "provenance": "template-assets/references/heading-artwork.json"
     }
   ],
   "props": [

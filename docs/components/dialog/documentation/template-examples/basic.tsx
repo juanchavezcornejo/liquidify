@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { useState } from "react"
 import { Button } from "@liquidify/react/button"
 import { Dialog } from "@liquidify/react/dialog"
@@ -13,7 +14,7 @@ export default function Example() {
       <Button aria-label="Delete draft" variant="bordered" onClick={() => setOpen(true)}>
         Delete draft
       </Button>
-      <p role="status">{result}</p>
+      <Text as="p" role="status">{result}</Text>
       <Dialog
         size="small"
         title="Delete this draft?"

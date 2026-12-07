@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { useState } from "react"
 import { Button } from "@liquidify/react/button"
 import { List } from "@liquidify/react/list"
@@ -34,9 +35,9 @@ export default function App() {
           Clear selection
         </Button>
       </div>
-      <p className="list-doc-status" role="status">
+      <Text as="p" wrap="breakWord" role="status">
         Selected: {appearance ?? "none"}
-      </p>
+      </Text>
     </main>
   )
 }

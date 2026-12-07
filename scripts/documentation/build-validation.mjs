@@ -58,6 +58,7 @@ export async function buildDocumentationValidation(root, checking = false) {
     logLevel: "silent",
   })
   const outputs = new Map([
+    ["artwork-reference.mjs", await readFile(resolve(root, "scripts/documentation/artwork-reference.mjs"))],
     ["sources.mjs", await readFile(resolve(root, "scripts/documentation/template/sources.mjs"))],
     ["validators.cjs", result.outputFiles[0].contents],
     [

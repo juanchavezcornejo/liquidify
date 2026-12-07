@@ -12,7 +12,7 @@ export default function Example() {
         aria-label="Document layout"
         caption={
           <Text as="span" variant="footnote" color="primary" wrap="breakWord">
-            <strong>Document layout.</strong>{" "}
+            <Text as="strong" variant="inherit" color="inherit" weight="bold">Document layout.</Text>{" "}
             <Link href="#figure-description" variant="inline" tint="indigo" aria-label="Read the layout description">
               Read the layout description
             </Link>

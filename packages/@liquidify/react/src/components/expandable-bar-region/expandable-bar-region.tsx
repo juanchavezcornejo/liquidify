@@ -1,6 +1,6 @@
 "use client"
 
-import { GlassPrimitive } from "@liquidify/glass"
+import { GlassPrimitive, useMaterialContext } from "@liquidify/glass"
 import { GlassEffectContainer } from "@liquidify/motion/react"
 import { type HTMLAttributes, type ReactNode, type Ref, useId, useLayoutEffect, useRef } from "react"
 import type { ControlProps } from "../../liquid-component-props"
@@ -16,6 +16,14 @@ export interface AppBarExpandableRegionActions {
   toggle: () => void
 }
 
+/** Accessible action names for the expandable region. */
+export interface AppBarExpandableRegionLabels {
+  /** Names the action that opens the region. */
+  readonly expand: string
+  /** Names the action that closes the region. */
+  readonly close: string
+}
+
 export interface AppBarExpandableRegionProps
   extends ControlProps<HTMLDivElement>,
     Omit<HTMLAttributes<HTMLDivElement>, "children" | "className" | "ref" | "style"> {
@@ -24,20 +32,54 @@ export interface AppBarExpandableRegionProps
   /** Customize through className and tokens rather than raw inline styles. */
   style?: never
   ref?: Ref<HTMLDivElement>
+  /**
+   * Sets the visible trigger text and the region’s default accessible name.
+   */
   label: string
-  /** Complete accessible action names, used verbatim and independently of the visible label. */
-  actionLabels: { readonly expand: string; readonly close: string }
+  /** Complete accessible action names, used verbatim and independently of the visible label.
+   * @referenceType AppBarExpandableRegionLabels
+   */
+  actionLabels: AppBarExpandableRegionLabels
+  /**
+   * Sets visibility in controlled mode. Omit it to let the component manage visibility from defaultOpen.
+   */
   open?: boolean
+  /**
+   * Sets initial expansion in uncontrolled mode.
+   * @defaultValue false
+   */
   defaultOpen?: boolean
+  /**
+   * Receives the requested open state when the region opens or closes.
+   */
   onOpenChange?: (open: boolean) => void
+  /**
+   * Places the expanded content above or below the trigger.
+   * @defaultValue "bottom"
+   */
   side?: "top" | "bottom"
+  /**
+   * Arranges expanded items in a vertical stack or horizontal row.
+   * @defaultValue "stack"
+   */
   arrangement?: "stack" | "row"
   /** One registered glass surface per item. Child actions never implicitly close the region. */
   items: readonly { id: string; content: ReactNode | ((actions: AppBarExpandableRegionActions) => ReactNode) }[]
+  /**
+   * Renders a custom trigger with the supplied button props and region actions. Forward the ref and handlers to the interactive element.
+   */
   trigger?: (props: AdaptiveRegionTriggerProps, actions: AppBarExpandableRegionActions) => ReactNode
+  /**
+   * Allows Escape within the expanded region to request dismissal.
+   * @defaultValue true
+   */
   closeOnEscape?: boolean
   /** Prevent the default to choose your own focus destination after closing. */
   onCloseAutoFocus?: (event: Event) => void
+  /**
+   * Animates the transition as the region opens or closes.
+   * @defaultValue true
+   */
   animated?: boolean
 }
 
@@ -51,6 +93,9 @@ export function ExpandableBarRegion({
   side = "bottom",
   arrangement = "stack",
   items,
+  /**
+   * Renders a custom trigger with the supplied button props and region actions. Forward the ref and handlers to the interactive element.
+   */
   trigger: renderTrigger,
   closeOnEscape = true,
   onCloseAutoFocus,
@@ -61,6 +106,7 @@ export function ExpandableBarRegion({
   style: _style,
   ...props
 }: AppBarExpandableRegionProps) {
+  const material = useMaterialContext()?.defaultMaterial
   const [open, setOpen] = useControllableState({
     value: openProp,
     defaultValue: defaultOpen,
@@ -126,6 +172,7 @@ export function ExpandableBarRegion({
       {...props}
       ref={rootRef}
       materialComponent={GlassPrimitive}
+      material={material}
       animated={animated}
       className={`lq-expandable-bar-region ${className}`}
       data-side={side}

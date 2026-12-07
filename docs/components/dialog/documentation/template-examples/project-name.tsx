@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { Button } from "@liquidify/react/button"
 import { Dialog } from "@liquidify/react/dialog"
 import { TextField } from "@liquidify/react/text-field"
@@ -25,7 +26,7 @@ export default function Example() {
       <Button aria-label="New project" variant="bordered" onClick={startProject}>
         New project
       </Button>
-      <p role="status">{result}</p>
+      <Text as="p" role="status">{result}</Text>
       <Dialog
         size="small"
         title="Create a project"
@@ -53,7 +54,7 @@ export default function Example() {
         ]}
       >
         <div className="dialog-example-field">
-          <label htmlFor={nameId}>Project name</label>
+          <label htmlFor={nameId}><Text variant="inherit" color="inherit">Project name</Text></label>
           <TextField
             id={nameId}
             ref={inputRef}
@@ -65,9 +66,9 @@ export default function Example() {
             aria-invalid={error ? true : undefined}
             aria-describedby={hintId}
           />
-          <p id={hintId} className="dialog-example-hint" aria-live="polite">
+          <Text as="p" id={hintId} aria-live="polite">
             {error || "Enter a unique name. Try Archive to check a name already in use."}
-          </p>
+          </Text>
         </div>
       </Dialog>
     </div>

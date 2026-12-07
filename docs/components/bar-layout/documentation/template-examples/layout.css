@@ -13,10 +13,6 @@
   margin: 0;
 }
 
-.proof-count {
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
 
 .proof-results {
   display: grid;

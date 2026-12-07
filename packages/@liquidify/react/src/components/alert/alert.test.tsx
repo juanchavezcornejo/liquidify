@@ -36,6 +36,18 @@ afterEach(() => {
 // ---------------------------------------------------------------------------
 // 1. Open / closed
 // ---------------------------------------------------------------------------
+const ControlledAlertHarness = (): ReactElement => {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)}>
+        trigger
+      </button>
+      <Alert title="Saved" actions={[{ id: "ok", label: "OK" }]} open={open} onOpenChange={setOpen} />
+    </>
+  )
+}
+
 describe("Alert — open/closed", () => {
   it("renders nothing while closed", () => {
     render(<Alert title="Saved" actions={[{ id: "ok", label: "OK" }]} />)
@@ -328,18 +340,7 @@ describe("Alert — controlled / dismissal", () => {
   })
 
   it("drives open state from a parent (controlled round-trip)", () => {
-    const Harness = (): ReactElement => {
-      const [open, setOpen] = useState(false)
-      return (
-        <>
-          <button type="button" onClick={() => setOpen(true)}>
-            trigger
-          </button>
-          <Alert title="Saved" actions={[{ id: "ok", label: "OK" }]} open={open} onOpenChange={setOpen} />
-        </>
-      )
-    }
-    render(<Harness />)
+    render(<ControlledAlertHarness />)
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole("button", { name: "trigger" }))
     expect(screen.getByRole("dialog")).toBeInTheDocument()
@@ -659,9 +660,9 @@ describe("Alert — glass surface", () => {
     expect(card).toHaveAttribute("data-glass-material", "frosted")
   })
 
-  it("defaults the card material to frosted when none is given", () => {
+  it("defaults the card material to regular when none is given", () => {
     render(<Alert title="Saved" actions={[{ id: "ok", label: "OK" }]} defaultOpen />)
-    expect(document.querySelector(".lq-alert")).toHaveAttribute("data-glass-material", "frosted")
+    expect(document.querySelector(".lq-alert")).toHaveAttribute("data-glass-material", "regular")
   })
 })
 

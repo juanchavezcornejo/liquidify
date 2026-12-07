@@ -1,0 +1,17 @@
+{
+  "format": "liquidify-artwork-reference-v1",
+  "ticket": "LQ-908P",
+  "ticketUrl": "https://app.notion.com/p/4293d5cb95dd81b2af0cf30493e6811d",
+  "method": "Pillow RGB PNG, resized proportionally to 1080 pixels wide with Lanczos sampling",
+  "assets": {
+    "template-assets/references/heading.png": {
+      "origin": "artwork-references/divider/concept.png",
+      "sha256": "98a1c5c213fcee807fa49e2fa43b7b420eff8b4050cf9fcca8cdb6fbcd23ce80",
+      "sourceSha256": "0165853200e6b97048358c93cb63cd41021f83c2458bf85bb8bd44f1e409f9bb"
+    }
+  },
+  "authoring": {
+    "tool": "Built-in ImageGen",
+    "prompt": "Use case: illustration-story. Landscape 3:2 editorial illustration for a technical component page in an original optical-glass object series. The subject must read as one clear physical metaphor in a small thumbnail. Two short columns of invoice-like etched strokes above and below a single sharp sapphire rule extending across a small transparent receipt slab. Heavier total mark beneath the rule. Art direction: restrained photographic still life of expertly milled translucent glass on matte warm ivory paper, strong sapphire edge and a restrained tea-green accent, soft natural contact shadow, macro-sharp etched details, close nearly frontal or oblique angle chosen for the subject. Form fills the central two-thirds, comfortable space all round. No words, readable letters, body text, numbers, logos, watermarks, devices, or unrelated decorative objects. Typographic lines are abstract strokes. Show exactly the requested hierarchy. This is a concept illustration, not a screenshot."
+  }
+}

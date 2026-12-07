@@ -1,5 +1,6 @@
 "use client"
 
+import { Text } from "@liquidify/react/text"
 import { Button } from "@liquidify/react/button"
 import { Tooltip } from "@liquidify/react/tooltip"
 import { useState } from "react"
@@ -11,7 +12,7 @@ export default function DuplicateReport() {
 
   return (
     <div data-doc-example data-preview="overlay" className="tooltip-example">
-      <strong>Quarterly report</strong>
+      <Text as="strong" variant="inherit" color="inherit" weight="bold">Quarterly report</Text>
       <Tooltip
         label="Create a copy in this folder"
         placement="bottom"
@@ -21,7 +22,9 @@ export default function DuplicateReport() {
           </Button>
         }
       />
-      <p role="status" className="tooltip-result">Reports in this folder: {count}</p>
+      <div className="tooltip-result">
+        <Text as="p" role="status">Reports in this folder: {count}</Text>
+      </div>
     </div>
   )
 }

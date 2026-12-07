@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "A sidebar works well when people return to the same places throughout a task. Use links for destinations with URLs and selection buttons for views that change in place. A disclosure can reveal more rows while the current destination stays selected."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -95,6 +96,35 @@
       ]
     },
     {
+      "id": "anatomy",
+      "title": "Anatomy of a sidebar",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "figure",
+          "id": "anatomy-reference"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The root names the navigation landmark and tracks the current destination. In the library, the header identifies the collection and the footer identifies the account. The Browse section holds two selection buttons and the Shelves disclosure. Each shelf button chooses the books in the detail view beside the sidebar."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The application owns the selected library view. Shelves owns its open state. Close Shelves after choosing Fieldwork and the Fieldwork books stay in view. Open it again to find the same shelf marked current. In the handbook, links take the place of selection buttons and the URL fragment identifies the current topic."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "destinations",
       "title": "Link to a destination",
       "role": "topic",
@@ -170,7 +200,7 @@
                 },
                 {
                   "kind": "text",
-                  "text": "; a link aimed at another context leaves it alone. The host manages routing and browser history."
+                  "text": ". A link aimed at another context leaves it alone. The host manages routing and browser history."
                 }
               ]
             }
@@ -314,17 +344,11 @@
           "id": "scroll-areas"
         },
         {
-          "kind": "disclosure",
-          "title": "Adapting the layout to a narrow window",
-          "blocks": [
+          "kind": "prose",
+          "content": [
             {
-              "kind": "prose",
-              "content": [
-                {
-                  "kind": "text",
-                  "text": "The host chooses column width, visibility and access to the detail view. A SwiftUI NavigationSplitView can choose a compact column as the window narrows. When composing the web layout, provide the navigation control or stacked layout your application needs."
-                }
-              ]
+              "kind": "text",
+              "text": "When the sidebar and detail no longer fit side by side, the application chooses which column to show and provides a way back to the destinations."
             }
           ]
         }
@@ -381,7 +405,7 @@
             },
             {
               "kind": "text",
-              "text": "; a selected button exposes "
+              "text": ". A selected button exposes "
             },
             {
               "kind": "code",
@@ -712,13 +736,13 @@
     {
       "id": "basic",
       "title": "Browse a library",
-      "description": "Select a shelf, then collapse Shelves. The book list keeps the selected collection.",
+      "description": "Choose Favorites to see Tide tables, then choose Fieldwork to include Birdsong atlas. Collapse and reopen Shelves to see how its disclosure and the selected collection change independently.",
       "source": "template-examples/basic.tsx"
     },
     {
       "id": "handbook",
       "title": "Navigate a reader handbook",
-      "description": "Follow Borrowing and Returns, then go Back. The current link follows the URL fragment.",
+      "description": "Follow Borrowing, then Returns. Use Back to return to Borrowing. The URL fragment restores the current link and brings the matching heading into view.",
       "source": "template-examples/handbook.tsx"
     }
   ],
@@ -769,6 +793,78 @@
           "height": 310
         }
       }
+    },
+    {
+      "id": "heading-artwork",
+      "title": "Sidebar artwork reference",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Groups organize destinations while the selected item identifies the current view. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd814db95ddcd134267a6d",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908AN"
+            }
+          ]
+        }
+      ],
+      "alt": "A narrow library directory with a selected entry beside a larger reading pane.",
+      "kind": "reference",
+      "required": true,
+      "assets": {
+        "light": {
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
+        },
+        "dark": {
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
+        }
+      },
+      "provenance": "template-assets/references/heading-artwork.json"
+    },
+    {
+      "id": "anatomy-reference",
+      "title": "Expansion and selection are independent",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Shell slots organize the library while the current view is application state. A collapsed Shelves group can still contain the selected Fieldwork item. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd814db95ddcd134267a6d",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908AN"
+            }
+          ]
+        }
+      ],
+      "alt": "A Library sidebar shows a header, Browse section, Shelves group, selected Fieldwork item and Signed in footer. An arrow connects the selection to the Fieldwork books.",
+      "kind": "reference",
+      "required": true,
+      "assets": {
+        "light": {
+          "source": "template-assets/references/anatomy.svg",
+          "width": 600,
+          "height": 450
+        },
+        "dark": {
+          "source": "template-assets/references/anatomy-dark.svg",
+          "width": 600,
+          "height": 450
+        }
+      },
+      "provenance": "template-assets/references/anatomy-reference.json"
     }
   ],
   "tokens": [],

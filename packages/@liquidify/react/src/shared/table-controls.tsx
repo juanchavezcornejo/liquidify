@@ -1,4 +1,6 @@
 import { Button } from "../components/button/button"
+import { DisclosureGroup } from "../components/disclosure-group/disclosure-group"
+import { Slider } from "../components/slider/slider"
 import {
   TABLE_COLUMN_WIDTHS,
   type TableColumn,
@@ -7,6 +9,7 @@ import {
   type TableLabels,
 } from "../components/table/table"
 import { Text } from "../components/text/text"
+import { Toggle } from "../components/toggle/toggle"
 
 interface ControlsProps<T> {
   ordered: TableColumn<T>[]
@@ -27,31 +30,25 @@ export function TableColumnControls<T>({
   width,
 }: ControlsProps<T>) {
   return (
-    <details className="lq-table-customization">
-      <summary>
-        <Text>{labels.columns}</Text>
-      </summary>
+    <DisclosureGroup className="lq-table-customization" label={labels.columns}>
       {ordered.map((column, index) => (
         <div key={column.id} className="lq-table-column-settings">
-          <label>
-            <input
-              type="checkbox"
-              checked={!custom.hidden.includes(column.id)}
-              disabled={
-                column.disabledCustomization?.includes("visibility") ||
-                (visibleColumns.length === 1 && visibleColumns[0]?.id === column.id)
-              }
-              onChange={(event) =>
-                setCustom({
-                  ...custom,
-                  hidden: event.target.checked
-                    ? custom.hidden.filter((key) => key !== column.id)
-                    : [...custom.hidden, column.id],
-                })
-              }
-            />
-            <Text>{labels.showColumn(column.label)}</Text>
-          </label>
+          <Toggle
+            variant="checkbox"
+            checked={!custom.hidden.includes(column.id)}
+            disabled={
+              column.disabledCustomization?.includes("visibility") ||
+              (visibleColumns.length === 1 && visibleColumns[0]?.id === column.id)
+            }
+            onChange={(checked) =>
+              setCustom({
+                ...custom,
+                hidden: checked ? custom.hidden.filter((key) => key !== column.id) : [...custom.hidden, column.id],
+              })
+            }
+          >
+            {labels.showColumn(column.label)}
+          </Toggle>
           <Button
             aria-label={labels.moveColumn(column.label, "earlier")}
             variant="plain"
@@ -77,29 +74,29 @@ export function TableColumnControls<T>({
             {labels.moveColumn(column.label, "later")}
           </Button>
           {typeof column.width === "object" && !column.disabledCustomization?.includes("resize") && (
-            <label>
+            <div className="lq-table-width-control">
               <Text>{labels.resizeColumn(column.label)}</Text>
-              <input
-                type="range"
+              <Slider
+                step={1}
                 aria-label={labels.resizeColumn(column.label)}
                 aria-valuetext={labels.columnWidthValueText(width(column) ?? "regular", column.label)}
                 min={TABLE_COLUMN_WIDTHS.indexOf(column.width.min ?? "narrow")}
                 max={TABLE_COLUMN_WIDTHS.indexOf(column.width.max ?? "extraWide")}
                 value={TABLE_COLUMN_WIDTHS.indexOf(width(column) ?? "regular")}
-                onChange={(event) =>
+                onChange={(index) =>
                   setCustom({
                     ...custom,
                     widths: {
                       ...custom.widths,
-                      [column.id]: TABLE_COLUMN_WIDTHS[Number(event.target.value)] ?? "regular",
+                      [column.id]: TABLE_COLUMN_WIDTHS[index] ?? "regular",
                     },
                   })
                 }
               />
-            </label>
+            </div>
           )}
         </div>
       ))}
-    </details>
+    </DisclosureGroup>
   )
 }

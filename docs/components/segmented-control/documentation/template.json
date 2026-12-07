@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "A segmented control keeps every choice visible. Its sliding indicator marks the current value, so someone comparing two views or changing a time range can see both their selection and the alternatives."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -23,7 +24,16 @@
           "content": [
             {
               "kind": "text",
-              "text": "Give the group a name that identifies the decision and each segment a short, distinct label. In this review queue, the visible heading names the control. Choosing Open or Resolved updates the queue summary through the same state that drives the selection."
+              "text": "Use a segmented control when people can compare a small set of choices that change the same view. In the review queue, Open and Resolved filter one collection. Use Tabs when each choice opens its own panel or destination. Give the group a visible name and each option a short label that will fit beside the others."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Focus Open and press Right Arrow. The control skips Held, lands on Resolved, and requests that value. The application uses it to show the resolved review. Turn off Include resolved reviews while Resolved is selected. The application removes that option and switches both the checked radio and the results back to Open. Reset review filter restores the initial choices."
             }
           ]
         },
@@ -215,6 +225,15 @@
                   "text": "A missing value leaves the group with no checked radio and hides the indicator. The first enabled option then receives the tab stop. If the matching option becomes disabled, the control looks forward for an enabled choice, then backward. An entirely disabled collection has no available choice. Reconciliation updates the displayed state without requesting a change from the owner."
                 }
               ]
+            },
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Decide what should happen to the displayed records when the selected filter disappears. The review queue explicitly selects Open in the same event that removes Resolved. If the parent kept the missing value, the indicator would disappear while the application could still show resolved records."
+                }
+              ]
             }
           ]
         }
@@ -251,8 +270,13 @@
           ]
         },
         {
-          "kind": "figure",
-          "id": "track-width"
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Select Use a narrow row and compare the space after Month in each group. The full track follows the width offered by its container. The fitted track uses only the width it needs when room permits. Select Day in one row and Month in the other. Each group keeps its own period as you switch back to the wider row."
+            }
+          ]
         },
         {
           "kind": "example",
@@ -476,61 +500,58 @@
     {
       "id": "basic",
       "title": "Filter a review queue",
-      "description": "Switch between open and resolved reviews. The checked radio and the summary read from the same application state.",
+      "description": "Filter the queue with the arrow keys. Remove the selected filter, then reset the form to make that choice available again.",
       "source": "template-examples/basic.tsx"
     },
     {
       "id": "frequency",
       "title": "Restore a digest preference",
-      "description": "Move between the available frequencies, then use the form’s reset button to return to Weekly.",
+      "description": "Use a starting value for a preference that a form can restore. Select Hourly, then choose Restore weekly digest to return to Weekly. Daily stays visible while delivery is paused.",
       "source": "template-examples/frequency.tsx"
     },
     {
       "id": "distribution",
       "title": "Compare full and compact tracks",
-      "description": "Resize the preview and compare the available width with the width required by Day, Week and Month. The two groups can be explored independently.",
+      "description": "Use a narrow row to compare how the full and fitted tracks share space between Day, Week and Month.",
       "source": "template-examples/distribution.tsx"
     }
   ],
   "figures": [
     {
-      "id": "track-width",
-      "title": "Where the extra width goes",
-      "alt": "Two rows show Day, Week and Month with Week selected. The upper track fills the row. The lower track ends after it has enough room for the three labels.",
+      "id": "heading-artwork",
+      "title": "SegmentedControl artwork reference",
       "caption": [
         {
           "kind": "text",
-          "text": "Both tracks divide their space equally among Day, Week and Month. The full row spreads the extra width across all three columns. The compact row leaves that space outside the control."
+          "text": "One active segment identifies the current view of a review queue. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd8159aed6e173ab6488bd",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908AK"
+            }
+          ]
         }
       ],
-      "kind": "capture",
-      "example": "distribution",
+      "alt": "Three joined segments with a blue selection in the middle.",
+      "kind": "reference",
       "required": true,
-      "provenance": "template-assets/track-width.receipt.json",
       "assets": {
         "light": {
-          "source": "template-assets/track-width-light.png",
-          "width": 560,
-          "height": 202
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
         },
         "dark": {
-          "source": "template-assets/track-width-dark.png",
-          "width": 560,
-          "height": 202
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
         }
       },
-      "mobile": {
-        "light": {
-          "source": "template-assets/track-width-mobile-light.png",
-          "width": 320,
-          "height": 202
-        },
-        "dark": {
-          "source": "template-assets/track-width-mobile-dark.png",
-          "width": 320,
-          "height": 202
-        }
-      }
+      "provenance": "template-assets/references/heading-artwork.json"
     }
   ],
   "tokens": [],

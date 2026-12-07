@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { Link } from "@liquidify/react"
 import "@liquidify/react/styles.css"
 import "./layout.css"
@@ -13,7 +14,7 @@ export default function Example() {
       >
         Apple Developer
       </Link>
-      <span lang="es">
+      <Text variant="inherit" color="inherit" lang="es">
         <Link
           tint="indigo"
           href="https://developer.apple.com"
@@ -24,8 +25,8 @@ export default function Example() {
         >
           Documentación de Apple
         </Link>
-      </span>
-      <span lang="fr">
+      </Text>
+      <Text variant="inherit" color="inherit" lang="fr">
         <Link
           tint="indigo"
           href="https://developer.apple.com"
@@ -34,10 +35,10 @@ export default function Example() {
           aria-labelledby="apple-fr-name apple-fr-notice"
           newTabLabel="(s’ouvre dans un nouvel onglet)"
         >
-          <span id="apple-fr-name">Documentation Apple</span>
+          <Text variant="inherit" color="inherit" id="apple-fr-name">Documentation Apple</Text>
         </Link>{" "}
-        <span id="apple-fr-notice">(s’ouvre dans un nouvel onglet)</span>
-      </span>
+        <Text variant="inherit" color="inherit" id="apple-fr-notice">(s’ouvre dans un nouvel onglet)</Text>
+      </Text>
     </div>
   )
 }

@@ -167,7 +167,7 @@ export function CustomShell() {
     rootRef, scrollRef, bottomBar: { scrollBehavior: "hide" },
   })
   return (
-    <AdaptiveLayoutProvider controller={layout}>
+    <AdaptiveLayoutProvider {...layout}>
       <section {...layout.getRootProps({ className: "my-shell" })}>
         <main {...layout.getScrollProps({ className: "my-scroll", "aria-label": "Workspace" })}>
           <p>Your content</p>

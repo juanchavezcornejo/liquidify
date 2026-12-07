@@ -48,7 +48,7 @@ export default function Example() {
         ]}
       >
         <div className="menu-example-stack">
-          <label htmlFor={fieldId}>Document name</label>
+          <label htmlFor={fieldId}><Text variant="inherit" color="inherit">Document name</Text></label>
           <TextField id={fieldId} value={draft} onChange={setDraft} />
         </div>
       </Dialog>

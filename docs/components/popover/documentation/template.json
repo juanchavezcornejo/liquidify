@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "An audio guide can keep its track list visible while someone checks a recording or edits its title. A Popover anchors that temporary content to its trigger, leaving the surrounding page available."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -56,11 +57,31 @@
           "id": "basic"
         },
         {
-          "kind": "prose",
-          "content": [
+          "kind": "subsection",
+          "id": "anatomy",
+          "title": "Anatomy of a popover",
+          "blocks": [
             {
-              "kind": "text",
-              "text": "A button provides pointer, Enter and Space activation. A custom trigger must pass the injected event handlers, attributes and ref through to one focusable DOM element. Text, fragments and arrays cannot provide that anchor. Keep essential information visible in the page if readers need it throughout their task."
+              "kind": "figure",
+              "id": "anatomy-reference"
+            },
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "The trigger anchors the panel and reports whether it is open. In the recording example, opening Show details moves focus to the panel because its heading and description contain no controls. Escape closes the panel and returns focus to Show details."
+                }
+              ]
+            },
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "A button provides pointer, Enter and Space activation. A custom trigger must pass the injected event handlers, attributes and ref through to one focusable DOM element. Text, fragments and arrays cannot provide that anchor. Keep essential information visible in the page if readers need it throughout their task."
+                }
+              ]
             }
           ]
         }
@@ -83,10 +104,6 @@
               "text": "A click elsewhere can close the editor midway through a change. Keep the draft and the committed value above Popover when someone should be able to return to unfinished work. The panel eventually unmounts on close, so child-local state and uncontrolled fields start over the next time it opens."
             }
           ]
-        },
-        {
-          "kind": "figure",
-          "id": "recording-draft"
         },
         {
           "kind": "prose",
@@ -222,21 +239,6 @@
               "text": "Ordinary long text can wrap. When vertical content overflows, the inner body becomes a keyboard-focusable scroll area. Size wide tables, images and preformatted content in your own layout so they fit. If the task needs more room, choose a Sheet or a dedicated page in your responsive layout."
             }
           ]
-        },
-        {
-          "kind": "disclosure",
-          "title": "How this differs from SwiftUI",
-          "blocks": [
-            {
-              "kind": "prose",
-              "content": [
-                {
-                  "kind": "text",
-                  "text": "SwiftUI’s popover modifier takes a presentation binding, attachment anchor and content closure. On iPhone it can adapt to a sheet. Liquidify takes a trigger element and React children, and keeps its anchored panel at compact widths. The requested placement describes the side of the trigger. The browser resolves the final position against available space."
-                }
-              ]
-            }
-          ]
         }
       ]
     },
@@ -324,7 +326,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "The panel uses frosted glass unless you choose another "
+              "text": "Choose a "
             },
             {
               "kind": "code",
@@ -332,7 +334,7 @@
             },
             {
               "kind": "text",
-              "text": ". "
+              "text": " for this panel when it needs a specific glass treatment. "
             },
             {
               "kind": "code",
@@ -416,44 +418,76 @@
   ],
   "figures": [
     {
-      "id": "recording-draft",
-      "title": "A draft beside the saved title",
-      "kind": "capture",
-      "example": "edit-title",
-      "required": true,
-      "alt": "The track is titled East pier. The open editor contains East pier at dawn in the Draft title field, with Save and Cancel below.",
+      "id": "heading-artwork",
+      "title": "Popover artwork reference",
       "caption": [
         {
           "kind": "text",
-          "text": "The track still displays “East pier” while the field holds “East pier at dawn”. Closing and reopening preserves the draft. Save replaces the displayed title."
+          "text": "Recording details appear beside the item being inspected. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd81968082c930f241ca6f",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908AH"
+            }
+          ]
         }
       ],
-      "brief": "Show the saved track and its open editor together, with the explanation below at narrow widths.",
+      "alt": "A small information card points back to a recording waveform.",
+      "kind": "reference",
+      "required": true,
       "assets": {
         "light": {
-          "source": "template-assets/recording-draft-light.png",
-          "width": 626,
-          "height": 320
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
         },
         "dark": {
-          "source": "template-assets/recording-draft-dark.png",
-          "width": 626,
-          "height": 320
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
         }
       },
-      "mobile": {
+      "provenance": "template-assets/references/heading-artwork.json"
+    },
+    {
+      "id": "anatomy-reference",
+      "title": "The trigger and the named panel",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Show details anchors an informational panel separately named Recording details. Opening focuses the panel and Escape returns focus to the trigger. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd81968082c930f241ca6f",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908AH"
+            }
+          ]
+        }
+      ],
+      "alt": "An arrow leads from Show details to the Recording details panel. The focused panel contains the description; a return path labelled Escape leads back to the trigger.",
+      "kind": "reference",
+      "required": true,
+      "assets": {
         "light": {
-          "source": "template-assets/recording-draft-mobile-light.png",
-          "width": 320,
-          "height": 485
+          "source": "template-assets/references/anatomy.svg",
+          "width": 600,
+          "height": 450
         },
         "dark": {
-          "source": "template-assets/recording-draft-mobile-dark.png",
-          "width": 320,
-          "height": 485
+          "source": "template-assets/references/anatomy-dark.svg",
+          "width": 600,
+          "height": 450
         }
       },
-      "provenance": "template-assets/recording-draft.receipt.json"
+      "provenance": "template-assets/references/anatomy-reference.json"
     }
   ],
   "props": [
@@ -485,21 +519,7 @@
       "name": "align"
     },
     {
-      "name": "material",
-      "note": [
-        {
-          "kind": "text",
-          "text": "Popover supplies "
-        },
-        {
-          "kind": "code",
-          "text": "frosted"
-        },
-        {
-          "kind": "text",
-          "text": " to its glass surface when this prop is omitted. Pass a material explicitly to change the panel."
-        }
-      ]
+      "name": "material"
     },
     {
       "name": "perf"

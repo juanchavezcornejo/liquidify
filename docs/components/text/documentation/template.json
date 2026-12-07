@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "A room name, a pickup instruction and an opening-hours note have different jobs. Choose an HTML element for each job, then give the most important information enough size and weight to stand out."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -199,10 +200,6 @@
           "id": "line-breaks"
         },
         {
-          "kind": "figure",
-          "id": "title-lines"
-        },
-        {
           "kind": "prose",
           "content": [
             {
@@ -300,17 +297,11 @@
           ]
         },
         {
-          "kind": "disclosure",
-          "title": "Coming from SwiftUI Text",
-          "blocks": [
+          "kind": "prose",
+          "content": [
             {
-              "kind": "prose",
-              "content": [
-                {
-                  "kind": "text",
-                  "text": "Apple’s named text styles inform the scale. On the web these styles use CSS tokens. The application supplies translated React children, formats numbers and dates, and chooses markup for inline emphasis. A string containing Markdown is displayed literally."
-                }
-              ]
+              "kind": "text",
+              "text": "Supply translated text and formatted numbers or dates as children. Text displays Markdown punctuation literally. Use HTML elements for emphasis within a translation."
             }
           ]
         }
@@ -525,7 +516,7 @@
     {
       "id": "basic",
       "title": "Write a pickup instruction",
-      "description": "Give the room name, pickup location and opening hours distinct roles.",
+      "description": "Use the room heading to locate the pickup instructions. Emphasize “east counter” within the sentence so readers can find the counter, and set the opening days in a separate footnote.",
       "source": "template-examples/basic.tsx"
     },
     {
@@ -543,43 +534,40 @@
   ],
   "figures": [
     {
-      "id": "title-lines",
-      "title": "Line lengths in a short title",
-      "kind": "capture",
-      "example": "line-breaks",
-      "required": true,
-      "alt": "Two copies of the same title in equal-width columns. Normal wrapping fills the first line. Balanced wrapping distributes the words more evenly.",
+      "id": "heading-artwork",
+      "title": "Text artwork reference",
       "caption": [
         {
           "kind": "text",
-          "text": "Both samples use title2 and the same line width. Balancing changes where the words break while preserving their size and reading order."
+          "text": "The room name, counter and opening-days note carry different weights in a pickup instruction. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd8109806bd4a5bd2b6be4",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908AS"
+            }
+          ]
         }
       ],
-      "provenance": "template-assets/title-lines.receipt.json",
+      "alt": "A pickup instruction card with marks at three typographic scales.",
+      "kind": "reference",
+      "required": true,
       "assets": {
         "light": {
-          "source": "template-assets/title-lines-light.png",
-          "width": 544,
-          "height": 116
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
         },
         "dark": {
-          "source": "template-assets/title-lines-dark.png",
-          "width": 544,
-          "height": 116
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
         }
       },
-      "mobile": {
-        "light": {
-          "source": "template-assets/title-lines-mobile-light.png",
-          "width": 320,
-          "height": 202
-        },
-        "dark": {
-          "source": "template-assets/title-lines-mobile-dark.png",
-          "width": 320,
-          "height": 202
-        }
-      }
+      "provenance": "template-assets/references/heading-artwork.json"
     }
   ],
   "props": [
@@ -600,7 +588,15 @@
       "note": [
         {
           "kind": "text",
-          "text": "Use inherit to preserve the surrounding typographic metrics for an inline run. Color and family are separate."
+          "text": "Use "
+        },
+        {
+          "kind": "code",
+          "text": "inherit"
+        },
+        {
+          "kind": "text",
+          "text": " to preserve the surrounding typographic metrics for an inline run. Color and family are separate."
         }
       ]
     },

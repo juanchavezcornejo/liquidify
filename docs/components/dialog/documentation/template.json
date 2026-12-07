@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Interrupt the current flow only when a response is needed. Name the task, explain the consequence, and keep a clear way back."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -52,7 +53,7 @@
             },
             {
               "kind": "text",
-              "text": " a handler that applies close requests. Choosing Delete draft in this example changes the local status message."
+              "text": " a handler that applies close requests. Keep draft closes the confirmation and leaves the status alone. Delete draft updates the status before the card closes."
             }
           ]
         },
@@ -120,7 +121,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "Choose a size for the amount of content, then test it with the longest labels and enlarged text. A wider card gives a small task room to breathe; it does not make a long task easier to follow."
+              "text": "Choose a small card for a short decision. Give fields and longer instructions more room with a regular or large card. Compare the same export summary at each size, then check the longest labels with enlarged text."
             }
           ]
         },
@@ -156,9 +157,13 @@
     },
     {
       "id": "content-structure",
-      "title": "Content and actions",
+      "title": "Anatomy of a dialog",
       "role": "topic",
       "blocks": [
+        {
+          "kind": "figure",
+          "id": "anatomy-reference"
+        },
         {
           "kind": "prose",
           "content": [
@@ -167,10 +172,6 @@
               "text": "Use a specific title such as Create a project or Delete this draft? Add a description only when it explains something the title and actions do not. Label actions with their outcome, such as Keep draft or Delete draft."
             }
           ]
-        },
-        {
-          "kind": "figure",
-          "id": "dialog-content-anatomy"
         },
         {
           "kind": "table",
@@ -519,37 +520,6 @@
             {
               "kind": "text",
               "text": "Clear the name to disable Create project. Try Archive to see how the click handler keeps the dialog open, explains the name conflict, and returns focus to the field. Change the name and try again. This example stores the result locally. Pressing Enter in the field does not submit it."
-            }
-          ]
-        },
-        {
-          "kind": "disclosure",
-          "title": "SwiftUI terminology",
-          "blocks": [
-            {
-              "kind": "prose",
-              "content": [
-                {
-                  "kind": "text",
-                  "text": "SwiftUI modal modifiers watch a binding that determines whether content is presented. In React, use "
-                },
-                {
-                  "kind": "code",
-                  "text": "open"
-                },
-                {
-                  "kind": "text",
-                  "text": " and "
-                },
-                {
-                  "kind": "code",
-                  "text": "onOpenChange"
-                },
-                {
-                  "kind": "text",
-                  "text": " to connect Dialog to application state. This is a presentation-state comparison; native presentation styles, gestures, and modifier APIs do not become React props."
-                }
-              ]
             }
           ]
         }
@@ -930,43 +900,76 @@
   ],
   "figures": [
     {
-      "id": "dialog-content-anatomy",
-      "title": "A focused task with one field",
-      "kind": "capture",
-      "example": "content-anatomy",
-      "required": true,
-      "alt": "Create a project dialog with a task title, a short description, a labeled Project name field and hint, then Cancel and Create project actions.",
+      "id": "heading-artwork",
+      "title": "Dialog artwork reference",
       "caption": [
         {
           "kind": "text",
-          "text": "The description explains the task. The field has its own label and hint, and receives focus when the dialog opens. Cancel and Create project follow the field in keyboard order."
+          "text": "A dialog brings a decision and the actions that resolve it into the foreground. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd81989b81ec8d9b701cb3",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908N"
+            }
+          ]
         }
       ],
+      "alt": "A raised card with two decision controls in front of a darker backing surface.",
+      "kind": "reference",
+      "required": true,
       "assets": {
         "light": {
-          "source": "template-assets/dialog-content-anatomy-light.png",
-          "width": 720,
-          "height": 400
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
         },
         "dark": {
-          "source": "template-assets/dialog-content-anatomy-dark.png",
-          "width": 720,
-          "height": 400
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
         }
       },
-      "mobile": {
+      "provenance": "template-assets/references/heading-artwork.json"
+    },
+    {
+      "id": "anatomy-reference",
+      "title": "Content inside the dialog",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "A dialog with a description places its accessory field above the action buttons. Omitting the description lets children supply the body. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd81989b81ec8d9b701cb3",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908N"
+            }
+          ]
+        }
+      ],
+      "alt": "A Create a project dialog shows its title, description, project name field and two actions. Leaders identify each slot.",
+      "kind": "reference",
+      "required": true,
+      "assets": {
         "light": {
-          "source": "template-assets/dialog-content-anatomy-mobile-light.png",
-          "width": 390,
-          "height": 460
+          "source": "template-assets/references/anatomy.svg",
+          "width": 600,
+          "height": 450
         },
         "dark": {
-          "source": "template-assets/dialog-content-anatomy-mobile-dark.png",
-          "width": 390,
-          "height": 460
+          "source": "template-assets/references/anatomy-dark.svg",
+          "width": 600,
+          "height": 450
         }
       },
-      "provenance": "template-assets/dialog-content-anatomy.receipt.json"
+      "provenance": "template-assets/references/anatomy-reference.json"
     }
   ],
   "props": [
@@ -993,7 +996,15 @@
       "note": [
         {
           "kind": "text",
-          "text": "Supply body content, or accessory content when description is present."
+          "text": "Supply body content, or accessory content when "
+        },
+        {
+          "kind": "code",
+          "text": "description"
+        },
+        {
+          "kind": "text",
+          "text": " is present."
         }
       ]
     },
@@ -1050,6 +1061,12 @@
           "text": "Fit the card to the task and viewport."
         }
       ]
+    },
+    {
+      "name": "material"
+    },
+    {
+      "name": "perf"
     },
     {
       "name": "labelProps",

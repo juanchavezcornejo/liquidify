@@ -53,7 +53,7 @@ Inside the root, three children:
 2. **Accent fill** — the minimum track; its `width: var(--lq-lens-x)` is
    driven directly by the smoothed lens position, never by raw pointer
    samples. Tinted via `data-tint` (default accent).
-3. **Thumb** — one `GlassPrimitive material="clear" perf="high"` wrapping
+3. **Thumb** — one `GlassPrimitive` wrapping
    one `aria-hidden` opaque white "coat" pill whose opacity is
    `calc(1 - var(--lq-lens-progress))`, so the pill reads solid at rest and
    reveals the glass magnifier mid-press (identical to Toggle's coat). The
@@ -106,8 +106,7 @@ not a variant.
 
 There are **no drawn tick marks** for `stepped` in v1 (the snap is on the
 committed value + keyboard step only); discrete notches are deferred (see
-Out of scope). The thumb is fixed to `material="clear"` so its glass
-magnifier reads through the coat; `material` is *not* a consumer prop
+Out of scope). The thumb inherits Material and Backdrop settings, with regular/low fallbacks; `material` is *not* a consumer prop
 (Slider extends `ControlProps`, ADR-0023).
 
 ### SwiftUI → React prop map
@@ -359,7 +358,7 @@ is allowed inline).
 - **Maximum track (groove):** neutral systemFill — translucent grey
   (`--lq-color-separator` / `--lq-color-action-secondary`, ≈ `#DFDFDF` /
   `#3D3D3D`).
-- **Thumb glass (shared with Toggle):** `GlassPrimitive material="clear"`;
+- **Thumb glass (shared with Toggle):** `GlassPrimitive`;
   the rest knob is the white coat = `--lq-color-bg-primary` + ambient shadow
   (`--lq-shadow-ambient-*`). The pill + magnifier geometry is **shared thumb
   tokens** promoted from Toggle's `--lq-toggle-{thumb,lens}-*`:

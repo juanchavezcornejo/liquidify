@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { useState } from "react"
 import { AppBar, Button, TextField, Toggle } from "@liquidify/react"
 import "@liquidify/tokens/variables.css"
@@ -41,9 +42,9 @@ export default function Controlled() {
           ]}
         />
       </div>
-      <p role="status">
+      <Text as="p" role="status">
         Last request: {request}. Parent state: {open ? "open" : "closed"}.
-      </p>
+      </Text>
     </div>
   )
 }

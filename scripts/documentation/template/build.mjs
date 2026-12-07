@@ -1,6 +1,7 @@
 import { access, mkdir, readFile, rm, writeFile } from "node:fs/promises"
 import { dirname, relative, resolve } from "node:path"
 import { propDisplayTypes } from "../api-types.mjs"
+import { validateArtworkReference } from "../artwork-reference.mjs"
 import { assertSchema, context, hash, json, pageDirectory, readJson } from "../build.mjs"
 import { resolveLinkedComponents } from "../linked-components.mjs"
 import {
@@ -16,7 +17,6 @@ import {
   templateSchemas,
 } from "./model.mjs"
 import { resolveResearch } from "./sources.mjs"
-
 import { componentTokens } from "./tokens.mjs"
 
 export const templateOutput = (root) => resolve(root, "packages/@liquidify/react/dist/documentation/templates")
@@ -220,7 +220,13 @@ export async function resolveTemplate(ctx, component, page) {
     }
     if (!resolved.assets || (figure.mobile && !resolved.mobile)) continue
     let provenance
-    if (figure.kind === "retained") {
+    if (figure.kind === "reference") {
+      provenance = await readJson(await inside(dir, figure.provenance))
+      validateArtworkReference(figure, provenance, assets, page.slug)
+      diagnostics.push(
+        `Figure ${figure.id}: provisional artwork for ${provenance.ticket}; replacement and editorial approval pending.`,
+      )
+    } else if (figure.kind === "retained") {
       if (figure.provenance) provenance = await readJson(await inside(dir, figure.provenance))
       diagnostics.push(
         `Figure ${figure.id}: retained approved asset; current capture provenance is pending. No new capture or review is claimed.`,

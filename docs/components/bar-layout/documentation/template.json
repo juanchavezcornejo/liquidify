@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Use BarLayout inside your own form, group, or header when you need to decide which content stays centered and which content can expand."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -35,9 +36,54 @@
     },
     {
       "id": "center-sizing",
-      "title": "Choose how the center uses space",
+      "title": "Anatomy of a bar layout",
       "role": "topic",
       "blocks": [
+        {
+          "kind": "figure",
+          "id": "anatomy-reference"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The outer shell holds a single control row. Place the leading action in "
+            },
+            {
+              "kind": "code",
+              "text": "start"
+            },
+            {
+              "kind": "text",
+              "text": ", a count or field in "
+            },
+            {
+              "kind": "code",
+              "text": "center"
+            },
+            {
+              "kind": "text",
+              "text": ", and the trailing action in "
+            },
+            {
+              "kind": "code",
+              "text": "end"
+            },
+            {
+              "kind": "text",
+              "text": ". Use "
+            },
+            {
+              "kind": "code",
+              "text": "sidebar"
+            },
+            {
+              "kind": "text",
+              "text": " for content that belongs beneath all three columns. In the proof viewer, the status line sits outside the bar because it describes the current proof."
+            }
+          ]
+        },
         {
           "kind": "prose",
           "content": [
@@ -121,7 +167,7 @@
             },
             {
               "kind": "text",
-              "text": " for content that needs the whole width, such as the results of a filter. It appears below the controls regardless of its name. Here the application updates the list when the form submits. Press Enter in the field or use Apply to run the same filter."
+              "text": " for content that needs the whole width, such as filter results. Typing changes the draft field value. Pressing Enter or choosing Apply submits the draft and updates the results below the controls. Submit an empty field to restore all four proofs."
             }
           ]
         },
@@ -166,7 +212,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "The Notes button reads the same controller as the secondary row. Outside the provider the title still renders, and both controller-dependent slots stay empty. Opening Notes reveals contextual information without moving the button."
+              "text": "The Notes button requests a change to the controller’s sidebar state. When the controller opens the row, the button reports its expanded state and points to the visible notes. Activating the button again removes the row and keeps keyboard focus on the button. Outside the provider the title still renders and both controller-dependent slots stay empty."
             }
           ]
         },
@@ -353,7 +399,7 @@
     {
       "id": "proofs",
       "title": "Step through a set of proofs",
-      "description": "Move between four proofs and see the count and available actions update.",
+      "description": "Choose Next to advance the proof and its count together. Previous is disabled on the first proof, and Next is disabled on the last.",
       "source": "template-examples/proofs.tsx"
     },
     {
@@ -408,6 +454,78 @@
         }
       },
       "provenance": "template-assets/center-space.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "BarLayout artwork reference",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "In a proofing workspace, bars frame the content and keep its controls within reach. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd81fdb71af22c14990e84",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908F"
+            }
+          ]
+        }
+      ],
+      "alt": "Proof sheets held between two horizontal guide rails.",
+      "kind": "reference",
+      "required": true,
+      "assets": {
+        "light": {
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
+        },
+        "dark": {
+          "source": "template-assets/references/heading.png",
+          "width": 1080,
+          "height": 720
+        }
+      },
+      "provenance": "template-assets/references/heading-artwork.json"
+    },
+    {
+      "id": "anatomy-reference",
+      "title": "A bar and its surrounding status",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The main row holds the proof navigation controls. A sidebar slot can span that row beneath the controls. The page owns the separate proof status. "
+        },
+        {
+          "kind": "link",
+          "href": "https://app.notion.com/p/4293d5cb95dd81fdb71af22c14990e84",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provisional artwork · LQ-908F"
+            }
+          ]
+        }
+      ],
+      "alt": "Previous, 1 of 4 and Next sit in the start, center and end slots. A separate band represents the optional sidebar. Proof 1, Harbor appears outside the shell.",
+      "kind": "reference",
+      "required": true,
+      "assets": {
+        "light": {
+          "source": "template-assets/references/anatomy.svg",
+          "width": 600,
+          "height": 450
+        },
+        "dark": {
+          "source": "template-assets/references/anatomy-dark.svg",
+          "width": 600,
+          "height": 450
+        }
+      },
+      "provenance": "template-assets/references/anatomy-reference.json"
     }
   ],
   "props": [

@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { useState } from "react"
 import { Button } from "@liquidify/react/button"
 import { Dialog } from "@liquidify/react/dialog"
@@ -13,7 +14,7 @@ export default function Example() {
       <Button aria-label="Choose export format" variant="bordered" onClick={() => setOpen(true)}>
         Choose export format
       </Button>
-      <p role="status">{result}</p>
+      <Text as="p" role="status">{result}</Text>
       <Dialog
         size="small"
         title="Export the project"
@@ -25,7 +26,7 @@ export default function Example() {
           { id: "cancel", label: "Cancel", role: "cancel" },
         ]}
       >
-        <p className="dialog-example-body">Choose PDF for one document, or images for a separate file per page.</p>
+        <Text as="p">Choose PDF for one document, or images for a separate file per page.</Text>
       </Dialog>
     </div>
   )

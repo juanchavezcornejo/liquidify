@@ -212,7 +212,7 @@ describe("ContextMenu audit regressions", () => {
     }
   })
 
-  it("defaults to frosted even inside a different material provider", () => {
+  it("inherits the nearest material provider", () => {
     render(
       <Material default="clear">
         <ContextMenu aria-label={"Context menu"} items={items} open>
@@ -220,7 +220,7 @@ describe("ContextMenu audit regressions", () => {
         </ContextMenu>
       </Material>,
     )
-    expect(screen.getByRole("menu")).toHaveAttribute("data-glass-material", "frosted")
+    expect(screen.getByRole("menu")).toHaveAttribute("data-glass-material", "clear")
   })
 
   it("cleans an active hold and supports React 19 ref cleanup under StrictMode", () => {

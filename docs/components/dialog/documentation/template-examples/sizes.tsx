@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { useState } from "react"
 import { Button } from "@liquidify/react/button"
 import { Dialog, type DialogSize } from "@liquidify/react/dialog"
@@ -26,7 +27,7 @@ export default function Example() {
           </Button>
         ))}
       </div>
-      <p className="dialog-example-hint">Open a size to compare the same content.</p>
+      <Text as="p">Open a size to compare the same content.</Text>
       <Dialog
         title="Review the export"
         descriptionProps={{ color: "primary" }}

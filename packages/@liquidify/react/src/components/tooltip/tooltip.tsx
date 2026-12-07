@@ -4,56 +4,19 @@ import type { ReactElement, ReactNode } from "react"
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import type { PresentationalProps } from "../../liquid-component-props"
-/**
- * Tooltip — the glass hover/focus label of `@liquidify/react` (LQ-749).
- *
- * The web analogue of SwiftUI/AppKit `.help(_:)` (macOS help tags,
- * iPadOS `UIToolTipInteraction`): a short, non-interactive description
- * anchored beside its trigger, shown on pointer hover (after a delay) or
- * immediately on keyboard focus, and hidden on blur, Escape, or the pointer
- * leaving both the trigger and the panel (WCAG 1.4.13: hoverable,
- * dismissable, persistent).
- *
- * Composes the shared `Popup` primitive in its `describedby` ARIA mode — the
- * panel's surface is Popup's `GlassPrimitive` (glass is obligatory, ADR-0012);
- * the panel is `role="tooltip"`, the trigger references it with
- * `aria-describedby` only while shown, and the disclosure triad
- * (`aria-haspopup` / `aria-expanded` / `aria-controls`) is never stamped: a
- * tooltip is a description, not an operable popup. The trigger's click is
- * untouched (`toggleOnClick={false}`) — it activates the underlying control,
- * never the panel.
- *
- * Coarse-pointer fallback (design decision, 2026-07-16 run): under
- * `(pointer: coarse)` or `(hover: none)` the hover-open path is suppressed —
- * hover does not exist on touch — while keyboard/AT focus still shows the
- * label.
- *
- * The panel must never contain interactive content (APG): a focusable
- * descendant inside `label` triggers a dev-only warning.
- *
- * @remarks
- * Spec: LQ-749 (`spec.md` — design-driven; no simulator reference exists for
- * a tooltip on iOS). `data-state` vocabulary is `shown` / `hidden` per the
- * spec's States table. The hover-open delay defaults to
- * {@link DEFAULT_TOOLTIP_DELAY_MS}; the proposed `--lq-tooltip-delay` token
- * remains a follow-up (spec Open questions §7).
- */
 import { coerceFinite } from "../../shared/finite"
 import { useMergedRefs } from "../../shared/merge-refs"
 import { Popup } from "../../shared/popup"
 import { Slot } from "../../shared/slot"
 import { useControllableState } from "../../shared/use-controllable-state"
 
-/** Which side of the trigger the panel sits on. See `spec.md` Variants. */
+/** Preferred side of the trigger for the tooltip panel. */
 export type TooltipPlacement = "top" | "bottom" | "left" | "right"
 
 /** Cross-axis alignment of the panel against the trigger. */
 export type TooltipAlign = "start" | "center" | "end"
 
-/**
- * Hover-open delay (ms) when the consumer supplies none. Apple publishes no
- * value; the token-backed `--lq-tooltip-delay` is a spec follow-up.
- */
+/** Default delay in milliseconds before pointer hover opens a tooltip. */
 export const DEFAULT_TOOLTIP_DELAY_MS = 500
 
 /**
@@ -66,21 +29,16 @@ const HOVER_GRACE_MS = 150
 /** Elements that count as interactive content inside the panel (APG guard). */
 const FOCUSABLE_SELECTOR = 'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])'
 
-/**
- * Props for the {@link Tooltip} component. See `spec.md` for the full
- * SwiftUI `.help(_:)` → React prop mapping.
- */
+/** Configures the {@link Tooltip} trigger, description and visibility. */
 export interface TooltipProps extends PresentationalProps<HTMLDivElement> {
-  /** The tooltip's short text body — mirrors `.help`'s single text argument. */
+  /** Provides the tooltip content displayed for the trigger. */
   readonly label: ReactNode
   /**
-   * One interactive/focusable React element, merged via `Popup.Trigger asChild`.
-   * Custom components must forward the injected props and DOM ref. Fragments
-   * are not supported: use one concrete element, not text, arrays, or null.
+   * Supply one focusable React element. A custom trigger must forward the supplied props and ref to its DOM element.
    */
   readonly trigger: ReactElement
   /**
-   * Which trigger edge the panel sits on (forwarded to `Popup`).
+   * Chooses the preferred side of the trigger for the tooltip panel.
    *
    * @defaultValue `"top"`
    */
@@ -92,14 +50,13 @@ export interface TooltipProps extends PresentationalProps<HTMLDivElement> {
    */
   readonly align?: TooltipAlign
   /**
-   * Hover-open delay in finite milliseconds from 0 through 2147483647.
-   * Invalid values use the 500ms default; fractional milliseconds are supported.
-   * Keyboard focus opens immediately.
-   *
-   * @defaultValue {@link DEFAULT_TOOLTIP_DELAY_MS}
+   * Sets the hover delay in milliseconds. Non-finite values and delays outside 0 to 2,147,483,647 milliseconds use 500 milliseconds.
+   * @defaultValue 500
    */
   readonly delay?: number
-  /** Controlled open state. */
+  /**
+   * Sets visibility in controlled mode. Omit it to let the component manage visibility from defaultOpen.
+   */
   readonly open?: boolean
   /**
    * Uncontrolled seed for the open state.
@@ -107,7 +64,7 @@ export interface TooltipProps extends PresentationalProps<HTMLDivElement> {
    * @defaultValue `false`
    */
   readonly defaultOpen?: boolean
-  /** Fires with the next boolean on every show/hide path. */
+  /** Requests a change in visibility. In controlled mode, update open to accept the requested value. */
   readonly onOpenChange?: (open: boolean) => void
   /** Accessible name of the panel itself, if needed beyond `aria-describedby`. */
   readonly "aria-label"?: string
@@ -120,8 +77,14 @@ const isCoarsePointer = (): boolean =>
   typeof matchMedia !== "undefined" && (matchMedia("(pointer: coarse)").matches || matchMedia("(hover: none)").matches)
 
 /**
- * Tooltip — the anchored glass help label. See
- * {@link TooltipProps}.
+ * Shows a short, non-interactive description beside a focusable trigger. Keyboard focus shows it immediately.
+ *
+ * @remarks
+ * Hover opens the description after a delay on devices with a fine pointer and hover support.
+ * The pointer can move from the trigger onto the panel. Leaving both surfaces closes the panel
+ * once the trigger also loses focus. Escape dismisses the description and clicking the trigger
+ * retains its normal action. While visible, the panel has the tooltip role and the trigger
+ * references it through aria-describedby.
  */
 export const Tooltip = ({
   label,
@@ -298,6 +261,7 @@ export const Tooltip = ({
     }
   }, [isOpen])
 
+  // Popup.Content forwards material and perf to the GlassPrimitive that renders the tooltip panel.
   return (
     <Popup open={isOpen} onOpenChange={onPopupOpenChange} placement={placement} align={align} ariaLinkage="describedby">
       <Popup.Trigger asChild toggleOnClick={false}>
@@ -307,7 +271,7 @@ export const Tooltip = ({
         ref={mergedPanelRef}
         role="tooltip"
         stateVocab={{ open: "shown", closed: "hidden" }}
-        material={material ?? "frosted"}
+        material={material}
         perf={perf}
         className={["lq-tooltip", className].filter(Boolean).join(" ")}
         aria-label={ariaLabel}

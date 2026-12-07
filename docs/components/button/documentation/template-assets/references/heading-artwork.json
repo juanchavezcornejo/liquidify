@@ -1,0 +1,17 @@
+{
+  "format": "liquidify-artwork-reference-v1",
+  "ticket": "LQ-908G",
+  "ticketUrl": "https://app.notion.com/p/4293d5cb95dd8118b8b3f4e1171ea1b9",
+  "method": "Pillow RGB PNG, resized proportionally to 1080 pixels wide with Lanczos sampling",
+  "assets": {
+    "template-assets/references/heading.png": {
+      "origin": "artwork-references/button/concept.png",
+      "sha256": "b57211b3ad59d64a17fe1dc1b854e8e89f28fc6ffe4fcd3f4edfc979b77fafe8",
+      "sourceSha256": "cafa5a723f5408d9443658981aeb97135454df91a889c042564c4c8dea9bd6e3"
+    }
+  },
+  "authoring": {
+    "tool": "Built-in ImageGen",
+    "prompt": "Use case: illustration-story. Landscape 3:2 editorial illustration for a technical component page in an original optical-glass object series. The subject must read as one clear physical metaphor in a small thumbnail. One beautifully engineered convex cobalt push button shown partly depressed in a transparent milled square base. Side-lit rim and short travel reveal a single deliberate action. Art direction: restrained photographic still life of expertly milled translucent glass on matte warm ivory paper, strong sapphire edge and a restrained tea-green accent, soft natural contact shadow, macro-sharp etched details, close nearly frontal or oblique angle chosen for the subject. Form fills the central two-thirds, comfortable space all round. No words, readable letters, body text, numbers, logos, watermarks, devices, or unrelated decorative objects. Typographic lines are abstract strokes. Show exactly the requested hierarchy. This is a concept illustration, not a screenshot."
+  }
+}

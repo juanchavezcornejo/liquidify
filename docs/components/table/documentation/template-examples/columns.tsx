@@ -73,11 +73,9 @@ export default function Example() {
             <Text color="primary" weight="bold">
               {project.name}
             </Text>
-            <span className="table-example-detail">
-              <Text>
+            <Text as="div">
                 {project.status} · {project.owner}
-              </Text>
-            </span>
+            </Text>
           </>
         )}
       />

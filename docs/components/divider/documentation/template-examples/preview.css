@@ -40,15 +40,3 @@ body {
   flex: 1;
   min-inline-size: 0;
 }
-.divider-label {
-  margin: 0;
-  font-size: var(--lq-font-size-footnote);
-  font-weight: var(--lq-font-weight-semibold);
-  line-height: var(--lq-line-height-body);
-}
-.divider-place {
-  margin: var(--lq-space-4) 0;
-  font-size: var(--lq-font-size-title3);
-  font-weight: var(--lq-font-weight-semibold);
-  line-height: var(--lq-line-height-body);
-}
