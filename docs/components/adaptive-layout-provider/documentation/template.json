@@ -475,22 +475,67 @@
   ],
   "props": [
     {
-      "name": "controller",
-      "note": [
-        {
-          "kind": "text",
-          "text": "Supply the controller owned by this layout."
-        }
-      ]
+      "name": "children"
     },
     {
-      "name": "children",
-      "note": [
-        {
-          "kind": "text",
-          "text": "Descendants, including React portals, can read the controller."
-        }
-      ]
+      "name": "topBarState"
+    },
+    {
+      "name": "bottomBarState"
+    },
+    {
+      "name": "sidebarOpen"
+    },
+    {
+      "name": "compactLayout"
+    },
+    {
+      "name": "requestBarState"
+    },
+    {
+      "name": "setSidebarOpen"
+    },
+    {
+      "name": "expand"
+    },
+    {
+      "name": "registerInteraction"
+    },
+    {
+      "name": "registerRegion"
+    },
+    {
+      "name": "getRootProps"
+    },
+    {
+      "name": "getScrollProps"
+    },
+    {
+      "name": "getBarProps"
+    },
+    {
+      "name": "getSidebarProps"
+    },
+    {
+      "name": "columnVisibility"
+    },
+    {
+      "name": "setColumnVisibility"
+    },
+    {
+      "name": "preferredCompactColumn"
+    },
+    {
+      "name": "compactColumn"
+    },
+    {
+      "name": "setPreferredCompactColumn"
+    },
+    {
+      "name": "compactOpen"
+    },
+    {
+      "name": "setCompactOpen"
     }
   ],
   "tokens": [],

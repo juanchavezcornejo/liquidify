@@ -1012,7 +1012,15 @@
       "note": [
         {
           "kind": "text",
-          "text": "Supply body content, or accessory content when description is present."
+          "text": "Supply body content, or accessory content when "
+        },
+        {
+          "kind": "code",
+          "text": "description"
+        },
+        {
+          "kind": "text",
+          "text": " is present."
         }
       ]
     },
@@ -1069,6 +1077,12 @@
           "text": "Fit the card to the task and viewport."
         }
       ]
+    },
+    {
+      "name": "material"
+    },
+    {
+      "name": "perf"
     },
     {
       "name": "labelProps",

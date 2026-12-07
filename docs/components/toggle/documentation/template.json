@@ -669,16 +669,6 @@
       ]
     },
     {
-      "title": "Checkbox",
-      "href": "/docs/building-blocks/components/checkbox",
-      "description": [
-        {
-          "kind": "text",
-          "text": "for checkbox design guidance"
-        }
-      ]
-    },
-    {
       "title": "Disabled states",
       "href": "/docs/building-blocks/patterns/disabled-states",
       "description": [

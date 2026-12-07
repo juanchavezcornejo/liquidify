@@ -736,16 +736,6 @@
   ],
   "related": [
     {
-      "title": "Text input",
-      "href": "/docs/building-blocks/components/text-input",
-      "description": [
-        {
-          "kind": "text",
-          "text": "for choosing between short fields and longer writing."
-        }
-      ]
-    },
-    {
       "title": "Text",
       "href": "/docs/building-blocks/components/text",
       "description": [

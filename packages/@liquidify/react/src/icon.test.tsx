@@ -67,7 +67,9 @@ describe("Icon", () => {
       </>,
     )
     const [filled, outline] = container.querySelectorAll("svg")
-    expect(filled.innerHTML).not.toBe(outline.innerHTML)
+    expect(filled).toBeDefined()
+    expect(outline).toBeDefined()
+    expect(filled?.innerHTML).not.toBe(outline?.innerHTML)
   })
 
   it("uses the requested artwork independently of the surrounding direction", () => {

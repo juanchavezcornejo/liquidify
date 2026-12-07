@@ -49,7 +49,7 @@ export default function ReviewDesk() {
       ref={root.ref}
       onKeyDownCapture={root.onKeyDownCapture}
     >
-      <AdaptiveLayoutProvider controller={layout}>
+      <AdaptiveLayoutProvider {...layout}>
         <ProofNotes />
       </AdaptiveLayoutProvider>
     </section>

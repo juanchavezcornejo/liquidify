@@ -985,16 +985,6 @@
   ],
   "related": [
     {
-      "title": "Data table",
-      "href": "/docs/building-blocks/components/data-table",
-      "description": [
-        {
-          "kind": "text",
-          "text": "for choosing columns and planning data operations."
-        }
-      ]
-    },
-    {
       "title": "Lists",
       "href": "/docs/building-blocks/components/list",
       "description": [

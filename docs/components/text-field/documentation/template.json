@@ -1532,8 +1532,8 @@
   "tokens": [],
   "related": [
     {
-      "title": "Text input guidance",
-      "href": "/docs/building-blocks/components/text-input",
+      "title": "Forms",
+      "href": "/docs/building-blocks/patterns/forms",
       "description": [
         {
           "kind": "text",

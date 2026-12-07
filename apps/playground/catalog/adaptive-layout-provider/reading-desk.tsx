@@ -51,7 +51,7 @@ export default function ReadingDesk({ deskWidth = "full" }: { deskWidth?: "full"
       aria-label="Reading desk"
       style={{ inlineSize: deskWidth === "compact" ? "min(100%, 24rem)" : "100%" }}
     >
-      <AdaptiveLayoutProvider controller={layout}>
+      <AdaptiveLayoutProvider {...layout}>
         <section {...layout.getScrollProps()} aria-label="Reading area">
           <ReadingDeskContent />
         </section>

@@ -645,8 +645,8 @@
   ],
   "related": [
     {
-      "title": "Number input",
-      "href": "/docs/building-blocks/components/number-input",
+      "title": "TextField",
+      "href": "/docs/building-blocks/components/text-field",
       "description": [
         {
           "kind": "text",
