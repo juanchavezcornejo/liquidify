@@ -19,6 +19,10 @@
       "role": "usage",
       "blocks": [
         {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
+        {
           "kind": "prose",
           "content": [
             {
@@ -315,6 +319,10 @@
       "role": "topic",
       "blocks": [
         {
+          "kind": "figure",
+          "id": "anatomy-reference"
+        },
+        {
           "kind": "prose",
           "content": [
             {
@@ -518,42 +526,84 @@
   "figures": [
     {
       "id": "date-commitment",
-      "title": "From browsing to a confirmed date",
-      "kind": "diagram",
-      "required": true,
+      "title": "Browse, select, and confirm",
       "caption": [
         {
           "kind": "text",
           "text": "Browsing changes the view. Choosing December 2 requests a new value. The delivery example records that date only when the user confirms it."
         }
       ],
-      "alt": "Starting with November 27 selected, browsing December keeps the November selection. Choosing December 2 updates the selection. Confirming stores December 2 in the application.",
-      "source": "figure-sources/date-commitment.mjs",
+      "alt": "Browsing December keeps November 27 selected. Picking December 2 changes the selection. Confirming stores December 2.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/date-commitment.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/date-commitment-light.svg",
-          "width": 680,
-          "height": 204
+          "source": "template-assets/illustrations/date-commitment-light.svg",
+          "width": 640,
+          "height": 365
         },
         "dark": {
-          "source": "template-assets/date-commitment-dark.svg",
-          "width": 680,
-          "height": 204
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/date-commitment-mobile-light.svg",
-          "width": 328,
-          "height": 360
-        },
-        "dark": {
-          "source": "template-assets/date-commitment-mobile-dark.svg",
-          "width": 328,
-          "height": 360
+          "source": "template-assets/illustrations/date-commitment-dark.svg",
+          "width": 640,
+          "height": 365
         }
       },
       "provenance": "template-assets/date-commitment.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "Choose an appointment day",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Selecting an appointment date identifies one day within the displayed month."
+        }
+      ],
+      "alt": "A November 2026 week runs from Sunday the 22nd to Saturday the 28th. Friday the 27th is selected.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 294
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 294
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
+    },
+    {
+      "id": "anatomy-reference",
+      "title": "Navigate within a calendar month",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The month heading switches between the day grid and month/year wheels. The arrow controls belong to the day-grid view."
+        }
+      ],
+      "alt": "The month heading switches between a grid for choosing a day and wheels for choosing a month and year. Previous and Next belong to the grid.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/anatomy-reference.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/anatomy-reference-light.svg",
+          "width": 640,
+          "height": 332
+        },
+        "dark": {
+          "source": "template-assets/illustrations/anatomy-reference-dark.svg",
+          "width": 640,
+          "height": 332
+        }
+      },
+      "provenance": "template-assets/anatomy-reference.receipt.json"
     }
   ],
   "props": [

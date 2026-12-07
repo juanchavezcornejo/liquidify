@@ -19,6 +19,10 @@
       "role": "usage",
       "blocks": [
         {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
+        {
           "kind": "prose",
           "content": [
             {
@@ -153,10 +157,6 @@
               "text": "The print proof has a fixed light surface and a dark cover. Its sibling has a fixed dark surface with a reader preview that follows the system. Change the system appearance while the example is open. Only the reader preview inside the two proofs changes."
             }
           ]
-        },
-        {
-          "kind": "figure",
-          "id": "proof-scopes"
         },
         {
           "kind": "example",
@@ -413,43 +413,31 @@
   ],
   "figures": [
     {
-      "id": "proof-scopes",
-      "title": "Two proofs of the same guide",
+      "id": "heading-artwork",
+      "title": "Limit the appearance change to one subtree",
       "caption": [
         {
           "kind": "text",
-          "text": "The print sheet and cover keep their light and dark appearances. In the screen proof, only the inset reader preview follows the system."
+          "text": "A nested preview can keep its own appearance while the surrounding editor changes."
         }
       ],
-      "alt": "Two station-guide proofs. The print proof has a dark cover inside a light sheet. The dark screen proof has an inset reader preview labeled System.",
-      "kind": "capture",
-      "example": "nested",
+      "alt": "A Message preview scope is nested inside the application. The appearance choice applies to that preview.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/proof-scopes-light.png",
-          "width": 800,
-          "height": 180
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 600,
+          "height": 320
         },
         "dark": {
-          "source": "template-assets/proof-scopes-dark.png",
-          "width": 800,
-          "height": 180
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 600,
+          "height": 320
         }
       },
-      "mobile": {
-        "light": {
-          "source": "template-assets/proof-scopes-mobile-light.png",
-          "width": 320,
-          "height": 360
-        },
-        "dark": {
-          "source": "template-assets/proof-scopes-mobile-dark.png",
-          "width": 320,
-          "height": 360
-        }
-      },
-      "provenance": "template-assets/proof-scopes.receipt.json"
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

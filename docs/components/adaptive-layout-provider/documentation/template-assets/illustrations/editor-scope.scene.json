@@ -1,0 +1,116 @@
+{
+  "title": "A portal keeps its React parent",
+  "description": "The note editor inherits its controller through the React tree. Its draft field mounts at the portal destination in the DOM.",
+  "width": 640,
+  "height": 372,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 50,
+      "y": 48,
+      "width": 253,
+      "height": 276,
+      "rx": 16,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "React tree",
+      "x": 72,
+      "y": 99,
+      "size": 28,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Layout provider",
+      "x": 72,
+      "y": 159,
+      "size": 24,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "path",
+      "d": "M176 180 V224 M169 216 L176 224 L183 216",
+      "stroke": "guide",
+      "fill": "none"
+    },
+    {
+      "type": "rect",
+      "x": 70,
+      "y": 240,
+      "width": 213,
+      "height": 60,
+      "rx": 16,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Note editor",
+      "x": 176.5,
+      "y": 279,
+      "size": 23,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 337,
+      "y": 48,
+      "width": 253,
+      "height": 276,
+      "rx": 16,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "DOM tree",
+      "x": 359,
+      "y": 99,
+      "size": 28,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Portal destination",
+      "x": 359,
+      "y": 159,
+      "size": 24,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "path",
+      "d": "M463 180 V224 M456 216 L463 224 L470 216",
+      "stroke": "guide",
+      "fill": "none"
+    },
+    {
+      "type": "rect",
+      "x": 357,
+      "y": 240,
+      "width": 213,
+      "height": 60,
+      "rx": 16,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Draft note field",
+      "x": 463.5,
+      "y": 279,
+      "size": 23,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    }
+  ]
+}

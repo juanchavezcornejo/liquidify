@@ -19,6 +19,10 @@
       "role": "usage",
       "blocks": [
         {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
+        {
           "kind": "prose",
           "content": [
             {
@@ -197,10 +201,6 @@
         {
           "kind": "example",
           "id": "line-breaks"
-        },
-        {
-          "kind": "figure",
-          "id": "title-lines"
         },
         {
           "kind": "prose",
@@ -543,43 +543,31 @@
   ],
   "figures": [
     {
-      "id": "title-lines",
-      "title": "Line lengths in a short title",
-      "kind": "capture",
-      "example": "line-breaks",
-      "required": true,
-      "alt": "Two copies of the same title in equal-width columns. Normal wrapping fills the first line. Balanced wrapping distributes the words more evenly.",
+      "id": "heading-artwork",
+      "title": "Three levels of pickup information",
       "caption": [
         {
           "kind": "text",
-          "text": "Both samples use title2 and the same line width. Balancing changes where the words break while preserving their size and reading order."
+          "text": "The room name, counter and opening-days note carry different weights in a pickup instruction."
         }
       ],
-      "provenance": "template-assets/title-lines.receipt.json",
+      "alt": "Print room is the heading, east counter is emphasized in the instruction, and opening days appear in smaller text.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/title-lines-light.png",
-          "width": 544,
-          "height": 116
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 600,
+          "height": 320
         },
         "dark": {
-          "source": "template-assets/title-lines-dark.png",
-          "width": 544,
-          "height": 116
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 600,
+          "height": 320
         }
       },
-      "mobile": {
-        "light": {
-          "source": "template-assets/title-lines-mobile-light.png",
-          "width": 320,
-          "height": 202
-        },
-        "dark": {
-          "source": "template-assets/title-lines-mobile-dark.png",
-          "width": 320,
-          "height": 202
-        }
-      }
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

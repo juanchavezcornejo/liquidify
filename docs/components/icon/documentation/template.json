@@ -19,6 +19,10 @@
       "role": "usage",
       "blocks": [
         {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
+        {
           "kind": "prose",
           "content": [
             {
@@ -449,42 +453,57 @@
   "figures": [
     {
       "id": "bookmark-names",
-      "title": "Who supplies the bookmark’s meaning?",
-      "kind": "diagram",
-      "required": true,
-      "source": "figure-sources/bookmark-names.mjs",
-      "assets": {
-        "light": {
-          "source": "template-assets/bookmark-names-light.svg",
-          "width": 570,
-          "height": 175
-        },
-        "dark": {
-          "source": "template-assets/bookmark-names-dark.svg",
-          "width": 570,
-          "height": 175
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/bookmark-names-mobile-light.svg",
-          "width": 320,
-          "height": 278
-        },
-        "dark": {
-          "source": "template-assets/bookmark-names-mobile-dark.svg",
-          "width": 320,
-          "height": 278
-        }
-      },
-      "provenance": "template-assets/bookmark-names.receipt.json",
-      "alt": "Beside the visible word Favorite, the text supplies the meaning. A standalone bookmark is an image named Favorite. In a toggle, the button supplies the name and pressed state.",
+      "title": "One glyph, three naming roles",
       "caption": [
         {
           "kind": "text",
           "text": "The same bookmark drawing can accompany visible text, carry a name of its own or sit inside a named control. Only the control receives keyboard focus."
         }
-      ]
+      ],
+      "alt": "Three bookmark glyphs are paired with their naming source: visible text, the image label, or a pressed button’s label.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/bookmark-names.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/bookmark-names-light.svg",
+          "width": 680,
+          "height": 360
+        },
+        "dark": {
+          "source": "template-assets/illustrations/bookmark-names-dark.svg",
+          "width": 680,
+          "height": 360
+        }
+      },
+      "provenance": "template-assets/bookmark-names.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "Mark a favorite article",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "A familiar glyph can identify the action that marks an article as a favorite."
+        }
+      ],
+      "alt": "A bookmark in the upper corner marks Night trains of Europe as a favorite.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 680,
+          "height": 360
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 680,
+          "height": 360
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

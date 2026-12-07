@@ -19,6 +19,10 @@
       "role": "usage",
       "blocks": [
         {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
+        {
           "kind": "prose",
           "content": [
             {
@@ -147,10 +151,6 @@
               "text": "Keep commands with the same purpose in one short row. Each capsule stays horizontal. Place separately named groups in a wrapping parent so a complete group can move to the next line. Test long translations and enlarged text. If one capsule is still too wide, shorten its labels or offer the actions in another layout."
             }
           ]
-        },
-        {
-          "kind": "figure",
-          "id": "named-groups"
         },
         {
           "kind": "example",
@@ -363,43 +363,31 @@
   ],
   "figures": [
     {
-      "id": "named-groups",
-      "title": "Two tasks, two capsules",
+      "id": "heading-artwork",
+      "title": "Move between tour stops",
       "caption": [
         {
           "kind": "text",
-          "text": "Magnification and rotation each retain their label and pair of actions as the available width changes. The wrapping parent moves the entire second group."
+          "text": "Previous and next belong together when moving between tour stops."
         }
       ],
-      "alt": "Magnification groups Zoom out with Zoom in. Rotation groups Turn left with Turn right. Each label sits above its own pair.",
-      "kind": "capture",
+      "alt": "One Tour stops label names the Previous and Next actions. The current stop is Market hall, second of three.",
+      "kind": "diagram",
       "required": true,
-      "example": "placement",
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "figures/named-groups-light.png",
-          "width": 536,
-          "height": 156
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 302
         },
         "dark": {
-          "source": "figures/named-groups-dark.png",
-          "width": 536,
-          "height": 156
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 302
         }
       },
-      "mobile": {
-        "light": {
-          "source": "figures/named-groups-mobile-light.png",
-          "width": 320,
-          "height": 255
-        },
-        "dark": {
-          "source": "figures/named-groups-mobile-dark.png",
-          "width": 320,
-          "height": 255
-        }
-      },
-      "provenance": "template-assets/named-groups.receipt.json"
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

@@ -19,6 +19,10 @@
       "role": "usage",
       "blocks": [
         {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
+        {
           "kind": "prose",
           "content": [
             {
@@ -58,10 +62,6 @@
               "text": "Choose the orientation from the space the content actually occupies. The ferry itinerary below measures its container. In a wide column it places the stops side by side. When the column narrows, it stacks the stops and changes the rule to horizontal. The departure stays first in both layouts."
             }
           ]
-        },
-        {
-          "kind": "figure",
-          "id": "crossing-layout"
         },
         {
           "kind": "example",
@@ -271,43 +271,31 @@
   ],
   "figures": [
     {
-      "id": "crossing-layout",
-      "title": "Keep the boundary between both stops",
+      "id": "heading-artwork",
+      "title": "Separate charges from the total",
       "caption": [
         {
           "kind": "text",
-          "text": "On a wide layout the rule spans the height of the two stops. On a narrow layout it spans their width. The headings and times keep the same reading order."
+          "text": "A divider separates the total from the charges that explain it."
         }
       ],
-      "alt": "Departure from North Pier at 09:40 and arrival at Harbor Gate at 10:15, with a rule between the two stops.",
-      "kind": "capture",
+      "alt": "A single horizontal rule separates a $24 print and $4 postage charge from their $28 total.",
+      "kind": "diagram",
       "required": true,
-      "example": "crossing",
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "figures/crossing-light.png",
-          "width": 560,
-          "height": 112
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 310
         },
         "dark": {
-          "source": "figures/crossing-dark.png",
-          "width": 560,
-          "height": 112
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 310
         }
       },
-      "mobile": {
-        "light": {
-          "source": "figures/crossing-mobile-light.png",
-          "width": 320,
-          "height": 192
-        },
-        "dark": {
-          "source": "figures/crossing-mobile-dark.png",
-          "width": 320,
-          "height": 192
-        }
-      },
-      "provenance": "template-assets/crossing-layout.receipt.json"
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

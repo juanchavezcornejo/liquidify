@@ -19,6 +19,10 @@
       "role": "usage",
       "blocks": [
         {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
+        {
           "kind": "prose",
           "content": [
             {
@@ -56,6 +60,17 @@
           "id": "basic"
         },
         {
+          "kind": "subsection",
+          "id": "anatomy",
+          "title": "Anatomy of a popover",
+          "blocks": [
+            {
+              "kind": "figure",
+              "id": "anatomy-reference"
+            }
+          ]
+        },
+        {
           "kind": "prose",
           "content": [
             {
@@ -83,10 +98,6 @@
               "text": "A click elsewhere can close the editor midway through a change. Keep the draft and the committed value above Popover when someone should be able to return to unfinished work. The panel eventually unmounts on close, so child-local state and uncontrolled fields start over the next time it opens."
             }
           ]
-        },
-        {
-          "kind": "figure",
-          "id": "recording-draft"
         },
         {
           "kind": "prose",
@@ -416,44 +427,58 @@
   ],
   "figures": [
     {
-      "id": "recording-draft",
-      "title": "A draft beside the saved title",
-      "kind": "capture",
-      "example": "edit-title",
-      "required": true,
-      "alt": "The track is titled East pier. The open editor contains East pier at dawn in the Draft title field, with Save and Cancel below.",
+      "id": "heading-artwork",
+      "title": "Details beside a recording",
       "caption": [
         {
           "kind": "text",
-          "text": "The track still displays “East pier” while the field holds “East pier at dawn”. Closing and reopening preserves the draft. Save replaces the displayed title."
+          "text": "Recording details appear beside the item being inspected."
         }
       ],
-      "brief": "Show the saved track and its open editor together, with the explanation below at narrow widths.",
+      "alt": "An Audio guide track and its Show details trigger sit next to a Recording details card describing the east pier at dawn.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/recording-draft-light.png",
-          "width": 626,
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 600,
           "height": 320
         },
         "dark": {
-          "source": "template-assets/recording-draft-dark.png",
-          "width": 626,
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 600,
           "height": 320
         }
       },
-      "mobile": {
+      "provenance": "template-assets/heading-artwork.receipt.json"
+    },
+    {
+      "id": "anatomy-reference",
+      "title": "Focus enters the information panel and returns",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Show details anchors an informational panel separately named Recording details. Opening focuses the panel and Escape returns focus to the trigger."
+        }
+      ],
+      "alt": "Show details opens the Recording details panel and focuses it. Escape returns focus to Show details.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/anatomy-reference.scene.json",
+      "assets": {
         "light": {
-          "source": "template-assets/recording-draft-mobile-light.png",
-          "width": 320,
-          "height": 485
+          "source": "template-assets/illustrations/anatomy-reference-light.svg",
+          "width": 600,
+          "height": 410
         },
         "dark": {
-          "source": "template-assets/recording-draft-mobile-dark.png",
-          "width": 320,
-          "height": 485
+          "source": "template-assets/illustrations/anatomy-reference-dark.svg",
+          "width": 600,
+          "height": 410
         }
       },
-      "provenance": "template-assets/recording-draft.receipt.json"
+      "provenance": "template-assets/anatomy-reference.receipt.json"
     }
   ],
   "props": [

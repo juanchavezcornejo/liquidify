@@ -19,6 +19,10 @@
       "role": "usage",
       "blocks": [
         {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
+        {
           "kind": "prose",
           "content": [
             {
@@ -225,6 +229,10 @@
       "role": "topic",
       "blocks": [
         {
+          "kind": "figure",
+          "id": "anatomy-reference"
+        },
+        {
           "kind": "prose",
           "content": [
             {
@@ -236,10 +244,6 @@
         {
           "kind": "example",
           "id": "preview"
-        },
-        {
-          "kind": "figure",
-          "id": "source-preview-actions"
         }
       ]
     },
@@ -516,44 +520,58 @@
   ],
   "figures": [
     {
-      "id": "source-preview-actions",
-      "title": "Source, preview, and action panel",
+      "id": "heading-artwork",
+      "title": "Commands for one itinerary",
       "caption": [
         {
           "kind": "text",
-          "text": "The resting source stays compact. The open instance replaces its source content with a preview and anchors a separate action panel nearby."
+          "text": "Context commands belong to the item from which the menu was opened."
         }
       ],
-      "alt": "A compact itinerary card and its expanded preview, with Copy details and Delete itinerary in a separate menu below the preview.",
-      "kind": "capture",
-      "example": "preview",
+      "alt": "Weekend itinerary is the shared subject of the Pin itinerary and Show details commands.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "figures/source-preview-actions-light.png",
-          "width": 760,
-          "height": 320
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 285
         },
         "dark": {
-          "source": "figures/source-preview-actions-dark.png",
-          "width": 760,
-          "height": 320
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 285
         }
       },
-      "brief": "Capture the documented preview comparison in both themes with all labels and actions visible.",
-      "provenance": "template-assets/source-preview-actions.receipt.json",
-      "mobile": {
+      "provenance": "template-assets/heading-artwork.receipt.json"
+    },
+    {
+      "id": "anatomy-reference",
+      "title": "Where preview content and commands live",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The optional preview replaces the source children while the commands appear in a separate panel anchored to the same host."
+        }
+      ],
+      "alt": "The source host contains the itinerary preview. A separate action panel contains Copy details and Delete itinerary.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/anatomy-reference.scene.json",
+      "assets": {
         "light": {
-          "source": "figures/source-preview-actions-mobile-light.png",
-          "width": 328,
-          "height": 495
+          "source": "template-assets/illustrations/anatomy-reference-light.svg",
+          "width": 640,
+          "height": 326
         },
         "dark": {
-          "source": "figures/source-preview-actions-mobile-dark.png",
-          "width": 328,
-          "height": 495
+          "source": "template-assets/illustrations/anatomy-reference-dark.svg",
+          "width": 640,
+          "height": 326
         }
-      }
+      },
+      "provenance": "template-assets/anatomy-reference.receipt.json"
     }
   ],
   "props": [

@@ -19,6 +19,10 @@
       "role": "usage",
       "blocks": [
         {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
+        {
           "kind": "prose",
           "content": [
             {
@@ -38,6 +42,10 @@
       "title": "Choose how the center uses space",
       "role": "topic",
       "blocks": [
+        {
+          "kind": "figure",
+          "id": "anatomy-reference"
+        },
         {
           "kind": "prose",
           "content": [
@@ -372,42 +380,84 @@
   "figures": [
     {
       "id": "center-space",
-      "title": "How the center uses space",
-      "kind": "diagram",
-      "required": true,
+      "title": "Size the center slot",
       "caption": [
         {
           "kind": "text",
           "text": "With the same unequal side controls, a natural-width center aligns to the bar’s midpoint. A growing center uses the space between the controls."
         }
       ],
-      "alt": "Two rows with identical side controls. The first center is short and balanced around the bar midpoint. The second center stretches from the wider left control to the narrower right control.",
-      "source": "figure-sources/center-space.mjs",
+      "alt": "Two bars share unequal end controls. The compact count sits at the bar midpoint. The growing count spans the space left between Previous and Next.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/center-space.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/center-space-light.svg",
-          "width": 696,
-          "height": 202
+          "source": "template-assets/illustrations/center-space-light.svg",
+          "width": 640,
+          "height": 335
         },
         "dark": {
-          "source": "template-assets/center-space-dark.svg",
-          "width": 696,
-          "height": 202
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/center-space-mobile-light.svg",
-          "width": 328,
-          "height": 202
-        },
-        "dark": {
-          "source": "template-assets/center-space-mobile-dark.svg",
-          "width": 328,
-          "height": 202
+          "source": "template-assets/illustrations/center-space-dark.svg",
+          "width": 640,
+          "height": 335
         }
       },
       "provenance": "template-assets/center-space.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "Review a set of proofs",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "In a proofing workspace, bars frame the content and keep its controls within reach."
+        }
+      ],
+      "alt": "Previous and Next flank a count in the center of the proof review bar. The status below identifies the current proof as Harbor.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 286
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 286
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
+    },
+    {
+      "id": "anatomy-reference",
+      "title": "Slots and the page around them",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The main row holds the proof navigation controls. A sidebar slot can span that row beneath the controls. The page owns the separate proof status."
+        }
+      ],
+      "alt": "Start, center, and end share the main row. An optional sidebar spans the bar below them. Proof status sits outside the bar.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/anatomy-reference.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/anatomy-reference-light.svg",
+          "width": 640,
+          "height": 350
+        },
+        "dark": {
+          "source": "template-assets/illustrations/anatomy-reference-dark.svg",
+          "width": 640,
+          "height": 350
+        }
+      },
+      "provenance": "template-assets/anatomy-reference.receipt.json"
     }
   ],
   "props": [

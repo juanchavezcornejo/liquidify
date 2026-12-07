@@ -19,6 +19,10 @@
       "role": "usage",
       "blocks": [
         {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
+        {
           "kind": "prose",
           "content": [
             {
@@ -477,42 +481,57 @@
   "figures": [
     {
       "id": "page-window",
-      "title": "Original positions across two row widths",
-      "kind": "diagram",
-      "required": true,
-      "source": "template-assets/page-window.mjs",
-      "alt": "With exposure 12 selected, seven slots show exposures 9 through 15. Three slots show exposures 11 through 13. Both use zero-based index 11.",
+      "title": "The selected exposure keeps its index",
       "caption": [
         {
           "kind": "text",
           "text": "The film roll has 24 exposures at either width. Shrinking the window removes neighbors while exposure 12 keeps its original name and index."
         }
       ],
-      "provenance": "template-assets/page-window.receipt.json",
+      "alt": "Both windows select exposure 12. Seven slots cover 9 through 15. Three slots cover 11 through 13.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/page-window.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/page-window-light.svg",
-          "width": 620,
-          "height": 222
+          "source": "template-assets/illustrations/page-window-light.svg",
+          "width": 600,
+          "height": 390
         },
         "dark": {
-          "source": "template-assets/page-window-dark.svg",
-          "width": 620,
-          "height": 222
+          "source": "template-assets/illustrations/page-window-dark.svg",
+          "width": 600,
+          "height": 390
         }
       },
-      "mobile": {
+      "provenance": "template-assets/page-window.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "One stop in the harbor walk",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The current indicator shows which stop in a walking tour is on screen."
+        }
+      ],
+      "alt": "Signal tower is stop three of three. The third dot is selected below its name.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
         "light": {
-          "source": "template-assets/page-window-mobile-light.svg",
-          "width": 320,
-          "height": 266
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 600,
+          "height": 320
         },
         "dark": {
-          "source": "template-assets/page-window-mobile-dark.svg",
-          "width": 320,
-          "height": 266
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 600,
+          "height": 320
         }
-      }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

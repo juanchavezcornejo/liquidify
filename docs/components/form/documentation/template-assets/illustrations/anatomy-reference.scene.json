@@ -1,0 +1,104 @@
+{
+  "title": "Three adjacent regions",
+  "description": "Header, Body and Footer appear in order beside Email digest, Send digest and Uses the account email.",
+  "width": 680,
+  "height": 360,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 40,
+      "y": 42,
+      "width": 600,
+      "height": 276,
+      "rx": 20,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 60,
+      "y": 62,
+      "width": 560,
+      "height": 64,
+      "rx": 14,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 60,
+      "y": 148,
+      "width": 560,
+      "height": 64,
+      "rx": 14,
+      "fill": "raised"
+    },
+    {
+      "type": "rect",
+      "x": 60,
+      "y": 234,
+      "width": 560,
+      "height": 64,
+      "rx": 14,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Header",
+      "x": 82,
+      "y": 105,
+      "size": 26,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Email digest",
+      "x": 236,
+      "y": 105,
+      "size": 30,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Body",
+      "x": 82,
+      "y": 191,
+      "size": 26,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Send digest",
+      "x": 236,
+      "y": 191,
+      "size": 30,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Footer",
+      "x": 82,
+      "y": 277,
+      "size": 26,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Uses the account email.",
+      "x": 236,
+      "y": 277,
+      "size": 29,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    }
+  ]
+}

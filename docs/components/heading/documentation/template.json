@@ -19,6 +19,10 @@
       "role": "usage",
       "blocks": [
         {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
+        {
           "kind": "prose",
           "content": [
             {
@@ -381,42 +385,57 @@
   "figures": [
     {
       "id": "walk-outline",
-      "title": "Heading levels in the walk listing",
-      "kind": "diagram",
-      "required": true,
-      "source": "figure-sources/walk-outline.mjs",
-      "assets": {
-        "light": {
-          "source": "template-assets/walk-outline-light.svg",
-          "width": 512,
-          "height": 182
-        },
-        "dark": {
-          "source": "template-assets/walk-outline-dark.svg",
-          "width": 512,
-          "height": 182
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/walk-outline-mobile-light.svg",
-          "width": 320,
-          "height": 232
-        },
-        "dark": {
-          "source": "template-assets/walk-outline-mobile-dark.svg",
-          "width": 320,
-          "height": 232
-        }
-      },
-      "provenance": "template-assets/walk-outline.receipt.json",
-      "alt": "Evening walks is an h1 with the title recipe. Its two h2 children are After dusk with display and What to bring with section.",
+      "title": "Reading the walk outline",
       "caption": [
         {
           "kind": "text",
           "text": "Heading navigation places both parts of the walk listing at level two, even though the featured walk uses a larger visual recipe."
         }
-      ]
+      ],
+      "alt": "Evening walks is level one. The larger After dusk heading and the smaller What to bring heading both occupy level two.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/walk-outline.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/walk-outline-light.svg",
+          "width": 680,
+          "height": 360
+        },
+        "dark": {
+          "source": "template-assets/illustrations/walk-outline-dark.svg",
+          "width": 680,
+          "height": 360
+        }
+      },
+      "provenance": "template-assets/walk-outline.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "A heading introduces its section",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "A heading names a place or topic and establishes the hierarchy of the details below it."
+        }
+      ],
+      "alt": "Meeting point is the prominent section heading above the sentence “Meet at the west gate at 8 a.m.”",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 680,
+          "height": 360
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 680,
+          "height": 360
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

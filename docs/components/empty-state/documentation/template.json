@@ -19,6 +19,10 @@
       "role": "usage",
       "blocks": [
         {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
+        {
           "kind": "prose",
           "content": [
             {
@@ -298,42 +302,57 @@
   "figures": [
     {
       "id": "bookmark-results",
-      "title": "Choose the action from the underlying collection",
+      "title": "Recover from two empty views",
       "caption": [
         {
           "kind": "text",
           "text": "Both views initially show zero bookmarks. Adding a first page changes how many are saved. Clearing a search changes only how many are visible."
         }
       ],
-      "alt": "An empty collection grows from zero saved pages to one after Add bookmark. With two pages already saved, Clear search reveals both without changing the saved count.",
+      "alt": "Adding a bookmark changes the saved count from zero to one. Clearing a search shows the two bookmarks already saved.",
       "kind": "diagram",
       "required": true,
-      "source": "figure-sources/bookmark-results.mjs",
-      "provenance": "template-assets/bookmark-results.receipt.json",
+      "source": "template-assets/illustrations/bookmark-results.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/bookmark-results-light.svg",
-          "width": 600,
-          "height": 174
+          "source": "template-assets/illustrations/bookmark-results-light.svg",
+          "width": 640,
+          "height": 330
         },
         "dark": {
-          "source": "template-assets/bookmark-results-dark.svg",
-          "width": 600,
-          "height": 174
+          "source": "template-assets/illustrations/bookmark-results-dark.svg",
+          "width": 640,
+          "height": 330
         }
       },
-      "mobile": {
+      "provenance": "template-assets/bookmark-results.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "An empty reading list",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "An empty collection can explain what belongs there and offer a first action."
+        }
+      ],
+      "alt": "A bookmark outline sits above No bookmarks yet and a line explaining where saved pages will appear.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
         "light": {
-          "source": "template-assets/bookmark-results-mobile-light.svg",
-          "width": 320,
-          "height": 320
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 310
         },
         "dark": {
-          "source": "template-assets/bookmark-results-mobile-dark.svg",
-          "width": 320,
-          "height": 320
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 310
         }
-      }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

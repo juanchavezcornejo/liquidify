@@ -1,0 +1,137 @@
+{
+  "title": "Where item refs point",
+  "description": "The item class is on the li. The ref reaches an anchor for a destination, a button for an action, a radio input for a choice, or the static li itself.",
+  "width": 680,
+  "height": 360,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 36,
+      "y": 36,
+      "width": 608,
+      "height": 288,
+      "rx": 20,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Item class",
+      "x": 60,
+      "y": 88,
+      "size": 26,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "li",
+      "x": 332,
+      "y": 88,
+      "size": 33,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Row form",
+      "x": 60,
+      "y": 145,
+      "size": 26,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Ref target",
+      "x": 332,
+      "y": 145,
+      "size": 26,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Destination",
+      "x": 60,
+      "y": 183,
+      "size": 28,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Anchor",
+      "x": 332,
+      "y": 183,
+      "size": 28,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Action",
+      "x": 60,
+      "y": 223,
+      "size": 28,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Button",
+      "x": 332,
+      "y": 223,
+      "size": 28,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Choice",
+      "x": 60,
+      "y": 263,
+      "size": 28,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Radio input",
+      "x": 332,
+      "y": 263,
+      "size": 28,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Static",
+      "x": 60,
+      "y": 303,
+      "size": 28,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "li",
+      "x": 332,
+      "y": 303,
+      "size": 28,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    }
+  ]
+}

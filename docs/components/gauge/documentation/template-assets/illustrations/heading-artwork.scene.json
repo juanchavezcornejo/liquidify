@@ -1,0 +1,75 @@
+{
+  "title": "A reading within a range",
+  "description": "A battery meter fills 68 percent of the way from 0 to 100. The numeric reading appears above the track.",
+  "width": 680,
+  "height": 360,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 50,
+      "y": 68,
+      "width": 580,
+      "height": 224,
+      "rx": 20,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Battery level",
+      "x": 82,
+      "y": 136,
+      "size": 33,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "68%",
+      "x": 598,
+      "y": 141,
+      "size": 48,
+      "style": "strong",
+      "align": "end",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 82,
+      "y": 178,
+      "width": 516,
+      "height": 28,
+      "rx": 14,
+      "fill": "raised"
+    },
+    {
+      "type": "rect",
+      "x": 82,
+      "y": 178,
+      "width": 351,
+      "height": 28,
+      "rx": 14,
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "0",
+      "x": 82,
+      "y": 250,
+      "size": 26,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "100",
+      "x": 598,
+      "y": 250,
+      "size": 26,
+      "style": "label",
+      "align": "end",
+      "fill": "ink"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "title": "One stop in the harbor walk",
+  "description": "Signal tower is stop three of three. The third dot is selected below its name.",
+  "width": 600,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 75,
+      "y": 48,
+      "width": 450,
+      "height": 224,
+      "rx": 22,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "x": 300,
+      "y": 106,
+      "text": "Harbor walk",
+      "size": 28,
+      "style": "body",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "x": 300,
+      "y": 171,
+      "text": "Signal tower",
+      "size": 50,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "circle",
+      "cx": 256,
+      "cy": 223,
+      "r": 11,
+      "fill": "raised"
+    },
+    {
+      "type": "circle",
+      "cx": 300,
+      "cy": 223,
+      "r": 11,
+      "fill": "raised"
+    },
+    {
+      "type": "circle",
+      "cx": 344,
+      "cy": 223,
+      "r": 11,
+      "fill": "ink"
+    }
+  ]
+}

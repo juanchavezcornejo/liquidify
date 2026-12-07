@@ -1,0 +1,103 @@
+{
+  "title": "What closes an action sheet?",
+  "description": "After an action handler runs, preventing the default skips the dismissal request. Otherwise the sheet requests dismissal.",
+  "width": 640,
+  "height": 356,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 154,
+      "y": 34,
+      "width": 332,
+      "height": 58,
+      "rx": 29.0,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Run the action handler",
+      "x": 320.0,
+      "y": 72.18,
+      "size": 27,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "path",
+      "d": "M320 105 V129 M174 150 V129 H466 V150",
+      "stroke": "guide",
+      "fill": "none"
+    },
+    {
+      "type": "text",
+      "text": "preventDefault()",
+      "x": 174,
+      "y": 191,
+      "size": 24,
+      "style": "label",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Default behavior",
+      "x": 466,
+      "y": 191,
+      "size": 24,
+      "style": "body",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "path",
+      "d": "M174 206 V237 M167 229 L174 237 L181 229",
+      "stroke": "guide",
+      "fill": "none"
+    },
+    {
+      "type": "path",
+      "d": "M466 206 V237 M459 229 L466 237 L473 229",
+      "stroke": "guide",
+      "fill": "none"
+    },
+    {
+      "type": "rect",
+      "x": 45,
+      "y": 249,
+      "width": 258,
+      "height": 67,
+      "rx": 33.5,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Skip dismissal",
+      "x": 174.0,
+      "y": 291.34,
+      "size": 26,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 337,
+      "y": 249,
+      "width": 258,
+      "height": 67,
+      "rx": 33.5,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Request dismissal",
+      "x": 466.0,
+      "y": 291.0,
+      "size": 25,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    }
+  ]
+}

@@ -19,6 +19,10 @@
       "role": "usage",
       "blocks": [
         {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
+        {
           "kind": "disclosure",
           "title": "Import TextField and its styles",
           "blocks": [
@@ -216,10 +220,6 @@
               "text": "Name the information you need in a short, persistent label. Use a placeholder for an example or prompt that can disappear after entry; keep essential instructions outside the field."
             }
           ]
-        },
-        {
-          "kind": "figure",
-          "id": "field-anatomy"
         },
         {
           "kind": "disclosure",
@@ -1149,43 +1149,31 @@
   ],
   "figures": [
     {
-      "id": "field-anatomy",
-      "title": "A label that survives entry",
+      "id": "heading-artwork",
+      "title": "A label stays visible during text entry",
       "caption": [
         {
           "kind": "text",
-          "text": "The label and help remain visible in both fields. The placeholder disappears after entry, and the clear action appears beside an editable value. The leading icon is a decorative cue."
+          "text": "A visible label continues to identify an editable value as it changes."
         }
       ],
-      "alt": "Two Search notes fields before and after entry. Both retain a visible label and help. The empty field shows a placeholder; the filled field shows Meeting notes and a clear button.",
-      "kind": "capture",
-      "example": "anatomy",
+      "alt": "In both rows the field is labeled Search notes. Before entry the field shows A title or keyword. After entry it contains Meeting notes and a clear action.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/field-anatomy-light.png",
-          "width": 880,
-          "height": 200
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 960,
+          "height": 640
         },
         "dark": {
-          "source": "template-assets/field-anatomy-dark.png",
-          "width": 880,
-          "height": 200
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 960,
+          "height": 640
         }
       },
-      "mobile": {
-        "light": {
-          "source": "template-assets/field-anatomy-mobile-light.png",
-          "width": 320,
-          "height": 360
-        },
-        "dark": {
-          "source": "template-assets/field-anatomy-mobile-dark.png",
-          "width": 320,
-          "height": 360
-        }
-      },
-      "provenance": "template-assets/field-anatomy.receipt.json"
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

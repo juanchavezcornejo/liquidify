@@ -19,6 +19,10 @@
       "role": "usage",
       "blocks": [
         {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
+        {
           "kind": "prose",
           "content": [
             {
@@ -315,10 +319,6 @@
               "text": " moves the wheel to the accepted row."
             }
           ]
-        },
-        {
-          "kind": "figure",
-          "id": "wheel-anatomy"
         },
         {
           "kind": "note",
@@ -684,44 +684,31 @@
   ],
   "figures": [
     {
-      "id": "wheel-anatomy",
-      "title": "Read the booked delivery window",
+      "id": "heading-artwork",
+      "title": "Choose a pickup desk",
       "caption": [
         {
           "kind": "text",
-          "text": "Afternoon is the booked window in the center band. An adjacent row requests a new window. The booking changes when the application confirms it."
+          "text": "A picker offers a set of options for a single choice, such as a collection desk."
         }
       ],
-      "alt": "A delivery wheel centers Afternoon between Morning and Evening. The adjacent text identifies Afternoon as booked and shows no outstanding request.",
-      "kind": "capture",
-      "example": "ownership",
+      "alt": "A check beside Print room identifies it as the chosen pickup desk. Bindery and Dispatch desk are the other choices.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/wheel-anatomy-light.png",
-          "width": 640,
-          "height": 365
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 600,
+          "height": 372
         },
         "dark": {
-          "source": "template-assets/wheel-anatomy-dark.png",
-          "width": 640,
-          "height": 365
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 600,
+          "height": 372
         }
       },
-      "provenance": "template-assets/wheel-anatomy.receipt.json",
-      "brief": "Capture the owner-confirmed wheel with its accepted value, separate request and confirmation controls.",
-      "mobile": {
-        "light": {
-          "source": "template-assets/wheel-anatomy-mobile-light.png",
-          "width": 320,
-          "height": 459
-        },
-        "dark": {
-          "source": "template-assets/wheel-anatomy-mobile-dark.png",
-          "width": 320,
-          "height": 459
-        }
-      }
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

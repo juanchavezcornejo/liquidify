@@ -1,0 +1,106 @@
+{
+  "title": "Name the illustration and its group",
+  "description": "Two columns distinguish the graphic description, “Section list beside a document,” from the figure caption, “The list stays in view while you read.”",
+  "width": 680,
+  "height": 360,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 40,
+      "y": 46,
+      "width": 290,
+      "height": 268,
+      "rx": 20,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 350,
+      "y": 46,
+      "width": 290,
+      "height": 268,
+      "rx": 20,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Graphic",
+      "x": 66,
+      "y": 96,
+      "size": 26,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Figure",
+      "x": 376,
+      "y": 96,
+      "size": 26,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Section list",
+      "x": 66,
+      "y": 174,
+      "size": 34,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "beside a",
+      "x": 66,
+      "y": 218,
+      "size": 34,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "document",
+      "x": 66,
+      "y": 262,
+      "size": 34,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "The list stays",
+      "x": 376,
+      "y": 174,
+      "size": 32,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "in view while",
+      "x": 376,
+      "y": 218,
+      "size": 32,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "you read.",
+      "x": 376,
+      "y": 262,
+      "size": 32,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    }
+  ]
+}

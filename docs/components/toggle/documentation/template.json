@@ -19,6 +19,10 @@
       "role": "usage",
       "blocks": [
         {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
+        {
           "kind": "prose",
           "content": [
             {
@@ -131,10 +135,6 @@
               "text": " for an independent choice or a group that allows several selections. Its leading box leaves room for a label inside the control. Checked, unchecked and partially selected choices have distinct shapes."
             }
           ]
-        },
-        {
-          "kind": "figure",
-          "id": "components-toggle-overview"
         },
         {
           "kind": "example",
@@ -519,43 +519,31 @@
   ],
   "figures": [
     {
-      "id": "components-toggle-overview",
-      "title": "Where the name and state appear",
+      "id": "heading-artwork",
+      "title": "Show or hide a preview",
       "caption": [
         {
           "kind": "text",
-          "text": "The switch has an external label and a moving thumb. Bold puts its label inside the active capsule. Include notes places its label beside a checked box inside the same control."
+          "text": "A toggle switches one setting between two states, such as showing or hiding a preview."
         }
       ],
-      "alt": "Three enabled settings. Show guides has a thumb toward the right of a green track, Bold has a filled capsule and the text Formatting on, and Include notes has a checkmark.",
-      "kind": "capture",
-      "example": "presentations",
+      "alt": "When Show preview is off, the message preview is hidden. Turning it on reveals a message titled Field notes.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/components-toggle-overview-light.png",
-          "width": 760,
-          "height": 138
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 1080,
+          "height": 620
         },
         "dark": {
-          "source": "template-assets/components-toggle-overview-dark.png",
-          "width": 760,
-          "height": 138
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 1080,
+          "height": 620
         }
       },
-      "mobile": {
-        "light": {
-          "source": "template-assets/components-toggle-overview-mobile-light.png",
-          "width": 320,
-          "height": 335
-        },
-        "dark": {
-          "source": "template-assets/components-toggle-overview-mobile-dark.png",
-          "width": 320,
-          "height": 335
-        }
-      },
-      "provenance": "template-assets/components-toggle-overview.receipt.json"
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

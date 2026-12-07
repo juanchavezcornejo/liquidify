@@ -1,0 +1,86 @@
+{
+  "title": "What the group announces",
+  "description": "The group is named Email digest and described by Uses the account email. The switch inside has its own name, Send digest.",
+  "width": 680,
+  "height": 360,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 52,
+      "y": 36,
+      "width": 576,
+      "height": 288,
+      "rx": 20,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Group name",
+      "x": 78,
+      "y": 85,
+      "size": 26,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Email digest",
+      "x": 78,
+      "y": 127,
+      "size": 35,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 78,
+      "y": 150,
+      "width": 524,
+      "height": 70,
+      "rx": 18,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Switch",
+      "x": 100,
+      "y": 195,
+      "size": 26,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Send digest",
+      "x": 578,
+      "y": 195,
+      "size": 32,
+      "style": "strong",
+      "align": "end",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Description",
+      "x": 78,
+      "y": 265,
+      "size": 26,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Uses the account email.",
+      "x": 78,
+      "y": 300,
+      "size": 30,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    }
+  ]
+}

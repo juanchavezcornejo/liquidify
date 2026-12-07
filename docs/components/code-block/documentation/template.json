@@ -39,6 +39,10 @@
       ],
       "blocks": [
         {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
+        {
           "kind": "prose",
           "content": [
             {
@@ -383,42 +387,57 @@
   "figures": [
     {
       "id": "command-boundaries",
-      "title": "Whitespace is part of the token sequence",
-      "kind": "diagram",
-      "required": true,
+      "title": "Keep whitespace between tokens",
       "caption": [
         {
           "kind": "text",
           "text": "These four pieces join to the original shell command. The space and final line feed each need an entry when the neighboring tokens omit them."
         }
       ],
-      "alt": "The word pnpm, a space, the option --version and a final line feed appear in order. Brackets identify the command and option, and marks reveal the two whitespace characters.",
-      "source": "figure-sources/command-boundaries.mjs",
+      "alt": "Four labeled pieces form pnpm --version followed by a line feed: command, space, option, and newline.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/command-boundaries.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/command-boundaries-light.svg",
+          "source": "template-assets/illustrations/command-boundaries-light.svg",
           "width": 640,
-          "height": 164
+          "height": 271
         },
         "dark": {
-          "source": "template-assets/command-boundaries-dark.svg",
+          "source": "template-assets/illustrations/command-boundaries-dark.svg",
           "width": 640,
-          "height": 164
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/command-boundaries-mobile-light.svg",
-          "width": 328,
-          "height": 164
-        },
-        "dark": {
-          "source": "template-assets/command-boundaries-mobile-dark.svg",
-          "width": 328,
-          "height": 164
+          "height": 271
         }
       },
       "provenance": "template-assets/command-boundaries.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "Copy the file contents",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "A complete configuration sample can be read together and copied."
+        }
+      ],
+      "alt": "The guides.json filename sits above the source. Only the file contents connect to the clipboard. The save instruction sits below.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 332
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 332
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

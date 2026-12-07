@@ -19,6 +19,10 @@
       "role": "usage",
       "blocks": [
         {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
+        {
           "kind": "prose",
           "content": [
             {
@@ -90,6 +94,10 @@
       "title": "Connect a header and footer to a body",
       "role": "topic",
       "blocks": [
+        {
+          "kind": "figure",
+          "id": "anatomy-reference"
+        },
         {
           "kind": "prose",
           "content": [
@@ -656,42 +664,84 @@
   "figures": [
     {
       "id": "group-labels",
-      "title": "What names each part of the digest?",
+      "title": "What the group announces",
       "caption": [
         {
           "kind": "text",
           "text": "The header names the group, the footer describes it, and the switch identifies its own action."
         }
       ],
-      "alt": "Form.Header supplies the group name “Email digest”. The Toggle inside Form.Body has the switch name “Send digest”. Form.Footer supplies the group description “Uses the account email.”",
+      "alt": "The group is named Email digest and described by Uses the account email. The switch inside has its own name, Send digest.",
       "kind": "diagram",
       "required": true,
-      "source": "figure-sources/group-labels.mjs",
+      "source": "template-assets/illustrations/group-labels.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/group-labels-light.svg",
-          "width": 600,
-          "height": 256
+          "source": "template-assets/illustrations/group-labels-light.svg",
+          "width": 680,
+          "height": 360
         },
         "dark": {
-          "source": "template-assets/group-labels-dark.svg",
-          "width": 600,
-          "height": 256
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/group-labels-mobile-light.svg",
-          "width": 320,
-          "height": 376
-        },
-        "dark": {
-          "source": "template-assets/group-labels-mobile-dark.svg",
-          "width": 320,
-          "height": 376
+          "source": "template-assets/illustrations/group-labels-dark.svg",
+          "width": 680,
+          "height": 360
         }
       },
       "provenance": "template-assets/group-labels.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "Two settings sections",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Related settings share a section while individual controls keep their own purpose."
+        }
+      ],
+      "alt": "The Alerts card groups Mentions and Replies switches. A separate Account card pairs Plan with Personal.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 680,
+          "height": 360
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 680,
+          "height": 360
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
+    },
+    {
+      "id": "anatomy-reference",
+      "title": "Three adjacent regions",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The immediately preceding Header names the Body, while its immediately following Footer describes it. The Send digest toggle owns its own state."
+        }
+      ],
+      "alt": "Header, Body and Footer appear in order beside Email digest, Send digest and Uses the account email.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/anatomy-reference.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/anatomy-reference-light.svg",
+          "width": 680,
+          "height": 360
+        },
+        "dark": {
+          "source": "template-assets/illustrations/anatomy-reference-dark.svg",
+          "width": 680,
+          "height": 360
+        }
+      },
+      "provenance": "template-assets/anatomy-reference.receipt.json"
     }
   ],
   "tokens": [],

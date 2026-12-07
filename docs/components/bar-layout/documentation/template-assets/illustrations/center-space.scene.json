@@ -1,0 +1,160 @@
+{
+  "title": "Size the center slot",
+  "description": "Two bars share unequal end controls. The compact count sits at the bar midpoint. The growing count spans the space left between Previous and Next.",
+  "width": 640,
+  "height": 335,
+  "nodes": [
+    {
+      "type": "text",
+      "text": "Natural width",
+      "x": 60,
+      "y": 64,
+      "size": 25,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 60,
+      "y": 81,
+      "width": 520,
+      "height": 74,
+      "rx": 16,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 78,
+      "y": 96,
+      "width": 136,
+      "height": 44,
+      "rx": 10,
+      "fill": "inset"
+    },
+    {
+      "type": "text",
+      "text": "Previous",
+      "x": 146,
+      "y": 126,
+      "size": 23,
+      "style": "body",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 502,
+      "y": 96,
+      "width": 60,
+      "height": 44,
+      "rx": 10,
+      "fill": "inset"
+    },
+    {
+      "type": "text",
+      "text": "Next",
+      "x": 532,
+      "y": 126,
+      "size": 21,
+      "style": "body",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 276,
+      "y": 96,
+      "width": 88,
+      "height": 44,
+      "rx": 10,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "1 of 4",
+      "x": 320,
+      "y": 126,
+      "size": 22,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Growing center",
+      "x": 60,
+      "y": 201,
+      "size": 25,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 60,
+      "y": 218,
+      "width": 520,
+      "height": 74,
+      "rx": 16,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 78,
+      "y": 233,
+      "width": 136,
+      "height": 44,
+      "rx": 10,
+      "fill": "inset"
+    },
+    {
+      "type": "text",
+      "text": "Previous",
+      "x": 146,
+      "y": 263,
+      "size": 23,
+      "style": "body",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 502,
+      "y": 233,
+      "width": 60,
+      "height": 44,
+      "rx": 10,
+      "fill": "inset"
+    },
+    {
+      "type": "text",
+      "text": "Next",
+      "x": 532,
+      "y": 263,
+      "size": 21,
+      "style": "body",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 230,
+      "y": 233,
+      "width": 256,
+      "height": 44,
+      "rx": 10,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "1 of 4",
+      "x": 358,
+      "y": 263,
+      "size": 22,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    }
+  ]
+}

@@ -19,6 +19,10 @@
       "role": "usage",
       "blocks": [
         {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
+        {
           "kind": "prose",
           "content": [
             {
@@ -68,6 +72,17 @@
       "aliases": [
         "overview",
         "basic-usage"
+      ]
+    },
+    {
+      "id": "anatomy",
+      "title": "Anatomy of a sheet",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "figure",
+          "id": "anatomy-reference"
+        }
       ]
     },
     {
@@ -423,42 +438,84 @@
   "figures": [
     {
       "id": "resting-heights",
-      "title": "Three stops for ticket details",
-      "kind": "diagram",
-      "source": "figure-sources/resting-heights.mjs",
-      "required": true,
-      "alt": "Three equal viewport outlines filled from the bottom to one half, three quarters and full height.",
+      "title": "Three resting heights",
       "caption": [
         {
           "kind": "text",
           "text": "Ticket details open at half height. Resizing raises the top edge to three quarters or the full height of the same viewport. The bottom edge stays fixed."
         }
       ],
+      "alt": "Equal viewports show sheets rising from the same bottom edge to one half, three quarters and full height.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/resting-heights.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/resting-heights-light.svg",
-          "width": 660,
-          "height": 198
+          "source": "template-assets/illustrations/resting-heights-light.svg",
+          "width": 600,
+          "height": 391
         },
         "dark": {
-          "source": "template-assets/resting-heights-dark.svg",
-          "width": 660,
-          "height": 198
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/resting-heights-mobile-light.svg",
-          "width": 320,
-          "height": 290
-        },
-        "dark": {
-          "source": "template-assets/resting-heights-mobile-dark.svg",
-          "width": 320,
-          "height": 290
+          "source": "template-assets/illustrations/resting-heights-dark.svg",
+          "width": 600,
+          "height": 391
         }
       },
       "provenance": "template-assets/resting-heights.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "Open details for a museum pass",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "A sheet can expose more ticket detail as its height changes."
+        }
+      ],
+      "alt": "A museum pass sits behind a bottom sheet that contains its ticket details and a close action.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 600,
+          "height": 340
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 600,
+          "height": 340
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
+    },
+    {
+      "id": "anatomy-reference",
+      "title": "Where a sheet resizes and scrolls",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Resizing changes the card’s resting height. Scrolling changes which details are visible inside its body."
+        }
+      ],
+      "alt": "In a ticket sheet above the scrim, the top grip resizes the surface, Item details names it and the ticket body scrolls.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/anatomy-reference.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/anatomy-reference-light.svg",
+          "width": 600,
+          "height": 410
+        },
+        "dark": {
+          "source": "template-assets/illustrations/anatomy-reference-dark.svg",
+          "width": 600,
+          "height": 410
+        }
+      },
+      "provenance": "template-assets/anatomy-reference.receipt.json"
     }
   ],
   "props": [

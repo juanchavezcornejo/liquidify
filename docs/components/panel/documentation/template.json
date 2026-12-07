@@ -19,6 +19,10 @@
       "role": "usage",
       "blocks": [
         {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
+        {
           "kind": "prose",
           "content": [
             {
@@ -414,42 +418,57 @@
   "figures": [
     {
       "id": "surface-defaults-order",
-      "title": "How each surface setting resolves",
-      "kind": "diagram",
-      "required": true,
-      "source": "template-assets/surface-defaults.mjs",
-      "alt": "Material resolves from Panel, then Material, then regular. The rendering budget resolves from Panel perf, then Backdrop, then low.",
+      "title": "How a panel resolves its defaults",
       "caption": [
         {
           "kind": "text",
           "text": "Each setting follows its own list in order. An explicit Panel prop wins in its column. With both providers absent, a panel uses regular material and a low rendering budget."
         }
       ],
-      "provenance": "template-assets/surface-defaults-order.receipt.json",
+      "alt": "Material and budget each follow three priorities. Explicit Panel values come first, provider defaults second, and regular or low last.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/surface-defaults-order.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/surface-defaults-order-light.svg",
-          "width": 598,
-          "height": 253
+          "source": "template-assets/illustrations/surface-defaults-order-light.svg",
+          "width": 600,
+          "height": 408
         },
         "dark": {
-          "source": "template-assets/surface-defaults-order-dark.svg",
-          "width": 598,
-          "height": 253
+          "source": "template-assets/illustrations/surface-defaults-order-dark.svg",
+          "width": 600,
+          "height": 408
         }
       },
-      "mobile": {
+      "provenance": "template-assets/surface-defaults-order.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "Group the caption settings",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The settings in a panel determine which details appear in a photo caption."
+        }
+      ],
+      "alt": "File name is selected and Capture time is clear in a panel titled Contact sheet captions.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
         "light": {
-          "source": "template-assets/surface-defaults-order-mobile-light.svg",
-          "width": 320,
-          "height": 431
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 600,
+          "height": 320
         },
         "dark": {
-          "source": "template-assets/surface-defaults-order-mobile-dark.svg",
-          "width": 320,
-          "height": 431
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 600,
+          "height": 320
         }
-      }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

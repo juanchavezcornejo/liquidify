@@ -1,0 +1,192 @@
+{
+  "title": "How a cell gets its context",
+  "description": "In Publication schedule, leaders connect the Next milestone column header and Field guide row header to their labels. Editorial review is highlighted at their intersection.",
+  "width": 600,
+  "height": 510,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 70,
+      "y": 113,
+      "width": 460,
+      "height": 309,
+      "rx": 16,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Publication schedule",
+      "x": 88,
+      "y": 157,
+      "size": 32,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "group",
+      "x": 88,
+      "y": 181,
+      "children": [
+        {
+          "type": "rect",
+          "x": 0,
+          "y": 0,
+          "width": 424,
+          "height": 213,
+          "rx": 0,
+          "fill": "panel"
+        },
+        {
+          "type": "rect",
+          "x": 0,
+          "y": 0,
+          "width": 424,
+          "height": 71,
+          "rx": 0,
+          "fill": "raised"
+        },
+        {
+          "type": "rect",
+          "x": 198,
+          "y": 0,
+          "width": 226,
+          "height": 71,
+          "rx": 0,
+          "fill": "inset"
+        },
+        {
+          "type": "rect",
+          "x": 0,
+          "y": 71,
+          "width": 198,
+          "height": 71,
+          "rx": 0,
+          "fill": "inset"
+        },
+        {
+          "type": "rect",
+          "x": 198,
+          "y": 71,
+          "width": 226,
+          "height": 71,
+          "rx": 0,
+          "fill": "raised"
+        },
+        {
+          "type": "text",
+          "text": "Project",
+          "x": 20,
+          "y": 45,
+          "size": 25,
+          "style": "strong",
+          "align": "start",
+          "fill": "ink"
+        },
+        {
+          "type": "text",
+          "text": "Next milestone",
+          "x": 218,
+          "y": 45,
+          "size": 25,
+          "style": "strong",
+          "align": "start",
+          "fill": "ink"
+        },
+        {
+          "type": "text",
+          "text": "Field guide",
+          "x": 20,
+          "y": 116,
+          "size": 25,
+          "style": "strong",
+          "align": "start",
+          "fill": "ink"
+        },
+        {
+          "type": "text",
+          "text": "Editorial review",
+          "x": 218,
+          "y": 116,
+          "size": 25,
+          "style": "strong",
+          "align": "start",
+          "fill": "ink"
+        },
+        {
+          "type": "text",
+          "text": "Atlas",
+          "x": 20,
+          "y": 187,
+          "size": 25,
+          "style": "body",
+          "align": "start",
+          "fill": "ink"
+        },
+        {
+          "type": "text",
+          "text": "Published",
+          "x": 218,
+          "y": 187,
+          "size": 25,
+          "style": "body",
+          "align": "start",
+          "fill": "ink"
+        }
+      ],
+      "clip": {
+        "type": "rect",
+        "x": 0,
+        "y": 0,
+        "width": 424,
+        "height": 213,
+        "rx": 14
+      }
+    },
+    {
+      "type": "path",
+      "d": "M450 181 V78 H429",
+      "stroke": "guide"
+    },
+    {
+      "type": "text",
+      "text": "Column header",
+      "x": 420,
+      "y": 85,
+      "size": 27,
+      "style": "label",
+      "align": "end",
+      "fill": "ink"
+    },
+    {
+      "type": "path",
+      "d": "M88 288 H50 V452 H84",
+      "stroke": "guide"
+    },
+    {
+      "type": "text",
+      "text": "Row header",
+      "x": 100,
+      "y": 460,
+      "size": 27,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "path",
+      "d": "M512 288 H550 V452 H516",
+      "stroke": "guide"
+    },
+    {
+      "type": "text",
+      "text": "Data cell",
+      "x": 500,
+      "y": 460,
+      "size": 27,
+      "style": "label",
+      "align": "end",
+      "fill": "ink"
+    }
+  ]
+}

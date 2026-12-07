@@ -19,6 +19,10 @@
       "role": "usage",
       "blocks": [
         {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
+        {
           "kind": "prose",
           "content": [
             {
@@ -531,42 +535,57 @@
   "figures": [
     {
       "id": "battery-reading",
-      "title": "Where each part of a battery reading appears",
+      "title": "Three forms of the same measurement",
       "caption": [
         {
           "kind": "text",
           "text": "The same 68 percent reading has three representations. The rich label supplies the ordinary visible value. The application supplies the longer text used in forced colors and as the accessible value."
         }
       ],
-      "alt": "The backup battery meter exposes a numeric value of 68 between 0 and 100, shows 68% in the standard marker, and uses “68 percent, about six hours remaining” as its accessible value and forced-colors reading.",
+      "alt": "The meter value is 68 in a range of 0 to 100. Its ordinary label is 68%. The accessible and forced-colors text adds about six hours remaining.",
       "kind": "diagram",
       "required": true,
-      "source": "figure-sources/battery-reading.mjs",
+      "source": "template-assets/illustrations/battery-reading.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/battery-reading-light.svg",
-          "width": 600,
-          "height": 252
+          "source": "template-assets/illustrations/battery-reading-light.svg",
+          "width": 680,
+          "height": 360
         },
         "dark": {
-          "source": "template-assets/battery-reading-dark.svg",
-          "width": 600,
-          "height": 252
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/battery-reading-mobile-light.svg",
-          "width": 320,
-          "height": 362
-        },
-        "dark": {
-          "source": "template-assets/battery-reading-mobile-dark.svg",
-          "width": 320,
-          "height": 362
+          "source": "template-assets/illustrations/battery-reading-dark.svg",
+          "width": 680,
+          "height": 360
         }
       },
       "provenance": "template-assets/battery-reading.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "A reading within a range",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "A gauge places a current reading within a known range."
+        }
+      ],
+      "alt": "A battery meter fills 68 percent of the way from 0 to 100. The numeric reading appears above the track.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 680,
+          "height": 360
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 680,
+          "height": 360
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

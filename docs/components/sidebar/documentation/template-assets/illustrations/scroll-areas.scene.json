@@ -1,0 +1,190 @@
+{
+  "title": "Choose the Sidebar scroll owner",
+  "description": "With the content scroll area, only rows scroll between a fixed header and footer. With the sidebar scroll area, a single arrow spans the header, rows and footer.",
+  "width": 600,
+  "height": 397,
+  "nodes": [
+    {
+      "type": "text",
+      "text": "Rows only",
+      "x": 165,
+      "y": 69,
+      "size": 28,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Whole sidebar",
+      "x": 435,
+      "y": 69,
+      "size": 28,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "scrollArea=\"content\"",
+      "x": 165,
+      "y": 104,
+      "size": 19,
+      "style": "label",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "scrollArea=\"sidebar\"",
+      "x": 435,
+      "y": 104,
+      "size": 19,
+      "style": "label",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 50,
+      "y": 122,
+      "width": 230,
+      "height": 237,
+      "rx": 21,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 320,
+      "y": 122,
+      "width": 230,
+      "height": 237,
+      "rx": 21,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 63,
+      "y": 135,
+      "width": 204,
+      "height": 56,
+      "rx": 13,
+      "fill": "raised"
+    },
+    {
+      "type": "rect",
+      "x": 333,
+      "y": 135,
+      "width": 204,
+      "height": 56,
+      "rx": 13,
+      "fill": "raised"
+    },
+    {
+      "type": "rect",
+      "x": 63,
+      "y": 198,
+      "width": 204,
+      "height": 85,
+      "rx": 13,
+      "fill": "inset"
+    },
+    {
+      "type": "rect",
+      "x": 333,
+      "y": 198,
+      "width": 204,
+      "height": 85,
+      "rx": 13,
+      "fill": "raised"
+    },
+    {
+      "type": "rect",
+      "x": 63,
+      "y": 290,
+      "width": 204,
+      "height": 56,
+      "rx": 13,
+      "fill": "raised"
+    },
+    {
+      "type": "rect",
+      "x": 333,
+      "y": 290,
+      "width": 204,
+      "height": 56,
+      "rx": 13,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Header",
+      "x": 78,
+      "y": 172,
+      "size": 27,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Header",
+      "x": 348,
+      "y": 172,
+      "size": 27,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Rows",
+      "x": 78,
+      "y": 248,
+      "size": 27,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Rows",
+      "x": 348,
+      "y": 248,
+      "size": 27,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Footer",
+      "x": 78,
+      "y": 326,
+      "size": 27,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Footer",
+      "x": 348,
+      "y": 326,
+      "size": 27,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "path",
+      "d": "M241 210 V270 M232 219 L241 210 L250 219 M232 261 L241 270 L250 261",
+      "stroke": "accent"
+    },
+    {
+      "type": "path",
+      "d": "M511 148 V334 M502 157 L511 148 L520 157 M502 325 L511 334 L520 325",
+      "stroke": "accent"
+    }
+  ]
+}

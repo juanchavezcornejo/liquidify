@@ -19,6 +19,10 @@
       "role": "usage",
       "blocks": [
         {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
+        {
           "kind": "prose",
           "content": [
             {
@@ -220,10 +224,6 @@
           ]
         },
         {
-          "kind": "figure",
-          "id": "rename-anatomy"
-        },
-        {
           "kind": "example",
           "id": "rename"
         }
@@ -381,43 +381,31 @@
   ],
   "figures": [
     {
-      "id": "rename-anatomy",
-      "kind": "capture",
-      "example": "rename",
-      "title": "One field before the decision",
-      "required": true,
-      "alt": "Rename collection alert with explanatory text, a labeled Collection name field, and Cancel and Rename actions.",
+      "id": "heading-artwork",
+      "title": "Decide whether to discard a take",
       "caption": [
         {
           "kind": "text",
-          "text": "The title names the decision. The message explains where the result will appear. The field has its own label, and its value remains editable before either action is chosen."
+          "text": "Discarding an unsaved take gives the person recording it a decision to make."
         }
       ],
+      "alt": "An unsaved recording leads to a decision between keeping and discarding the take.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/rename-light.png",
-          "width": 520,
-          "height": 440
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 324
         },
         "dark": {
-          "source": "template-assets/rename-dark.png",
-          "width": 520,
-          "height": 440
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 324
         }
       },
-      "mobile": {
-        "light": {
-          "source": "template-assets/rename-mobile-light.png",
-          "width": 320,
-          "height": 480
-        },
-        "dark": {
-          "source": "template-assets/rename-mobile-dark.png",
-          "width": 320,
-          "height": 480
-        }
-      },
-      "provenance": "template-assets/rename-anatomy.receipt.json"
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

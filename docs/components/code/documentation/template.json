@@ -31,6 +31,10 @@
       ],
       "blocks": [
         {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
+        {
           "kind": "prose",
           "content": [
             {
@@ -261,42 +265,57 @@
   "figures": [
     {
       "id": "literal-boundary",
-      "title": "Where the code fragment ends",
-      "kind": "diagram",
-      "required": true,
+      "title": "Punctuation inside and outside inline code",
       "caption": [
         {
           "kind": "text",
           "text": "In “Read config.port.” the first dot selects a property. The final dot closes the sentence."
         }
       ],
-      "alt": "A bracket spans config.port, including the dot between the words. A separate line points to the period after port.",
-      "source": "figure-sources/literal-boundary.mjs",
+      "alt": "In “Read config.port.” the highlighted literal includes the inner dot. A leader identifies the separate sentence-ending period.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/literal-boundary.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/literal-boundary-light.svg",
+          "source": "template-assets/illustrations/literal-boundary-light.svg",
           "width": 640,
-          "height": 166
+          "height": 303
         },
         "dark": {
-          "source": "template-assets/literal-boundary-dark.svg",
+          "source": "template-assets/illustrations/literal-boundary-dark.svg",
           "width": 640,
-          "height": 166
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/literal-boundary-mobile-light.svg",
-          "width": 328,
-          "height": 166
-        },
-        "dark": {
-          "source": "template-assets/literal-boundary-mobile-dark.svg",
-          "width": 328,
-          "height": 166
+          "height": 303
         }
       },
       "provenance": "template-assets/literal-boundary.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "A configuration key inside prose",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Inline code distinguishes a configuration key within the sentence that explains it."
+        }
+      ],
+      "alt": "A highlighted config.port key sits inside the sentence “Edit config.port to change the port.”",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 234
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 234
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

@@ -23,6 +23,10 @@
       ],
       "blocks": [
         {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
+        {
           "kind": "prose",
           "content": [
             {
@@ -440,10 +444,6 @@
           ]
         },
         {
-          "kind": "figure",
-          "id": "button-anatomy"
-        },
-        {
           "kind": "prose",
           "content": [
             {
@@ -633,10 +633,6 @@
               ]
             },
             {
-              "kind": "figure",
-              "id": "button-state-comparison"
-            },
-            {
               "kind": "examples",
               "ids": [
                 "states-content"
@@ -648,15 +644,7 @@
               "content": [
                 {
                   "kind": "text",
-                  "text": "The state figure uses the same "
-                },
-                {
-                  "kind": "code",
-                  "text": "borderedProminent"
-                },
-                {
-                  "kind": "text",
-                  "text": " button in each state. Keyboard focus is independent of loading: a loading button can retain focus while its action is suppressed."
+                  "text": "Tab through the example to see keyboard focus on the enabled and loading buttons. The disabled button is skipped."
                 }
               ]
             },
@@ -1186,8 +1174,8 @@
     },
     {
       "id": "states-content",
-      "title": "Availability and icon placement",
-      "description": "Compare an enabled prominent button, a disabled one, and a leading bookmark icon with a label. The save form in Usage demonstrates loading.",
+      "title": "Compare button states",
+      "description": "Tab between the enabled and loading buttons and compare their focus rings with the disabled button.",
       "source": "template-examples/states-content.jsx"
     },
     {
@@ -1229,80 +1217,31 @@
   ],
   "figures": [
     {
-      "id": "button-anatomy",
-      "title": "Button anatomy",
+      "id": "heading-artwork",
+      "title": "Submit a study title",
       "caption": [
         {
           "kind": "text",
-          "text": "The label communicates the action; the surface communicates its emphasis."
+          "text": "One press invokes one action."
         }
       ],
-      "alt": "Two regular bordered Save changes buttons: one with a leading checkmark and one with a trailing chevron. External labels identify icon placement, label, and surface.",
-      "kind": "retained",
+      "alt": "A Save title button points to a separate result showing Harbor study as the saved title.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/approved/button-anatomy-light.png",
-          "width": 1280,
-          "height": 960
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 1080,
+          "height": 418
         },
         "dark": {
-          "source": "template-assets/approved/button-anatomy-dark.png",
-          "width": 1280,
-          "height": 960
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 1080,
+          "height": 418
         }
       },
-      "mobile": {
-        "light": {
-          "source": "template-assets/approved/button-anatomy-light-mobile.png",
-          "width": 720,
-          "height": 724
-        },
-        "dark": {
-          "source": "template-assets/approved/button-anatomy-dark-mobile.png",
-          "width": 720,
-          "height": 724
-        }
-      },
-      "provenance": "template-assets/approved/provenance.json"
-    },
-    {
-      "id": "button-state-comparison",
-      "title": "Button states",
-      "caption": [
-        {
-          "kind": "text",
-          "text": "State changes communicate availability and progress without changing the action’s identity."
-        }
-      ],
-      "alt": "The same prominent Save changes Button in default, keyboard focus, disabled, and loading states. Only the focus example has a keyboard ring; loading shows a spinner.",
-      "kind": "retained",
-      "required": true,
-      "assets": {
-        "light": {
-          "source": "template-assets/approved/button-state-comparison-light.png",
-          "width": 1280,
-          "height": 720
-        },
-        "dark": {
-          "source": "template-assets/approved/button-state-comparison-dark.png",
-          "width": 1280,
-          "height": 720
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/approved/button-state-comparison-light-mobile.png",
-          "width": 720,
-          "height": 1312
-        },
-        "dark": {
-          "source": "template-assets/approved/button-state-comparison-dark-mobile.png",
-          "width": 720,
-          "height": 1312
-        }
-      },
-      "provenance": "template-assets/approved/provenance.json"
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

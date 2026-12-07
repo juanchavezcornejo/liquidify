@@ -1,0 +1,72 @@
+{
+  "title": "Save a folder color",
+  "description": "The folder color field holds #22668c. Saving the form records that same six-digit value.",
+  "width": 640,
+  "height": 260,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 35,
+      "y": 54,
+      "width": 242,
+      "height": 153,
+      "rx": 16,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Folder color",
+      "x": 57,
+      "y": 108,
+      "size": 27,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "#22668c",
+      "x": 57,
+      "y": 167,
+      "size": 31,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "path",
+      "d": "M291 130 H349 M341 123 L349 130 L341 137",
+      "stroke": "guide",
+      "fill": "none"
+    },
+    {
+      "type": "rect",
+      "x": 363,
+      "y": 54,
+      "width": 242,
+      "height": 153,
+      "rx": 16,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Saved color",
+      "x": 385,
+      "y": 108,
+      "size": 27,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "#22668c",
+      "x": 385,
+      "y": 167,
+      "size": 31,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    }
+  ]
+}

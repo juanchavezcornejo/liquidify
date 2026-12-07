@@ -1,0 +1,91 @@
+{
+  "title": "Details beside a recording",
+  "description": "An Audio guide track and its Show details trigger sit next to a Recording details card describing the east pier at dawn.",
+  "width": 600,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 36,
+      "y": 54,
+      "width": 248,
+      "height": 212,
+      "rx": 22,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "x": 60,
+      "y": 115,
+      "text": "Audio guide",
+      "size": 31,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "x": 60,
+      "y": 155,
+      "text": "Track 04",
+      "size": 25,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 60,
+      "y": 186,
+      "width": 200,
+      "height": 56,
+      "rx": 19,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "x": 160,
+      "y": 223,
+      "text": "Show details",
+      "size": 26,
+      "style": "body",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "path",
+      "d": "M318 200 303 212 318 224Z",
+      "stroke": "none",
+      "fill": "inset"
+    },
+    {
+      "type": "rect",
+      "x": 317,
+      "y": 82,
+      "width": 247,
+      "height": 156,
+      "rx": 22,
+      "fill": "inset"
+    },
+    {
+      "type": "text",
+      "x": 340,
+      "y": 142,
+      "text": "Recording details",
+      "size": 24,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "x": 340,
+      "y": 199,
+      "text": "East pier at dawn",
+      "size": 24,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    }
+  ]
+}

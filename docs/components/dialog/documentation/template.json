@@ -19,6 +19,10 @@
       "role": "usage",
       "blocks": [
         {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
+        {
           "kind": "prose",
           "content": [
             {
@@ -160,6 +164,10 @@
       "role": "topic",
       "blocks": [
         {
+          "kind": "figure",
+          "id": "anatomy-reference"
+        },
+        {
           "kind": "prose",
           "content": [
             {
@@ -167,10 +175,6 @@
               "text": "Use a specific title such as Create a project or Delete this draft? Add a description only when it explains something the title and actions do not. Label actions with their outcome, such as Keep draft or Delete draft."
             }
           ]
-        },
-        {
-          "kind": "figure",
-          "id": "dialog-content-anatomy"
         },
         {
           "kind": "table",
@@ -930,43 +934,58 @@
   ],
   "figures": [
     {
-      "id": "dialog-content-anatomy",
-      "title": "A focused task with one field",
-      "kind": "capture",
-      "example": "content-anatomy",
-      "required": true,
-      "alt": "Create a project dialog with a task title, a short description, a labeled Project name field and hint, then Cancel and Create project actions.",
+      "id": "heading-artwork",
+      "title": "A focused decision in front of the draft",
       "caption": [
         {
           "kind": "text",
-          "text": "The description explains the task. The field has its own label and hint, and receives focus when the dialog opens. Cancel and Create project follow the field in keyboard order."
+          "text": "A dialog brings a decision and the actions that resolve it into the foreground."
         }
       ],
+      "alt": "A foreground dialog asks Delete this draft? and offers Keep draft and Delete draft while the draft sits behind it.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/dialog-content-anatomy-light.png",
-          "width": 720,
-          "height": 400
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 960,
+          "height": 640
         },
         "dark": {
-          "source": "template-assets/dialog-content-anatomy-dark.png",
-          "width": 720,
-          "height": 400
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 960,
+          "height": 640
         }
       },
-      "mobile": {
+      "provenance": "template-assets/heading-artwork.receipt.json"
+    },
+    {
+      "id": "anatomy-reference",
+      "title": "Content inside the dialog",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "A dialog with a description places its accessory field above the action buttons. Omitting the description lets children supply the body."
+        }
+      ],
+      "alt": "Leaders identify the title, description, Project name accessory field, and actions in a Create a project dialog.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/anatomy-reference.scene.json",
+      "assets": {
         "light": {
-          "source": "template-assets/dialog-content-anatomy-mobile-light.png",
-          "width": 390,
-          "height": 460
+          "source": "template-assets/illustrations/anatomy-reference-light.svg",
+          "width": 990,
+          "height": 634
         },
         "dark": {
-          "source": "template-assets/dialog-content-anatomy-mobile-dark.png",
-          "width": 390,
-          "height": 460
+          "source": "template-assets/illustrations/anatomy-reference-dark.svg",
+          "width": 990,
+          "height": 634
         }
       },
-      "provenance": "template-assets/dialog-content-anatomy.receipt.json"
+      "provenance": "template-assets/anatomy-reference.receipt.json"
     }
   ],
   "props": [

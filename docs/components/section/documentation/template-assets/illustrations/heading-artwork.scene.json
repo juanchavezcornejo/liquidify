@@ -1,0 +1,106 @@
+{
+  "title": "Two groups in a profile",
+  "description": "Name and Role belong to Profile, while Region belongs to a separate Workspace group.",
+  "width": 600,
+  "height": 395,
+  "nodes": [
+    {
+      "type": "text",
+      "x": 65,
+      "y": 75,
+      "text": "Profile",
+      "size": 31,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 65,
+      "y": 94,
+      "width": 470,
+      "height": 110,
+      "rx": 22,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "x": 93,
+      "y": 138,
+      "text": "Name",
+      "size": 28,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "x": 507,
+      "y": 138,
+      "text": "Ada Lovelace",
+      "size": 28,
+      "style": "body",
+      "align": "end",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "x": 93,
+      "y": 181,
+      "text": "Role",
+      "size": 28,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "x": 507,
+      "y": 181,
+      "text": "Administrator",
+      "size": 28,
+      "style": "body",
+      "align": "end",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "x": 65,
+      "y": 264,
+      "text": "Workspace",
+      "size": 31,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 65,
+      "y": 283,
+      "width": 470,
+      "height": 67,
+      "rx": 22,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "x": 93,
+      "y": 327,
+      "text": "Region",
+      "size": 28,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "x": 507,
+      "y": 327,
+      "text": "Europe",
+      "size": 28,
+      "style": "body",
+      "align": "end",
+      "fill": "ink"
+    }
+  ]
+}

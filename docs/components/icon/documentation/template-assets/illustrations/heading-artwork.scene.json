@@ -1,0 +1,59 @@
+{
+  "title": "Mark a favorite article",
+  "description": "A bookmark in the upper corner marks Night trains of Europe as a favorite.",
+  "width": 680,
+  "height": 360,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 64,
+      "y": 54,
+      "width": 552,
+      "height": 252,
+      "rx": 20,
+      "fill": "panel"
+    },
+    {
+      "type": "group",
+      "x": 490.6,
+      "y": 67.6,
+      "children": [
+        {
+          "type": "path",
+          "d": "M32.9 21.15h47a3.29 3.29 0 0 1 3.29 3.29v68.15L56.4 75.2l-26.79 17.39V24.44a3.29 3.29 0 0 1 3.29 -3.29Z",
+          "stroke": "ink",
+          "fill": "none"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Night trains",
+      "x": 100,
+      "y": 169,
+      "size": 46,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "of Europe",
+      "x": 100,
+      "y": 223,
+      "size": 46,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 100,
+      "y": 261,
+      "width": 290,
+      "height": 9,
+      "rx": 4,
+      "fill": "secondary"
+    }
+  ]
+}

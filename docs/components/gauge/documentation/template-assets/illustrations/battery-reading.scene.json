@@ -1,0 +1,87 @@
+{
+  "title": "Three forms of the same measurement",
+  "description": "The meter value is 68 in a range of 0 to 100. Its ordinary label is 68%. The accessible and forced-colors text adds about six hours remaining.",
+  "width": 680,
+  "height": 360,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 38,
+      "y": 40,
+      "width": 604,
+      "height": 280,
+      "rx": 20,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Meter",
+      "x": 62,
+      "y": 93,
+      "size": 26,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "68 of 100",
+      "x": 322,
+      "y": 93,
+      "size": 33,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Visible label",
+      "x": 62,
+      "y": 166,
+      "size": 26,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "68%",
+      "x": 322,
+      "y": 166,
+      "size": 33,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Accessible text",
+      "x": 62,
+      "y": 239,
+      "size": 25,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "68 percent, about",
+      "x": 322,
+      "y": 237,
+      "size": 29,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "six hours remaining",
+      "x": 322,
+      "y": 279,
+      "size": 29,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    }
+  ]
+}

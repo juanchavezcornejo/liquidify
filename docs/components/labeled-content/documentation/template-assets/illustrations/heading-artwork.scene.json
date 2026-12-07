@@ -1,0 +1,37 @@
+{
+  "title": "A version and its value",
+  "description": "Version aligns to the leading edge of a single row and 2.4.0 aligns to the trailing edge.",
+  "width": 680,
+  "height": 360,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 50,
+      "y": 104,
+      "width": 580,
+      "height": 152,
+      "rx": 20,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Version",
+      "x": 86,
+      "y": 197,
+      "size": 46,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "2.4.0",
+      "x": 594,
+      "y": 197,
+      "size": 46,
+      "style": "body",
+      "align": "end",
+      "fill": "ink"
+    }
+  ]
+}

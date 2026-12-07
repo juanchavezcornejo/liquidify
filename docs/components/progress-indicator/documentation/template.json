@@ -19,6 +19,10 @@
       "role": "usage",
       "blocks": [
         {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
+        {
           "kind": "prose",
           "content": [
             {
@@ -114,13 +118,9 @@
           "content": [
             {
               "kind": "text",
-              "text": "The three tracks below show why substituting zero for an unknown total can mislead. The first two have completed no measurable work, yet only one has a known starting value. The figure shows reduced motion, where the unknown-total segment rests in the middle."
+              "text": "The three tracks below show why substituting zero for an unknown total can mislead. The first two have completed no measurable work, yet only one has a known starting value. With reduced motion, the unknown-total segment rests in the middle."
             }
           ]
-        },
-        {
-          "kind": "figure",
-          "id": "reading-the-track"
         },
         {
           "kind": "example",
@@ -349,43 +349,31 @@
   ],
   "figures": [
     {
-      "id": "reading-the-track",
-      "title": "Three readings of a linear track",
-      "kind": "capture",
-      "example": "states",
-      "required": true,
-      "alt": "With reduced motion, the unknown-total track shows a centered segment. Zero of five has an empty rail. Two of five fills the first two fifths.",
+      "id": "heading-artwork",
+      "title": "A measured upload",
       "caption": [
         {
           "kind": "text",
-          "text": "A centered segment represents an unknown total with reduced motion. When the total is known, the fill grows from the leading edge as each track finishes."
+          "text": "When the total is known, upload progress can show how much work is complete."
         }
       ],
-      "provenance": "template-assets/reading-the-track.receipt.json",
+      "alt": "An upload bar is 64 percent full, representing 16 of 25 megabytes sent.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/reading-the-track-light.png",
-          "width": 716,
-          "height": 222
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 600,
+          "height": 320
         },
         "dark": {
-          "source": "template-assets/reading-the-track-dark.png",
-          "width": 716,
-          "height": 222
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 600,
+          "height": 320
         }
       },
-      "mobile": {
-        "light": {
-          "source": "template-assets/reading-the-track-mobile-light.png",
-          "width": 320,
-          "height": 480
-        },
-        "dark": {
-          "source": "template-assets/reading-the-track-mobile-dark.png",
-          "width": 320,
-          "height": 480
-        }
-      }
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

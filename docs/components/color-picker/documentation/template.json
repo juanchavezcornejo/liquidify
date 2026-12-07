@@ -31,6 +31,10 @@
       ],
       "blocks": [
         {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
+        {
           "kind": "prose",
           "content": [
             {
@@ -153,24 +157,11 @@
           ]
         },
         {
-          "kind": "example",
-          "id": "overlay-ink"
-        },
-        {
           "kind": "prose",
           "content": [
             {
               "kind": "text",
-              "text": "The two samples use the same ink. Try translucent blue, then opaque blue. A translucent layer lets the underlying paper change its appearance. Keep a text value next to the result when people need to identify or reproduce a color precisely."
-            }
-          ]
-        },
-        {
-          "kind": "prose",
-          "content": [
-            {
-              "kind": "text",
-              "text": "You can also replace the color from the parent, as the two buttons do. A controlled picker follows the value you pass, including after a native form reset. Reset the parent’s state in the form’s reset handler when you want to restore the original color there too."
+              "text": "You can also replace the color from the parent. A controlled picker follows the value you pass, including after a native form reset. Reset the parent’s state in the form’s reset handler when you want to restore the original color there too."
             }
           ]
         }
@@ -223,8 +214,17 @@
           ]
         },
         {
-          "kind": "figure",
-          "id": "ink-channels"
+          "kind": "example",
+          "id": "overlay-ink"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The two samples use the same ink. Try translucent blue, then opaque blue. A translucent layer lets the underlying paper change its appearance. Keep a text value next to the result when people need to identify or reproduce a color precisely."
+            }
+          ]
         },
         {
           "kind": "prose",
@@ -509,51 +509,31 @@
   ],
   "figures": [
     {
-      "id": "ink-channels",
-      "title": "Read the alpha pair",
-      "kind": "diagram",
-      "required": true,
+      "id": "heading-artwork",
+      "title": "Save a folder color",
       "caption": [
         {
           "kind": "text",
-          "text": "In "
-        },
-        {
-          "kind": "code",
-          "text": "#22668c80"
-        },
-        {
-          "kind": "text",
-          "text": ", the final pair gives the ink roughly half opacity. The red, green and blue channels stay the same on both papers."
+          "text": "Choosing a folder color makes the effect of the selection visible."
         }
       ],
-      "alt": "The hex color splits into RGB digits 22668c and alpha digits 80. The resulting translucent blue looks lighter on white paper and darker on dark paper.",
-      "source": "figure-sources/ink-channels.mjs",
+      "alt": "The folder color field holds #22668c. Saving the form records that same six-digit value.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/ink-channels-light.svg",
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
           "width": 640,
-          "height": 172
+          "height": 260
         },
         "dark": {
-          "source": "template-assets/ink-channels-dark.svg",
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
           "width": 640,
-          "height": 172
+          "height": 260
         }
       },
-      "mobile": {
-        "light": {
-          "source": "template-assets/ink-channels-mobile-light.svg",
-          "width": 328,
-          "height": 240
-        },
-        "dark": {
-          "source": "template-assets/ink-channels-mobile-dark.svg",
-          "width": 328,
-          "height": 240
-        }
-      },
-      "provenance": "template-assets/ink-channels.receipt.json"
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

@@ -19,6 +19,10 @@
       "role": "usage",
       "blocks": [
         {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
+        {
           "kind": "prose",
           "content": [
             {
@@ -70,6 +74,17 @@
       ]
     },
     {
+      "id": "anatomy",
+      "title": "Anatomy of a split view",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "figure",
+          "id": "anatomy-reference"
+        }
+      ]
+    },
+    {
       "id": "three-columns",
       "title": "Browsing three levels",
       "role": "topic",
@@ -102,10 +117,6 @@
         {
           "kind": "example",
           "id": "three-columns"
-        },
-        {
-          "kind": "figure",
-          "id": "walk-columns"
         },
         {
           "kind": "prose",
@@ -919,44 +930,58 @@
   ],
   "figures": [
     {
-      "id": "walk-columns",
-      "title": "One collection at two widths",
-      "kind": "capture",
-      "example": "three-columns",
-      "required": true,
-      "brief": "Capture the three-level walking guide with the Coast collection selected. At compact width show the seeded middle column and Back.",
-      "alt": "The walking guide has Coast and Harbor loop selected. A wide layout shows Collections, Coast walks and the route notes together. A narrow layout shows Coast walks and Back.",
+      "id": "heading-artwork",
+      "title": "From a collection to its route",
       "caption": [
         {
           "kind": "text",
-          "text": "Coast and Harbor loop stay selected at both widths. With enough space, the walk list sits between the collections and the route notes. The compact view opens on the walk list, one step from either neighbor."
+          "text": "Each selection narrows the route from a collection to the details of one walk."
         }
       ],
+      "alt": "Three panes connect the Coast collection with Harbor loop and its route notes.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/walk-columns-light.png",
-          "width": 960,
-          "height": 260
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 680,
+          "height": 360
         },
         "dark": {
-          "source": "template-assets/walk-columns-dark.png",
-          "width": 960,
-          "height": 260
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 680,
+          "height": 360
         }
       },
-      "mobile": {
+      "provenance": "template-assets/heading-artwork.receipt.json"
+    },
+    {
+      "id": "anatomy-reference",
+      "title": "One route at two widths",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Wide layouts update the neighboring content in place. Compact layouts traverse the same collection, walk and detail in sequence."
+        }
+      ],
+      "alt": "Coast, Harbor loop and Route notes occupy adjacent panes in the wide layout. In compact navigation, arrows connect those same stops in order.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/anatomy-reference.scene.json",
+      "assets": {
         "light": {
-          "source": "template-assets/walk-columns-mobile-light.png",
-          "width": 360,
-          "height": 280
+          "source": "template-assets/illustrations/anatomy-reference-light.svg",
+          "width": 680,
+          "height": 360
         },
         "dark": {
-          "source": "template-assets/walk-columns-mobile-dark.png",
-          "width": 360,
-          "height": 280
+          "source": "template-assets/illustrations/anatomy-reference-dark.svg",
+          "width": 680,
+          "height": 360
         }
       },
-      "provenance": "template-assets/walk-columns.receipt.json"
+      "provenance": "template-assets/anatomy-reference.receipt.json"
     }
   ],
   "props": [

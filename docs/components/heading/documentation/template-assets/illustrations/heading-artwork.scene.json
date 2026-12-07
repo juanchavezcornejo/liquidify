@@ -1,0 +1,47 @@
+{
+  "title": "A heading introduces its section",
+  "description": "Meeting point is the prominent section heading above the sentence “Meet at the west gate at 8 a.m.”",
+  "width": 680,
+  "height": 360,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 52,
+      "y": 54,
+      "width": 576,
+      "height": 252,
+      "rx": 20,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "h2",
+      "x": 84,
+      "y": 117,
+      "size": 26,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Meeting point",
+      "x": 84,
+      "y": 188,
+      "size": 51,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Meet at the west gate at 8 a.m.",
+      "x": 84,
+      "y": 253,
+      "size": 31,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    }
+  ]
+}

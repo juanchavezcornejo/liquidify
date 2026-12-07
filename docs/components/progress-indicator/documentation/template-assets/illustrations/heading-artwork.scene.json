@@ -1,0 +1,65 @@
+{
+  "title": "A measured upload",
+  "description": "An upload bar is 64 percent full, representing 16 of 25 megabytes sent.",
+  "width": 600,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 38,
+      "y": 62,
+      "width": 524,
+      "height": 196,
+      "rx": 22,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "x": 72,
+      "y": 134,
+      "text": "Upload",
+      "size": 38,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "x": 528,
+      "y": 134,
+      "text": "64%",
+      "size": 36,
+      "style": "strong",
+      "align": "end",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 72,
+      "y": 156,
+      "width": 456,
+      "height": 25,
+      "rx": 12,
+      "fill": "raised"
+    },
+    {
+      "type": "rect",
+      "x": 72,
+      "y": 156,
+      "width": 292,
+      "height": 25,
+      "rx": 12,
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "x": 72,
+      "y": 221,
+      "text": "16 of 25 MB sent",
+      "size": 29,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    }
+  ]
+}

@@ -27,6 +27,10 @@
       "role": "usage",
       "blocks": [
         {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
+        {
           "kind": "prose",
           "content": [
             {
@@ -517,42 +521,57 @@
   "figures": [
     {
       "id": "anatomy",
-      "title": "How the profile card gets its name",
+      "title": "Name and describe a group of profile rows",
       "caption": [
         {
           "kind": "text",
           "text": "Profile names the group containing Name and Role. The note below the card describes both rows. The workspace group has its own name and no visibility note."
         }
       ],
-      "alt": "Profile above the card gives the group its name. The Name and Role rows share a separator. The visibility note below describes the group.",
+      "alt": "Profile names the Name and Role rows. A note beneath them says the team can see these details.",
       "kind": "diagram",
       "required": true,
-      "source": "template-assets/anatomy.mjs",
+      "source": "template-assets/illustrations/anatomy.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/anatomy-light.svg",
-          "width": 620,
-          "height": 250
+          "source": "template-assets/illustrations/anatomy-light.svg",
+          "width": 600,
+          "height": 438
         },
         "dark": {
-          "source": "template-assets/anatomy-dark.svg",
-          "width": 620,
-          "height": 250
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/anatomy-mobile-light.svg",
-          "width": 320,
-          "height": 294
-        },
-        "dark": {
-          "source": "template-assets/anatomy-mobile-dark.svg",
-          "width": 320,
-          "height": 294
+          "source": "template-assets/illustrations/anatomy-dark.svg",
+          "width": 600,
+          "height": 438
         }
       },
       "provenance": "template-assets/anatomy.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "Two groups in a profile",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "A section lets profile fields share a heading and supporting description."
+        }
+      ],
+      "alt": "Name and Role belong to Profile, while Region belongs to a separate Workspace group.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 600,
+          "height": 395
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 600,
+          "height": 395
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

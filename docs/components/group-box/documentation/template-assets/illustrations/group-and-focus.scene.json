@@ -1,0 +1,91 @@
+{
+  "title": "Focus within a named group",
+  "description": "Within Delivery updates, the checked By email option is tab stop 1 and the unchecked By text message option is tab stop 2.",
+  "width": 680,
+  "height": 360,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 58,
+      "y": 42,
+      "width": 564,
+      "height": 276,
+      "rx": 20,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Delivery updates",
+      "x": 90,
+      "y": 108,
+      "size": 40,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 90,
+      "y": 146,
+      "width": 38,
+      "height": 38,
+      "rx": 8,
+      "fill": "raised"
+    },
+    {
+      "type": "path",
+      "d": "M98.85 165.725 L106.1 172.975 L119.15 157.75",
+      "stroke": "ink",
+      "fill": "none"
+    },
+    {
+      "type": "text",
+      "text": "By email",
+      "x": 154,
+      "y": 177,
+      "size": 31,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Tab 1",
+      "x": 590,
+      "y": 177,
+      "size": 27,
+      "style": "label",
+      "align": "end",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 90,
+      "y": 231,
+      "width": 38,
+      "height": 38,
+      "rx": 8,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "By text message",
+      "x": 154,
+      "y": 262,
+      "size": 31,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Tab 2",
+      "x": 590,
+      "y": 262,
+      "size": 27,
+      "style": "label",
+      "align": "end",
+      "fill": "ink"
+    }
+  ]
+}

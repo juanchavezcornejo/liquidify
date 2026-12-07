@@ -1,0 +1,87 @@
+{
+  "title": "Recording queue app bar",
+  "description": "A recording queue places Next at the start, Take 1 in the center, and More at the end, above the recording content.",
+  "width": 720,
+  "height": 360,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 68,
+      "y": 68,
+      "width": 584,
+      "height": 224,
+      "rx": 32,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 88,
+      "y": 88,
+      "width": 544,
+      "height": 82,
+      "rx": 24,
+      "fill": "raised"
+    },
+    {
+      "type": "rect",
+      "x": 101,
+      "y": 102,
+      "width": 126,
+      "height": 54,
+      "rx": 27.0,
+      "fill": "inset"
+    },
+    {
+      "type": "text",
+      "text": "Next",
+      "x": 164.0,
+      "y": 138.52,
+      "size": 28,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Take 1",
+      "x": 360,
+      "y": 141,
+      "size": 34,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 493,
+      "y": 102,
+      "width": 126,
+      "height": 54,
+      "rx": 27.0,
+      "fill": "inset"
+    },
+    {
+      "type": "text",
+      "text": "More",
+      "x": 556.0,
+      "y": 138.52,
+      "size": 28,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "line",
+      "x1": 108,
+      "y1": 233,
+      "x2": 612,
+      "y2": 233,
+      "stroke": "guide"
+    },
+    {
+      "type": "path",
+      "d": "M127 233 H156 L172 214 L194 254 L218 196 L245 264 L268 217 L286 247 L309 208 L339 252 L360 220 L390 233 L414 212 L440 256 L463 200 L480 248 L507 227 L531 237 L551 233 H593",
+      "stroke": "ink"
+    }
+  ]
+}

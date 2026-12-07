@@ -1,0 +1,115 @@
+{
+  "title": "Browse, select, and confirm",
+  "description": "Browsing December keeps November 27 selected. Picking December 2 changes the selection. Confirming stores December 2.",
+  "width": 640,
+  "height": 365,
+  "nodes": [
+    {
+      "type": "text",
+      "text": "Interaction",
+      "x": 64,
+      "y": 71,
+      "size": 26,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Delivery date",
+      "x": 328,
+      "y": 71,
+      "size": 26,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 50,
+      "y": 94,
+      "width": 540,
+      "height": 63,
+      "rx": 16,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Browse December",
+      "x": 70,
+      "y": 135,
+      "size": 24,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Nov 27 selected",
+      "x": 328,
+      "y": 135,
+      "size": 24,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 50,
+      "y": 174,
+      "width": 540,
+      "height": 63,
+      "rx": 16,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Choose Dec 2",
+      "x": 70,
+      "y": 215,
+      "size": 24,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Dec 2 selected",
+      "x": 328,
+      "y": 215,
+      "size": 24,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 50,
+      "y": 254,
+      "width": 540,
+      "height": 63,
+      "rx": 16,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Confirm delivery",
+      "x": 70,
+      "y": 295,
+      "size": 24,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Dec 2 confirmed",
+      "x": 328,
+      "y": 295,
+      "size": 24,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    }
+  ]
+}

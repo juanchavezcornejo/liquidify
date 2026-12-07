@@ -19,6 +19,10 @@
       "role": "usage",
       "blocks": [
         {
+          "kind": "figure",
+          "id": "heading-artwork"
+        },
+        {
           "kind": "prose",
           "content": [
             {
@@ -360,42 +364,57 @@
   "figures": [
     {
       "id": "value-paths",
-      "title": "What the trailing slot renders",
-      "kind": "diagram",
-      "required": true,
-      "source": "figure-sources/value-paths.mjs",
-      "assets": {
-        "light": {
-          "source": "template-assets/value-paths-light.svg",
-          "width": 580,
-          "height": 193
-        },
-        "dark": {
-          "source": "template-assets/value-paths-dark.svg",
-          "width": 580,
-          "height": 193
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/value-paths-mobile-light.svg",
-          "width": 320,
-          "height": 281
-        },
-        "dark": {
-          "source": "template-assets/value-paths-mobile-dark.svg",
-          "width": 320,
-          "height": 281
-        }
-      },
-      "provenance": "template-assets/value-paths.receipt.json",
-      "alt": "A string or number goes through Liquidify Text and accepts valueProps. A supplied time element keeps its own typography and dateTime attribute.",
+      "title": "Format a value or supply its element",
       "caption": [
         {
           "kind": "text",
           "text": "Plain content uses the row’s text settings. Passing an element preserves its markup and leaves its typography with the element."
         }
-      ]
+      ],
+      "alt": "A numeric copy count passes through Text and valueProps. A date supplied as a time element retains its own dateTime.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/value-paths.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/value-paths-light.svg",
+          "width": 680,
+          "height": 360
+        },
+        "dark": {
+          "source": "template-assets/illustrations/value-paths-dark.svg",
+          "width": 680,
+          "height": 360
+        }
+      },
+      "provenance": "template-assets/value-paths.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "A version and its value",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "A label and its value share a row, as in an installed software version."
+        }
+      ],
+      "alt": "Version aligns to the leading edge of a single row and 2.4.0 aligns to the trailing edge.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 680,
+          "height": 360
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 680,
+          "height": 360
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

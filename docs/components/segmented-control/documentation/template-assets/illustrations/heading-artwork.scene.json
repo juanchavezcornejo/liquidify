@@ -1,0 +1,66 @@
+{
+  "title": "Switch the review queue",
+  "description": "Open is selected alongside Resolved. Its queue contains two open reviews.",
+  "width": 600,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "text",
+      "x": 300,
+      "y": 86,
+      "text": "Review queue",
+      "size": 39,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 70,
+      "y": 112,
+      "width": 460,
+      "height": 90,
+      "rx": 30,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 80,
+      "y": 122,
+      "width": 220,
+      "height": 70,
+      "rx": 22,
+      "fill": "inset"
+    },
+    {
+      "type": "text",
+      "x": 190,
+      "y": 169,
+      "text": "Open",
+      "size": 34,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "x": 410,
+      "y": 169,
+      "text": "Resolved",
+      "size": 34,
+      "style": "body",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "x": 300,
+      "y": 265,
+      "text": "2 open reviews",
+      "size": 31,
+      "style": "body",
+      "align": "middle",
+      "fill": "ink"
+    }
+  ]
+}
