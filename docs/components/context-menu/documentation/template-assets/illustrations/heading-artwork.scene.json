@@ -1,0 +1,55 @@
+{
+  "title": "Commands for an item",
+  "description": "A menu with Rename and Move sits beside a highlighted list row.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 107,
+      "y": 92,
+      "width": 259,
+      "height": 57,
+      "rx": 16,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 135,
+      "y": 115,
+      "width": 117,
+      "height": 9,
+      "rx": 4.5,
+      "fill": "raised"
+    },
+    {
+      "type": "rect",
+      "x": 313,
+      "y": 118,
+      "width": 220,
+      "height": 111,
+      "rx": 18,
+      "fill": "inset"
+    },
+    {
+      "type": "text",
+      "text": "Rename",
+      "x": 338,
+      "y": 161,
+      "size": 26,
+      "align": "start",
+      "style": "body",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Move",
+      "x": 338,
+      "y": 204,
+      "size": 26,
+      "align": "start",
+      "style": "body",
+      "fill": "ink"
+    }
+  ]
+}

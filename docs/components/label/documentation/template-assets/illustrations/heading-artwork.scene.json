@@ -1,0 +1,24 @@
+{
+  "title": "A glyph and a title",
+  "description": "A clock glyph and the word Recent share one baseline-centered row.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "path",
+      "d": "M257 139.812C245.851 139.812 236.812 148.851 236.812 160C236.812 171.149 245.851 180.188 257 180.188C268.149 180.188 277.188 171.149 277.188 160C277.188 148.851 268.149 139.812 257 139.812ZM257 149.312V161.188L264.125 165.938",
+      "fill": "none",
+      "stroke": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Recent",
+      "x": 300,
+      "y": 174,
+      "size": 40,
+      "align": "start",
+      "style": "strong",
+      "fill": "ink"
+    }
+  ]
+}

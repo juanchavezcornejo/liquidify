@@ -1,0 +1,42 @@
+{
+  "title": "A hint for a control",
+  "description": "A compact hint reading Edit appears above a pencil button.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 263,
+      "y": 70,
+      "width": 114,
+      "height": 53,
+      "rx": 15,
+      "fill": "inset"
+    },
+    {
+      "type": "text",
+      "text": "Edit",
+      "x": 320,
+      "y": 106,
+      "size": 27,
+      "align": "middle",
+      "style": "body",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 279,
+      "y": 147,
+      "width": 82,
+      "height": 82,
+      "rx": 23,
+      "fill": "panel"
+    },
+    {
+      "type": "path",
+      "d": "M304.688 203.312 306.729 194.329 329.8 171.258 336.742 178.2 313.671 201.271 304.688 203.312ZM325.104 175.954 332.046 182.896",
+      "fill": "none",
+      "stroke": "ink"
+    }
+  ]
+}

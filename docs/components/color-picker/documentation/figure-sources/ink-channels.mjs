@@ -1,9 +1,9 @@
 export function renderFigure({ theme, width, height }) {
   const dark = theme === "dark"
   const compact = width < 400
-  const foreground = dark ? "#eef6fc" : "#152c3c"
-  const background = dark ? "#162633" : "#f3f7fa"
-  const line = dark ? "#a4d8fc" : "#195d86"
+  const foreground = "#32270a"
+  const colors = dark ? ["#ccb62b", "#cca300", "#cc9600"] : ["#ffe853", "#ffd426", "#ffc526"]
+  const line = "#715415"
   const ink = "#22668c80"
   const start = compact ? 22 : 58
   const body = compact ? 16 : 18
@@ -16,7 +16,10 @@ export function renderFigure({ theme, width, height }) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
     <title>How to read an eight-digit ink color</title>
     <desc>The first six digits give the red, green and blue channels. The final 80 sets about half opacity. The same ink mixes with white and dark paper.</desc>
-    <rect width="${width}" height="${height}" rx="12" fill="${background}"/>
+    <defs><linearGradient id="background" gradientUnits="userSpaceOnUse" x2="${width}" y2="${height}">
+      <stop offset="0" stop-color="${colors[0]}"/><stop offset=".5" stop-color="${colors[1]}"/><stop offset="1" stop-color="${colors[2]}"/>
+    </linearGradient></defs>
+    <rect width="${width}" height="${height}" rx="12" fill="url(#background)"/>
     <g transform="translate(${start} ${compact ? 10 : 33})" fill="${foreground}" font-family="system-ui, sans-serif">
       <g font-family="monospace" font-size="29" font-weight="600">
         <text x="0" y="39" textLength="126" lengthAdjust="spacingAndGlyphs">#22668c</text>

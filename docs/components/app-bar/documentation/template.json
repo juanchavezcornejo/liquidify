@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Place a frequent action where people can reach it directly. A compact restore button can stand in for a group of tools, while a disclosure can reveal occasional commands without taking the whole bar out of view."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -39,6 +40,10 @@
               "text": "The bar uses absolute positioning. In a custom layout, give it a positioned containing block and reserve space for its controls. The surrounding shell owns scrolling and placement at the viewport edge. AppBar supplies its placement to adaptive regions beneath it."
             }
           ]
+        },
+        {
+          "kind": "figure",
+          "id": "reserve-bar-space"
         }
       ]
     },
@@ -73,6 +78,10 @@
               "text": "The gap on slots takes precedence over the gap on AppBar. The center can shrink and, by default on AppBar, grow into available space. Keep essential controls visible at small widths and group optional work behind an explicitly named disclosure."
             }
           ]
+        },
+        {
+          "kind": "figure",
+          "id": "family-overview-reference"
         }
       ]
     },
@@ -200,6 +209,10 @@
               "text": "On a committed keyboard expansion, selected or current controls take priority, then available native controls, including a details summary. onExpandAutoFocus receives a cancellable event. Call preventDefault to choose your own policy, or move focus to a connected target in the callback. The region respects that choice."
             }
           ]
+        },
+        {
+          "kind": "figure",
+          "id": "minimizable-region-reference"
         }
       ]
     },
@@ -601,6 +614,10 @@
         {
           "kind": "example",
           "id": "expandable-close-focus"
+        },
+        {
+          "kind": "figure",
+          "id": "expandable-region-reference"
         }
       ]
     },
@@ -796,35 +813,158 @@
           "text": "AppBar.ExpandableRegion links its trigger to controls that remain mounted while closed. The application runs each action and decides when to close the region or save a draft."
         }
       ],
-      "alt": "AppBar.ExpandableRegion connects a named trigger to a persistent group of controls. Application handlers choose actions, dismissal, focus and storage.",
+      "alt": "AppBar.ExpandableRegion links a named trigger to controls that stay mounted and become inert when closed. The application runs actions, chooses when to close and where focus goes, and stores drafts.",
       "kind": "diagram",
       "required": true,
-      "source": "template-assets/expandable/ownership.mjs",
+      "source": "template-assets/illustrations/expandable-ownership.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/expandable/ownership-light.svg",
-          "width": 960,
-          "height": 480
+          "source": "template-assets/illustrations/expandable-ownership-light.svg",
+          "width": 600,
+          "height": 640
         },
         "dark": {
-          "source": "template-assets/expandable/ownership-dark.svg",
-          "width": 960,
-          "height": 480
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/expandable/ownership-mobile-light.svg",
-          "width": 360,
-          "height": 720
-        },
-        "dark": {
-          "source": "template-assets/expandable/ownership-mobile-dark.svg",
-          "width": 360,
-          "height": 720
+          "source": "template-assets/illustrations/expandable-ownership-dark.svg",
+          "width": 600,
+          "height": 640
         }
       },
       "provenance": "template-assets/expandable-ownership.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "A bar at the top of a view",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The bar keeps navigation and actions together at the edge of the view."
+        }
+      ],
+      "alt": "A top bar places a back chevron, the title Overview and a more-actions control above an empty content area.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 320
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 320
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
+    },
+    {
+      "id": "family-overview-reference",
+      "title": "Anatomy of an app bar",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "AppBar arranges the start, center and end slots above an optional sidebar row. MinimizableRegion can replace a set of tools with a restore button. ExpandableRegion keeps a trigger beside secondary commands."
+        }
+      ],
+      "alt": "Next sits in the start slot, Take 1 in center, and More in end. An optional sidebar row spans the bar. MinimizableRegion restores retained tools, and ExpandableRegion reveals extra actions beside its trigger.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/family-overview-reference.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/family-overview-reference-light.svg",
+          "width": 600,
+          "height": 552
+        },
+        "dark": {
+          "source": "template-assets/illustrations/family-overview-reference-dark.svg",
+          "width": 600,
+          "height": 552
+        }
+      },
+      "provenance": "template-assets/family-overview-reference.receipt.json"
+    },
+    {
+      "id": "minimizable-region-reference",
+      "title": "Restore retained AppBar controls",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Activate the compact button to request the return of retained tools. The layout, local state or controlled parent determines when the presentation changes. Focus follows the committed change."
+        }
+      ],
+      "alt": "The minimized region shows Restore editing controls. The layout, local state or a controlled parent commits expansion. A focused restore button hands focus to a selected or current control, then an available control if needed. Minimizing from inside returns focus to the restore button. Outside focus stays outside.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/minimizable-region-reference.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/minimizable-region-reference-light.svg",
+          "width": 570,
+          "height": 626
+        },
+        "dark": {
+          "source": "template-assets/illustrations/minimizable-region-reference-dark.svg",
+          "width": 570,
+          "height": 626
+        }
+      },
+      "provenance": "template-assets/minimizable-region-reference.receipt.json"
+    },
+    {
+      "id": "expandable-region-reference",
+      "title": "Reveal extra AppBar actions",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "More remains visible in both states. The trigger requests a toggle, Escape normally requests dismissal from inside the region, and the action can close explicitly. A controlled parent commits by updating open."
+        }
+      ],
+      "alt": "More stays visible when the disclosure opens to show Mark for review. Local state or the controlled parent commits opening. Escape inside or the action can request dismissal. Opening leaves focus in place, and closing from inside normally returns it to More.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/expandable-region-reference.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/expandable-region-reference-light.svg",
+          "width": 570,
+          "height": 624
+        },
+        "dark": {
+          "source": "template-assets/illustrations/expandable-region-reference-dark.svg",
+          "width": 570,
+          "height": 624
+        }
+      },
+      "provenance": "template-assets/expandable-region-reference.receipt.json"
+    },
+    {
+      "id": "reserve-bar-space",
+      "title": "Reserve room for the bar",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Reserve the bar’s height in the surrounding layout so the first row stays visible."
+        }
+      ],
+      "alt": "Two frames have the same top bar. On the left it overlaps the first content row. On the right the scroll area starts below it and all three rows are visible.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/reserve-bar-space.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/reserve-bar-space-light.svg",
+          "width": 640,
+          "height": 320
+        },
+        "dark": {
+          "source": "template-assets/illustrations/reserve-bar-space-dark.svg",
+          "width": 640,
+          "height": 320
+        }
+      },
+      "provenance": "template-assets/reserve-bar-space.receipt.json"
     }
   ],
   "props": [

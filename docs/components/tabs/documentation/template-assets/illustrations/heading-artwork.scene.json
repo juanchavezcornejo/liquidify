@@ -1,0 +1,146 @@
+{
+  "title": "A tab bar",
+  "description": "A three-tab bar pairs glyphs with Home, Browse and Recent labels. Browse is highlighted.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 105,
+      "y": 107,
+      "width": 430,
+      "height": 106,
+      "rx": 40,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 253,
+      "y": 115,
+      "width": 134,
+      "height": 90,
+      "rx": 32,
+      "fill": "inset"
+    },
+    {
+      "type": "rect",
+      "x": 170.25,
+      "y": 130.25,
+      "width": 11.333333333333334,
+      "height": 11.333333333333334,
+      "rx": 2.125,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 170.25,
+      "y": 144.41666666666666,
+      "width": 11.333333333333334,
+      "height": 11.333333333333334,
+      "rx": 2.125,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 184.41666666666666,
+      "y": 130.25,
+      "width": 11.333333333333334,
+      "height": 11.333333333333334,
+      "rx": 2.125,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 184.41666666666666,
+      "y": 144.41666666666666,
+      "width": 11.333333333333334,
+      "height": 11.333333333333334,
+      "rx": 2.125,
+      "fill": "ink"
+    },
+    {
+      "type": "circle",
+      "cx": 308.75,
+      "cy": 134.0,
+      "r": 2.25,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 314.0,
+      "y": 132.5,
+      "width": 18.0,
+      "height": 3.0,
+      "rx": 1.5,
+      "fill": "ink"
+    },
+    {
+      "type": "circle",
+      "cx": 308.75,
+      "cy": 143.0,
+      "r": 2.25,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 314.0,
+      "y": 141.5,
+      "width": 18.0,
+      "height": 3.0,
+      "rx": 1.5,
+      "fill": "ink"
+    },
+    {
+      "type": "circle",
+      "cx": 308.75,
+      "cy": 152.0,
+      "r": 2.25,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 314.0,
+      "y": 150.5,
+      "width": 18.0,
+      "height": 3.0,
+      "rx": 1.5,
+      "fill": "ink"
+    },
+    {
+      "type": "path",
+      "d": "M457 130.604C450.154 130.604 444.604 136.154 444.604 143C444.604 149.846 450.154 155.396 457 155.396C463.846 155.396 469.396 149.846 469.396 143C469.396 136.154 463.846 130.604 457 130.604ZM457 136.438V143.729L461.375 146.646",
+      "fill": "none",
+      "stroke": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Home",
+      "x": 183,
+      "y": 188,
+      "size": 24,
+      "align": "middle",
+      "style": "body",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Browse",
+      "x": 320,
+      "y": 188,
+      "size": 24,
+      "align": "middle",
+      "style": "strong",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Recent",
+      "x": 457,
+      "y": 188,
+      "size": 24,
+      "align": "middle",
+      "style": "body",
+      "fill": "ink"
+    }
+  ]
+}

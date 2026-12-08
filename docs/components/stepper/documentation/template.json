@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Use a stepper when a few presses will reach the desired setting. Show the current quantity or selection beside the buttons so people can see what each press changed. For large ranges where people know the number they want, offer direct entry."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -496,42 +497,57 @@
   "figures": [
     {
       "id": "partial-step",
-      "kind": "diagram",
-      "title": "Reaching a bound between steps",
-      "source": "figure-sources/partial-step.mjs",
-      "required": true,
-      "alt": "Starting at 1, three increases reach 5, 9 and then 10. The first two changes add four and the last adds one.",
+      "title": "Clamp the final increase to the maximum",
       "caption": [
         {
           "kind": "text",
           "text": "At 9, adding four would exceed the maximum of 10, so the last increase adds just one. The next decrease starts at 10 and subtracts four, reaching 6."
         }
       ],
-      "provenance": "template-assets/partial-step.receipt.json",
+      "alt": "The sequence 1, 5, 9, 10 advances by four twice and by one at the upper limit.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/partial-step.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/partial-step-light.svg",
-          "width": 580,
-          "height": 136
+          "source": "template-assets/illustrations/partial-step-light.svg",
+          "width": 600,
+          "height": 290
         },
         "dark": {
-          "source": "template-assets/partial-step-dark.svg",
-          "width": 580,
-          "height": 136
+          "source": "template-assets/illustrations/partial-step-dark.svg",
+          "width": 600,
+          "height": 290
         }
       },
-      "mobile": {
+      "provenance": "template-assets/partial-step.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "A two-button stepper",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The paired buttons decrease or increase a value by one step."
+        }
+      ],
+      "alt": "A minus and a plus occupy the two halves of a horizontal capsule.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
         "light": {
-          "source": "template-assets/partial-step-mobile-light.svg",
-          "width": 320,
-          "height": 136
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 320
         },
         "dark": {
-          "source": "template-assets/partial-step-mobile-dark.svg",
-          "width": 320,
-          "height": 136
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 320
         }
-      }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

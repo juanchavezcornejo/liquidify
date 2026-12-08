@@ -1,0 +1,65 @@
+{
+  "title": "An action sheet",
+  "description": "A compact sheet offers Move and Archive, with Close on a separate row.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 200,
+      "y": 56,
+      "width": 240,
+      "height": 140,
+      "rx": 25,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Move",
+      "x": 320,
+      "y": 100,
+      "size": 28,
+      "align": "middle",
+      "style": "body",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 224,
+      "y": 123,
+      "width": 192,
+      "height": 2,
+      "rx": 1.0,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Archive",
+      "x": 320,
+      "y": 169,
+      "size": 28,
+      "align": "middle",
+      "style": "body",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 200,
+      "y": 208,
+      "width": 240,
+      "height": 56,
+      "rx": 22,
+      "fill": "inset"
+    },
+    {
+      "type": "text",
+      "text": "Close",
+      "x": 320,
+      "y": 246,
+      "size": 28,
+      "align": "middle",
+      "style": "body",
+      "fill": "ink"
+    }
+  ]
+}

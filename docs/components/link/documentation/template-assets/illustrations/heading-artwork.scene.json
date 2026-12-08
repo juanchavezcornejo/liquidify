@@ -1,0 +1,35 @@
+{
+  "title": "A link in a line of text",
+  "description": "The underlined words “Read more” follow a short neutral text stroke.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 132,
+      "y": 157,
+      "width": 139,
+      "height": 10,
+      "rx": 5.0,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Read more",
+      "x": 295,
+      "y": 170,
+      "size": 35,
+      "align": "start",
+      "style": "body",
+      "fill": "ink"
+    },
+    {
+      "type": "line",
+      "x1": 295,
+      "y1": 179,
+      "x2": 473,
+      "y2": 179,
+      "stroke": "ink"
+    }
+  ]
+}

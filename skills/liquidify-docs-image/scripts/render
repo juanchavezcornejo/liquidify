@@ -1,0 +1,202 @@
+#!/usr/bin/env node
+import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { basename, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import opentype from 'opentype.js';
+import { Resvg } from '@resvg/resvg-js';
+import { themesForSection, framePath, surfaceRoles, lineWidth } from './style.mjs';
+
+const fonts = new Map();
+function fontFor(style) {
+  const faces = {
+    label: ['ibm-plex-mono', 500], body: ['inter', 500], strong: ['inter', 600],
+  };
+  if (!Object.hasOwn(faces, style)) throw Error('Unknown text style: ' + style);
+  if (!fonts.has(style)) {
+    const [family, weight] = faces[style];
+    const path = `../node_modules/@fontsource/${family}/files/${family}-latin-${weight}-normal.woff`;
+    fonts.set(style, opentype.loadSync(fileURLToPath(new URL(path, import.meta.url))));
+  }
+  return fonts.get(style);
+}
+
+function number(value, name, min = -Infinity) {
+  if (!Number.isFinite(value) || value < min) throw Error('Invalid ' + name);
+  return value;
+}
+function string(value, name) {
+  if (typeof value !== 'string' || !value.trim()) throw Error('Missing ' + name);
+  return value;
+}
+function xml(value) {
+  return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+}
+function shape(node) {
+  const fields = {
+    rect: ['x', 'y', 'width', 'height'], circle: ['cx', 'cy', 'r'],
+    line: ['x1', 'y1', 'x2', 'y2'],
+  };
+  if (node.type === 'path') return ['path', `d="${xml(string(node.d, 'd'))}"`];
+  if (!Object.hasOwn(fields, node.type)) throw Error('Unknown shape: ' + node.type);
+  const names = fields[node.type];
+  const attrs = names.map(k => {
+    const min = ['width', 'height', 'r'].includes(k) ? 0 : -Infinity;
+    return `${k}="${number(node[k], k, min)}"`;
+  });
+  if (node.type === 'rect' && node.rx !== undefined) attrs.push(`rx="${number(node.rx, 'rx', 0)}"`);
+  return [node.type, attrs.join(' ')];
+}
+function lettering(node) {
+  const font = fontFor(node.style ?? 'body');
+  const value = string(node.text, 'text');
+  for (const char of value) {
+    if (!font.charToGlyphIndex(char)) throw Error('Unsupported character in bundled font: ' + char);
+  }
+  const size = number(node.size, 'size', 1);
+  const anchor = node.align ?? 'start';
+  const offsets = { start: 0, middle: 0.5, end: 1 };
+  if (!Object.hasOwn(offsets, anchor)) throw Error('Unknown text alignment: ' + anchor);
+  const x = number(node.x, 'x') - offsets[anchor] * font.getAdvanceWidth(value, size);
+  const path = font.getPath(value, x, number(node.y, 'y'), size).toPathData(3);
+  return ['path', `aria-label="${xml(value)}" d="${path}"`];
+}
+
+// Measure foreground ink separately from the full-bleed background and frame.
+function checkPadding(width, height, definitions, foreground) {
+  const margin = Math.min(width, height) * 0.08;
+  const document = (viewBox) => `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${viewBox}"><defs>${definitions}</defs>${foreground}</svg>`;
+  const bounds = new Resvg(document(`0 0 ${width} ${height}`)).getBBox();
+  if (!bounds) return;
+  const fits = (left, top, right, bottom) =>
+    left >= margin && top >= margin && right <= width - margin && bottom <= height - margin;
+  if (fits(bounds.x, bounds.y, bounds.x + bounds.width, bounds.y + bounds.height)) return;
+
+  // Vector bounds include geometry hidden by group clips. For clipped scenes
+  // inspect the alpha channel, including any ink outside the original viewport.
+  if (foreground.includes('clip-path=')) {
+    const left = Math.min(0, Math.floor(bounds.x) - 1);
+    const top = Math.min(0, Math.floor(bounds.y) - 1);
+    const scale = Math.max(1, (Math.ceil(bounds.x + bounds.width) + 1 - left) / width,
+      (Math.ceil(bounds.y + bounds.height) + 1 - top) / height);
+    const view = `${left} ${top} ${width * scale} ${height * scale}`;
+    const pixels = new Resvg(document(view)).render().pixels;
+    let valid = true;
+    for (let i = 3; i < pixels.length; i += 4) {
+      if (!pixels[i]) continue;
+      const index = (i - 3) / 4;
+      const x = left + (index % width) * scale;
+      const y = top + Math.floor(index / width) * scale;
+      if (!fits(x, y, x + scale, y + scale)) {
+        valid = false;
+        break;
+      }
+    }
+    if (valid) return;
+  }
+  throw Error(`Insufficient outer padding. Keep foreground marks at least ${Math.ceil(margin)} px inside all four edges. Move the marks inward or recompose the scene.`);
+}
+
+function renderSvg(scene, theme) {
+  const w = number(scene.width ?? 1480, 'width', 1);
+  const h = number(scene.height ?? 832, 'height', 1);
+  if (!Number.isInteger(w) || !Number.isInteger(h)) throw Error('Canvas dimensions must be integers');
+  const radius = number(scene.radius ?? Math.min(w,h) * 84 / 832, 'radius', 0);
+  const frame = framePath(w, h, radius);
+  const defs = [
+    `<linearGradient id="bg" gradientUnits="userSpaceOnUse" x2="${w}" y2="${h}">${theme.stops.map((color,i) => `<stop offset="${[0,theme.middle,1][i]}" stop-color="${color}"/>`).join('')}</linearGradient>`,
+    `<clipPath id="frame"><path d="${frame}"/></clipPath>`,
+  ];
+  function paint(attr, role, maxAlpha = 1) {
+    // Saved scenes may reference the retired edge and shadow paints.
+    if (role === 'none' || role === 'edge' || role === 'shadow') return `${attr}="none"`;
+    if (!Object.hasOwn(theme.paints, role)) throw Error('Unknown paint: ' + role);
+    const [color, alpha] = theme.paints[role];
+    return `${attr}="${color}" ${attr}-opacity="${Math.min(alpha, maxAlpha)}"`;
+  }
+  function draw(node) {
+    if (node.type === 'group') {
+      let clip = '';
+      if (node.clip) {
+        const id = 'clip-' + defs.length;
+        const [tag, attrs] = shape(node.clip);
+        defs.push(`<clipPath id="${id}"><${tag} ${attrs}/></clipPath>`);
+        clip = ` clip-path="url(#${id})"`;
+      }
+      const x = number(node.x ?? 0, 'x'), y = number(node.y ?? 0, 'y');
+      return `<g transform="translate(${x} ${y})"${clip}>${nodes(node.children)}</g>`;
+    }
+    if (node.type === 'icon') {
+      const d = xml(string(node.d, 'icon path'));
+      const width = number(node.strokeWidth ?? 15, 'icon strokeWidth');
+      if (width <= 0) throw Error('Icon strokeWidth must be positive');
+      return `<path d="${d}" fill="none" ${paint('stroke', 'inset')} stroke-width="${width}"/>`;
+    }
+    if (node.type === 'measurement') {
+      const x = number(node.x1, 'x1'), y = number(node.y1, 'y1');
+      const dx = number(node.x2, 'x2') - x, dy = number(node.y2, 'y2') - y;
+      const length = Math.hypot(dx, dy);
+      if (!length) throw Error('Measurement endpoints must be distinct');
+      const inset = Math.min(1.65 * lineWidth, length / 5);
+      const tip = length - inset;
+      const head = Math.min(3.5 * lineWidth, (tip - inset) / 4);
+      const halfBar = 1.55 * head;
+      const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+      const shaft = `M${inset} 0H${tip}`;
+      const startHead = `M${inset + head} ${-head}l${-head} ${head}l${head} ${head}`;
+      const endHead = `M${tip - head} ${-head}l${head} ${head}l${-head} ${head}`;
+      const stroke = node.stroke ?? 'guide';
+      const arrow = draw({type: 'path', d: [shaft, startHead, endHead].join(' '), stroke});
+      const bars = draw({type: 'path', d: `M0 ${-halfBar}V${halfBar} M${length} ${-halfBar}V${halfBar}`, stroke});
+      return `<g transform="translate(${x} ${y}) rotate(${angle})"><g stroke-linecap="butt">${bars}</g>${arrow}</g>`;
+    }
+    if (node.type === 'callout') {
+      const [ax, ay] = node.anchor, [ex, ey] = node.end;
+      const line = draw({type:'line', x1:ax, y1:ay, x2:ex, y2:ey, stroke:'guide'});
+      const label = draw({...node, type:'text', style:'label', fill:'secondary'});
+      return line + label;
+    }
+    const [tag, attrs] = node.type === 'text' ? lettering(node) : shape(node);
+    const fill = paint('fill', node.fill ?? (node.type === 'text' ? 'ink' : 'none'),
+      node.type === 'text' ? theme.textAlpha : 1);
+    const hasStroke = node.stroke && !surfaceRoles.has(node.fill);
+    const stroke = hasStroke
+      ? ` ${paint('stroke', node.stroke, theme.lineAlpha)} stroke-width="${lineWidth}"`
+      : '';
+    return `<${tag} ${attrs} ${fill}${stroke}/>`;
+  }
+  function nodes(items) {
+    if (!Array.isArray(items)) throw Error('Expected a list of scene nodes');
+    return items.map(draw).join('\n');
+  }
+  const drawing = nodes(scene.nodes);
+  const foreground = `<g stroke-linecap="round" stroke-linejoin="round">${drawing}</g>`;
+  checkPadding(w, h, defs.join('\n'), foreground);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-labelledby="title desc">
+<title id="title">${xml(string(scene.title,'title'))}</title><desc id="desc">${xml(string(scene.description,'description'))}</desc>
+<defs>${defs.join('\n')}</defs>
+<g clip-path="url(#frame)" stroke-linecap="round" stroke-linejoin="round"><rect width="${w}" height="${h}" fill="url(#bg)"/>${drawing}</g>
+</svg>\n`;
+}
+
+async function main() {
+  const [source, flag, out, ...extra] = process.argv.slice(2);
+  if (!source || !out || flag !== '--out' || extra.length) throw Error('Usage: render <slug>.scene.json --out <directory>');
+  const filename = basename(source);
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*\.scene\.json$/.test(filename)) throw Error('Use a kebab-case <slug>.scene.json filename');
+  const slug = filename.slice(0, -'.scene.json'.length);
+  const scene = JSON.parse(await readFile(source, 'utf8'));
+  const files = new Map();
+  const blueSupportHeading = scene.section === 'developing-and-support' && scene.headingPalette === 'apple-blue';
+  const palette = blueSupportHeading ? 'engineering-guides' : scene.section;
+  for (const [mode, theme] of Object.entries(themesForSection(palette))) {
+    const svg = renderSvg(scene, theme);
+    const png = new Resvg(svg, {font: {loadSystemFonts:false}}).render().asPng();
+    files.set(`${slug}-${mode}.svg`, svg);
+    files.set(`${slug}-${mode}.png`, png);
+  }
+  await mkdir(out, {recursive:true});
+  for (const [name, bytes] of files) await writeFile(join(out,name), bytes);
+}
+
+main().catch(error => { console.error(error.message); process.exitCode = 1; });

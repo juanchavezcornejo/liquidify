@@ -23,7 +23,8 @@ _STANDALONE_DIRS = ("templates/", "examples/", "fixtures/")
 
 
 def _is_standalone(posix: str) -> bool:
-    return any(d in posix for d in _STANDALONE_DIRS)
+    # The documentation image skill is installed independently with its own npm lock.
+    return posix == "skills/liquidify-docs-image/package.json" or any(d in posix for d in _STANDALONE_DIRS)
 
 
 def _dep_signature(text: str) -> dict[str, dict[str, str]]:

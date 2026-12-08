@@ -18,7 +18,8 @@
         "kind": "text",
         "text": " when someone can choose an arbitrary color, such as the ink for a drawing. The label identifies what will change. The center of the well shows the selection, and its multicolor rim identifies the control."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -554,6 +555,33 @@
         }
       },
       "provenance": "template-assets/ink-channels.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "A color well",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The well shows the current color before the chooser opens."
+        }
+      ],
+      "alt": "A single rounded well surrounds a solid swatch of the selected color.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 320
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 320
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

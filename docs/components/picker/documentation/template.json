@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Keep the choice near the field it affects. A pickup desk can fit in a menu, a delivery window can sit on a wheel, and a preference can show all its alternatives at once."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -722,6 +723,33 @@
           "height": 459
         }
       }
+    },
+    {
+      "id": "heading-artwork",
+      "title": "A wheel selection",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "A picker emphasizes one value from an ordered set."
+        }
+      ],
+      "alt": "Small and Large flank Medium vertically. A horizontal highlight marks Medium as selected.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 320
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 320
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

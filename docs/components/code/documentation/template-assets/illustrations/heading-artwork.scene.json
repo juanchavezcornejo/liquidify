@@ -1,0 +1,45 @@
+{
+  "title": "An inline code fragment",
+  "description": "The monospace identifier item.id sits on a small filled background between two short text strokes.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 98,
+      "y": 157,
+      "width": 107,
+      "height": 9,
+      "rx": 4.5,
+      "fill": "raised"
+    },
+    {
+      "type": "rect",
+      "x": 221,
+      "y": 126,
+      "width": 198,
+      "height": 68,
+      "rx": 14,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "item.id",
+      "x": 320,
+      "y": 171,
+      "size": 33,
+      "align": "middle",
+      "style": "label",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 435,
+      "y": 157,
+      "width": 107,
+      "height": 9,
+      "rx": 4.5,
+      "fill": "raised"
+    }
+  ]
+}

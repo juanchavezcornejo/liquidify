@@ -1,0 +1,56 @@
+{
+  "title": "A segmented choice",
+  "description": "Three segments read Day, Week and Month. Week has a distinct selection fill.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 111,
+      "y": 126,
+      "width": 418,
+      "height": 68,
+      "rx": 34,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 250,
+      "y": 132,
+      "width": 140,
+      "height": 56,
+      "rx": 28,
+      "fill": "inset"
+    },
+    {
+      "type": "text",
+      "text": "Day",
+      "x": 182,
+      "y": 170,
+      "size": 26,
+      "align": "middle",
+      "style": "body",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Week",
+      "x": 320,
+      "y": 170,
+      "size": 26,
+      "align": "middle",
+      "style": "strong",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Month",
+      "x": 457,
+      "y": 170,
+      "size": 26,
+      "align": "middle",
+      "style": "body",
+      "fill": "ink"
+    }
+  ]
+}

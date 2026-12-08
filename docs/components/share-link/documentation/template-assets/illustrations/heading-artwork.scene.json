@@ -1,0 +1,39 @@
+{
+  "title": "A share action",
+  "description": "An upward share arrow and the label Send sit inside one button.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 207,
+      "y": 119,
+      "width": 226,
+      "height": 82,
+      "rx": 41,
+      "fill": "raised"
+    },
+    {
+      "type": "path",
+      "d": "M261.5 151.781H260.375C257.579 151.781 255.312 154.048 255.312 156.844V174.094C255.312 176.89 257.579 179.156 260.375 179.156H277.625C280.421 179.156 282.688 176.89 282.688 174.094V156.844C282.688 154.048 280.421 151.781 277.625 151.781H276.5",
+      "fill": "none",
+      "stroke": "ink"
+    },
+    {
+      "type": "path",
+      "d": "M269 163.125V139.031M263.094 144.844 269 139.031 274.906 144.844",
+      "fill": "none",
+      "stroke": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Send",
+      "x": 309,
+      "y": 172,
+      "size": 35,
+      "align": "start",
+      "style": "strong",
+      "fill": "ink"
+    }
+  ]
+}

@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Use TextEditor for meeting notes, messages, and other drafts where the writer decides where paragraphs begin. It renders a native multiline textarea inside a glass surface. For a single line or a multiline field with a clear action, use TextField."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -647,6 +648,33 @@
         }
       },
       "provenance": "template-assets/sizing-comparison.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "A multiline editing area",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "A multiline editor leaves room for the passage to grow."
+        }
+      ],
+      "alt": "An inset area contains two lines of text, “First line” and “Next line”, with a caret on the line below.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 320
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 320
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

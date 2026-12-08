@@ -1,0 +1,47 @@
+{
+  "title": "A wheel selection",
+  "description": "Small and Large flank Medium vertically. A horizontal highlight marks Medium as selected.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "text",
+      "text": "Small",
+      "x": 320,
+      "y": 105,
+      "size": 26,
+      "align": "middle",
+      "style": "body",
+      "fill": "secondary"
+    },
+    {
+      "type": "rect",
+      "x": 206,
+      "y": 129,
+      "width": 228,
+      "height": 62,
+      "rx": 18,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Medium",
+      "x": 320,
+      "y": 171,
+      "size": 32,
+      "align": "middle",
+      "style": "strong",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Large",
+      "x": 320,
+      "y": 234,
+      "size": 26,
+      "align": "middle",
+      "style": "body",
+      "fill": "secondary"
+    }
+  ]
+}

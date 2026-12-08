@@ -1,0 +1,95 @@
+{
+  "title": "Which screens remain mounted",
+  "description": "Library is the persistent root, Chapter is a covered entry, and Notes is the active entry at the end of the path.",
+  "width": 680,
+  "height": 360,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 50,
+      "y": 42,
+      "width": 580,
+      "height": 76,
+      "rx": 20,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Library",
+      "x": 77,
+      "y": 91,
+      "size": 34,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Root",
+      "x": 604,
+      "y": 91,
+      "size": 27,
+      "style": "label",
+      "align": "end",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 84,
+      "y": 142,
+      "width": 546,
+      "height": 76,
+      "rx": 20,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Chapter",
+      "x": 111,
+      "y": 191,
+      "size": 34,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Covered",
+      "x": 604,
+      "y": 191,
+      "size": 27,
+      "style": "label",
+      "align": "end",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 118,
+      "y": 242,
+      "width": 512,
+      "height": 76,
+      "rx": 20,
+      "fill": "inset"
+    },
+    {
+      "type": "text",
+      "text": "Notes",
+      "x": 145,
+      "y": 291,
+      "size": 34,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Active",
+      "x": 604,
+      "y": 291,
+      "size": 27,
+      "style": "label",
+      "align": "end",
+      "fill": "ink"
+    }
+  ]
+}

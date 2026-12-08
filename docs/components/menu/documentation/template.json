@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Keep the main action visible. Use Menu for related commands that people need less often, such as duplicating a project or exporting a report."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -63,6 +64,10 @@
               "text": "Use a clear verb for a destructive command. The destructive role changes its appearance. The application decides when to ask for confirmation. Here, choosing Archive project… opens a dialog, and Cancel leaves the project available."
             }
           ]
+        },
+        {
+          "kind": "figure",
+          "id": "anatomy-reference"
         }
       ]
     },
@@ -567,6 +572,60 @@
           "height": 450
         }
       }
+    },
+    {
+      "id": "heading-artwork",
+      "title": "A menu of commands",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "A single trigger gives access to a short list of commands."
+        }
+      ],
+      "alt": "A more-actions button opens a small menu containing New and Open.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 320
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 320
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
+    },
+    {
+      "id": "anatomy-reference",
+      "title": "Move between command levels",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The Export submenu replaces the parent level. Right Arrow focuses the first format. Left Arrow returns focus to Export."
+        }
+      ],
+      "alt": "Right Arrow from Export focuses Export PDF in the submenu. Left Arrow returns focus to Export.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/anatomy-reference.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/anatomy-reference-light.svg",
+          "width": 680,
+          "height": 360
+        },
+        "dark": {
+          "source": "template-assets/illustrations/anatomy-reference-dark.svg",
+          "width": 680,
+          "height": 360
+        }
+      },
+      "provenance": "template-assets/anatomy-reference.receipt.json"
     }
   ],
   "props": [

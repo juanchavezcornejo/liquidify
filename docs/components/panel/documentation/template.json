@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "A photo editor can place caption settings together so people can see which parts of a contact sheet they control. Panel keeps those settings in the page flow. Choose an opaque GroupBox for groups of reading material or when the background makes the labels difficult to read."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -414,42 +415,57 @@
   "figures": [
     {
       "id": "surface-defaults-order",
-      "title": "How each surface setting resolves",
-      "kind": "diagram",
-      "required": true,
-      "source": "template-assets/surface-defaults.mjs",
-      "alt": "Material resolves from Panel, then Material, then regular. The rendering budget resolves from Panel perf, then Backdrop, then low.",
+      "title": "How a panel resolves its defaults",
       "caption": [
         {
           "kind": "text",
           "text": "Each setting follows its own list in order. An explicit Panel prop wins in its column. With both providers absent, a panel uses regular material and a low rendering budget."
         }
       ],
-      "provenance": "template-assets/surface-defaults-order.receipt.json",
+      "alt": "Material and budget each follow three priorities. Explicit Panel values come first, provider defaults second, and regular or low last.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/surface-defaults-order.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/surface-defaults-order-light.svg",
-          "width": 598,
-          "height": 253
+          "source": "template-assets/illustrations/surface-defaults-order-light.svg",
+          "width": 600,
+          "height": 408
         },
         "dark": {
-          "source": "template-assets/surface-defaults-order-dark.svg",
-          "width": 598,
-          "height": 253
+          "source": "template-assets/illustrations/surface-defaults-order-dark.svg",
+          "width": 600,
+          "height": 408
         }
       },
-      "mobile": {
+      "provenance": "template-assets/surface-defaults-order.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "A compact tools panel",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The title identifies a small group of related tools."
+        }
+      ],
+      "alt": "A panel titled Adjust contains two horizontal controls with their thumbs at different positions.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
         "light": {
-          "source": "template-assets/surface-defaults-order-mobile-light.svg",
-          "width": 320,
-          "height": 431
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 320
         },
         "dark": {
-          "source": "template-assets/surface-defaults-order-mobile-dark.svg",
-          "width": 320,
-          "height": 431
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 320
         }
-      }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

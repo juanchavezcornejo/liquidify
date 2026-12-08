@@ -1,0 +1,46 @@
+{
+  "title": "Two button treatments",
+  "description": "Two rounded buttons labeled Skip and Continue use different fill strengths.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 119,
+      "y": 127,
+      "width": 173,
+      "height": 66,
+      "rx": 33,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 313,
+      "y": 127,
+      "width": 208,
+      "height": 66,
+      "rx": 33,
+      "fill": "inset"
+    },
+    {
+      "type": "text",
+      "text": "Skip",
+      "x": 205.5,
+      "y": 170,
+      "size": 30,
+      "align": "middle",
+      "style": "body",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Continue",
+      "x": 417,
+      "y": 170,
+      "size": 30,
+      "align": "middle",
+      "style": "strong",
+      "fill": "ink"
+    }
+  ]
+}

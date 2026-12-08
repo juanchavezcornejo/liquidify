@@ -1,0 +1,60 @@
+{
+  "title": "An anchored popover",
+  "description": "A compact floating panel points to a circular more-actions control beneath it.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "path",
+      "d": "M228 70H412Q432 70 432 90V165Q432 185 412 185H335L320 200L305 185H228Q208 185 208 165V90Q208 70 228 70Z",
+      "fill": "raised",
+      "stroke": "none"
+    },
+    {
+      "type": "rect",
+      "x": 233,
+      "y": 103,
+      "width": 150,
+      "height": 12,
+      "rx": 6.0,
+      "fill": "inset"
+    },
+    {
+      "type": "rect",
+      "x": 233,
+      "y": 135,
+      "width": 102,
+      "height": 12,
+      "rx": 6.0,
+      "fill": "inset"
+    },
+    {
+      "type": "circle",
+      "cx": 320,
+      "cy": 230,
+      "r": 23,
+      "fill": "panel"
+    },
+    {
+      "type": "circle",
+      "cx": 310.9583333333333,
+      "cy": 230,
+      "r": 2.325,
+      "fill": "ink"
+    },
+    {
+      "type": "circle",
+      "cx": 320.0,
+      "cy": 230,
+      "r": 2.325,
+      "fill": "ink"
+    },
+    {
+      "type": "circle",
+      "cx": 329.0416666666667,
+      "cy": 230,
+      "r": 2.325,
+      "fill": "ink"
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "title": "Reserve room for the bar",
+  "description": "Two frames have the same top bar. On the left it overlaps the first content row. On the right the scroll area starts below it and all three rows are visible.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "text",
+      "text": "Overlap",
+      "x": 173,
+      "y": 59,
+      "size": 25,
+      "align": "middle",
+      "fill": "ink",
+      "style": "strong"
+    },
+    {
+      "type": "rect",
+      "x": 44,
+      "y": 81,
+      "width": 258,
+      "height": 202,
+      "rx": 10,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 56,
+      "y": 95,
+      "width": 234,
+      "height": 106,
+      "rx": 10,
+      "fill": "raised"
+    },
+    {
+      "type": "rect",
+      "x": 71,
+      "y": 117,
+      "width": 117,
+      "height": 10,
+      "rx": 10,
+      "fill": "inset"
+    },
+    {
+      "type": "rect",
+      "x": 71,
+      "y": 151,
+      "width": 175,
+      "height": 10,
+      "rx": 10,
+      "fill": "inset"
+    },
+    {
+      "type": "rect",
+      "x": 71,
+      "y": 183,
+      "width": 87,
+      "height": 8,
+      "rx": 10,
+      "fill": "inset"
+    },
+    {
+      "type": "rect",
+      "x": 56,
+      "y": 95,
+      "width": 234,
+      "height": 56,
+      "rx": 10,
+      "fill": "inset"
+    },
+    {
+      "type": "text",
+      "text": "Bar",
+      "x": 173,
+      "y": 132,
+      "size": 25,
+      "align": "middle",
+      "fill": "ink",
+      "style": "body"
+    },
+    {
+      "type": "text",
+      "text": "Reserved space",
+      "x": 467,
+      "y": 59,
+      "size": 25,
+      "align": "middle",
+      "fill": "ink",
+      "style": "strong"
+    },
+    {
+      "type": "rect",
+      "x": 338,
+      "y": 81,
+      "width": 258,
+      "height": 202,
+      "rx": 10,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 350,
+      "y": 159,
+      "width": 234,
+      "height": 106,
+      "rx": 10,
+      "fill": "raised"
+    },
+    {
+      "type": "rect",
+      "x": 365,
+      "y": 181,
+      "width": 117,
+      "height": 10,
+      "rx": 10,
+      "fill": "inset"
+    },
+    {
+      "type": "rect",
+      "x": 365,
+      "y": 215,
+      "width": 175,
+      "height": 10,
+      "rx": 10,
+      "fill": "inset"
+    },
+    {
+      "type": "rect",
+      "x": 365,
+      "y": 247,
+      "width": 87,
+      "height": 8,
+      "rx": 10,
+      "fill": "inset"
+    },
+    {
+      "type": "rect",
+      "x": 350,
+      "y": 95,
+      "width": 234,
+      "height": 56,
+      "rx": 10,
+      "fill": "inset"
+    },
+    {
+      "type": "text",
+      "text": "Bar",
+      "x": 467,
+      "y": 132,
+      "size": 25,
+      "align": "middle",
+      "fill": "ink",
+      "style": "body"
+    }
+  ]
+}

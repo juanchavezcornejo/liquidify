@@ -1,0 +1,80 @@
+{
+  "title": "Parts of a popover",
+  "description": "Two short leaders identify the floating panel and its anchor below.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "path",
+      "d": "M163 65H329Q345 65 345 81V153Q345 169 329 169H268L254 183L240 169H163Q147 169 147 153V81Q147 65 163 65Z",
+      "fill": "raised",
+      "stroke": "none"
+    },
+    {
+      "type": "rect",
+      "x": 217,
+      "y": 205,
+      "width": 74,
+      "height": 46,
+      "rx": 23,
+      "fill": "inset"
+    },
+    {
+      "type": "circle",
+      "cx": 244.08333333333334,
+      "cy": 228,
+      "r": 2.5500000000000003,
+      "fill": "ink"
+    },
+    {
+      "type": "circle",
+      "cx": 254.0,
+      "cy": 228,
+      "r": 2.5500000000000003,
+      "fill": "ink"
+    },
+    {
+      "type": "circle",
+      "cx": 263.9166666666667,
+      "cy": 228,
+      "r": 2.5500000000000003,
+      "fill": "ink"
+    },
+    {
+      "type": "line",
+      "x1": 350,
+      "y1": 113,
+      "x2": 394,
+      "y2": 113,
+      "stroke": "guide"
+    },
+    {
+      "type": "text",
+      "text": "Panel",
+      "x": 410,
+      "y": 122,
+      "size": 26,
+      "align": "start",
+      "style": "body",
+      "fill": "ink"
+    },
+    {
+      "type": "line",
+      "x1": 297,
+      "y1": 228,
+      "x2": 394,
+      "y2": 228,
+      "stroke": "guide"
+    },
+    {
+      "type": "text",
+      "text": "Anchor",
+      "x": 410,
+      "y": 237,
+      "size": 26,
+      "align": "start",
+      "style": "body",
+      "fill": "ink"
+    }
+  ]
+}

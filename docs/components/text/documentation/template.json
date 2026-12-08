@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "A room name, a pickup instruction and an opening-hours note have different jobs. Choose an HTML element for each job, then give the most important information enough size and weight to stand out."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -580,6 +581,33 @@
           "height": 202
         }
       }
+    },
+    {
+      "id": "heading-artwork",
+      "title": "A passage of text",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Consistent type and line spacing make a passage read as one thought."
+        }
+      ],
+      "alt": "Two lines of body text read “A quiet morning by the water.”",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 320
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 320
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

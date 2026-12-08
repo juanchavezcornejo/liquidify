@@ -1,0 +1,199 @@
+{
+  "title": "Anatomy of an app bar",
+  "description": "Next sits in the start slot, Take 1 in center, and More in end. An optional sidebar row spans the bar. MinimizableRegion restores retained tools, and ExpandableRegion reveals extra actions beside its trigger.",
+  "width": 600,
+  "height": 552,
+  "nodes": [
+    {
+      "type": "callout",
+      "text": "Start",
+      "x": 128,
+      "y": 69,
+      "size": 26,
+      "anchor": [
+        128,
+        124
+      ],
+      "end": [
+        128,
+        82
+      ],
+      "align": "middle"
+    },
+    {
+      "type": "callout",
+      "text": "Center",
+      "x": 300,
+      "y": 69,
+      "size": 26,
+      "anchor": [
+        300,
+        124
+      ],
+      "end": [
+        300,
+        82
+      ],
+      "align": "middle"
+    },
+    {
+      "type": "callout",
+      "text": "End",
+      "x": 472,
+      "y": 69,
+      "size": 26,
+      "anchor": [
+        472,
+        124
+      ],
+      "end": [
+        472,
+        82
+      ],
+      "align": "middle"
+    },
+    {
+      "type": "rect",
+      "x": 48,
+      "y": 108,
+      "width": 504,
+      "height": 186,
+      "rx": 26,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 64,
+      "y": 126,
+      "width": 128,
+      "height": 58,
+      "rx": 18,
+      "fill": "raised"
+    },
+    {
+      "type": "rect",
+      "x": 200,
+      "y": 126,
+      "width": 200,
+      "height": 58,
+      "rx": 18,
+      "fill": "raised"
+    },
+    {
+      "type": "rect",
+      "x": 408,
+      "y": 126,
+      "width": 128,
+      "height": 58,
+      "rx": 18,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Next",
+      "x": 128,
+      "y": 164,
+      "size": 27,
+      "style": "body",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Take 1",
+      "x": 300,
+      "y": 164,
+      "size": 28,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "More",
+      "x": 472,
+      "y": 164,
+      "size": 27,
+      "style": "body",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 64,
+      "y": 201,
+      "width": 472,
+      "height": 68,
+      "rx": 18,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Sidebar (optional)",
+      "x": 300,
+      "y": 245,
+      "size": 28,
+      "style": "body",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 48,
+      "y": 320,
+      "width": 504,
+      "height": 81,
+      "rx": 21,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "MinimizableRegion",
+      "x": 72,
+      "y": 355,
+      "size": 27,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Restore a set of tools",
+      "x": 72,
+      "y": 386,
+      "size": 24,
+      "style": "body",
+      "align": "start",
+      "fill": "secondary"
+    },
+    {
+      "type": "rect",
+      "x": 48,
+      "y": 423,
+      "width": 504,
+      "height": 81,
+      "rx": 21,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "ExpandableRegion",
+      "x": 72,
+      "y": 458,
+      "size": 27,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Reveal extra actions beside More",
+      "x": 72,
+      "y": 489,
+      "size": 24,
+      "style": "body",
+      "align": "start",
+      "fill": "secondary"
+    }
+  ]
+}

@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Previous and Next act on the same tour. A shared label tells people what the two commands affect, while each button keeps its own focus, action and availability."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -400,6 +401,33 @@
         }
       },
       "provenance": "template-assets/named-groups.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "A group of related controls",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "A shared enclosure groups independent controls."
+        }
+      ],
+      "alt": "A single capsule contains a grid glyph, a list glyph and a clock glyph.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 320
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 320
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

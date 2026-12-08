@@ -1,0 +1,83 @@
+{
+  "title": "Reading the walk outline",
+  "description": "Evening walks is level one. The larger After dusk heading and the smaller What to bring heading both occupy level two.",
+  "width": 680,
+  "height": 360,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 40,
+      "y": 38,
+      "width": 600,
+      "height": 284,
+      "rx": 20,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "h1",
+      "x": 66,
+      "y": 101,
+      "size": 26,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Evening walks",
+      "x": 135,
+      "y": 101,
+      "size": 40,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "path",
+      "d": "M83 124V266H119 M83 183H119",
+      "stroke": "guide",
+      "fill": "none"
+    },
+    {
+      "type": "text",
+      "text": "h2",
+      "x": 138,
+      "y": 195,
+      "size": 26,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "After dusk",
+      "x": 211,
+      "y": 197,
+      "size": 48,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "h2",
+      "x": 138,
+      "y": 276,
+      "size": 26,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "What to bring",
+      "x": 211,
+      "y": 276,
+      "size": 33,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    }
+  ]
+}

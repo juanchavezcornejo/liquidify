@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Use DatePicker when people need to see where a day falls in the week or browse nearby dates. Place the calendar beside the appointment, delivery or other task it affects."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -359,6 +360,10 @@
               ]
             }
           ]
+        },
+        {
+          "kind": "figure",
+          "id": "anatomy-reference"
         }
       ]
     },
@@ -518,42 +523,84 @@
   "figures": [
     {
       "id": "date-commitment",
-      "title": "From browsing to a confirmed date",
-      "kind": "diagram",
-      "required": true,
+      "title": "Browse, select, and confirm",
       "caption": [
         {
           "kind": "text",
           "text": "Browsing changes the view. Choosing December 2 requests a new value. The delivery example records that date only when the user confirms it."
         }
       ],
-      "alt": "Starting with November 27 selected, browsing December keeps the November selection. Choosing December 2 updates the selection. Confirming stores December 2 in the application.",
-      "source": "figure-sources/date-commitment.mjs",
+      "alt": "Browsing December keeps November 27 selected. Picking December 2 changes the selection. Confirming stores December 2.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/date-commitment.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/date-commitment-light.svg",
-          "width": 680,
-          "height": 204
+          "source": "template-assets/illustrations/date-commitment-light.svg",
+          "width": 640,
+          "height": 365
         },
         "dark": {
-          "source": "template-assets/date-commitment-dark.svg",
-          "width": 680,
-          "height": 204
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/date-commitment-mobile-light.svg",
-          "width": 328,
-          "height": 360
-        },
-        "dark": {
-          "source": "template-assets/date-commitment-mobile-dark.svg",
-          "width": 328,
-          "height": 360
+          "source": "template-assets/illustrations/date-commitment-dark.svg",
+          "width": 640,
+          "height": 365
         }
       },
       "provenance": "template-assets/date-commitment.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "A calendar selection",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "A highlight identifies the selected day in the grid."
+        }
+      ],
+      "alt": "A June calendar excerpt shows dates 15 through 21 with 18 highlighted.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 320
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 320
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
+    },
+    {
+      "id": "anatomy-reference",
+      "title": "Navigate within a calendar month",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The month heading switches between the day grid and month/year wheels. The arrow controls belong to the day-grid view."
+        }
+      ],
+      "alt": "The month heading switches between a grid for choosing a day and wheels for choosing a month and year. Previous and Next belong to the grid.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/anatomy-reference.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/anatomy-reference-light.svg",
+          "width": 640,
+          "height": 332
+        },
+        "dark": {
+          "source": "template-assets/illustrations/anatomy-reference-dark.svg",
+          "width": 640,
+          "height": 332
+        }
+      },
+      "provenance": "template-assets/anatomy-reference.receipt.json"
     }
   ],
   "props": [

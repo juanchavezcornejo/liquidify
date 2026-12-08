@@ -1,0 +1,47 @@
+{
+  "title": "A short source listing",
+  "description": "A code panel shows a two-line array expression followed by its closing bracket.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 146,
+      "y": 68,
+      "width": 348,
+      "height": 184,
+      "rx": 22,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "items = [",
+      "x": 182,
+      "y": 128,
+      "size": 29,
+      "align": "start",
+      "style": "label",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "\"one\"",
+      "x": 214,
+      "y": 171,
+      "size": 29,
+      "align": "start",
+      "style": "label",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "]",
+      "x": 182,
+      "y": 214,
+      "size": 29,
+      "align": "start",
+      "style": "label",
+      "fill": "ink"
+    }
+  ]
+}

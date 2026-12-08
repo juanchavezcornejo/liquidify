@@ -1,0 +1,91 @@
+{
+  "title": "Navigate within a calendar month",
+  "description": "The month heading switches between a grid for choosing a day and wheels for choosing a month and year. Previous and Next belong to the grid.",
+  "width": 640,
+  "height": 332,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 140,
+      "y": 35,
+      "width": 360,
+      "height": 64,
+      "rx": 32.0,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "November 2026 heading",
+      "x": 320.0,
+      "y": 75.84,
+      "size": 26,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "path",
+      "d": "M320 113 V137 M176 159 V137 H464 V159",
+      "stroke": "guide",
+      "fill": "none"
+    },
+    {
+      "type": "rect",
+      "x": 43,
+      "y": 175,
+      "width": 266,
+      "height": 116,
+      "rx": 16,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Day grid",
+      "x": 62,
+      "y": 219,
+      "size": 28,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Previous / Next",
+      "x": 62,
+      "y": 266,
+      "size": 23,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 331,
+      "y": 175,
+      "width": 266,
+      "height": 116,
+      "rx": 16,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Wheels",
+      "x": 350,
+      "y": 219,
+      "size": 28,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Month and year",
+      "x": 350,
+      "y": 266,
+      "size": 23,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    }
+  ]
+}

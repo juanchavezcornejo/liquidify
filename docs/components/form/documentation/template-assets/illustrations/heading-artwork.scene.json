@@ -1,0 +1,55 @@
+{
+  "title": "A group of fields",
+  "description": "Two rows in a shared surface pair Email and Phone labels with empty entry fields.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 143,
+      "y": 82,
+      "width": 354,
+      "height": 156,
+      "rx": 20,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Email",
+      "x": 165,
+      "y": 133,
+      "size": 26,
+      "align": "start",
+      "style": "body",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 277,
+      "y": 104,
+      "width": 198,
+      "height": 45,
+      "rx": 12,
+      "fill": "inset"
+    },
+    {
+      "type": "text",
+      "text": "Phone",
+      "x": 165,
+      "y": 201,
+      "size": 26,
+      "align": "start",
+      "style": "body",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 277,
+      "y": 172,
+      "width": 198,
+      "height": 45,
+      "rx": 12,
+      "fill": "inset"
+    }
+  ]
+}

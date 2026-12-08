@@ -18,7 +18,8 @@
         "kind": "text",
         "text": " when readers could refer to the illustration as a unit elsewhere in the page. A floor plan and its viewing instructions belong together. A decorative icon beside a heading usually belongs to the heading itself."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -428,42 +429,57 @@
   "figures": [
     {
       "id": "accessible-names",
-      "title": "Two names in the layout example",
-      "kind": "diagram",
-      "required": true,
-      "source": "figure-sources/accessible-names.mjs",
-      "alt": "The figure takes its name from the visible caption. The image takes its own description of the two columns from the SVG label.",
+      "title": "Name the illustration and its group",
       "caption": [
         {
           "kind": "text",
           "text": "In the first example, the group name explains what stays in view while you read. The image name describes where the list and document appear."
         }
       ],
+      "alt": "Two columns distinguish the graphic description, “Section list beside a document,” from the figure caption, “The list stays in view while you read.”",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/accessible-names.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/accessible-names-light.svg",
-          "width": 600,
-          "height": 182
+          "source": "template-assets/illustrations/accessible-names-light.svg",
+          "width": 680,
+          "height": 360
         },
         "dark": {
-          "source": "template-assets/accessible-names-dark.svg",
-          "width": 600,
-          "height": 182
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/accessible-names-mobile-light.svg",
-          "width": 320,
-          "height": 350
-        },
-        "dark": {
-          "source": "template-assets/accessible-names-mobile-dark.svg",
-          "width": 320,
-          "height": 350
+          "source": "template-assets/illustrations/accessible-names-dark.svg",
+          "width": 680,
+          "height": 360
         }
       },
       "provenance": "template-assets/accessible-names.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "An image and its caption",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "A caption identifies the illustration it belongs to."
+        }
+      ],
+      "alt": "A framed landscape shape sits above a centered caption reading “Hillside”.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 320
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 320
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

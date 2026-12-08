@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "An audio guide can keep its track list visible while someone checks a recording or edits its title. A Popover anchors that temporary content to its trigger, leaving the surrounding page available."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -63,6 +64,10 @@
               "text": "A button provides pointer, Enter and Space activation. A custom trigger must pass the injected event handlers, attributes and ref through to one focusable DOM element. Text, fragments and arrays cannot provide that anchor. Keep essential information visible in the page if readers need it throughout their task."
             }
           ]
+        },
+        {
+          "kind": "figure",
+          "id": "anatomy-reference"
         }
       ],
       "aliases": [
@@ -454,6 +459,60 @@
         }
       },
       "provenance": "template-assets/recording-draft.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "An anchored popover",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The tip identifies the control the popover belongs to."
+        }
+      ],
+      "alt": "A compact floating panel points to a circular more-actions control beneath it.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 320
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 320
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
+    },
+    {
+      "id": "anatomy-reference",
+      "title": "Parts of a popover",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The panel appears relative to its anchor."
+        }
+      ],
+      "alt": "Two short leaders identify the floating panel and its anchor below.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/anatomy-reference.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/anatomy-reference-light.svg",
+          "width": 640,
+          "height": 320
+        },
+        "dark": {
+          "source": "template-assets/illustrations/anatomy-reference-dark.svg",
+          "width": 640,
+          "height": 320
+        }
+      },
+      "provenance": "template-assets/anatomy-reference.receipt.json"
     }
   ],
   "props": [

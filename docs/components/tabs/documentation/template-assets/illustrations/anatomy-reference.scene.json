@@ -1,0 +1,177 @@
+{
+  "title": "The selected tab names one panel",
+  "description": "The Account sections tablist contains Profile and selected Security, which has a badge of 2. An arrow links Security to the visible Security settings panel.",
+  "width": 620,
+  "height": 490,
+  "nodes": [
+    {
+      "type": "text",
+      "text": "Tablist",
+      "x": 48,
+      "y": 70,
+      "size": 26,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Account sections",
+      "x": 183,
+      "y": 70,
+      "size": 29,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 48,
+      "y": 96,
+      "width": 524,
+      "height": 148,
+      "rx": 24,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 60,
+      "y": 108,
+      "width": 244,
+      "height": 124,
+      "rx": 18,
+      "fill": "raised"
+    },
+    {
+      "type": "rect",
+      "x": 316,
+      "y": 108,
+      "width": 244,
+      "height": 124,
+      "rx": 18,
+      "fill": "inset"
+    },
+    {
+      "type": "group",
+      "x": 158,
+      "y": 127,
+      "children": [
+        {
+          "type": "path",
+          "d": "M24 9a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM9 38c1.8-6.8 7.4-10.6 15-10.6s13.2 3.8 15 10.6",
+          "stroke": "ink"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Profile",
+      "x": 182,
+      "y": 200,
+      "size": 31,
+      "style": "body",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "group",
+      "x": 414,
+      "y": 127,
+      "children": [
+        {
+          "type": "path",
+          "d": "M24 6 40 12v11.6c0 9.4-6.4 15.4-16 18.4-9.6-3-16-9-16-18.4V12l16-6Z",
+          "stroke": "ink"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Security",
+      "x": 438,
+      "y": 200,
+      "size": 31,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 397,
+      "y": 213,
+      "width": 82,
+      "height": 4,
+      "rx": 2,
+      "fill": "accent"
+    },
+    {
+      "type": "circle",
+      "cx": 466,
+      "cy": 132,
+      "r": 15,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "2",
+      "x": 466,
+      "y": 139,
+      "size": 21,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Selected tab",
+      "x": 74,
+      "y": 288,
+      "size": 26,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "line",
+      "x1": 283,
+      "y1": 279,
+      "x2": 423,
+      "y2": 279,
+      "stroke": "guide"
+    },
+    {
+      "type": "path",
+      "d": "M438 249 V311 M430 302 L438 311 L446 302",
+      "stroke": "guide"
+    },
+    {
+      "type": "rect",
+      "x": 48,
+      "y": 321,
+      "width": 524,
+      "height": 121,
+      "rx": 23,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Panel",
+      "x": 72,
+      "y": 363,
+      "size": 26,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Security settings",
+      "x": 72,
+      "y": 406,
+      "size": 37,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    }
+  ]
+}

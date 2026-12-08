@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "A recording can be saved, discarded, or left open for editing. An ActionSheet puts those choices next to the trigger and leaves the surrounding page visible."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -203,6 +204,10 @@
               "text": " omit the header."
             }
           ]
+        },
+        {
+          "kind": "figure",
+          "id": "anatomy-reference"
         }
       ],
       "aliases": [
@@ -462,42 +467,84 @@
   "figures": [
     {
       "id": "action-dismissal",
-      "kind": "diagram",
-      "title": "Action dismissal",
-      "source": "figure-sources/action-dismissal.mjs",
-      "required": true,
+      "title": "What closes an action sheet?",
       "caption": [
         {
           "kind": "text",
           "text": "An action can suppress its own dismissal request. In controlled mode the parent decides when a requested close takes effect."
         }
       ],
-      "alt": "After an enabled row runs its handler, calling preventDefault skips automatic dismissal. Otherwise the sheet requests dismissal.",
+      "alt": "After an action handler runs, preventing the default skips the dismissal request. Otherwise the sheet requests dismissal.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/action-dismissal.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/action-dismissal-light.svg",
-          "width": 720,
-          "height": 206
+          "source": "template-assets/illustrations/action-dismissal-light.svg",
+          "width": 640,
+          "height": 356
         },
         "dark": {
-          "source": "template-assets/action-dismissal-dark.svg",
-          "width": 720,
-          "height": 206
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/action-dismissal-mobile-light.svg",
-          "width": 344,
-          "height": 206
-        },
-        "dark": {
-          "source": "template-assets/action-dismissal-mobile-dark.svg",
-          "width": 344,
-          "height": 206
+          "source": "template-assets/illustrations/action-dismissal-dark.svg",
+          "width": 640,
+          "height": 356
         }
       },
       "provenance": "template-assets/action-dismissal.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "An action sheet",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Group the available actions and give dismissal its own space."
+        }
+      ],
+      "alt": "A compact sheet offers Move and Archive, with Close on a separate row.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 320
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 320
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
+    },
+    {
+      "id": "anatomy-reference",
+      "title": "Choose the next take",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The recording trigger opens three choices. Save and discard advance the take. Keep editing closes the menu and preserves it."
+        }
+      ],
+      "alt": "Discard recording and Save recording advance to take 2. Keep editing returns to take 1.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/anatomy-reference.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/anatomy-reference-light.svg",
+          "width": 640,
+          "height": 365
+        },
+        "dark": {
+          "source": "template-assets/illustrations/anatomy-reference-dark.svg",
+          "width": 640,
+          "height": 365
+        }
+      },
+      "provenance": "template-assets/anatomy-reference.receipt.json"
     }
   ],
   "props": [

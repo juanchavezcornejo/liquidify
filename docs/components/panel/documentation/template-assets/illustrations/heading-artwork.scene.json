@@ -1,0 +1,59 @@
+{
+  "title": "A compact tools panel",
+  "description": "A panel titled Adjust contains two horizontal controls with their thumbs at different positions.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 174,
+      "y": 61,
+      "width": 292,
+      "height": 198,
+      "rx": 22,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Adjust",
+      "x": 199,
+      "y": 111,
+      "size": 30,
+      "align": "start",
+      "style": "strong",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 199,
+      "y": 151,
+      "width": 242,
+      "height": 8,
+      "rx": 4.0,
+      "fill": "panel"
+    },
+    {
+      "type": "circle",
+      "cx": 276,
+      "cy": 155,
+      "r": 11,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 199,
+      "y": 211,
+      "width": 242,
+      "height": 8,
+      "rx": 4.0,
+      "fill": "panel"
+    },
+    {
+      "type": "circle",
+      "cx": 360,
+      "cy": 215,
+      "r": 11,
+      "fill": "ink"
+    }
+  ]
+}

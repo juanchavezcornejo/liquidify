@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Show how often a backup runs and at what time under a single title. The group helps people read the two details together."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -342,42 +343,57 @@
   "figures": [
     {
       "id": "group-and-focus",
-      "title": "Group structure and keyboard focus",
-      "kind": "diagram",
-      "required": true,
-      "source": "figure-sources/group-and-focus.mjs",
-      "assets": {
-        "light": {
-          "source": "template-assets/group-and-focus-light.svg",
-          "width": 576,
-          "height": 170
-        },
-        "dark": {
-          "source": "template-assets/group-and-focus-dark.svg",
-          "width": 576,
-          "height": 170
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/group-and-focus-mobile-light.svg",
-          "width": 320,
-          "height": 324
-        },
-        "dark": {
-          "source": "template-assets/group-and-focus-mobile-dark.svg",
-          "width": 320,
-          "height": 324
-        }
-      },
-      "provenance": "template-assets/group-and-focus.receipt.json",
-      "alt": "Delivery updates contains two checkboxes. By email is the first tab stop and By text message is the second.",
+      "title": "Focus within a named group",
       "caption": [
         {
           "kind": "text",
           "text": "The group name provides context for both options. Only the two checkboxes add stops to the Tab sequence."
         }
-      ]
+      ],
+      "alt": "Within Delivery updates, the checked By email option is tab stop 1 and the unchecked By text message option is tab stop 2.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/group-and-focus.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/group-and-focus-light.svg",
+          "width": 680,
+          "height": 360
+        },
+        "dark": {
+          "source": "template-assets/illustrations/group-and-focus-dark.svg",
+          "width": 680,
+          "height": 360
+        }
+      },
+      "provenance": "template-assets/group-and-focus.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "Related content in a box",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "One surface and title identify the contents as a group."
+        }
+      ],
+      "alt": "A box titled General encloses two aligned content strokes.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 320
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 320
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

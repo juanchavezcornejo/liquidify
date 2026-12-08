@@ -1,0 +1,78 @@
+{
+  "title": "Move between command levels",
+  "description": "Right Arrow from Export focuses Export PDF in the submenu. Left Arrow returns focus to Export.",
+  "width": 680,
+  "height": 360,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 44,
+      "y": 54,
+      "width": 592,
+      "height": 90,
+      "rx": 20,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Export",
+      "x": 340,
+      "y": 112,
+      "size": 39,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 44,
+      "y": 216,
+      "width": 592,
+      "height": 90,
+      "rx": 20,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Export PDF",
+      "x": 340,
+      "y": 274,
+      "size": 39,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "path",
+      "d": "M92 158V202 M84 194L92 202 100 194",
+      "stroke": "guide",
+      "fill": "none"
+    },
+    {
+      "type": "text",
+      "text": "Right Arrow",
+      "x": 117,
+      "y": 190,
+      "size": 27,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "path",
+      "d": "M588 202V158 M580 166L588 158 596 166",
+      "stroke": "guide",
+      "fill": "none"
+    },
+    {
+      "type": "text",
+      "text": "Left Arrow",
+      "x": 563,
+      "y": 190,
+      "size": 27,
+      "style": "label",
+      "align": "end",
+      "fill": "ink"
+    }
+  ]
+}

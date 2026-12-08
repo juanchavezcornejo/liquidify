@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "A thin line can show where an itemized list ends or distinguish two groups of details in the same row. Keep labels with the content on each side so readers can tell what changes at the boundary."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -308,6 +309,33 @@
         }
       },
       "provenance": "template-assets/crossing-layout.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "A divider between groups",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "A divider marks the boundary between neighboring groups."
+        }
+      ],
+      "alt": "A thin horizontal rule separates two pairs of short content strokes.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 320
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 320
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

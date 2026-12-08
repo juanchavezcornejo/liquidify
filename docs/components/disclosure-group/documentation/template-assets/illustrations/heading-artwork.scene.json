@@ -1,0 +1,33 @@
+{
+  "title": "A disclosure row",
+  "description": "A right-facing chevron precedes the label Options on a closed row.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 150,
+      "y": 124,
+      "width": 340,
+      "height": 72,
+      "rx": 18,
+      "fill": "raised"
+    },
+    {
+      "type": "path",
+      "d": "M190.833 151.667 199.167 160 190.833 168.333",
+      "fill": "none",
+      "stroke": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Options",
+      "x": 235,
+      "y": 171,
+      "size": 31,
+      "align": "start",
+      "style": "body",
+      "fill": "ink"
+    }
+  ]
+}

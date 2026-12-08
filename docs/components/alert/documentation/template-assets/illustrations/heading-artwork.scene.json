@@ -1,0 +1,65 @@
+{
+  "title": "An alert decision",
+  "description": "A compact alert asks “Replace item?” above Later and Replace buttons.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 143,
+      "y": 82,
+      "width": 354,
+      "height": 156,
+      "rx": 25,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Replace item?",
+      "x": 320,
+      "y": 139,
+      "size": 32,
+      "align": "middle",
+      "style": "strong",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 162,
+      "y": 169,
+      "width": 146,
+      "height": 49,
+      "rx": 20,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 319,
+      "y": 169,
+      "width": 158,
+      "height": 49,
+      "rx": 20,
+      "fill": "inset"
+    },
+    {
+      "type": "text",
+      "text": "Later",
+      "x": 235,
+      "y": 202,
+      "size": 25,
+      "align": "middle",
+      "style": "body",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Replace",
+      "x": 398,
+      "y": 202,
+      "size": 25,
+      "align": "middle",
+      "style": "body",
+      "fill": "ink"
+    }
+  ]
+}

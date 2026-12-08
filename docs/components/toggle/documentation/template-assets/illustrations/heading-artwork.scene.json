@@ -1,0 +1,40 @@
+{
+  "title": "Off and on",
+  "description": "Two switches show opposite states. The off thumb is at the start and the on thumb is at the end.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 175,
+      "y": 130,
+      "width": 122,
+      "height": 60,
+      "rx": 30,
+      "fill": "panel"
+    },
+    {
+      "type": "circle",
+      "cx": 205,
+      "cy": 160,
+      "r": 24,
+      "fill": "inset"
+    },
+    {
+      "type": "rect",
+      "x": 343,
+      "y": 130,
+      "width": 122,
+      "height": 60,
+      "rx": 30,
+      "fill": "accent"
+    },
+    {
+      "type": "circle",
+      "cx": 435,
+      "cy": 160,
+      "r": 24,
+      "fill": "inset"
+    }
+  ]
+}

@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "A walking guide can show a list of routes beside the instructions for one walk. In a narrow window, the same guide lets people choose a route, read its instructions and return to the list."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -63,6 +64,10 @@
               "text": "The shell measures its own width. At 48rem and above, it can display multiple columns side by side. Below that width, the default compact stack displays one column at a time. An example embedded in a wide page can therefore show the stack."
             }
           ]
+        },
+        {
+          "kind": "figure",
+          "id": "anatomy-reference"
         }
       ],
       "aliases": [
@@ -957,6 +962,60 @@
         }
       },
       "provenance": "template-assets/walk-columns.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "A split view",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Adjacent panes keep navigation and detail in view together."
+        }
+      ],
+      "alt": "Three adjacent panes have different widths; a selected row in the leading pane relates to the detail area.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 320
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 320
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
+    },
+    {
+      "id": "anatomy-reference",
+      "title": "One route at two widths",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Wide layouts update the neighboring content in place. Compact layouts traverse the same collection, walk and detail in sequence."
+        }
+      ],
+      "alt": "Coast, Harbor loop and Route notes occupy adjacent panes in the wide layout. In compact navigation, arrows connect those same stops in order.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/anatomy-reference.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/anatomy-reference-light.svg",
+          "width": 680,
+          "height": 360
+        },
+        "dark": {
+          "source": "template-assets/illustrations/anatomy-reference-dark.svg",
+          "width": 680,
+          "height": 360
+        }
+      },
+      "provenance": "template-assets/anatomy-reference.receipt.json"
     }
   ],
   "props": [

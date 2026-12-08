@@ -1,0 +1,160 @@
+{
+  "title": "Choose the next take",
+  "description": "Discard recording and Save recording advance to take 2. Keep editing returns to take 1.",
+  "width": 640,
+  "height": 365,
+  "nodes": [
+    {
+      "type": "text",
+      "text": "Action on take 1",
+      "x": 54,
+      "y": 78,
+      "size": 28,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "After the sheet closes",
+      "x": 350,
+      "y": 78,
+      "size": 24,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 54,
+      "y": 105,
+      "width": 228,
+      "height": 54,
+      "rx": 16,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Discard recording",
+      "x": 70,
+      "y": 141,
+      "size": 23,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "path",
+      "d": "M297 132 H331 M323 125 L331 132 L323 139",
+      "stroke": "guide",
+      "fill": "none"
+    },
+    {
+      "type": "rect",
+      "x": 346,
+      "y": 105,
+      "width": 238,
+      "height": 54,
+      "rx": 16,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Edit take 2",
+      "x": 363,
+      "y": 141,
+      "size": 23,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 54,
+      "y": 181,
+      "width": 228,
+      "height": 54,
+      "rx": 16,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Save recording",
+      "x": 70,
+      "y": 217,
+      "size": 23,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "path",
+      "d": "M297 208 H331 M323 201 L331 208 L323 215",
+      "stroke": "guide",
+      "fill": "none"
+    },
+    {
+      "type": "rect",
+      "x": 346,
+      "y": 181,
+      "width": 238,
+      "height": 54,
+      "rx": 16,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Edit take 2",
+      "x": 363,
+      "y": 217,
+      "size": 23,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 54,
+      "y": 257,
+      "width": 228,
+      "height": 54,
+      "rx": 16,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Keep editing",
+      "x": 70,
+      "y": 293,
+      "size": 23,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "path",
+      "d": "M297 284 H331 M323 277 L331 284 L323 291",
+      "stroke": "guide",
+      "fill": "none"
+    },
+    {
+      "type": "rect",
+      "x": 346,
+      "y": 257,
+      "width": 238,
+      "height": 54,
+      "rx": 16,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Edit take 1",
+      "x": 363,
+      "y": 293,
+      "size": 23,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    }
+  ]
+}

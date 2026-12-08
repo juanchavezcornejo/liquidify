@@ -1,0 +1,119 @@
+{
+  "title": "Three resting heights",
+  "description": "Equal viewports show sheets rising from the same bottom edge to one half, three quarters and full height.",
+  "width": 600,
+  "height": 391,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 43,
+      "y": 83,
+      "width": 158,
+      "height": 205,
+      "rx": 22,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 43,
+      "y": 185.5,
+      "width": 158,
+      "height": 102.5,
+      "rx": 22,
+      "fill": "inset"
+    },
+    {
+      "type": "rect",
+      "x": 97,
+      "y": 198.5,
+      "width": 50,
+      "height": 6,
+      "rx": 3,
+      "fill": "secondary"
+    },
+    {
+      "type": "text",
+      "x": 122,
+      "y": 333,
+      "text": "Half",
+      "size": 22,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 221,
+      "y": 83,
+      "width": 158,
+      "height": 205,
+      "rx": 22,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 221,
+      "y": 134.25,
+      "width": 158,
+      "height": 153.75,
+      "rx": 22,
+      "fill": "inset"
+    },
+    {
+      "type": "rect",
+      "x": 275,
+      "y": 147.25,
+      "width": 50,
+      "height": 6,
+      "rx": 3,
+      "fill": "secondary"
+    },
+    {
+      "type": "text",
+      "x": 300,
+      "y": 333,
+      "text": "Three quarters",
+      "size": 22,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 399,
+      "y": 83,
+      "width": 158,
+      "height": 205,
+      "rx": 22,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 399,
+      "y": 83,
+      "width": 158,
+      "height": 205,
+      "rx": 22,
+      "fill": "inset"
+    },
+    {
+      "type": "rect",
+      "x": 453,
+      "y": 96,
+      "width": 50,
+      "height": 6,
+      "rx": 3,
+      "fill": "secondary"
+    },
+    {
+      "type": "text",
+      "x": 478,
+      "y": 333,
+      "text": "Full",
+      "size": 22,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    }
+  ]
+}

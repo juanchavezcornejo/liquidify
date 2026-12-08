@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "A segmented control keeps every choice visible. Its sliding indicator marks the current value, so someone comparing two views or changing a time range can see both their selection and the alternatives."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -531,6 +532,33 @@
           "height": 202
         }
       }
+    },
+    {
+      "id": "heading-artwork",
+      "title": "A segmented choice",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "One selected segment identifies the active choice."
+        }
+      ],
+      "alt": "Three segments read Day, Week and Month. Week has a distinct selection fill.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 320
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 320
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "tokens": [],

@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Choose the action, its label, and where activation should take the user. A native button can submit a form, while a button-styled anchor can take the reader to a destination."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -1303,6 +1304,33 @@
         }
       },
       "provenance": "template-assets/approved/provenance.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "Two button treatments",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Emphasis helps distinguish the primary action from its alternative."
+        }
+      ],
+      "alt": "Two rounded buttons labeled Skip and Continue use different fill strengths.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 320
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 320
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

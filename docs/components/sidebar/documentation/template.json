@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "A sidebar works well when people return to the same places throughout a task. Use links for destinations with URLs and selection buttons for views that change in place. A disclosure can reveal more rows while the current destination stays selected."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -87,6 +88,10 @@
               "text": ". Activating the current item again leaves the value alone and skips the change callback."
             }
           ]
+        },
+        {
+          "kind": "figure",
+          "id": "anatomy-reference"
         }
       ],
       "aliases": [
@@ -725,8 +730,7 @@
   "figures": [
     {
       "id": "scroll-areas",
-      "title": "Choose the scroll owner",
-      "alt": "Two column diagrams. In the first an arrow spans only Rows, between Header and Footer. In the second the arrow spans all three regions.",
+      "title": "Choose the Sidebar scroll owner",
       "caption": [
         {
           "kind": "text",
@@ -741,34 +745,77 @@
           "text": " omitted."
         }
       ],
+      "alt": "With the content scroll area, only rows scroll between a fixed header and footer. With the sidebar scroll area, a single arrow spans the header, rows and footer.",
       "kind": "diagram",
-      "source": "figure-sources/scroll-areas.mjs",
       "required": true,
-      "provenance": "template-assets/scroll-areas.receipt.json",
+      "source": "template-assets/illustrations/scroll-areas.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/scroll-areas-light.svg",
-          "width": 620,
-          "height": 162
+          "source": "template-assets/illustrations/scroll-areas-light.svg",
+          "width": 600,
+          "height": 397
         },
         "dark": {
-          "source": "template-assets/scroll-areas-dark.svg",
-          "width": 620,
-          "height": 162
+          "source": "template-assets/illustrations/scroll-areas-dark.svg",
+          "width": 600,
+          "height": 397
         }
       },
-      "mobile": {
+      "provenance": "template-assets/scroll-areas.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "A selected sidebar destination",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The selected row marks the current destination."
+        }
+      ],
+      "alt": "A narrow sidebar contains three rows beside an open content pane. The middle row is highlighted.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
         "light": {
-          "source": "template-assets/scroll-areas-mobile-light.svg",
-          "width": 320,
-          "height": 310
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 320
         },
         "dark": {
-          "source": "template-assets/scroll-areas-mobile-dark.svg",
-          "width": 320,
-          "height": 310
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 320
         }
-      }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
+    },
+    {
+      "id": "anatomy-reference",
+      "title": "Sidebar expansion and selection",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Shell slots organize the library while the current view is application state. A collapsed Shelves group can still contain the selected Fieldwork item."
+        }
+      ],
+      "alt": "The Library sidebar contains a header, Browse section, Shelves group, selected Fieldwork item and Signed in footer. Fieldwork books remain the current view when the Shelves group collapses.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/anatomy-reference.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/anatomy-reference-light.svg",
+          "width": 800,
+          "height": 617
+        },
+        "dark": {
+          "source": "template-assets/illustrations/anatomy-reference-dark.svg",
+          "width": 800,
+          "height": 617
+        }
+      },
+      "provenance": "template-assets/anatomy-reference.receipt.json"
     }
   ],
   "tokens": [],

@@ -1,0 +1,107 @@
+{
+  "title": "A group of related controls",
+  "description": "A single capsule contains a grid glyph, a list glyph and a clock glyph.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 181,
+      "y": 122,
+      "width": 278,
+      "height": 76,
+      "rx": 38,
+      "fill": "raised"
+    },
+    {
+      "type": "rect",
+      "x": 219.375,
+      "y": 145.375,
+      "width": 13.0,
+      "height": 13.0,
+      "rx": 2.4375,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 219.375,
+      "y": 161.625,
+      "width": 13.0,
+      "height": 13.0,
+      "rx": 2.4375,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 235.625,
+      "y": 145.375,
+      "width": 13.0,
+      "height": 13.0,
+      "rx": 2.4375,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 235.625,
+      "y": 161.625,
+      "width": 13.0,
+      "height": 13.0,
+      "rx": 2.4375,
+      "fill": "ink"
+    },
+    {
+      "type": "circle",
+      "cx": 307.8125,
+      "cy": 150.25,
+      "r": 2.4375,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 313.5,
+      "y": 148.625,
+      "width": 19.5,
+      "height": 3.25,
+      "rx": 1.625,
+      "fill": "ink"
+    },
+    {
+      "type": "circle",
+      "cx": 307.8125,
+      "cy": 160.0,
+      "r": 2.4375,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 313.5,
+      "y": 158.375,
+      "width": 19.5,
+      "height": 3.25,
+      "rx": 1.625,
+      "fill": "ink"
+    },
+    {
+      "type": "circle",
+      "cx": 307.8125,
+      "cy": 169.75,
+      "r": 2.4375,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 313.5,
+      "y": 168.125,
+      "width": 19.5,
+      "height": 3.25,
+      "rx": 1.625,
+      "fill": "ink"
+    },
+    {
+      "type": "path",
+      "d": "M406 146.188C398.372 146.188 392.188 152.372 392.188 160C392.188 167.628 398.372 173.812 406 173.812C413.628 173.812 419.812 167.628 419.812 160C419.812 152.372 413.628 146.188 406 146.188ZM406 152.688V160.812L410.875 164.062",
+      "fill": "none",
+      "stroke": "ink"
+    }
+  ]
+}

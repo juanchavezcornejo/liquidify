@@ -34,7 +34,7 @@ export interface RelatedLink { title: string; href: string; description?: Inline
 export interface SourceRecord { id: string; kind: 'apple-hig' | 'apple-swiftui'; title: string; url: string; markdownUrl: string; status: 'retrieved' | 'unavailable'; retrievedAt: string; sha256?: string; headings: string[]; error?: string; review?: {reviewer: string; reviewedAt: string; sha256: string; headings: string[]} }
 export interface ComponentTemplate {
   $schema: string; schemaVersion: 4; slug: string; status: 'draft' | 'ready'
-  header: {description: string; introduction: Inline[]}
+  header: {description: string; introduction: Inline[]; figure?: string}
   sections: TemplateSection[]; examples: TemplateExample[]; figures: TemplateFigure[]
   linkedComponents?: LinkedComponentSelection[]
   props: PropSelection[]; tokens: TokenSelection[]; related: (RelatedLink | SourceReference)[]

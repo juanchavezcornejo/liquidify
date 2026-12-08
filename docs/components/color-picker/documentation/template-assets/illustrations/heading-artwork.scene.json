@@ -1,0 +1,26 @@
+{
+  "title": "A color well",
+  "description": "A single rounded well surrounds a solid swatch of the selected color.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 258,
+      "y": 100,
+      "width": 124,
+      "height": 120,
+      "rx": 29,
+      "fill": "raised"
+    },
+    {
+      "type": "rect",
+      "x": 271,
+      "y": 113,
+      "width": 98,
+      "height": 94,
+      "rx": 19,
+      "fill": "accent"
+    }
+  ]
+}

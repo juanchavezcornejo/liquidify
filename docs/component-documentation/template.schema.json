@@ -36,6 +36,10 @@
             "$ref": "#/$defs/inline"
           },
           "minItems": 1
+        },
+        "figure": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
         }
       },
       "required": [
