@@ -189,24 +189,28 @@ class TestPublicReadmeSmokeChecker:
         reports = PublicReadmeSmoke().run([])
         assert any("typecheck" in r.message.lower() for r in reports)
 
-    def test_typecheck_success_yields_no_report(self, monkeypatch, tmp_path):
+    def test_typechecks_independent_readme_examples(self, monkeypatch, tmp_path):
         react_dir = tmp_path / "packages/@liquidify/react"
         dist = react_dir / "dist"
         dist.mkdir(parents=True)
         (dist / "index.d.ts").write_text("export {}\n")
         (dist / "index.css").write_text("")
         _write_package_json(tmp_path)
-        _write_readme(tmp_path, GOOD_README)
+        _write_readme(tmp_path, GOOD_README + "\n```ts\nimport { Button } from '@liquidify/react/button'\n```\n")
         playground_dir = tmp_path / "apps/playground"
         playground_dir.mkdir(parents=True)
         monkeypatch.chdir(tmp_path)
 
+        sources = []
         monkeypatch.setattr(
             PublicReadmeSmoke,
             "_typecheck",
-            staticmethod(lambda playground_dir, source: None),
+            staticmethod(lambda playground_dir, source: sources.append(source)),
         )
         assert PublicReadmeSmoke().run([]) == []
+        assert len(sources) == 2
+        assert "@liquidify/react/button" not in sources[0]
+        assert "@liquidify/react/button" in sources[1]
 
 
 # --- Site-MDX coverage (§14: every doc example run against the package) -------

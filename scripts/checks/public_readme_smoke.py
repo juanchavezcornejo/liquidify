@@ -316,19 +316,20 @@ class PublicReadmeSmoke(Checker):
         if not playground_dir.is_dir():
             return reports
 
-        typecheck_error = self._typecheck(playground_dir, strip_css_imports(combined))
-        if typecheck_error is not None:
-            reports.append(
-                Report(
-                    checker=self.name,
-                    severity="error",
-                    message=(
-                        "README example fails to typecheck against the built package "
-                        f"(via apps/playground):\n{typecheck_error}"
-                    ),
-                    file=README,
+        for index, fence in enumerate(fences, start=1):
+            typecheck_error = self._typecheck(playground_dir, strip_css_imports(fence))
+            if typecheck_error is not None:
+                reports.append(
+                    Report(
+                        checker=self.name,
+                        severity="error",
+                        message=(
+                            "README example fails to typecheck against the built package "
+                            f"(fence {index}, via apps/playground):\n{typecheck_error}"
+                        ),
+                        file=README,
+                    )
                 )
-            )
 
         # Site guide docs — same built-package resolution, every guide fence.
         # No-op when no site checkout is reachable (see resolve_site_docs_root).
