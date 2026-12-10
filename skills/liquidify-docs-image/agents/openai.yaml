@@ -1,4 +1,4 @@
 interface:
   display_name: "Liquidify Documentation Images"
-  short_description: "Draw editable light and dark documentation figures"
+  short_description: "Draw documentation figures and optional heading icons"
   default_prompt: "Use $liquidify-docs-image to illustrate this documentation concept in light and dark modes."

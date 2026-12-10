@@ -1,0 +1,4 @@
+interface:
+  display_name: "Liquidify Non-component Docs"
+  short_description: "Author and preview Liquidify design and developer guides"
+  default_prompt: "Use $liquidify-non-component-docs to research, write, and preview a Liquidify guide with verified examples and useful figures."

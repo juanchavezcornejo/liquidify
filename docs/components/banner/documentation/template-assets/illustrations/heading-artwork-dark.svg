@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="0 0 960 640" role="img" aria-labelledby="title desc">
 <title id="title">A notice beside the current content</title><desc id="desc">A banner titled Two maps are available offline sits above a trail map that remains visible.</desc>
-<defs><linearGradient id="bg" gradientUnits="userSpaceOnUse" x2="960" y2="640"><stop offset="0" stop-color="#d6561f"/><stop offset="0.495" stop-color="#d63c33"/><stop offset="1" stop-color="#c23e5c"/></linearGradient>
+<defs><linearGradient id="bg" gradientUnits="userSpaceOnUse" x2="960" y2="640"><stop offset="0" stop-color="#ccb62b"/><stop offset="0.5" stop-color="#cca300"/><stop offset="1" stop-color="#cc9600"/></linearGradient>
 <clipPath id="frame"><path d="M64.61538461538461 0 H895.3846153846154 C920 0 933.0769230769231 2.3076923076923075 945.3846153846154 14.615384615384615 S960 40 960 64.61538461538461 V575.3846153846154 C960 600 957.6923076923077 613.0769230769231 945.3846153846154 625.3846153846154 S920 640 895.3846153846154 640 H64.61538461538461 C40 640 26.923076923076923 637.6923076923077 14.615384615384615 625.3846153846154 S0 600 0 575.3846153846154 V64.61538461538461 C0 40 2.3076923076923075 26.923076923076923 14.615384615384615 14.615384615384615 S40 0 64.61538461538461 0 Z"/></clipPath></defs>
 <g clip-path="url(#frame)" stroke-linecap="round" stroke-linejoin="round"><rect width="960" height="640" fill="url(#bg)"/><rect x="68" y="72" width="824" height="496" rx="42" fill="#000" fill-opacity="0.2"/>
-<path d="M 164 289 C 234 270 269 284 320 317 C 369 350 411 351 480 332 C 553 312 591 338 646 362 C 701 385 760 376 796 353" fill="none" stroke="#ffddcf" stroke-opacity="0.8" stroke-width="3.5"/>
-<path d="M 164 323 C 258 293 274 336 341 363 C 410 391 448 381 508 368 C 582 351 605 392 659 407 C 715 423 771 417 796 401" fill="none" stroke="#ffddcf" stroke-opacity="0.8" stroke-width="3.5"/>
-<path d="M 164 476 C 230 431 271 478 357 501 C 415 516 465 498 517 487 C 581 471 625 489 652 524" fill="none" stroke="#ffddcf" stroke-opacity="0.8" stroke-width="3.5"/>
-<path d="M 164 510 C 217 472 267 507 318 522 C 344 530 373 533 400 530" fill="none" stroke="#ffddcf" stroke-opacity="0.8" stroke-width="3.5"/>
+<path d="M 164 289 C 234 270 269 284 320 317 C 369 350 411 351 480 332 C 553 312 591 338 646 362 C 701 385 760 376 796 353" fill="none" stroke="#f5f5f5" stroke-opacity="0.8" stroke-width="3.5"/>
+<path d="M 164 323 C 258 293 274 336 341 363 C 410 391 448 381 508 368 C 582 351 605 392 659 407 C 715 423 771 417 796 401" fill="none" stroke="#f5f5f5" stroke-opacity="0.8" stroke-width="3.5"/>
+<path d="M 164 476 C 230 431 271 478 357 501 C 415 516 465 498 517 487 C 581 471 625 489 652 524" fill="none" stroke="#f5f5f5" stroke-opacity="0.8" stroke-width="3.5"/>
+<path d="M 164 510 C 217 472 267 507 318 522 C 344 530 373 533 400 530" fill="none" stroke="#f5f5f5" stroke-opacity="0.8" stroke-width="3.5"/>
 <path d="M 727 522 C 686 492 675 454 631 454 C 594 454 557 477 509 447 C 466 420 411 422 372 445 C 334 466 304 437 275 410 C 250 386 226 383 201 392" fill="none" stroke="#fff" stroke-opacity="0.8" stroke-width="3.5"/>
 <circle cx="201" cy="392" r="9" fill="#fff" fill-opacity="1"/>
 <circle cx="727" cy="522" r="9" fill="#fff" fill-opacity="1"/>

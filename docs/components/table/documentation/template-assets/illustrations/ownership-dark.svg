@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="793" viewBox="0 0 900 793" role="img" aria-labelledby="title desc">
 <title id="title">Follow a selection through a sort</title><desc id="desc">Field guide stays selected as the application sorts by Pages in ascending order. Research notes moves to the first row, Field guide moves to the second row, and the selected ID stays guide.</desc>
-<defs><linearGradient id="bg" gradientUnits="userSpaceOnUse" x2="900" y2="793"><stop offset="0" stop-color="#d6561f"/><stop offset="0.495" stop-color="#d63c33"/><stop offset="1" stop-color="#c23e5c"/></linearGradient>
+<defs><linearGradient id="bg" gradientUnits="userSpaceOnUse" x2="900" y2="793"><stop offset="0" stop-color="#ccb62b"/><stop offset="0.5" stop-color="#cca300"/><stop offset="1" stop-color="#cc9600"/></linearGradient>
 <clipPath id="frame"><path d="M80.0625 0 H819.9375 C850.4375 0 866.640625 2.859375 881.890625 18.109375 S900 49.5625 900 80.0625 V712.9375 C900 743.4375 897.140625 759.640625 881.890625 774.890625 S850.4375 793 819.9375 793 H80.0625 C49.5625 793 33.359375 790.140625 18.109375 774.890625 S0 743.4375 0 712.9375 V80.0625 C0 49.5625 2.859375 33.359375 18.109375 18.109375 S49.5625 0 80.0625 0 Z"/></clipPath>
 <clipPath id="clip-2"><rect x="0" y="0" width="700" height="192" rx="17"/></clipPath>
 <clipPath id="clip-3"><rect x="0" y="0" width="700" height="192" rx="17"/></clipPath></defs>
