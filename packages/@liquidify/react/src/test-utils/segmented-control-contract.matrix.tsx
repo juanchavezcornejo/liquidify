@@ -64,6 +64,7 @@ export const describeSegmentedControlContract = (
             callbacks.push(callback)
           }
           observe() {}
+          unobserve() {}
           disconnect() {}
         },
       )

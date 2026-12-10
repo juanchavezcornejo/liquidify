@@ -2,18 +2,20 @@ import { createHighlighterCoreSync } from "shiki/core"
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript"
 import astro from "shiki/langs/astro.mjs"
 import css from "shiki/langs/css.mjs"
+import diff from "shiki/langs/diff.mjs"
 import javascript from "shiki/langs/javascript.mjs"
+import json from "shiki/langs/json.mjs"
 import jsx from "shiki/langs/jsx.mjs"
 import shell from "shiki/langs/shellscript.mjs"
 import tsx from "shiki/langs/tsx.mjs"
 import typescript from "shiki/langs/typescript.mjs"
 
 const tokenScopes = {
-  comment: ["comment"],
+  comment: ["comment", "markup.deleted.diff"],
   keyword: ["keyword", "storage", "support.function"],
   literal: ["constant.language", "constant.other", "support.constant"],
   number: ["constant.numeric"],
-  string: ["string"],
+  string: ["string", "markup.inserted.diff"],
   type: ["entity.name", "entity.other.attribute-name", "support.type", "support.class"],
   // Shell arguments are not quoted strings; keep package names and paths neutral.
   command: ["entity.name.command.shell", "support.function.builtin.shell"],
@@ -35,7 +37,7 @@ let highlighter: ReturnType<typeof createHighlighterCoreSync> | undefined
 function getHighlighter() {
   highlighter ??= createHighlighterCoreSync({
     engine: createJavaScriptRegexEngine({ target: "ES2018" }),
-    langs: [astro, css, javascript, jsx, shell, typescript, tsx],
+    langs: [astro, css, diff, javascript, json, jsx, shell, typescript, tsx],
     themes: [
       {
         name: "liquidify-code-tokens",
