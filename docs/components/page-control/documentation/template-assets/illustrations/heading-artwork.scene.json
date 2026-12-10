@@ -1,0 +1,52 @@
+{
+  "title": "The current page",
+  "description": "A capsule holds five dots. The second dot is emphasized.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 183,
+      "y": 131,
+      "width": 274,
+      "height": 58,
+      "rx": 29,
+      "fill": "panel"
+    },
+    {
+      "type": "circle",
+      "cx": 224,
+      "cy": 160,
+      "r": 10,
+      "fill": "raised"
+    },
+    {
+      "type": "circle",
+      "cx": 272,
+      "cy": 160,
+      "r": 10,
+      "fill": "ink"
+    },
+    {
+      "type": "circle",
+      "cx": 320,
+      "cy": 160,
+      "r": 10,
+      "fill": "raised"
+    },
+    {
+      "type": "circle",
+      "cx": 368,
+      "cy": 160,
+      "r": 10,
+      "fill": "raised"
+    },
+    {
+      "type": "circle",
+      "cx": 416,
+      "cy": 160,
+      "r": 10,
+      "fill": "raised"
+    }
+  ]
+}

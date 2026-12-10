@@ -26,7 +26,7 @@ is one surface.
 
 ContextMenu is a **presentational surface** (`ContextMenuProps extends
 PresentationalProps`, ADR-0023): the consumer may choose the panel's glass
-`material` (default `frosted`, matching Alert/ActionSheet).
+`material` (inherits `Material.default`, falling back to `regular`).
 
 ## Anatomy
 
@@ -88,7 +88,7 @@ inherited glass `material`.
 | (long-press gesture, implicit) | (built in — long-press / right-click / keyboard) | no gesture prop; `useLongPress` wires all three trigger paths |
 | `isPresented`-equivalent (implicit) | `open` / `defaultOpen` / `onOpenChange` | presentation triad (ADR-0015), forwarded to `Popup` |
 | (menu anchor side) | `placement?: PopupPlacement` | default `"bottom"`; forwarded to `Popup` — the panel sits on that source edge |
-| (presentation chrome) | `material?` / `perf?` / `className?` | `PresentationalProps` (ADR-0023) — the panel's glass surface (default `frosted`); the base is tint-free (P0.B6 — **no `tint` prop**; `tint=` type-rejects; items take the role palette) |
+| (presentation chrome) | `material?` / `perf?` / `className?` | `PresentationalProps` (ADR-0023) — the panel's glass surface (inherits `Material.default`, falling back to `regular`); the base is tint-free (P0.B6 — **no `tint` prop**; `tint=` type-rejects; items take the role palette) |
 | (menu accessible name) | `aria-label?: string` | the panel's `role="menu"` accessible name; consumer-supplied name, forwarded to `Popup.Content` |
 | (per-instance typography) | `labelProps?: LabelProps` | charter §2 seam — `Pick<TextProps, "variant"\|"weight"\|"color"\|"tint"\|"tracking"\|"transform"\|"italic"\|"lineHeight"\|"wrap">` spread last into every item's `TextLabel` (ADR-0028), applied uniformly over all rows (rule 4) |
 | (no SwiftUI analogue) | `ref?` | forwarded to the **source host** `.lq-context-menu-source` (the invisible wrapper), typed `Ref<HTMLDivElement>`, always attached (open or closed) — charter §4 (concrete element, semantic-root policy) |
@@ -311,7 +311,7 @@ follow-up, consistent with Toggle.
 17. Tab/Shift+Tab and focus-out dismiss nonmodally without restoring the source; Escape retains restoration.
 18. The invisible source is a named focusable group, preserving native descendants. The ref still reaches its always-attached div.
 19. The body portal inherits the source's effective local RTL/LTR direction and updates while open; logical placement follows the same direction.
-20. Omitted material is always frosted, even inside a differently configured Material provider. Explicit material wins.
+20. Explicit material and perf each override their provider. Omitted material inherits Material.default or falls back to regular. Omitted perf is high for Backdrop.type high and low otherwise.
 
 ## Out of scope
 

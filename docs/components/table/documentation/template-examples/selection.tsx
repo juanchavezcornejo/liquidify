@@ -27,10 +27,8 @@ const columns: readonly TableColumn<Project>[] = [
     renderCell: (project) => project.pages,
   },
 ]
-const displayColumns = columns.map((column) => ({ ...column, sortable: false }))
 export default function Example() {
   const [count, setCount] = useState(1)
-  const [selected, setSelected] = useState<string | null>("guide")
   const [sortOrder, setSortOrder] = useState<readonly TableSortDescriptor[]>([])
   const items = [...projects].sort((a, b) => {
     for (const sort of sortOrder) {
@@ -39,10 +37,6 @@ export default function Example() {
     }
     return 0
   })
-  const shared = {
-    getRowId: (project: Project) => project.id,
-    getRowLabel: (project: Project) => project.name,
-  }
   const labels = {
     selection: "Selection",
     selectRow: (name: string) => `Select ${name}`,
@@ -51,31 +45,19 @@ export default function Example() {
   return (
     <div data-doc-example="selection" className="table-example">
       <Table
-        {...shared}
         items={items}
         columns={columns}
-        labels={labels}
-        caption="Choose one project"
-        selectionMode="single"
-        value={selected}
-        onChange={(next) => setSelected(next)}
+        getRowId={(project) => project.id}
+        getRowLabel={(project) => project.name}
         sortOrder={sortOrder}
         onSortOrderChange={setSortOrder}
-      />
-      <Text as="p">
-        Selected project: {projects.find((project) => project.id === selected)?.name ?? "None"}
-      </Text>
-      <Table
-        {...shared}
-        items={projects}
-        columns={displayColumns}
         labels={labels}
         caption="Choose several projects"
         selectionMode="multiple"
         defaultValue={["guide"]}
         onChange={(next) => setCount(next.length)}
       />
-      <Text as="p">Selected in the second table: {count}</Text>
+      <Text as="p">Selected projects: {count}</Text>
     </div>
   )
 }

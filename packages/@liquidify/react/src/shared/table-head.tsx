@@ -3,7 +3,8 @@
 import { Children, type ComponentPropsWithRef, cloneElement, isValidElement, type ReactNode } from "react"
 import { Button } from "../components/button/button"
 import type { TableColumn, TableColumnWidth, TableRenderRow, TableSortDescriptor } from "../components/table/table"
-import { Icon } from "../icon"
+import { Toggle } from "../components/toggle/toggle"
+import { IconFrame } from "./icon-frame"
 import type { TableLabels } from "./table-labels"
 import { TextLabel } from "./text-label"
 
@@ -41,20 +42,18 @@ export function TableHead<T>({
         {mode !== "none" && (
           <th scope="col">
             {mode === "multiple" && columnHeaders !== "hidden" ? (
-              <input
-                type="checkbox"
+              <Toggle
+                variant="checkbox"
                 aria-label={labels.selectAll}
-                ref={(element) => {
-                  if (element)
-                    element.indeterminate =
-                      eligible.some((r) => selected.has(r.id)) && !eligible.every((r) => selected.has(r.id))
-                }}
+                indeterminate={
+                  eligible.some((row) => selected.has(row.id)) && eligible.some((row) => !selected.has(row.id))
+                }
                 checked={eligible.length > 0 && eligible.every((r) => selected.has(r.id))}
                 disabled={eligible.length === 0}
-                onChange={(event) => {
+                onChange={(checked) => {
                   const next = new Set(selected)
                   for (const row of eligible) {
-                    if (event.target.checked) next.add(row.id)
+                    if (checked) next.add(row.id)
                     else next.delete(row.id)
                   }
                   setSelection([...next])
@@ -87,7 +86,9 @@ export function TableHead<T>({
                   {column.header}
                 </TextLabel>
                 {sort.some((entry) => entry.columnId === column.id) && (
-                  <Icon
+                  <IconFrame
+                    name="custom"
+                    aria-hidden="true"
                     glyph={
                       <path
                         d={

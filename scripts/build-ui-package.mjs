@@ -62,7 +62,7 @@ await build({
     },
   ],
 })
-for (const path of runtime.filter((path) => path.endsWith(".css"))) {
+for (const path of runtime.filter((path) => path.endsWith(".css") || path === resolve(source, "icon-provenance.tsv"))) {
   const destination = resolve(output, relative(source, path))
   await mkdir(dirname(destination), { recursive: true })
   await cp(path, destination)

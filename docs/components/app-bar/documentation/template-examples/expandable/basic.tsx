@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { useState } from "react"
 import { AppBar, Button, TextField } from "@liquidify/react"
 import "@liquidify/tokens/variables.css"
@@ -9,7 +10,7 @@ export default function Basic() {
   const [message, setMessage] = useState("No action yet")
   return (
     <div data-doc-example className="expandable-example">
-      <p>Open the controls, edit the draft, and close and reopen them.</p>
+      <Text as="p">Open the controls, edit the draft, and close and reopen them.</Text>
       <div className="disclosure-stage">
         <AppBar.ExpandableRegion actionLabels={{expand:"Expand actions",close:"Close actions"}}
           label="Project actions"
@@ -35,7 +36,7 @@ export default function Basic() {
           ]}
         />
       </div>
-      <p role="status">{message}</p>
+      <Text as="p" role="status">{message}</Text>
     </div>
   )
 }

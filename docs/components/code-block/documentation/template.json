@@ -26,7 +26,8 @@
         "kind": "text",
         "text": " for an identifier within a sentence."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -187,10 +188,6 @@
         {
           "kind": "example",
           "id": "shell-tokens"
-        },
-        {
-          "kind": "figure",
-          "id": "command-boundaries"
         },
         {
           "kind": "prose",
@@ -382,43 +379,31 @@
   ],
   "figures": [
     {
-      "id": "command-boundaries",
-      "title": "Whitespace is part of the token sequence",
-      "kind": "diagram",
-      "required": true,
+      "id": "heading-artwork",
+      "title": "A short source listing",
       "caption": [
         {
           "kind": "text",
-          "text": "These four pieces join to the original shell command. The space and final line feed each need an entry when the neighboring tokens omit them."
+          "text": "A block keeps the indentation and line breaks of a listing."
         }
       ],
-      "alt": "The word pnpm, a space, the option --version and a final line feed appear in order. Brackets identify the command and option, and marks reveal the two whitespace characters.",
-      "source": "figure-sources/command-boundaries.mjs",
+      "alt": "A code panel shows a two-line array expression followed by its closing bracket.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/command-boundaries-light.svg",
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
           "width": 640,
-          "height": 164
+          "height": 320
         },
         "dark": {
-          "source": "template-assets/command-boundaries-dark.svg",
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
           "width": 640,
-          "height": 164
+          "height": 320
         }
       },
-      "mobile": {
-        "light": {
-          "source": "template-assets/command-boundaries-mobile-light.svg",
-          "width": 328,
-          "height": 164
-        },
-        "dark": {
-          "source": "template-assets/command-boundaries-mobile-dark.svg",
-          "width": 328,
-          "height": 164
-        }
-      },
-      "provenance": "template-assets/command-boundaries.receipt.json"
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

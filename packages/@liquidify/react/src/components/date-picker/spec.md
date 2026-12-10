@@ -25,10 +25,9 @@ selected.
 
 DatePicker is interactive and controlled (see Interaction) — unlike
 `Label`/`LabeledContent`/`Divider`/`Gauge`, it owns real gesture, focus, and a
-value. It also owns its glass surface directly: the whole card is a
-component-fixed frosted material, not a knob a consumer chooses (ADR-0016/
-0023) — there is no `material`/`perf` prop, mirroring Picker's popover panel
-and Segmented's track, which also fix their own material internally.
+value. It also owns its glass surface directly: the card inherits the enclosing Material and Backdrop settings through `useGlass`,
+with regular material and low perf when neither provider is present. DatePicker
+exposes neither setting as a prop (ADR-0016/0023).
 
 The single SwiftUI invariant this component exists to preserve: the displayed
 value is always a whole calendar date (year, month, day) with no time-of-day
@@ -38,9 +37,7 @@ component in v1 — `displayedComponents: .date` is the only supported shape;
 ## Anatomy
 
 DOM root: `<div class="lq-date-picker" role="group" aria-label|aria-labelledby>`
-on the component's own frosted glass surface (`useGlass({ material: "frosted" })`
-fixed internally — satisfies `glass_required`; no `material`/`perf` prop
-exposes it to a consumer). Inside, in fixed top-to-bottom order:
+on the component's glass surface (`useGlass({ className })`). Inside, in fixed top-to-bottom order:
 
 The card has **two mutually exclusive body modes**, switched by the header's
 month-year disclosure: the **month view** (collapsed — the default) and the
@@ -158,7 +155,7 @@ extends) —
 control per Interaction, not a card/panel a consumer materials) and **not**
 `SizedControlProps` (no reference exercises a `.controlSize` sweep for
 `.graphical`; see Sizes). The accent is always `--lq-color-accent`; the
-frosted card material is fixed internally via `useGlass`.
+card inherits the enclosing glass providers via `useGlass`.
 
 ### SwiftUI → React prop map
 
@@ -177,7 +174,7 @@ frosted card material is fixed internally via `useGlass`.
 | `.disabled(true)` | `disabled?: boolean` | Whole-control disable: `aria-disabled` + `data-disabled` + `pointer-events: none` + every day cell removed from the tab order (mirrors Segmented/Picker). |
 | `@ViewBuilder label` (hidden in `.graphical`) | `aria-label` / `aria-labelledby` (required) | SwiftUI's `.graphical` style never shows the label visibly; this component renders no group text of its own either — an accessible name **must** be supplied by the caller. |
 | *(no analogue — web-only)* | `ref?: Ref<HTMLDivElement>` | `DatePickerProps extends ControlProps<HTMLDivElement>` — the concrete `role="group"` root element (charter §4 rule 1/2; `useForwardedRef<HTMLDivElement>`), not a bare `Ref<HTMLElement>`. |
-| *(no analogue — web-only)* | no `size` / `material` / `perf` prop | Not sizable (ADR-0018/0023); the frosted card material is fixed internally, never a consumer knob. |
+| *(no analogue — web-only)* | no `size` / `material` / `perf` prop | Not sizable (ADR-0018/0023); the card inherits the enclosing glass providers. |
 | *(no analogue — web-only)* | `visibleMonth` — **internal state, not a prop** | The displayed year+month. Prev/next chevrons and `PageUp`/`PageDown` move it without changing `value`; selecting a day sets `value` and, if the day is outside `visibleMonth`, syncs `visibleMonth` to match. See Interaction. |
 | `GraphicalDatePickerStyle`'s header disclosure (month/year → wheel morph) | `DisclosureGroup` (`../disclosure-group`) wrapping two `Picker variant="wheel"` selectors (`../picker`) | **In scope** — a composition of two already-built catalog components, not a new prop: `DatePickerProps` gains no disclosure-open / month / year prop. The disclosure's expanded/collapsed state is internal UI state, exactly like `visibleMonth`. |
 
@@ -403,7 +400,10 @@ class/`data-*` selectors, never inline `style`.
   meaning.
 - **`--lq-color-on-action-primary`** — the selected day's numerals (the same
   "label on a filled accent surface" token Button's primary variant uses;
-  white-on-blue by default, scheme-stable).
+  white-on-blue by default, scheme-stable). The normal selection fill blends
+  the accent with its increased-contrast variant to keep the white numeral
+  legible. Increased contrast uses the resolved high-contrast accent, and
+  forced colors uses the system selection colors.
 - **Typography:** the month-year disclosure label goes through
   `DisclosureGroup`'s `labelProps` (`variant="headline"`, `weight="bold"`,
   `color="primary"`, ADR-0028) rather than a `Text` this component renders
@@ -414,7 +414,10 @@ class/`data-*` selectors, never inline `style`.
   selected); an out-of-`[min,max]`-range day resolves `color="tertiary"`
   (paired with `aria-disabled`/`data-disabled`, so the state is never
   colour-only). The month/year wheel option labels are `Picker`'s own
-  typography contract, not overridden here. Localized month/weekday names and
+  typography contract. DatePicker's composed wheel uses the quaternary label
+  fill in light mode and a solid system-gray-4 dark fill behind the selected
+  month and year labels, so their contrast is independent of the glass
+  backdrop. Localized month/weekday names and
   day/year numerals render through `Intl` into the same `Text` tokens — no new
   colour or unit literals are introduced by localization.
 - **`--lq-date-picker-cell`** — the day cell's square side length (and the
@@ -466,7 +469,7 @@ class/`data-*` selectors, never inline `style`.
   the token cascade through the underlying `Text`/accent tokens' own `-ic`
   siblings; the component does nothing extra.
 - **Glass surface:** the card's four-layer glass (`--lq-glass-*`) is owned by
-  the engine via `useGlass({ material: "frosted" })`; DatePicker never
+  the engine via `useGlass({ className })`; DatePicker never
   references `--lq-glass-*` directly (mirrors Picker's popover panel).
 
 Any token gap is closed by adding a semantic token to `@liquidify/tokens` and
@@ -539,8 +542,7 @@ HIG/API references:
      Tokens); the checker only inspects components that name such a token.
    - `material_presentational_only` passes — `DatePickerProps` declares no
      `material`/`perf` and renders no `<Material>` provider element; the
-     internal `useGlass({ material: "frosted" })` call is the permitted
-     engine-detail exception.
+     internal `useGlass({ className })` call resolves the enclosing glass providers.
 7. Behavioural tests (unit + e2e) verify:
    - The rendered month matrix has the correct day count and weekday offset
      for at least two different months (including one starting on Sunday and

@@ -2,11 +2,7 @@
 
 React component library that renders Apple's **Liquid Glass** material with SwiftUI-grade fidelity. Built on `@liquidify/glass` (four-layer glass engine) and `@liquidify/tokens` (design tokens) — both installed automatically as direct dependencies, so a single package install is all a consumer needs.
 
-## Install
-
-```bash
-pnpm add @liquidify/react
-```
+Install with `pnpm add @liquidify/react`.
 
 Requires `react` 19+ and `react-dom` 19+ as peer dependencies. `Theme` is re-exported from `@liquidify/react` (it lives in `@liquidify/glass`) so the zero-config quick start needs no second import source.
 
@@ -16,14 +12,23 @@ Requires `react` 19+ and `react-dom` 19+ as peer dependencies. `Theme` is re-exp
 import { Button, Theme } from '@liquidify/react';
 import '@liquidify/react/styles.css';
 
-function App() {
-  return (
-    <Theme type="dark">
-      <Button aria-label="Hello, Liquid Glass" variant="borderedProminent">Hello, Liquid Glass</Button>
-    </Theme>
-  );
-}
+const app = <Theme type="dark"><Button aria-label="Hello, Liquid Glass" variant="borderedProminent">Hello, Liquid Glass</Button></Theme>;
 ```
+
+## Imports and styling
+
+A named import from the root or a component subpath lets a production bundler remove unused JavaScript. Load `@liquidify/react/styles.css` once in the application layout for mixed component screens. The packed root and most JavaScript subpaths require an explicit stylesheet.
+
+For a standalone Button, import the component and its composed styles together:
+
+```tsx
+import { Button } from "@liquidify/react/button"
+import "@liquidify/react/button/styles.css"
+```
+
+The Button stylesheet includes token variables, glass and motion styles, shared focus rules and Button variants. Use the aggregate stylesheet for screens combining Button with other components, including Liquidify Icon children. Separate scoped stylesheet exports also exist for TextField, Sidebar and BarLayout at `@liquidify/react/<subpath>/styles.css`. The dedicated `@liquidify/react/app-bar` entry loads its family stylesheet automatically.
+
+Render registered icons with `Icon` from `@liquidify/react/icon`; the registry supports runtime names and contributes to that entry's JavaScript cost. Import `CodeBlock` from `@liquidify/react/code-block` for the UI. Apps using the optional highlighter install the `shiki` peer and import `highlightCode` from `@liquidify/react/highlighting/shiki` in the code path that needs it. Metadata and documentation JSON exports, the Node documentation checker, and the separate `@liquidify/mcp` tools can be used by build and tooling processes.
 
 ## Unit policy (ADR-0003)
 

@@ -1,0 +1,17 @@
+{
+  "format": "liquidify-artwork-reference-v1",
+  "ticket": "LQ-908AX",
+  "ticketUrl": "https://app.notion.com/p/4293d5cb95dd81cf8857e07649580465",
+  "method": "Pillow RGB PNG, resized proportionally to 1080 pixels wide with Lanczos sampling",
+  "assets": {
+    "template-assets/references/heading.png": {
+      "origin": "artwork-references/tooltip/concept.png",
+      "sha256": "93762811cc60598ac7d08a118327d481efa0af234c401feb338db87fbc0db2d7",
+      "sourceSha256": "d7fc11bffc49e859a2cf5d7a35e717b58398719983c8b9815d4c783334a9509e"
+    }
+  },
+  "authoring": {
+    "tool": "Built-in ImageGen",
+    "prompt": "Use case: illustration-story. Landscape 3:2 editorial illustration for a technical component page in an original optical-glass object series. The subject must read as one clear physical metaphor in a small thumbnail. A tiny floating annotation bubble with a short tail just above a double-sheet copy glyph on a compact button. The button remains clearly visible and prominent. Art direction: restrained photographic still life of expertly milled translucent glass on matte warm ivory paper, strong sapphire edge and a restrained tea-green accent, soft natural contact shadow, macro-sharp etched details, close nearly frontal or oblique angle chosen for the subject. Form fills the central two-thirds, comfortable space all round. No words, readable letters, body text, numbers, logos, watermarks, devices, or unrelated decorative objects. Typographic lines are abstract strokes. Show exactly the requested hierarchy. This is a concept illustration, not a screenshot."
+  }
+}

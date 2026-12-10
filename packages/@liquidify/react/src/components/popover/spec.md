@@ -26,7 +26,7 @@ appearance (bright near-white frosted in light, charcoal/graphite frosted in
 dark), engine-owned through Popup's `GlassPrimitive`; Popover never references
 glass tokens directly (ADR-0025). It is a **presentational surface**
 (`PopoverProps extends PresentationalProps`, ADR-0023): the consumer may choose
-the panel's glass `material` (default `frosted`, matching Alert / ActionSheet).
+the panel's glass `material` (inherits `Material.default`, falling back to `regular`).
 
 ## Anatomy
 
@@ -72,7 +72,7 @@ per-section container / `within`), never by label text.
 |--------------|------------|-------|
 | States & Content | States | `closed` (trigger only) and `open` (bubble, free-form body) side by side. |
 | Placement | Placement | the bubble anchored on each `placement` edge of the trigger (`top` / `bottom` / `left` / `right`), the panel staying anchored to the trigger on each edge. (Orchestrator resolution 2026-07-16: titled `Placement`, not `Anchoring` — the `story_sections` vocabulary is closed and does not include `Anchoring`; `Placement` is both sanctioned and the section's own `Owner axis` name.) |
-| Styles | Material | the bubble across the `frosted` (default) / `regular` / `clear` glass materials (glass-v2 charter). (Orchestrator resolution 2026-07-16: titled `Styles`, not `Materials` — off-vocabulary; `Styles` is the closest sanctioned title.) |
+| Styles | Material | the bubble across the `frosted` / `regular` (provider-free fallback) / `clear` glass materials (glass-v2 charter). (Orchestrator resolution 2026-07-16: titled `Styles`, not `Materials` — off-vocabulary; `Styles` is the closest sanctioned title.) |
 | Controlled | States | a live, controlled bubble — `open` + `onOpenChange` round-trip through parent `useState`, caption mirrors the presentation state. |
 
 ## Variants
@@ -94,7 +94,7 @@ a `data-variant`.
 | `arrowEdge: Edge` (default `.top`) | `placement?: "top" \| "bottom" \| "left" \| "right"` | forwarded to `Popup`. The arrow/caret nub itself is **not rendered on web** (intentional — Popup has no caret), so `arrowEdge`'s only surviving meaning is which trigger side the panel sits on, expressed via `placement`. **Inversion (load-bearing):** SwiftUI `arrowEdge` names the *bubble* edge that faces the anchor; Popup `placement` names the *trigger* side the panel sits on, so SwiftUI `arrowEdge: .top` (bubble's top edge against the anchor, i.e. bubble below it) → React `placement: "bottom"`. `placement` stays Popup-native, not a copy of SwiftUI's edge naming. Default `"bottom"` with Popup collision auto-flip (see open questions). |
 | `attachmentAnchor: .point(.center)` | `align?: "start" \| "center" \| "end"` (`"center"` default) | Popup's cross-axis alignment; `.point(.center)` maps to centred alignment and `.rect(.bounds)` (SwiftUI default) ≈ Popup's default rect anchoring. A distinct point-vs-bounds `attachmentAnchor` prop is **not** introduced for v1 (open question). |
 | `presentationCompactAdaptation(.popover)` | (no prop — always anchored on web) | v1 renders Popover as an always-anchored popover; there is no compact/regular size-class swap on the web, so the "adapts to sheet" default is dropped. A responsive `<Sheet>` swap is deferred (Out of scope; open question). |
-| (presentation chrome) | `material?` / `perf?` | `PresentationalProps` (ADR-0023) — the bubble's glass surface (default `frosted`); the base is tint-free (no `tint` axis). |
+| (presentation chrome) | `material?` / `perf?` | `PresentationalProps` (ADR-0023) — the bubble's glass surface (inherits `Material.default`, falling back to `regular`); the base is tint-free (no `tint` axis). |
 | `label` on the modified view | `aria-label` / `aria-labelledby` | accessible name of the dialog panel; the demo body has no heading, so a name must be supplied (consumer-supplied name). |
 | (no SwiftUI analogue) | `ref?: Ref<HTMLDivElement>` | `PopoverProps extends PresentationalProps<HTMLDivElement>` — forwarded to the semantic root, the portalled `role="dialog"` glass panel; attached while mounted, `null` while closed. |
 

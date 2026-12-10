@@ -31,6 +31,7 @@ beforeEach(() => {
         observe(target)
         if (target.matches(".lq-slider-track")) resize = this.callback
       }
+      unobserve() {}
       disconnect = disconnect
     },
   )

@@ -14,8 +14,18 @@ export interface AppBarProps
   children?: never
   /** Raw HTML cannot replace the owned slot tree. */
   dangerouslySetInnerHTML?: never
+  /**
+   * Selects the top header or bottom footer and supplies that placement to nested bar regions.
+   */
   placement: "top" | "bottom"
+  /**
+   * Provides start, center and end content plus optional content below the bar.
+   */
   slots: BarLayoutSlots
+  /**
+   * Sets spacing between bar slots unless slots.gap overrides it.
+   * @defaultValue "compact"
+   */
   gap?: LayoutSpacing
   ref?: Ref<HTMLElement>
 }

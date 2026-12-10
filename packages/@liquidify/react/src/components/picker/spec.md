@@ -51,7 +51,7 @@ ARIA role of its own for the `menu` style — the ARIA root depends on the activ
   (used `asChild` onto a `PressableSurface` `<button>`) carries
   `aria-haspopup="listbox"`, `aria-expanded`, and `aria-controls`, all wired
   automatically by the primitive. `Popup.Content` carries `role="listbox"` (the
-  floating glass panel; material fixed by the engine). Inside the panel, each
+  floating glass panel; material inherited through the engine). Inside the panel, each
   option is a shared **`MenuRow`** rendered as a `<div role="option">` with
   `aria-selected`; the selected option shows a leading checkmark glyph in the
   reserved leading slot (`aria-hidden`). The trigger text renders the current
@@ -109,18 +109,16 @@ variant axis, mapping SwiftUI `pickerStyle` modifiers to React string literals:
 | `variant` value  | SwiftUI analogue         | Rendered form                                                                |
 |------------------|--------------------------|------------------------------------------------------------------------------|
 | `"menu"`         | `.menu`                  | Compact current-value button in system blue + chevron; opens a frosted-glass popover listbox. |
-| `"wheel"`        | `.wheel`                 | Scrolling drum, center selection on a horizontal glass band; snaps to center.|
+| `"wheel"`        | `.wheel`                 | Scrolling drum, center selection on a horizontal token-filled band; snaps to center.|
 | `"segmented"`    | `.segmented`             | Horizontal segmented pill group; selected item on a glass pill; icon support via `PickerItem.icon`. |
 | `"radioGroup"`   | `.radioGroup`            | Vertical stack of radio rows (label + trailing token-filled checkmark, hairline dividers); flat, **no glass, no moving element**; iOS checkmark-row idiom. |
 
 There is no `tint` axis (not exercised in PickerDemo; default accent is
 `--lq-color-accent` = system blue). There is no `size` axis in v1 (not
 exercised; see Sizes). The shared `material` and `perf` props are **not** exposed
-on `PickerProps` (a control fixes its own materials per ADR-0016/0023); `material`
-is set internally to `"frosted"` on the popover panel and `"clear"` on the
-`segmented`/`wheel` selection indicators. The `radioGroup` variant sets **no
-material at all** — its selection indicator is a flat token-filled shape, the one
-Picker variant with no glass or liquid-lens.
+on `PickerProps`. The popover panel and the segmented track and indicator inherit Material
+and Backdrop settings, with regular/low fallbacks. The wheel band and radioGroup
+indicator each use a token fill.
 
 ### SwiftUI → React prop map
 
@@ -266,7 +264,7 @@ reference frame, so `radioGroup` stays non-sizable like the rest.)
 - **Per-item `disabled`:** option ignored on pointer tap and keyboard navigation;
   `aria-disabled` set on that option element.
 - **Touch:** 44pt minimum hit target per interactive element.
-- **Motion:** `segmented` and `wheel` center band use `useLiquidLens`
+- **Motion:** the segmented indicator uses `useLiquidLens`
   (shape `"pill"`) for the sliding indicator — same magnification family as
   Toggle/Slider/Segmented: rest pill grows into the glassy magnifier on `grab`,
   glides to the destination, contracts back on `release`. `prefers-reduced-motion:
@@ -342,11 +340,11 @@ lens/glass custom-prop carve-out via `GlassPrimitive` is permitted inline).
   `--lq-color-accent` (theme-stable system blue by default; replaces `--lq-color-
   system-blue-default-{light,dark}` with the shared accent token so the control
   is consistent with the rest of the system).
-- **Popup panel (`menu`):** `GlassPrimitive material="frosted"`
+- **Popup panel (`menu`):** `GlassPrimitive`
   inside `Popup.Content`; the four-layer glass surface (`--lq-glass-*`) is
   owned by the engine via `useGlass`; Picker never references `--lq-glass-*`
   directly. Drop shadow `--lq-shadow-ambient-*`; radius `--lq-radius-large`.
-- **Selection indicator (`segmented`):** `GlassPrimitive material="clear"`
+- **Selection indicator (`segmented`):** `GlassPrimitive`
   pill; the coat opacity is `calc(1 - var(--lq-lens-progress))`, revealing the
   magnifier mid-glide exactly as Toggle/Slider/Segmented do. Coat fill =
   `color-mix(in srgb, light-dark(var(--lq-color-bg-primary), …light-grey…)
@@ -466,9 +464,7 @@ Slider / Segmented.
    `size_sized_controls_only.py`, `restricted_colors.py`, `no_default_export.py`,
    `no_raw_css_units.py`, `tsdoc_presence.py`, `tsdoc_syntax.py`, and
    `mutation_probe.py` all green (`PickerProps extends ControlProps<HTMLDivElement>`,
-   declares no `material`/`perf`/`size`; glass is on `Popup.Content` and on the
-   `GlassPrimitive` indicators only; `Popup.Content` owns its material
-   internally).
+   declares no `material`/`perf`/`size`; the menu panel and segmented track and indicator inherit glass settings from the providers).
 7. **Verified.** The shared `Popup` primitive (`src/shared/popup.tsx`) is reused
    for the `menu` style — portal, positioning, Escape/outside-pointerdown
    dismissal, and focus-restore all live there; no hand-rolled overlay, portal,
@@ -505,8 +501,7 @@ Slider / Segmented.
   `orientation` axis.
 - **`radioGroup` glass/material on the indicator** — the selection dot/checkmark
   is a flat token-filled shape by decision; no `material` prop, no
-  `GlassPrimitive`, no `useLiquidLens` on this variant (unlike every other Picker
-  variant). Any future glassy radio treatment is a follow-up.
+  `GlassPrimitive`, no `useLiquidLens` on this variant. Any future glassy radio treatment is a follow-up.
 - **`radioGroup` per-size / tint** — no `size` or `tint` axis; the indicator is
   always `--lq-color-accent`. macOS `.controlSize` on radio buttons is deferred
   (no per-size reference frame).

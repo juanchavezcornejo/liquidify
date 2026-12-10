@@ -55,7 +55,7 @@ field shell. **The public `ref` never targets the wrapper** — see below.
 
 Inside the root, the field shell and up to three children of its own:
 
-1. **Field shell** — a `GlassPrimitive material="regular"` that wraps the
+1. **Field shell** — a `GlassPrimitive` that wraps the
    native input element. The shell is the glass surface for this component
    (the "moving/affordance element" is the entire editable area, not a thumb).
    It carries the border, fill, and corner radius. For `variant="automatic"`
@@ -382,8 +382,8 @@ component CSS, not inline `style` (only `--lq-*` custom-prop writes via the
   Token: `--lq-color-separator`. Suppressed for `automatic` / `plain`.
 - **Field corner radius:** `--lq-radius-md` (rounded-rect, continuous corners,
   less than a full capsule — per the reference render).
-- **Field glass material:** `GlassPrimitive material="regular"` — the field
-  shell reads the regular Liquid Glass material; `material` is NOT a consumer
+- **Field glass material:** `GlassPrimitive` — the field
+  shell inherits Material and Backdrop settings, with regular/low fallbacks; `material` is NOT a consumer
   prop (TextField extends `ControlProps`, ADR-0023).
 - **Content typography (Text `body` parity, ADR-0028):** the native
   `<input>` / `<textarea>` cannot nest the `Text` primitive, so it renders on the

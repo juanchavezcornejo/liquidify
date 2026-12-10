@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Use a slider when people can judge a setting by its effect, such as the size of an image. Show the result nearby so they can try several values. For a task that starts with a known number, offer numeric entry."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -522,42 +523,57 @@
   "figures": [
     {
       "id": "pointer-direction",
-      "kind": "diagram",
       "title": "Where higher values fall on the track",
-      "source": "figure-sources/pointer-direction.mjs",
-      "required": true,
-      "alt": "Two number lines. From left to right the first reads 0%, 50%, 100% and the second reads 100%, 50%, 0%. Each arrow points toward 100%.",
       "caption": [
         {
           "kind": "text",
           "text": "Follow the arrow to raise the value with a pointer. Right Arrow and Up Arrow increase the number in both reading directions."
         }
       ],
-      "provenance": "template-assets/pointer-direction.receipt.json",
+      "alt": "Two number lines show left-to-right and right-to-left reading directions. The first rises from 0% on the left to 100% on the right. The second rises from 0% on the right to 100% on the left. Both arrows point toward 100%.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/pointer-direction.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/pointer-direction-light.svg",
-          "width": 620,
-          "height": 124
+          "source": "template-assets/illustrations/pointer-direction-light.svg",
+          "width": 720,
+          "height": 412
         },
         "dark": {
-          "source": "template-assets/pointer-direction-dark.svg",
-          "width": 620,
-          "height": 124
+          "source": "template-assets/illustrations/pointer-direction-dark.svg",
+          "width": 720,
+          "height": 412
         }
       },
-      "mobile": {
+      "provenance": "template-assets/pointer-direction.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "An adjustable value",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The thumb marks the value and can move along the track."
+        }
+      ],
+      "alt": "A circular thumb sits beyond the midpoint of a horizontal track; the track before it is filled.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
         "light": {
-          "source": "template-assets/pointer-direction-mobile-light.svg",
-          "width": 320,
-          "height": 236
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 320
         },
         "dark": {
-          "source": "template-assets/pointer-direction-mobile-dark.svg",
-          "width": 320,
-          "height": 236
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 320
         }
-      }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

@@ -26,7 +26,7 @@
  *
  * @example
  * ```tsx
- * <Label title="Favorites" icon={<Icon name="star.fill" />} />
+ * <Label title="Favorites" icon={<Icon name="star" />} />
  * <Label title="Trash" icon={<Icon name="trash" />} variant="iconOnly" />
  * <Label title="Version" as="strong" variant="titleOnly" />
  * ```

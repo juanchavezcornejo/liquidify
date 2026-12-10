@@ -18,7 +18,8 @@
         "kind": "text",
         "text": " when someone can choose an arbitrary color, such as the ink for a drawing. The label identifies what will change. The center of the well shows the selection, and its multicolor rim identifies the control."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -524,11 +525,11 @@
         },
         {
           "kind": "text",
-          "text": ", the final pair gives the ink roughly half opacity. The red, green and blue channels stay the same on both papers."
+          "text": ", the first three pairs set the color. The final pair, 80 in hexadecimal, sets opacity to about 50%."
         }
       ],
-      "alt": "The hex color splits into RGB digits 22668c and alpha digits 80. The resulting translucent blue looks lighter on white paper and darker on dark paper.",
-      "source": "figure-sources/ink-channels.mjs",
+      "alt": "The four hex pairs 22, 66, 8c and 80 stand for red, green, blue and alpha. The last pair is highlighted.",
+      "source": "template-assets/ink-channels.scene.json",
       "assets": {
         "light": {
           "source": "template-assets/ink-channels-light.svg",
@@ -544,16 +545,43 @@
       "mobile": {
         "light": {
           "source": "template-assets/ink-channels-mobile-light.svg",
-          "width": 328,
-          "height": 240
+          "width": 320,
+          "height": 164
         },
         "dark": {
           "source": "template-assets/ink-channels-mobile-dark.svg",
-          "width": 328,
-          "height": 240
+          "width": 320,
+          "height": 164
         }
       },
       "provenance": "template-assets/ink-channels.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "A painter’s palette",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Choose a color from the picker."
+        }
+      ],
+      "alt": "A painter’s palette has four paint wells and a round thumb hole.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 320
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 320
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

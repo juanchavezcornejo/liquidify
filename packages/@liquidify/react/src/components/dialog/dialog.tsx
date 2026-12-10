@@ -24,8 +24,7 @@
  *
  * `DialogProps extends SizedPresentationalProps<HTMLDivElement>` (ADR-0023,
  * amended for LQ-748): a presentational surface, so the consumer may choose the
- * card's glass `material` **and** its `size` — unlike an interactive control
- * whose material is fixed. It is **not value-bearing**: Dialog threads no
+ * card's size and override its inherited glass material and perf. It is **not value-bearing**: Dialog threads no
  * `value`/`checked`; any nested accessory owns its own value. The open state is
  * a *presentation* triad (`open`/`defaultOpen`/`onOpenChange`, ADR-0015), run
  * through the shared {@link useControllableState} machine and forwarded to
@@ -135,16 +134,24 @@ export interface DialogProps extends SizedPresentationalProps<HTMLDivElement> {
    */
   readonly size?: DialogSize
 
-  /** Controlled open state. Passing it switches Dialog to controlled mode. */
+  /**
+   * Sets visibility in controlled mode. Omit it to let the component manage visibility from defaultOpen.
+   */
   readonly open?: boolean
 
-  /** Uncontrolled seed for the open state (default `false`). */
+  /**
+   * Uncontrolled seed for the open state (default `false`).
+   * @defaultValue false
+   */
   readonly defaultOpen?: boolean
 
   /** Fires with the next open state on every close path (action, Escape, scrim). */
   readonly onOpenChange?: (open: boolean) => void
 
-  /** Whether Escape / a scrim tap dismiss the dialog (forwarded to Overlay). Defaults to `true`. */
+  /**
+   * Whether Escape / a scrim tap dismiss the dialog (forwarded to Overlay). Defaults to `true`.
+   * @defaultValue true
+   */
   readonly dismissible?: boolean
 }
 
@@ -257,7 +264,7 @@ export const Dialog = ({
         // `medium` (not `regular`), so the value is bridged across the vocab —
         // the cast changes the type only, never the runtime value.
         size={size as ModalSize}
-        material={material ?? "frosted"}
+        material={material}
         perf={perf}
         className={["lq-dialog", className].filter(Boolean).join(" ")}
       >

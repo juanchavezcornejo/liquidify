@@ -1,6 +1,7 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "globalEnv": [
+    "LIQUIDIFY_DOCS_IMAGE_RENDERER",
     "LIQUIDIFY_DOCS_ROOT",
     "LIQUIDIFY_DOC_SOURCE_CACHE"
   ],

@@ -603,13 +603,13 @@ describe("ContextMenu — controlled / glass / placement", () => {
     expect(panel).toHaveClass("lq-glass")
   })
 
-  it("defaults the panel glass material to frosted (matching Alert/ActionSheet)", () => {
+  it("defaults the panel glass material to regular (matching Alert/ActionSheet)", () => {
     render(
       <ContextMenu aria-label={"Context menu"} items={ITEMS} defaultOpen>
         {source}
       </ContextMenu>,
     )
-    expect(document.querySelector(".lq-context-menu-panel")).toHaveAttribute("data-glass-material", "frosted")
+    expect(document.querySelector(".lq-context-menu-panel")).toHaveAttribute("data-glass-material", "regular")
   })
 
   it("forwards placement, material, and className to the panel", () => {

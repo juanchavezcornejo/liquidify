@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text";
 import { useRef, useState } from "react";
 import { Button } from "@liquidify/react/button";
 import { TextField } from "@liquidify/react/text-field";
@@ -27,17 +28,17 @@ export default function Example() {
       }
     }}>
       <div className="docs-text-field-group">
-        <label htmlFor="validated-name">Display name (required)</label>
+        <label htmlFor="validated-name"><Text variant="inherit" color="inherit">Display name (required)</Text></label>
         <TextField id="validated-name" ref={fieldRef} name="displayName" required value={name} onChange={(value) => {
           setName(value);
           setStatus("");
         }} onBlur={validateName} aria-invalid={Boolean(error)} aria-describedby="validated-name-help" autoComplete="nickname" />
-        <p id="validated-name-help" className="docs-text-field-help" aria-live="polite">
+        <Text as="p" id="validated-name-help" color="secondary" aria-live="polite">
           {error || "Use at least three characters. This example does not save data."}
-        </p>
+        </Text>
       </div>
       <div><Button variant="plain" aria-label="Check display name" type="submit">Check display name</Button></div>
-      <p role="status">{status}</p>
+      <Text as="p" role="status">{status}</Text>
     </form>
   );
 }

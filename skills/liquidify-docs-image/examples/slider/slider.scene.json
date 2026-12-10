@@ -1,0 +1,81 @@
+{
+  "title": "Slider anatomy",
+  "description": "The thumb sits at sixty percent. The filled portion ends at the thumb, and the remaining track extends to its right.",
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 226,
+      "y": 402,
+      "width": 1028,
+      "height": 24,
+      "rx": 12,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 226,
+      "y": 402,
+      "width": 617,
+      "height": 24,
+      "rx": 12,
+      "fill": "accent"
+    },
+    {
+      "type": "rect",
+      "x": 802,
+      "y": 389,
+      "width": 82,
+      "height": 50,
+      "rx": 25,
+      "fill": "white"
+    },
+    {
+      "type": "callout",
+      "anchor": [
+        843,
+        376
+      ],
+      "end": [
+        843,
+        264
+      ],
+      "x": 843,
+      "y": 238,
+      "text": "Thumb",
+      "align": "middle",
+      "size": 29
+    },
+    {
+      "type": "callout",
+      "anchor": [
+        457,
+        440
+      ],
+      "end": [
+        457,
+        553
+      ],
+      "x": 457,
+      "y": 597,
+      "text": "Filled track",
+      "align": "middle",
+      "size": 29
+    },
+    {
+      "type": "callout",
+      "anchor": [
+        1077,
+        440
+      ],
+      "end": [
+        1077,
+        553
+      ],
+      "x": 1077,
+      "y": 597,
+      "text": "Remaining track",
+      "align": "middle",
+      "size": 29
+    }
+  ]
+}

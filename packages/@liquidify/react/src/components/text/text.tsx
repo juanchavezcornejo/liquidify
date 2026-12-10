@@ -191,45 +191,28 @@ export interface TextProps<As extends TextElement = "span">
   readonly fontDesign?: TextFontDesign
 
   /**
-   * Font weight (SwiftUI `Font.Weight`), resolved to `--lq-font-weight-*` via
-   * `data-weight`. When omitted, the weight baked into {@link TextProps.variant}
-   * applies (e.g. `headline` is semibold); an explicit value overrides it.
+   * Overrides the font weight supplied by the text variant.
    */
   readonly weight?: TextWeight
 
   /**
-   * Apple label-colour hierarchy — `"primary"` (default), `"secondary"`,
-   * `"tertiary"`, or `"quaternary"` (increasing de-emphasis) — or `"inherit"`
-   * to take the colour of the surrounding host. Theme-aware via `light-dark()`;
-   * the `-ic` increased-contrast variants apply automatically through the token
-   * cascade. Ignored when {@link TextProps.tint} is set.
-   *
-   * `"inherit"` is the seam for a Text nested inside a colour-bearing element
-   * (an accent picker trigger, a state-recoloured toggle-button label): it emits
-   * `data-color="inherit"` so the type inherits the host's colour instead of
-   * forcing a label-hierarchy colour (ADR-0028).
-   *
+   * Sets the label hierarchy or inherits the surrounding text color. Tint takes precedence, and label hierarchy colors adapt to theme and increased contrast.
    * @defaultValue `"primary"`
    */
   readonly color?: TextColor
 
   /**
-   * Line height — a named leading scale (the SwiftUI `.lineSpacing(_:)` analogue).
-   * Overrides the variant's baked line-height via `data-leading` →
-   * `--lq-line-height-*`. When omitted, the variant's own leading applies.
+   * Sets the spacing between lines. Omit it to use the selected variant’s line height.
    */
   readonly lineHeight?: TextLineHeight
 
   /**
-   * Letter-spacing — a named tracking scale (the SwiftUI `.tracking(_:)` analogue).
-   * Overrides the variant's baked tracking via `data-tracking` →
-   * `--lq-letter-spacing-*`. When omitted, the variant's own tracking applies.
+   * Sets letter spacing. Omit it to use the selected variant’s tracking.
    */
   readonly tracking?: TextTracking
 
   /**
-   * Text case — the SwiftUI `.textCase(_:)` analogue; CSS `text-transform` via
-   * `data-transform`. When omitted, the text renders as authored.
+   * Changes the visible letter case. Omit it to preserve the authored text.
    */
   readonly transform?: TextTransform
 
@@ -241,16 +224,12 @@ export interface TextProps<As extends TextElement = "span">
   readonly wrap?: TextWrap
 
   /**
-   * Optional system-colour text — the SwiftUI `.foregroundStyle(Color.<hue>)`
-   * analogue, drawn from the restricted thirteen-hue {@link LiquidColor} palette
-   * and resolved via the shared `[data-tint]` → `--lq-tint-current` map. When set,
-   * it overrides {@link TextProps.color}.
+   * Sets the text to a system tint and takes precedence over color.
    */
   readonly tint?: LiquidColor
 
   /**
-   * Italic styling (SwiftUI `.italic()`) — `font-style: italic` via `data-italic`.
-   *
+   * Italicizes the text.
    * @defaultValue `false`
    */
   readonly italic?: boolean

@@ -22,7 +22,7 @@ export default function PickupDesk() {
       </Text>
       <Picker aria-labelledby={`${heading} ${currentLabel}`} items={desks} value={desk} onChange={setDesk} />
       <Text as="p">
-        <span id={currentLabel}>{current.label}</span> · {current.hours}
+        <Text variant="inherit" color="inherit" id={currentLabel}>{current.label}</Text> · {current.hours}
       </Text>
     </div>
   )

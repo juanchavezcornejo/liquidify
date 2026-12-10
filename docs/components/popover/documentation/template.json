@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "An audio guide can keep its track list visible while someone checks a recording or edits its title. A Popover anchors that temporary content to its trigger, leaving the surrounding page available."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -63,6 +64,10 @@
               "text": "A button provides pointer, Enter and Space activation. A custom trigger must pass the injected event handlers, attributes and ref through to one focusable DOM element. Text, fragments and arrays cannot provide that anchor. Keep essential information visible in the page if readers need it throughout their task."
             }
           ]
+        },
+        {
+          "kind": "figure",
+          "id": "anatomy-reference"
         }
       ],
       "aliases": [
@@ -83,10 +88,6 @@
               "text": "A click elsewhere can close the editor midway through a change. Keep the draft and the committed value above Popover when someone should be able to return to unfinished work. The panel eventually unmounts on close, so child-local state and uncontrolled fields start over the next time it opens."
             }
           ]
-        },
-        {
-          "kind": "figure",
-          "id": "recording-draft"
         },
         {
           "kind": "prose",
@@ -416,44 +417,58 @@
   ],
   "figures": [
     {
-      "id": "recording-draft",
-      "title": "A draft beside the saved title",
-      "kind": "capture",
-      "example": "edit-title",
-      "required": true,
-      "alt": "The track is titled East pier. The open editor contains East pier at dawn in the Draft title field, with Save and Cancel below.",
+      "id": "heading-artwork",
+      "title": "An anchored popover",
       "caption": [
         {
           "kind": "text",
-          "text": "The track still displays “East pier” while the field holds “East pier at dawn”. Closing and reopening preserves the draft. Save replaces the displayed title."
+          "text": "The tip identifies the control the popover belongs to."
         }
       ],
-      "brief": "Show the saved track and its open editor together, with the explanation below at narrow widths.",
+      "alt": "A compact floating panel points to a circular more-actions control beneath it.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/recording-draft-light.png",
-          "width": 626,
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
           "height": 320
         },
         "dark": {
-          "source": "template-assets/recording-draft-dark.png",
-          "width": 626,
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
           "height": 320
         }
       },
-      "mobile": {
+      "provenance": "template-assets/heading-artwork.receipt.json"
+    },
+    {
+      "id": "anatomy-reference",
+      "title": "Parts of a popover",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The panel appears relative to its anchor."
+        }
+      ],
+      "alt": "Two short leaders identify the floating panel and its anchor below.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/anatomy-reference.scene.json",
+      "assets": {
         "light": {
-          "source": "template-assets/recording-draft-mobile-light.png",
-          "width": 320,
-          "height": 485
+          "source": "template-assets/illustrations/anatomy-reference-light.svg",
+          "width": 640,
+          "height": 320
         },
         "dark": {
-          "source": "template-assets/recording-draft-mobile-dark.png",
-          "width": 320,
-          "height": 485
+          "source": "template-assets/illustrations/anatomy-reference-dark.svg",
+          "width": 640,
+          "height": 320
         }
       },
-      "provenance": "template-assets/recording-draft.receipt.json"
+      "provenance": "template-assets/anatomy-reference.receipt.json"
     }
   ],
   "props": [

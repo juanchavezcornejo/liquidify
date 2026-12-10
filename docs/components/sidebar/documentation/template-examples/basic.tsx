@@ -1,3 +1,4 @@
+import { List } from "@liquidify/react/list"
 import { useState } from "react"
 import { Sidebar } from "@liquidify/react/sidebar"
 import { Text } from "@liquidify/react/text"
@@ -57,13 +58,11 @@ export default function Library() {
         <Text as="h3" variant="headline">
           {heading}
         </Text>
-        <ul className="library-books">
-          {visible.map((book) => (
-            <li key={book.title}>
-              <Text>{book.title}</Text>
-            </li>
-          ))}
-        </ul>
+        <List>
+          <List.Section>
+            {visible.map(book => <List.Item key={book.title} label={book.title} />)}
+          </List.Section>
+        </List>
       </div>
     </div>
   )

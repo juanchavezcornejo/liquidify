@@ -180,7 +180,7 @@ it("reorders, hides and token-resizes columns without hiding the final column", 
   fireEvent.click(screen.getByRole("checkbox", { name: "Show Count" }))
   expect(screen.getAllByRole("columnheader")).toHaveLength(1)
   expect(screen.getByRole("checkbox", { name: "Show Name" })).toBeDisabled()
-  fireEvent.change(screen.getByRole("slider", { name: "Width of Name" }), { target: { value: "3" } })
+  fireEvent.keyDown(screen.getByRole("slider", { name: "Width of Name" }), { key: "ArrowRight" })
   expect(screen.getByRole("columnheader")).toHaveAttribute("data-width", "wide")
   expect(changed.mock.lastCall?.[0].widths.name).toBe("wide")
   fireEvent.click(screen.getByRole("checkbox", { name: "Show Count" }))

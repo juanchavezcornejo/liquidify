@@ -1,0 +1,25 @@
+{
+  "format": "liquidify-artwork-reference-v1",
+  "ticket": "LQ-908M",
+  "ticketUrl": "https://app.notion.com/p/4293d5cb95dd81f9b0fbfb642d97a998",
+  "method": "Original editable SVG, copied byte-for-byte",
+  "assets": {
+    "template-assets/references/anatomy.svg": {
+      "origin": "artwork-references/date-picker/anatomy.svg",
+      "sha256": "5490c4d2d6268c5809270518f06adaa5d8b1bf998c3d1f2f4d87b2b9346bd2fa",
+      "sourceSha256": "5490c4d2d6268c5809270518f06adaa5d8b1bf998c3d1f2f4d87b2b9346bd2fa"
+    },
+    "template-assets/references/anatomy-dark.svg": {
+      "origin": "artwork-references/date-picker/anatomy-dark.svg",
+      "sha256": "37db84dd5ea0c06f30ba2009aad9aa9bc3d2ecc7354a1d1165e655c0e869fbc7",
+      "sourceSha256": "37db84dd5ea0c06f30ba2009aad9aa9bc3d2ecc7354a1d1165e655c0e869fbc7"
+    }
+  },
+  "authoring": {
+    "format": "editable SVG",
+    "source": "library/docs/components/date-picker/documentation/template.json",
+    "runtime": "library/packages/@liquidify/react/src/components/date-picker/date-picker.tsx",
+    "example": "library/docs/components/date-picker/documentation/template-examples/narrow.tsx",
+    "production": "Original code-native schematic of verified documentation behavior"
+  }
+}

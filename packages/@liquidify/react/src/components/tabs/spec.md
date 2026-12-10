@@ -84,11 +84,10 @@ flipped visually, so reading and focus order always match what is on screen:
    the DOM (unmount-on-hide, v1).
 
 2. **Floating tab bar** — a `<div role="tablist" aria-label>` wrapped by one
-   `GlassPrimitive material="regular"` (the floating chrome pill; material fixed
-   by the component per ADR-0016/0023, not a consumer prop). It is positioned as
+   `GlassPrimitive` (the floating chrome pill, with inherited material and perf). It is positioned as
    an inset floating capsule (`--lq-radius-pill`, ambient shadow). It contains:
 
-   - **Selection chip** — one `GlassPrimitive material="clear"` indicator whose
+   - **Selection chip** — one `GlassPrimitive` indicator whose
      `transform: translateX(var(--lq-lens-x))` is driven by the smoothed lens
      position, gliding behind the selected tab. This is the **only moving glass**
      in the component; it reads as a lighter coat-over-glass capsule (the same
@@ -172,9 +171,9 @@ required on both arms). The root stamps `data-mode="navigation"`, and the bar
 stamps `data-has-selection` whenever an item is selected — with no selection
 (the consumer's route matches no item) the chip hides instead of parking.
 
-The shared `material` and `perf` props are **not** exposed on `TabsProps` (a
-control fixes its own materials, ADR-0016/0023): `material` is set internally to
-`"regular"` on the floating bar and `"clear"` on the selection chip.
+The floating bar and selection chip inherit Material and Backdrop settings,
+with regular material and low perf when providers are absent. `TabsProps`
+has no `material` or `perf` prop (ADR-0016/0023).
 
 ### SwiftUI → React prop map
 
@@ -399,12 +398,12 @@ engine's lens custom-prop carve-out via `GlassPrimitive` is allowed inline).
 - **`--lq-tabs-pad`** — the single component padding token feeding **both** axes
   of the bar's internal inset and each tab's padding (ADR-0026,
   `padding_symmetry`-ready), composed from `--lq-space-*`.
-- **Floating bar (`regular` glass):** `GlassPrimitive material="regular"` — the
+- **Floating bar (glass):** `GlassPrimitive` — the
   frosted chrome pill that adapts to the background (near-white translucent in
   light, near-black translucent in dark). The engine owns its `--lq-glass-*`;
   the bar carries an ambient elevation shadow (`--lq-shadow-ambient-*`) and
   `--lq-radius-pill`.
-- **Selection chip (`clear` glass):** `GlassPrimitive material="clear"` — the
+- **Selection chip (glass):** `GlassPrimitive` — the
   lighter coat-over-glass indicator; its rest coat resolves from
   `--lq-color-bg-primary` fading to clear glass as the lens grows, and its
   `transform: translateX(var(--lq-lens-x))` is engine-driven. `--lq-radius-pill`.

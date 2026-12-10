@@ -1,9 +1,11 @@
-import { useId } from "react"
+import { useId, useState } from "react"
 import { IncreaseContrast } from "@liquidify/glass"
 import { SegmentedControl } from "@liquidify/react/segmented-control"
+import { Toggle } from "@liquidify/react/toggle"
 import { Text } from "@liquidify/react/text"
 import "@liquidify/react/styles.css"
 import "./examples.css"
+import "./distribution.css"
 
 const layouts = [
   { label: "Full row", distribution: "fill" },
@@ -12,10 +14,12 @@ const layouts = [
 
 export default function CompareDistribution() {
   const base = useId()
+  const [narrow, setNarrow] = useState(false)
   return (
     <div data-doc-example="compare-distribution" className="segment-demo">
       <IncreaseContrast level="on">
-        <div className="segment-layouts">
+        <Toggle variant="checkbox" checked={narrow} onChange={setNarrow}>Use a narrow row</Toggle>
+        <div className="segment-layouts" data-narrow={narrow || undefined}>
           {layouts.map(({ label, distribution }) => (
             <div className="segment-stack" key={distribution}>
               <Text as="h3" variant="headline" id={base + distribution}>

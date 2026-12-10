@@ -20,7 +20,7 @@ export default function App() {
       <Form>
         <Form.Section title="Profile" labelProps={{ color: "primary" }}>
           <div className="form-example-field">
-            <label htmlFor={fieldId}>Display name (required)</label>
+            <label htmlFor={fieldId}><Text variant="inherit" color="inherit">Display name (required)</Text></label>
             <TextField
               id={fieldId}
               name="displayName"

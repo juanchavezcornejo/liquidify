@@ -1,9 +1,10 @@
 "use client"
 
 import { type ComponentPropsWithRef, type ReactNode, useEffect, useRef, useState } from "react"
-import { Icon } from "../../icon"
 import type { ComposedProps } from "../../liquid-component-props"
+import { CHECKMARK_GLYPH, COPY_GLYPH } from "../../shared/clipboard-glyphs"
 import { requireText } from "../../shared/consumer-text"
+import { IconFrame } from "../../shared/icon-frame"
 import { nativeAttributes } from "../../shared/native-attributes"
 import { TextLabel } from "../../shared/text-label"
 import { Button } from "../button/button"
@@ -13,6 +14,20 @@ export interface CodeToken {
   /** Semantic highlighting token. @defaultValue `undefined` */
   readonly kind?: string
 }
+/** Consumer-owned code-region and clipboard text. Supply the fields used by the chosen presentation. */
+export interface CodeBlockLabels {
+  /** Name of the copy action. Required when the copy button is enabled. */
+  readonly copy: string
+  /** Feedback after copying. Required when the copy button is enabled. */
+  readonly copied: string
+  /** Feedback after copying fails. Required when the copy button is enabled. */
+  readonly copyFailed: string
+  /** Accessible name for the code region. Required when filename is omitted. */
+  readonly code: string
+}
+
+type CopyLabels = Omit<CodeBlockLabels, "code"> & Partial<Pick<CodeBlockLabels, "code">>
+
 interface CodeBlockBaseProps
   extends ComposedProps<HTMLDivElement>,
     Omit<ComponentPropsWithRef<"div">, "children" | "style" | "className" | "ref" | "dangerouslySetInnerHTML"> {
@@ -30,40 +45,30 @@ interface CodeBlockBaseProps
   readonly actions?: ReactNode
   /** Content after the source frame. @defaultValue `undefined` */
   readonly footer?: ReactNode
-  /** Whether to render the clipboard action. @defaultValue `true` */
+  /**
+   * Whether to render the clipboard action.
+   * @defaultValue true
+   */
   readonly showCopyButton?: boolean
-  /** Consumer-owned names and feedback. Copy text is required when copying is enabled; code is required without a filename. */
-  readonly labels?: {
-    readonly copy?: string
-    readonly copied?: string
-    readonly copyFailed?: string
-    readonly code?: string
-  }
+  /** Consumer-owned names and feedback for the code region and copy button.
+   * @referenceType CodeBlockLabels
+   */
+  readonly labels?: Partial<CodeBlockLabels>
 }
 
 interface CodeBlockCopyFilenameProps extends CodeBlockBaseProps {
   readonly filename: string
-  readonly labels: {
-    readonly copy: string
-    readonly copied: string
-    readonly copyFailed: string
-    readonly code?: string
-  }
+  readonly labels: CopyLabels
 }
 interface CodeBlockCopyLabelProps extends CodeBlockBaseProps {
-  readonly labels: {
-    readonly copy: string
-    readonly copied: string
-    readonly copyFailed: string
-    readonly code: string
-  }
+  readonly labels: CodeBlockLabels
 }
 interface CodeBlockPlainFilenameProps extends CodeBlockBaseProps {
   readonly filename: string
   readonly showCopyButton: false
 }
 interface CodeBlockPlainLabelProps extends CodeBlockBaseProps {
-  readonly labels: NonNullable<CodeBlockBaseProps["labels"]> & { readonly code: string }
+  readonly labels: Partial<CodeBlockLabels> & Pick<CodeBlockLabels, "code">
   readonly showCopyButton: false
 }
 export type CodeBlockProps =
@@ -101,7 +106,8 @@ export function CodeBlock({
       request.current++
     }
   }, [source])
-  const label = status === "copied" ? labels?.copied : status === "failed" ? labels?.copyFailed : labels?.copy
+  const copied = status === "copied"
+  const label = copied ? labels?.copied : status === "failed" ? labels?.copyFailed : labels?.copy
   async function copy() {
     const current = ++request.current
     clearTimeout(timer.current)
@@ -153,7 +159,13 @@ export function CodeBlock({
             <Button
               variant="bordered"
               size="small"
-              leadingIcon={<Icon name={status === "copied" ? "checkmark" : "copy"} />}
+              leadingIcon={
+                <IconFrame
+                  name={copied ? "checkmark" : "copy"}
+                  glyph={copied ? CHECKMARK_GLYPH : COPY_GLYPH}
+                  aria-hidden="true"
+                />
+              }
               aria-label={requireText(label, "CodeBlock.copy status")}
               onClick={() => {
                 void copy()

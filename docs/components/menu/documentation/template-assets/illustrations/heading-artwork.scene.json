@@ -1,0 +1,67 @@
+{
+  "title": "A menu of commands",
+  "description": "A more-actions button opens a small menu containing New and Open.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 229,
+      "y": 56,
+      "width": 75,
+      "height": 51,
+      "rx": 24,
+      "fill": "inset"
+    },
+    {
+      "type": "circle",
+      "cx": 255.125,
+      "cy": 81.5,
+      "r": 2.9250000000000003,
+      "fill": "ink"
+    },
+    {
+      "type": "circle",
+      "cx": 266.5,
+      "cy": 81.5,
+      "r": 2.9250000000000003,
+      "fill": "ink"
+    },
+    {
+      "type": "circle",
+      "cx": 277.875,
+      "cy": 81.5,
+      "r": 2.9250000000000003,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 229,
+      "y": 117,
+      "width": 182,
+      "height": 147,
+      "rx": 20,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "New",
+      "x": 256,
+      "y": 171,
+      "size": 28,
+      "align": "start",
+      "style": "body",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Open",
+      "x": 256,
+      "y": 226,
+      "size": 28,
+      "align": "start",
+      "style": "body",
+      "fill": "ink"
+    }
+  ]
+}

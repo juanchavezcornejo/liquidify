@@ -1,7 +1,8 @@
 .tabs-example {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--lq-space-12);
-  justify-items: start;
+  container-type: inline-size;
   max-inline-size: 100%;
   box-sizing: border-box;
   padding: var(--lq-space-16);
@@ -12,5 +13,6 @@
 
 .tabs-example-field {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--lq-space-4);
 }

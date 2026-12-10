@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "A bookmark can stand for a saved article, a collection of favorites or the action of saving. Give it words that describe its meaning in this particular place."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -458,42 +459,57 @@
   "figures": [
     {
       "id": "field-association",
-      "title": "How a field gets its name",
-      "kind": "diagram",
-      "required": true,
-      "source": "figure-sources/field-association.mjs",
-      "assets": {
-        "light": {
-          "source": "template-assets/field-association-light.svg",
-          "width": 580,
-          "height": 130
-        },
-        "dark": {
-          "source": "template-assets/field-association-dark.svg",
-          "width": 580,
-          "height": 130
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/field-association-mobile-light.svg",
-          "width": 320,
-          "height": 222
-        },
-        "dark": {
-          "source": "template-assets/field-association-mobile-dark.svg",
-          "width": 320,
-          "height": 222
-        }
-      },
-      "provenance": "template-assets/field-association.receipt.json",
-      "alt": "An HTML label containing “Collection name” connects to the input rendered by TextField through matching htmlFor and id values.",
+      "title": "Connect a title to the field",
       "caption": [
         {
           "kind": "text",
           "text": "Label supplies the words inside the native label. The matching IDs connect those words to the input and make the title a click target for focusing it."
         }
-      ]
+      ],
+      "alt": "Collection name sits inside an HTML label. Its htmlFor matches the input id below, where the value is Weekend reading.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/field-association.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/field-association-light.svg",
+          "width": 680,
+          "height": 360
+        },
+        "dark": {
+          "source": "template-assets/illustrations/field-association-dark.svg",
+          "width": 680,
+          "height": 360
+        }
+      },
+      "provenance": "template-assets/field-association.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "A glyph and a title",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The symbol and short title read together as a label."
+        }
+      ],
+      "alt": "A clock glyph and the word Recent share one baseline-centered row.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 320
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 320
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

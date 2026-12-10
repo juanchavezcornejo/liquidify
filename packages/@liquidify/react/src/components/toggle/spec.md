@@ -37,14 +37,14 @@ attribute-driven tint pattern siblings reuse.
 DOM root is a native `<button type="button">` carrying `aria-checked` and a
 variant-dependent `role`: `role="switch"` under `"switch"`/`"button"`,
 `role="checkbox"` under `"checkbox"`. Under `"switch"` this button *is* the
-track: it contains exactly one `GlassPrimitive material="clear"` thumb, which
+track: it contains exactly one `GlassPrimitive` thumb, which
 wraps one `aria-hidden` opaque white "coat" knob whose opacity is
 `calc(1 - var(--lq-lens-progress))` so the knob reads solid at rest and
 reveals the glass lens mid-flip. No nested interactive elements; no separate
 fill bar (the accent is the track's own background, lens-coupled).
 
 Under `variant="checkbox"` the same button holds **two internal regions** and
-**no thumb / no liquid-lens** (fixed geometry — the `material="clear"` lens
+**no thumb / no liquid-lens** (fixed geometry — the moving lens
 plumbing does not apply):
 
 1. a **box** — a small rounded-square glass surface (leading), the accent
@@ -88,11 +88,9 @@ Toggle exposes a **`variant`** axis with three values:
 
 The on/off appearance within each variant is *state*, not a further variant
 axis (see States). The accent colour is the orthogonal `tint` axis (see
-Tokens), not a variant. The shared `material` axis (`frosted · regular · clear`)
-is inherited from `LiquidComponentProps` and resolved by the engine; the
-`"switch"` thumb is fixed to `material="clear"` so its glass lens reads
-through the coat, and the `"checkbox"` box uses the resolved material for its
-empty/unchecked surface.
+Tokens), not a variant. The switch track and thumb inherit Material and Backdrop settings, with regular
+material and low perf without providers. The checkbox uses the resolved material
+for its empty/unchecked surface.
 
 **Checkbox tint default divergence (open question O1):** HIG paints the
 switch-on green but the checkbox-on with the app **accent** (system blue).
@@ -336,7 +334,7 @@ component CSS, not inline `style`.
   implement `data-tint` (`[data-tint="blue"]` → system-blue, etc.).
 - **Off track:** neutral systemFill — `--lq-color-action-secondary`
   (translucent grey).
-- **Thumb glass:** `GlassPrimitive material="clear"`; the rest knob is the
+- **Thumb glass:** `GlassPrimitive`; the rest knob is the
   white coat = `--lq-color-bg-primary` + ambient shadow
   (`--lq-shadow-ambient-*`).
 - **Track radius:** `--lq-radius-pill` (`switch`/`button`).

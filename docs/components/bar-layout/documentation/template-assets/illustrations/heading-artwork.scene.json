@@ -1,0 +1,54 @@
+{
+  "title": "Three positions in a bar",
+  "description": "A single bar aligns a leading chevron, a centered title and a trailing ellipsis.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 94,
+      "y": 121,
+      "width": 452,
+      "height": 78,
+      "rx": 28,
+      "fill": "panel"
+    },
+    {
+      "type": "path",
+      "d": "M149.375 151.25 140.625 160 149.375 168.75",
+      "fill": "none",
+      "stroke": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Preview",
+      "x": 320,
+      "y": 171,
+      "size": 31,
+      "align": "middle",
+      "style": "strong",
+      "fill": "ink"
+    },
+    {
+      "type": "circle",
+      "cx": 481.3333333333333,
+      "cy": 160,
+      "r": 3.0,
+      "fill": "ink"
+    },
+    {
+      "type": "circle",
+      "cx": 493.0,
+      "cy": 160,
+      "r": 3.0,
+      "fill": "ink"
+    },
+    {
+      "type": "circle",
+      "cx": 504.6666666666667,
+      "cy": 160,
+      "r": 3.0,
+      "fill": "ink"
+    }
+  ]
+}

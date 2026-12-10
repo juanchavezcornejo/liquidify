@@ -1,0 +1,72 @@
+{
+  "title": "A focused editing task",
+  "description": "A centered dialog contains a Title field and a Done button.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 119,
+      "y": 37,
+      "width": 402,
+      "height": 246,
+      "rx": 21,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 172,
+      "y": 58,
+      "width": 296,
+      "height": 204,
+      "rx": 24,
+      "fill": "inset"
+    },
+    {
+      "type": "text",
+      "text": "Title",
+      "x": 196,
+      "y": 106,
+      "size": 28,
+      "align": "start",
+      "style": "strong",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 196,
+      "y": 125,
+      "width": 248,
+      "height": 48,
+      "rx": 12,
+      "fill": "panel"
+    },
+    {
+      "type": "line",
+      "x1": 211,
+      "y1": 136,
+      "x2": 211,
+      "y2": 162,
+      "stroke": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 349,
+      "y": 193,
+      "width": 95,
+      "height": 46,
+      "rx": 23,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Done",
+      "x": 396.5,
+      "y": 224,
+      "size": 24,
+      "align": "middle",
+      "style": "body",
+      "fill": "ink"
+    }
+  ]
+}

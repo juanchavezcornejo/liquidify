@@ -1,0 +1,37 @@
+{
+  "title": "A label and its value",
+  "description": "A single row aligns Format at the leading edge and PDF at the trailing edge.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 122,
+      "y": 122,
+      "width": 396,
+      "height": 76,
+      "rx": 17,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Format",
+      "x": 147,
+      "y": 171,
+      "size": 30,
+      "align": "start",
+      "style": "strong",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "PDF",
+      "x": 493,
+      "y": 171,
+      "size": 30,
+      "align": "end",
+      "style": "body",
+      "fill": "ink"
+    }
+  ]
+}

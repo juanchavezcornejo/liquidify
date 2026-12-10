@@ -1,0 +1,22 @@
+{
+  "format": "liquidify-template-figure",
+  "schemaVersion": 1,
+  "package": "0.0.0",
+  "evidence": "9c219026a21e1b08d0b3aaf9359b5a5774f6b5b1d4c7b754e4ec876b082ff30e",
+  "source": "abc543ee5ef2892d6bc21153c1859d993753287942b9187113490a7642e1fbb7",
+  "browser": "liquidify-docs-image",
+  "assets": {
+    "assets/light": {
+      "path": "template-assets/illustrations/heading-artwork-light.svg",
+      "width": 640,
+      "height": 320,
+      "sha256": "2467925f02cc2ced91557a35129e6f3e1fd07264d6a4524f9db8c23b9f94b49a"
+    },
+    "assets/dark": {
+      "path": "template-assets/illustrations/heading-artwork-dark.svg",
+      "width": 640,
+      "height": 320,
+      "sha256": "d5df7a914be728879d10a5aa20c08cdc3f4a7a0b9d839548bd3ba1d9efb0b52f"
+    }
+  }
+}

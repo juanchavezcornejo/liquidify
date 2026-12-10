@@ -1,0 +1,86 @@
+{
+  "title": "A two-column table",
+  "description": "A table pairs Size and Count headers with Small, 8 and Large, 12 in aligned columns.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 158,
+      "y": 65,
+      "width": 324,
+      "height": 190,
+      "rx": 16,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 169,
+      "y": 76,
+      "width": 302,
+      "height": 50,
+      "rx": 10,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Size",
+      "x": 190,
+      "y": 110,
+      "size": 26,
+      "align": "start",
+      "style": "strong",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Count",
+      "x": 450,
+      "y": 110,
+      "size": 26,
+      "align": "end",
+      "style": "strong",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Small",
+      "x": 190,
+      "y": 171,
+      "size": 27,
+      "align": "start",
+      "style": "body",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "8",
+      "x": 450,
+      "y": 171,
+      "size": 27,
+      "align": "end",
+      "style": "body",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Large",
+      "x": 190,
+      "y": 223,
+      "size": 27,
+      "align": "start",
+      "style": "body",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "12",
+      "x": 450,
+      "y": 223,
+      "size": 27,
+      "align": "end",
+      "style": "body",
+      "fill": "ink"
+    }
+  ]
+}

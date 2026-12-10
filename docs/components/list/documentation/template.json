@@ -26,7 +26,8 @@
         "kind": "text",
         "text": " form to match the interaction."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -1209,11 +1210,7 @@
   "figures": [
     {
       "id": "list-anatomy",
-      "title": "Structure and ref ownership",
-      "kind": "diagram",
-      "source": "template-assets/list-anatomy.mjs",
-      "required": true,
-      "alt": "List and Section refs target outer divs. A Section header names the inner list and a footer describes it. Each Item class stays on its li. The ref reaches the anchor, button, radio input, or static li.",
+      "title": "Where item refs point",
       "caption": [
         {
           "kind": "text",
@@ -1244,31 +1241,50 @@
           "text": "."
         }
       ],
+      "alt": "The item class is on the li. The ref reaches an anchor for a destination, a button for an action, a radio input for a choice, or the static li itself.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/list-anatomy.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/list-anatomy-light.svg",
-          "width": 660,
-          "height": 372
+          "source": "template-assets/illustrations/list-anatomy-light.svg",
+          "width": 680,
+          "height": 360
         },
         "dark": {
-          "source": "template-assets/list-anatomy-dark.svg",
-          "width": 660,
-          "height": 372
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/list-anatomy-mobile-light.svg",
-          "width": 320,
-          "height": 464
-        },
-        "dark": {
-          "source": "template-assets/list-anatomy-mobile-dark.svg",
-          "width": 320,
-          "height": 464
+          "source": "template-assets/illustrations/list-anatomy-dark.svg",
+          "width": 680,
+          "height": 360
         }
       },
       "provenance": "template-assets/list-anatomy.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "A short list",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The shared leading edge makes the rows easy to scan."
+        }
+      ],
+      "alt": "A rounded list contains three rows labeled One, Two and Three.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 320
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 320
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

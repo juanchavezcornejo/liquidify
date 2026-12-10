@@ -36,8 +36,8 @@ import {
  * @remarks
  * Spec: LQ-722. `MenuProps extends SizedControlProps<HTMLButtonElement>`
  * (ADR-0023) — Menu is an interactive, **sizable** control, so it exposes a
- * `size` axis but no `material` / `perf` / `tint` knob: the panel's `frosted`
- * glass is a fixed engine detail the component owns, and the trigger draws the
+ * `size` axis but no `material` / `perf` / `tint` knob: the panel inherits
+ * the enclosing glass settings, and the trigger draws the
  * system accent only (the orchestrator's iOS-faithful-first resolution of
  * spec.md's open questions, 2026-07-16). The forwarded `ref` targets the
  * trigger `<button>` — the documented semantic root, always attached open or
@@ -112,13 +112,16 @@ export type MenuPlacement = PopupPlacement
  * the system accent only (spec `## Out of scope`).
  */
 export interface MenuProps extends SizedControlProps<HTMLButtonElement> {
-  /** Fixed trigger text/content (the SwiftUI `Menu(_ title:, content:)` analogue) — NOT a current-value display. */
+  /** Supplies the menu trigger’s visible label, which stays the same when an action is selected. */
   readonly label: ReactNode
 
   /** Optional leading icon in the trigger's reserved gutter, `aria-hidden`. */
   readonly icon?: ReactNode
 
-  /** The declarative command tree; each node carries a required stable `id` (§16.6). */
+  /**
+   * Supplies menu commands and submenus. Give each item a stable ID.
+   * @defaultValue []
+   */
   readonly items?: readonly MenuNode[]
 
   /**
@@ -132,18 +135,20 @@ export interface MenuProps extends SizedControlProps<HTMLButtonElement> {
   readonly style?: "menu" | "button"
 
   /**
-   * Size of the `style="button"` trigger capsule (the SwiftUI
-   * `.controlSize(_:)` analogue). `mini` / `large` / `xlarge` are deferred —
-   * no authentic reference frame (spec `## Out of scope`).
-   *
-   * @defaultValue `"regular"`
+   * Sets the trigger size for both the plain menu and button presentations.
+   * @defaultValue "regular"
    */
   readonly size?: MenuSize
 
-  /** Whole-control disable: desaturates the trigger, `aria-disabled` + `data-disabled`, removed from tab order, cannot open. */
+  /**
+   * Whole-control disable: desaturates the trigger, `aria-disabled` + `data-disabled`, removed from tab order, cannot open.
+   * @defaultValue false
+   */
   readonly disabled?: boolean
 
-  /** Controlled open state. Passing it switches Menu to controlled mode. */
+  /**
+   * Sets visibility in controlled mode. Omit it to let the component manage visibility from defaultOpen.
+   */
   readonly open?: boolean
 
   /** Uncontrolled seed for the open state. @defaultValue `false` */
@@ -152,10 +157,15 @@ export interface MenuProps extends SizedControlProps<HTMLButtonElement> {
   /** Fires with the next open state on every open/close path. */
   readonly onOpenChange?: (open: boolean) => void
 
-  /** Which side of the trigger the panel sits on. Forwarded to Popup. */
+  /**
+   * Chooses which side of the trigger opens the menu.
+   * @defaultValue "bottom"
+   */
   readonly placement?: MenuPlacement
 
-  /** Accessible name of the panel (`role="menu"`). Defaults to the trigger's accessible name. */
+  /**
+   * Names the trigger and menu explicitly. Otherwise the menu references the trigger for its name.
+   */
   readonly "aria-label"?: string
 
   /** Per-instance typography override spread last into every row's label (ADR-0028). */
@@ -261,11 +271,8 @@ export const Menu = ({
   const submenuItemsRef = useRef<HTMLDivElement | null>(null)
   const panelRef = useRef<HTMLDivElement | null>(null)
 
-  // The panel portals to `<body>` (Popup, via `createPortal`), which the React
-  // server renderer cannot render. Gate it on a client-mount flag so SSR (and
-  // the very first client render) emits only the trigger — the panel appears on
-  // the client, exactly as React's portal-in-SSR guidance prescribes. The
-  // trigger's `aria-expanded` still reflects the open state during SSR.
+  // Popup portals into the document body after hydration. The server renders the trigger
+  // with its current aria-expanded state so the first client render matches.
   const [mounted, setMounted] = useState(false)
   useEffect(() => {
     setMounted(true)
@@ -286,9 +293,7 @@ export const Menu = ({
     if (disabled) triggerElRef.current?.blur()
   }, [disabled])
 
-  // Spec §States transition: | any-open | `disabled` toggled `true` | `closed`
-  // (blurs, `onOpenChange(false)`) |. `effectiveOpen` already derives the
-  // close; the dismissal event must still fire.
+  // A newly disabled menu renders closed immediately and still reports the dismissal.
   useEffect(() => {
     if (disabled && resolvedOpen) setOpen(false)
   }, [disabled, resolvedOpen, setOpen])
@@ -568,7 +573,6 @@ export const Menu = ({
         <Popup.Content
           role="menu"
           ref={panelRef}
-          material="frosted"
           aria-label={ariaLabel}
           aria-labelledby={ariaLabel === undefined ? triggerId : undefined}
           focusOnOpen

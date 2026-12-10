@@ -1,0 +1,123 @@
+{
+  "title": "Three outcomes from one touch",
+  "description": "A touch branches three ways. A tap activates the item, a sustained hold opens the menu, and moving away before the hold completes cancels it.",
+  "width": 640,
+  "height": 324,
+  "nodes": [
+    {
+      "type": "text",
+      "text": "Touch down",
+      "x": 105,
+      "y": 171,
+      "size": 24,
+      "align": "middle",
+      "fill": "ink",
+      "style": "strong"
+    },
+    {
+      "type": "path",
+      "d": "M181 162H204 M204 76V248 M204 76H231 M204 162H231 M204 248H231",
+      "fill": "none",
+      "stroke": "guide"
+    },
+    {
+      "type": "circle",
+      "cx": 233,
+      "cy": 76,
+      "r": 5,
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Tap",
+      "x": 250,
+      "y": 84,
+      "size": 24,
+      "align": "start",
+      "fill": "ink",
+      "style": "body"
+    },
+    {
+      "type": "path",
+      "d": "M388 76h36m-8 -7 8 7-8 7",
+      "fill": "none",
+      "stroke": "guide"
+    },
+    {
+      "type": "text",
+      "text": "Activate item",
+      "x": 445,
+      "y": 84,
+      "size": 24,
+      "align": "start",
+      "fill": "ink",
+      "style": "body"
+    },
+    {
+      "type": "circle",
+      "cx": 233,
+      "cy": 162,
+      "r": 5,
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Hold",
+      "x": 250,
+      "y": 170,
+      "size": 24,
+      "align": "start",
+      "fill": "ink",
+      "style": "body"
+    },
+    {
+      "type": "path",
+      "d": "M388 162h36m-8 -7 8 7-8 7",
+      "fill": "none",
+      "stroke": "guide"
+    },
+    {
+      "type": "text",
+      "text": "Open menu",
+      "x": 445,
+      "y": 170,
+      "size": 24,
+      "align": "start",
+      "fill": "ink",
+      "style": "body"
+    },
+    {
+      "type": "circle",
+      "cx": 233,
+      "cy": 248,
+      "r": 5,
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Move away",
+      "x": 250,
+      "y": 256,
+      "size": 24,
+      "align": "start",
+      "fill": "ink",
+      "style": "body"
+    },
+    {
+      "type": "path",
+      "d": "M388 248h36m-8 -7 8 7-8 7",
+      "fill": "none",
+      "stroke": "guide"
+    },
+    {
+      "type": "text",
+      "text": "Cancel hold",
+      "x": 445,
+      "y": 256,
+      "size": 24,
+      "align": "start",
+      "fill": "ink",
+      "style": "body"
+    }
+  ]
+}

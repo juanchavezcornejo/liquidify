@@ -1,0 +1,65 @@
+{
+  "title": "A short list",
+  "description": "A rounded list contains three rows labeled One, Two and Three.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 170,
+      "y": 65,
+      "width": 300,
+      "height": 190,
+      "rx": 21,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "One",
+      "x": 196,
+      "y": 111,
+      "size": 27,
+      "align": "start",
+      "style": "body",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 196,
+      "y": 131,
+      "width": 248,
+      "height": 2,
+      "rx": 1.0,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Two",
+      "x": 196,
+      "y": 169,
+      "size": 27,
+      "align": "start",
+      "style": "body",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 196,
+      "y": 189,
+      "width": 248,
+      "height": 2,
+      "rx": 1.0,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Three",
+      "x": 196,
+      "y": 228,
+      "size": 27,
+      "align": "start",
+      "style": "body",
+      "fill": "ink"
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "title": "Persistent and temporary field descriptions",
+  "description": "Project key always has a lowercase-and-hyphens instruction. Showing help adds a description about project links.",
+  "width": 600,
+  "height": 488,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 42,
+      "y": 41,
+      "width": 516,
+      "height": 164,
+      "rx": 22,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "x": 68,
+      "y": 89,
+      "text": "Help hidden",
+      "size": 30,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "x": 68,
+      "y": 139,
+      "text": "Project key",
+      "size": 28,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "path",
+      "d": "M80 148v25h20",
+      "stroke": "guide",
+      "fill": "none"
+    },
+    {
+      "type": "text",
+      "x": 116,
+      "y": 180,
+      "text": "Use lowercase letters and hyphens.",
+      "size": 23,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 42,
+      "y": 230,
+      "width": 516,
+      "height": 216,
+      "rx": 22,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "x": 68,
+      "y": 278,
+      "text": "Help shown",
+      "size": 30,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "x": 68,
+      "y": 328,
+      "text": "Project key",
+      "size": 28,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "path",
+      "d": "M80 337v25h20",
+      "stroke": "guide",
+      "fill": "none"
+    },
+    {
+      "type": "text",
+      "x": 116,
+      "y": 369,
+      "text": "Use lowercase letters and hyphens.",
+      "size": 23,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "path",
+      "d": "M80 363v48h20",
+      "stroke": "guide",
+      "fill": "none"
+    },
+    {
+      "type": "text",
+      "x": 116,
+      "y": 418,
+      "text": "Appears in links to this project.",
+      "size": 23,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    }
+  ]
+}

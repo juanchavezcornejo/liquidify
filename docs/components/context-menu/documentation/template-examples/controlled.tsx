@@ -1,3 +1,5 @@
+import { Heading } from "@liquidify/react/heading"
+import { Text } from "@liquidify/react/text"
 import { Button } from "@liquidify/react/button"
 import { useState } from "react"
 import { ContextMenu } from "@liquidify/react/context-menu"
@@ -24,8 +26,8 @@ export default function Example() {
         ]}
       >
         <article className="context-card">
-          <h3>Travel notes</h3>
-          <p>{archived ? "Archived" : "In your documents"}</p>
+          <Heading as="h3">Travel notes</Heading>
+          <Text as="p">{archived ? "Archived" : "In your documents"}</Text>
         </article>
       </ContextMenu>
       <Button
@@ -36,7 +38,7 @@ export default function Example() {
       >
         Show document actions
       </Button>
-      <p role="status">{open ? "Actions open" : "Actions closed"}</p>
+      <Text as="p" role="status">{open ? "Actions open" : "Actions closed"}</Text>
     </div>
   )
 }

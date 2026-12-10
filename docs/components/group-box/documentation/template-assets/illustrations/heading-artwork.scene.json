@@ -1,0 +1,45 @@
+{
+  "title": "Related content in a box",
+  "description": "A box titled General encloses two aligned content strokes.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 155,
+      "y": 79,
+      "width": 330,
+      "height": 162,
+      "rx": 22,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "General",
+      "x": 182,
+      "y": 129,
+      "size": 30,
+      "align": "start",
+      "style": "strong",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 182,
+      "y": 157,
+      "width": 212,
+      "height": 13,
+      "rx": 6.5,
+      "fill": "raised"
+    },
+    {
+      "type": "rect",
+      "x": 182,
+      "y": 193,
+      "width": 150,
+      "height": 13,
+      "rx": 6.5,
+      "fill": "raised"
+    }
+  ]
+}

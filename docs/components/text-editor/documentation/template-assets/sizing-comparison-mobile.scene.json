@@ -1,0 +1,211 @@
+{
+  "title": "One draft, three editor heights",
+  "description": "Three viewports contain the same eight-line draft. Fixed displays three lines, relative displays five and content displays all eight.",
+  "width": 320,
+  "height": 420,
+  "section": "components",
+  "radius": 14,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 31,
+      "y": 35,
+      "width": 255,
+      "height": 53,
+      "rx": 9,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "fixed",
+      "x": 43,
+      "y": 67.5,
+      "size": 17,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 147,
+      "y": 47,
+      "width": 102,
+      "height": 5,
+      "rx": 2.5,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 147,
+      "y": 59,
+      "width": 113,
+      "height": 5,
+      "rx": 2.5,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 147,
+      "y": 71,
+      "width": 92,
+      "height": 5,
+      "rx": 2.5,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 31,
+      "y": 132,
+      "width": 255,
+      "height": 77,
+      "rx": 9,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "relative",
+      "x": 43,
+      "y": 176.5,
+      "size": 17,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 147,
+      "y": 144,
+      "width": 102,
+      "height": 5,
+      "rx": 2.5,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 147,
+      "y": 156,
+      "width": 113,
+      "height": 5,
+      "rx": 2.5,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 147,
+      "y": 168,
+      "width": 92,
+      "height": 5,
+      "rx": 2.5,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 147,
+      "y": 180,
+      "width": 76,
+      "height": 5,
+      "rx": 2.5,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 147,
+      "y": 192,
+      "width": 98,
+      "height": 5,
+      "rx": 2.5,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 31,
+      "y": 267,
+      "width": 255,
+      "height": 113,
+      "rx": 9,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "content",
+      "x": 43,
+      "y": 329.5,
+      "size": 17,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 147,
+      "y": 279,
+      "width": 102,
+      "height": 5,
+      "rx": 2.5,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 147,
+      "y": 291,
+      "width": 113,
+      "height": 5,
+      "rx": 2.5,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 147,
+      "y": 303,
+      "width": 92,
+      "height": 5,
+      "rx": 2.5,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 147,
+      "y": 315,
+      "width": 76,
+      "height": 5,
+      "rx": 2.5,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 147,
+      "y": 327,
+      "width": 98,
+      "height": 5,
+      "rx": 2.5,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 147,
+      "y": 339,
+      "width": 108,
+      "height": 5,
+      "rx": 2.5,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 147,
+      "y": 351,
+      "width": 85,
+      "height": 5,
+      "rx": 2.5,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 147,
+      "y": 363,
+      "width": 67,
+      "height": 5,
+      "rx": 2.5,
+      "fill": "ink"
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "title": "Nested GroupBox",
+  "description": "A Storage group contains a nested Usage group. Its progress indicator shows 62 percent.",
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 204,
+      "y": 152,
+      "width": 838,
+      "height": 486,
+      "rx": 48,
+      "fill": "panel"
+    },
+    {
+      "type": "path",
+      "d": "M276 246 L291 218 H328 L343 246 V260 H276 Z M276 246 H343",
+      "stroke": "ink",
+      "fill": "none"
+    },
+    {
+      "type": "circle",
+      "cx": 331,
+      "cy": 253,
+      "r": 2,
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "x": 372,
+      "y": 256,
+      "text": "Storage",
+      "size": 48,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 254,
+      "y": 324,
+      "width": 738,
+      "height": 246,
+      "rx": 29,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "x": 304,
+      "y": 409,
+      "text": "Usage",
+      "size": 36,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "x": 942,
+      "y": 409,
+      "text": "62%",
+      "size": 34,
+      "style": "body",
+      "align": "end",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 304,
+      "y": 464,
+      "width": 638,
+      "height": 20,
+      "rx": 10,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 304,
+      "y": 464,
+      "width": 396,
+      "height": 20,
+      "rx": 10,
+      "fill": "accent"
+    },
+    {
+      "type": "callout",
+      "anchor": [
+        1056,
+        204
+      ],
+      "end": [
+        1136,
+        204
+      ],
+      "x": 1156,
+      "y": 214,
+      "text": "Group",
+      "align": "start",
+      "size": 29
+    },
+    {
+      "type": "callout",
+      "anchor": [
+        1007,
+        529
+      ],
+      "end": [
+        1136,
+        529
+      ],
+      "x": 1156,
+      "y": 539,
+      "text": "Nested group",
+      "align": "start",
+      "size": 29
+    }
+  ]
+}

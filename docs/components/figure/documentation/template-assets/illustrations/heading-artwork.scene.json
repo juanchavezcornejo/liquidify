@@ -1,0 +1,41 @@
+{
+  "title": "An image and its caption",
+  "description": "A framed landscape shape sits above a centered caption reading “Hillside”.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 190,
+      "y": 57,
+      "width": 260,
+      "height": 158,
+      "rx": 17,
+      "fill": "raised"
+    },
+    {
+      "type": "circle",
+      "cx": 389,
+      "cy": 100,
+      "r": 16,
+      "fill": "ink"
+    },
+    {
+      "type": "path",
+      "d": "M211 191 276 116 310 154 337 127 427 191Z",
+      "fill": "ink",
+      "stroke": "none"
+    },
+    {
+      "type": "text",
+      "text": "Hillside",
+      "x": 320,
+      "y": 254,
+      "size": 26,
+      "align": "middle",
+      "style": "body",
+      "fill": "ink"
+    }
+  ],
+  "section": "components"
+}

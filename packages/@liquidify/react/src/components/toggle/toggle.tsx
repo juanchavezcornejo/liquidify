@@ -6,7 +6,7 @@
  * The web analogue of SwiftUI `Toggle(isOn:)` with `.toggleStyle(.switch)`,
  * rendering Apple's Liquid Glass material via the CSS/SVG glass engine
  * (ADR-0009). The DOM root is a native `<button role="switch">` that *is* the
- * track; it contains one `GlassPrimitive material="clear"` thumb whose opaque
+ * track; it contains one `GlassPrimitive` thumb whose opaque
  * white "coat" fades as the {@link useLiquidLens | liquid-lens} progress rises,
  * so on flip the knob floods into a pill glass magnifier, slides to the far
  * side, and contracts back opaque — the signature switch motion lifted verbatim
@@ -16,7 +16,7 @@
  * and {@link SizedControlProps}, so it carries the identity axes (`className` /
  * `ref`), the restricted system-colour `tint`, and the `size` axis narrowed to
  * {@link ToggleSize} — but exposes **no** `material` / `perf` / `asChild`. The
- * glass material is a fixed engine detail (`clear`), not a consumer knob, and
+ * track and thumb inherit the enclosing glass settings, and
  * the switch is two fixed internal elements, so `asChild` composition is out
  * of scope (ADR-0016). Toggle is the first control to implement the
  * `data-tint` CSS axis; the on-track accent defaults to iOS system green (HIG)
@@ -75,7 +75,7 @@ export type ToggleSize = Extract<Size, "small" | "regular">
  * {@link ToggleSize}) — Toggle is a sized, tintable interactive control
  * (charter §7). It inherits the surface (`className`) and the forwarded
  * `ref`, but — like every control — exposes **no** `material` / `perf` (the
- * surface material is the fixed engine detail `clear`, not a consumer knob).
+ * surface inherits the surrounding glass settings).
  * It adds the boolean controlled triad (ADR-0015), `disabled`, and the
  * documented `onClick` native escape hatch.
  *
@@ -118,67 +118,37 @@ export interface ToggleProps
   readonly labelProps?: LabelProps
 
   /**
-   * Controlled checked state. Passing this switches Toggle to controlled mode:
-   * the rendered state always reflects this value and the consumer owns it via
-   * {@link ToggleProps.onChange}.
+   * Sets the checked state in controlled mode. Omit it to manage changes internally from defaultChecked.
    */
   readonly checked?: boolean
 
   /**
-   * Uncontrolled seed for the internal checked state (ignored once
-   * {@link ToggleProps.checked} is supplied).
-   *
+   * Sets the initial checked state in uncontrolled mode.
    * @defaultValue `false`
    */
   readonly defaultChecked?: boolean
 
   /**
-   * Fires with the next boolean whenever the switch flips — pointer tap, drag
-   * past the midpoint, or `Space` / `Enter`. Fires at most once per effective
-   * flip, in both controlled and uncontrolled modes; a cancelled gesture, a
-   * drag settling back on its starting side, a repeated same-value request,
-   * or a disabled interaction emits nothing (the shared no-op policy).
+   * Receives the next checked state once per effective change. A canceled gesture or unchanged value emits no change.
    */
   readonly onChange?: (checked: boolean) => void
 
   /**
-   * When `true`, sets the native `disabled` attribute on the `<button>`: the
-   * switch is removed from the tab order, all interaction is suppressed, and a
-   * `data-disabled` styling hook dims the surface. `aria-disabled` is NOT set —
-   * the native attribute provides full-suppression semantics.
+   * Disables the control and removes it from the tab order.
+   * @defaultValue false
    */
   readonly disabled?: boolean
 
   /**
-   * System-accent of the on-track (the SwiftUI `.tint(_:)` analogue), drawn
-   * from the restricted {@link LIQUID_COLORS} palette and applied via the
-   * `data-tint` attribute selector in CSS. Per Apple HIG a switch's "on" track
-   * is system green, so Toggle defaults to `"green"`.
-   *
-   * For `variant="button"` the `tint` is the button accent — the checked fill
-   * and the label colour in both checked and unchecked — following the palette
-   * (default systemBlue). Disabled greys the text but keeps the checked tint fill.
-   *
-   * For `variant="checkbox"` the HIG default is the app **`"accent"`** (system
-   * blue) — the checked/mixed box fill — diverging from the switch's green (open
-   * question O1, resolved: `"checkbox"` auto-overrides the green default unless
-   * an explicit `tint` is supplied). An explicit `tint` always wins.
-   *
-   * @defaultValue `"green"` (`"accent"` under `variant="checkbox"`)
+   * Sets the active color. An explicit tint overrides the variant default.
+   * @defaultValue - variant="switch" → "green"
+   * - variant="button" → "green"
+   * - variant="checkbox" → "accent"
    */
   readonly tint?: LiquidTintValue
 
   /**
-   * Visual style of the toggle. `"switch"` (default) renders the sliding-thumb
-   * switch; `"button"` renders a pill capsule (the SwiftUI `.toggleStyle(.button)`
-   * analogue) used for formatting toolbars and single-option on/off buttons — the
-   * whole capsule fills with the tint accent when on; `"checkbox"` renders a
-   * small rounded-square glass box (leading) with a trailing `children` label
-   * (the macOS-family `CheckboxToggleStyle` analogue) — no sliding thumb, no
-   * liquid-lens. The checkbox box carries `role="checkbox"`, a structural state
-   * glyph (checkmark / dash / empty — ADR-0019), and defaults its `tint` to the
-   * app `"accent"` (system blue) per Apple HIG, diverging from the switch green.
-   *
+   * Selects a sliding switch, a button whose fill indicates its state, or a checkbox with a leading mark. The checkbox also supports a mixed state.
    * @defaultValue `"switch"`
    */
   readonly variant?: "switch" | "button" | "checkbox"
@@ -198,14 +168,7 @@ export interface ToggleProps
   readonly indeterminate?: boolean
 
   /**
-   * Size of the switch — the `small · regular` subset of the canonical
-   * {@link SizedControlProps.size | size scale} (the SwiftUI
-   * `.controlSize(_:)` analogue, ADR-0018). Resolved to geometry via
-   * `data-size` attribute selectors in `styles.css`; the root stamps
-   * `data-size` **unconditionally** (the Button pattern), so both values are
-   * always addressable. `mini` / `large` / `xlarge` are excluded — Apple
-   * ships no large switch.
-   *
+   * Sets the size of the toggle.
    * @defaultValue `"regular"`
    */
   readonly size?: ToggleSize
@@ -218,22 +181,7 @@ export interface ToggleProps
   readonly ref?: Ref<HTMLButtonElement>
 
   /**
-   * Documented native passthrough (charter §1): fires before Toggle's
-   * internal flip on every click event dispatched to the root — a pointer
-   * tap's trailing click, the browser's own click synthesis on `Space`, or
-   * the programmatic click Toggle dispatches on `Enter`.
-   * `event.preventDefault()` suppresses that click's flip **and** the
-   * resulting {@link ToggleProps.onChange}.
-   *
-   * A plain pointer tap defers its commit to this click event (rather than
-   * committing in the pointer handlers), and `Enter` routes through a single
-   * dispatched click, so cancellation is uniform across the pointer and
-   * keyboard (`Space` / `Enter`) paths. A switch drag settle (past the midpoint) is
-   * the one exception: it commits synchronously in `onPointerUp`, so its
-   * trailing click is swallowed rather than re-evaluated — documented as NOT
-   * click-cancellable. Either way `onClick` still fires exactly once per
-   * interaction (the synthesised-click swallow is preserved for drags).
-   * Value changes are reported through onChange.
+   * Runs once for a pointer or keyboard click before the checked state changes. Prevent the default to cancel the click and its change callback. A completed switch drag commits on pointer release before its trailing click.
    */
   readonly onClick?: MouseEventHandler<HTMLButtonElement>
 }
@@ -318,12 +266,10 @@ export const Toggle = ({
   // separate fill bar, so thumb-binding is correct.
   const lens = useLiquidLens(thumbRef, { shape: "pill", ...LENS_PRESETS.thumb })
 
-  // The track is the glass surface. Both `material` ("clear", so the green tint
-  // reads through it) and `perf` ("high", to opt the edge-lensing filter in)
-  // are fixed engine details the component owns — neither is a public prop.
+  // The track and thumb inherit the same scoped glass settings.
   const {
     props: { className: glassClassName, ...glassAttrs },
-  } = useGlass({ className, material: "clear", perf: "high" })
+  } = useGlass({ className })
 
   // Re-key on `on`: seed immediately on first paint, then glide on every later
   // change — controlled OR uncontrolled — so a parent-driven flip repositions the

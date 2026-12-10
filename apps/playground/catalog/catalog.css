@@ -1,0 +1,27 @@
+.lq-catalog-example {
+  display: grid;
+  gap: var(--lq-space-16);
+  grid-template-columns: minmax(0, 1fr);
+  max-inline-size: 60rem;
+  margin-inline: auto;
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+}
+
+.lq-catalog-example > h1 > .lq-link {
+  text-decoration-line: none;
+}
+
+.lq-catalog-example [data-token-results] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 27rem), 1fr));
+  column-gap: var(--lq-space-24);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.lq-catalog-example [data-wrap-code] pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: visible;
+}

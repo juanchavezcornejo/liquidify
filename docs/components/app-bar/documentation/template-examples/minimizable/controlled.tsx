@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { useState } from "react"
 import { GlassPrimitive } from "@liquidify/glass"
 import { AppBar, Button, TextField, Picker } from "@liquidify/react"
@@ -13,13 +14,14 @@ export default function Controlled() {
   return (
     <div data-doc-example className="minimizable-example">
       <div>
-        <p>Request policy</p>
+        <Text as="p">Request policy</Text>
         <Picker aria-label="Request policy" variant="segmented" value={policy}
           onChange={(value) => { setPolicy(value); setPending(undefined) }}
           items={[{ value: "accept", label: "Accept immediately" }, { value: "readonly", label: "Read only" }, { value: "delay", label: "Apply later" }]} />
       </div>
       <label>
-        Outside draft <TextField defaultValue="Keep writing here" />
+        <Text variant="inherit" color="inherit">Outside draft</Text>
+        <TextField defaultValue="Keep writing here" />
       </label>
       <AppBar.MinimizableRegion
         mode="independent"
@@ -39,7 +41,8 @@ export default function Controlled() {
             content: (
               <GlassPrimitive className="example-surface">
                 <label>
-                  Retained draft <TextField defaultValue="Keep this draft" />
+                  <Text variant="inherit" color="inherit">Retained draft</Text>
+                  <TextField defaultValue="Keep this draft" />
                 </label>
               </GlassPrimitive>
             ),
@@ -67,9 +70,9 @@ export default function Controlled() {
           Minimize
         </Button>
       </div>
-      <p role="status">
+      <Text as="p" role="status">
         {pending === undefined ? "No pending request." : "Expansion requested; the parent has not committed it."}
-      </p>
+      </Text>
     </div>
   )
 }

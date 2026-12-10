@@ -1,0 +1,257 @@
+Name	Artwork source	Authorship	License
+volume	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+volume-high	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+list-bullet	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+square-grid-2x2	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+route	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+module-map	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+rectangle-grid-1x2	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+ellipsis	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+xmark	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+testtube	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+ellipsis-circle	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+bold	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+italic	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+underline	src/icon-catalog.ts, LQ-906 original redraw	Liquidify project, Codex-assisted	Package LICENSE
+strikethrough	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+chevron-up-down	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+chevron-left	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+chevron-right	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+checkmark	src/shared/clipboard-glyphs.tsx, moved from original registry	Juan Chavez / Liquidify	Package LICENSE
+copy	src/shared/clipboard-glyphs.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+code	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+keyboard	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+accessibility	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+water-drop	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+share	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+trash	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+folder	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+doc-text	src/icon-catalog.ts, LQ-906 original redraw	Liquidify project, Codex-assisted	Package LICENSE
+gear	src/icon-catalog.ts, LQ-906 original redraw	Liquidify project, Codex-assisted	Package LICENSE
+image	src/icon-catalog.ts, LQ-906 original redraw	Liquidify project, Codex-assisted	Package LICENSE
+dot-radiowaves-right	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+bookmark	src/icon-catalog.ts, LQ-906 original redraw	Liquidify project, Codex-assisted	Package LICENSE
+search	src/icon-catalog.ts, LQ-906 original redraw	Liquidify project, Codex-assisted	Package LICENSE
+house	src/icon-catalog.ts, LQ-906 original redraw	Liquidify project, Codex-assisted	Package LICENSE
+person	src/icon-catalog.ts, LQ-906 original redraw	Liquidify project, Codex-assisted	Package LICENSE
+person-2	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+shippingbox	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+slider-horizontal-3	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+sparkles	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+clock-arrow-circlepath	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+tray	src/icon-catalog.ts, LQ-906 original redraw	Liquidify project, Codex-assisted	Package LICENSE
+paperplane	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+bell	src/icon-catalog.ts, LQ-906 original redraw	Liquidify project, Codex-assisted	Package LICENSE
+wifi-slash	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+signpost-right	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+square-stack-3d-down-right	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+checkmark-circle	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+arrow-down-right-and-arrow-up-left	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+arrow-right-circle	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+play-circle	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+square-grid-2x2-outline	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+paintbrush	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+rectangle-split-2x1	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+point-topleft-down-to-point-bottomright-curvepath	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+puzzlepiece	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+circle-hexagongrid	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+bolt-horizontal-circle	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+checklist	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+square-on-square	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+scope	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+textformat	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+hand-tap	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+square-stack-3d-up	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+book-closed	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+checkmark-seal	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+gauge-with-dots-needle-50percent	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+arrow-triangle-merge	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+rectangle-3-group	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+drop	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+arrow-triangle-2-circlepath	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+rectangle-portrait-on-rectangle-portrait	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+globe	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+arrow-up-right-square	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+link	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+square-3-layers-3d	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+shippingbox-and-arrow-up	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+tag	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+doc-on-doc	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+chart-bar	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+curlybraces-square	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+server-rack	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+text-bubble	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+info-circle	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+link-badge	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+hammer	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+arrow-triangle-pull	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+person-badge-checkmark	src/shared/clipboard-glyphs.tsx, moved from original registry	Juan Chavez / Liquidify	Package LICENSE
+exclamationmark-triangle	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+calendar	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+circles-row	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+slider-horizontal-1	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+plus-minus	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+folder-tabs	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+text-t	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+text-editor	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+password-field	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+toggle	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+thought-bubble	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+shield	src/icon.tsx, pre-LQ-906 project history	Juan Chavez / Liquidify	Package LICENSE
+arrow-back	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+arrow-forward	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+arrow-up	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+arrow-down	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+chevron-forward	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+chevron-down	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+arrow-up-to-line	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+arrow-down-to-line	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+arrow-clockwise	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+arrow-up-right	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+minimize	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+maximize	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+location	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+map-pin	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+map	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+compass	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+scissors	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+clipboard	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+undo	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+redo	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+square-pencil	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+duplicate	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+pencil	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+plus	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+minus	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+document-search	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+filter	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+sort	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+eraser	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+crop	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+rotate-left	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+flip-horizontal	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+eyedropper	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+superscript	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+subscript	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+align-left	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+align-center	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+align-right	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+justify	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+text-size	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+paintpalette	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+list-number	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+list-number-rtl	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+indent	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+paragraph	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+sidebar	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+table	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+file	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+folder-plus	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+paperclip	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+printer	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+download	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+upload	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+import-file	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+archive	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+cloud	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+cloud-download	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+cloud-upload	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+hard-drive	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+books	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+document-scan	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+qr-code	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+barcode	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+file-zip	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+account	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+person-plus	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+contact	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+mail	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+mail-badge	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+message	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+messages	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+reply	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+forward-message	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+phone	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+video	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+bell-off	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+thumbs-up	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+thumbs-down	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+heart	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+star	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+translate	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+play	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+pause	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+stop	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+record	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+skip-next	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+skip-previous	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+fast-forward	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+rewind	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+repeat	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+shuffle	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+volume-off	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+microphone	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+microphone-off	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+headphones	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+music	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+camera	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+images	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+film	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+captions	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+picture-in-picture	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+screen-share	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+waveform	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+help	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+error	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+lock	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+unlock	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+key	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+eye	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+eye-off	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+wifi	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+cellular	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+battery	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+power	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+sun	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+moon	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+clock	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+alarm	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+timer	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+flag	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+pin	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+arrow-uturn-backward-circle	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+chart-line	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+chart-pie	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+calculator	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+cart	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+credit-card	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+gift	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+briefcase	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+book-open	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+terminal	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+display	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+smartphone	src/icon-catalog.ts, LQ-906 original drawing	Liquidify project, Codex-assisted	Package LICENSE
+airplane	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+rain	src/icon-reviewed.tsx, LQ-906 visual review	Liquidify project, Codex-assisted	Package LICENSE
+arrow-back-rtl	src/icon.tsx, reflection of arrow-back	Liquidify project, derived from original	Package LICENSE
+arrow-forward-rtl	src/icon.tsx, reflection of arrow-forward	Liquidify project, derived from original	Package LICENSE
+chevron-forward-rtl	src/icon.tsx, reflection of chevron-forward	Liquidify project, derived from original	Package LICENSE
+undo-rtl	src/icon.tsx, reflection of undo	Liquidify project, derived from original	Package LICENSE
+redo-rtl	src/icon.tsx, reflection of redo	Liquidify project, derived from original	Package LICENSE
+document-search-rtl	src/icon.tsx, reflection of document-search	Liquidify project, derived from original	Package LICENSE
+list-bullet-rtl	src/icon.tsx, reflection of list-bullet	Liquidify project, derived from original	Package LICENSE
+checklist-rtl	src/icon.tsx, reflection of checklist	Liquidify project, derived from original	Package LICENSE
+indent-rtl	src/icon.tsx, reflection of indent	Liquidify project, derived from original	Package LICENSE
+sidebar-rtl	src/icon.tsx, reflection of sidebar	Liquidify project, derived from original	Package LICENSE
+doc-text-rtl	src/icon.tsx, reflection of doc-text	Liquidify project, derived from original	Package LICENSE
+text-bubble-rtl	src/icon.tsx, reflection of text-bubble	Liquidify project, derived from original	Package LICENSE
+reply-rtl	src/icon.tsx, reflection of reply	Liquidify project, derived from original	Package LICENSE
+forward-message-rtl	src/icon.tsx, reflection of forward-message	Liquidify project, derived from original	Package LICENSE
+arrow-uturn-backward-circle-rtl	src/icon.tsx, reflection of arrow-uturn-backward-circle	Liquidify project, Codex-assisted	Package LICENSE
+zoom-in	src/icon-catalog.ts, LQ-906 catalog expansion	Liquidify project, Codex-assisted	Package LICENSE
+zoom-out	src/icon-catalog.ts, LQ-906 catalog expansion	Liquidify project, Codex-assisted	Package LICENSE
+command	src/icon-catalog.ts, LQ-906 catalog expansion	Liquidify project, Codex-assisted	Package LICENSE
+lightbulb	src/icon-catalog.ts, LQ-906 catalog expansion	Liquidify project, Codex-assisted	Package LICENSE
+network	src/icon-catalog.ts, LQ-906 catalog expansion	Liquidify project, Codex-assisted	Package LICENSE
+hourglass	src/icon-catalog.ts, LQ-906 catalog expansion	Liquidify project, Codex-assisted	Package LICENSE
+ruler	src/icon-catalog.ts, LQ-906 catalog expansion	Liquidify project, Codex-assisted	Package LICENSE

@@ -1,5 +1,6 @@
 "use client"
 
+import { Text } from "@liquidify/react/text"
 import { Toggle } from "@liquidify/react/toggle"
 import { useId, useState } from "react"
 import "@liquidify/react/styles.css"
@@ -12,13 +13,13 @@ export default function PreviewSetting() {
   return (
     <div data-doc-example className="toggle-example">
       <div className="toggle-setting">
-        <strong id={labelId}>Show preview</strong>
+        <Text as="strong" variant="inherit" color="inherit" weight="bold" id={labelId}>Show preview</Text>
         <Toggle aria-labelledby={labelId} checked={enabled} onChange={setEnabled} />
       </div>
       {enabled && (
         <section aria-label="Message preview" className="toggle-proof">
-          <strong>Field notes</strong>
-          <p>The new trail map is ready for review.</p>
+          <Text as="strong" variant="inherit" color="inherit" weight="bold">Field notes</Text>
+          <Text as="p">The new trail map is ready for review.</Text>
         </section>
       )}
     </div>

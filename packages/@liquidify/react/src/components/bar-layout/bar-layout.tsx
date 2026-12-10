@@ -12,16 +12,34 @@ export type LayoutSlot = ReactNode | ((layout: AdaptiveLayoutController | null) 
 export type LayoutSpacing = "compact" | "regular" | "spacious"
 
 export interface BarLayoutSlots {
+  /**
+   * Places content in the left slot. A render function receives the current adaptive layout when available.
+   */
   start?: LayoutSlot
+  /**
+   * Places content between the outer slots. A render function receives the current adaptive layout when available.
+   */
   center?: LayoutSlot
+  /**
+   * Places content in the right slot. A render function receives the current adaptive layout when available.
+   */
   end?: LayoutSlot
   /** Optional content below the bar, spanning its width. */
   sidebar?: LayoutSlot
-  /** Space between slots and their controls. Defaults to compact (8px). */
+  /**
+   * Sets the spacing between slots and their controls.
+   * @defaultValue "compact"
+   */
   gap?: LayoutSpacing
-  /** Allow the middle region to contract below its intrinsic width. Defaults to true. */
+  /**
+   * Allow the middle region to contract below its intrinsic width. Defaults to true.
+   * @defaultValue true
+   */
   shouldShrink?: boolean
-  /** Fill the available space between the occupied side regions. Defaults to false. */
+  /**
+   * Fill the available space between the occupied side regions. Defaults to false.
+   * @defaultValue false
+   */
   shouldGrow?: boolean
 }
 
@@ -32,7 +50,10 @@ export interface BarLayoutProps
   /** Multiple owned elements cannot be merged onto one child. */
   asChild?: never
   ref?: Ref<HTMLDivElement>
-  /** Outline this element and its descendants without affecting layout. */
+  /**
+   * Outline this element and its descendants without affecting layout.
+   * @defaultValue false
+   */
   visualDebug?: boolean
 }
 

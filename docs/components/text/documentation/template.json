@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "A room name, a pickup instruction and an opening-hours note have different jobs. Choose an HTML element for each job, then give the most important information enough size and weight to stand out."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -545,41 +546,68 @@
     {
       "id": "title-lines",
       "title": "Line lengths in a short title",
-      "kind": "capture",
-      "example": "line-breaks",
+      "kind": "diagram",
       "required": true,
-      "alt": "Two copies of the same title in equal-width columns. Normal wrapping fills the first line. Balanced wrapping distributes the words more evenly.",
+      "alt": "The same title wraps into two lines in equal-width panels. Normal wrapping leaves “and ink” on the second line. Balanced wrapping moves “paper” onto that line.",
       "caption": [
         {
           "kind": "text",
-          "text": "Both samples use title2 and the same line width. Balancing changes where the words break while preserving their size and reading order."
+          "text": "Both titles have the same width, words and type size. Balancing moves a word to the second line, giving the two lines more even lengths."
         }
       ],
       "provenance": "template-assets/title-lines.receipt.json",
       "assets": {
         "light": {
           "source": "template-assets/title-lines-light.png",
-          "width": 544,
-          "height": 116
+          "width": 640,
+          "height": 170
         },
         "dark": {
           "source": "template-assets/title-lines-dark.png",
-          "width": 544,
-          "height": 116
+          "width": 640,
+          "height": 170
         }
       },
       "mobile": {
         "light": {
           "source": "template-assets/title-lines-mobile-light.png",
           "width": 320,
-          "height": 202
+          "height": 300
         },
         "dark": {
           "source": "template-assets/title-lines-mobile-dark.png",
           "width": 320,
-          "height": 202
+          "height": 300
         }
-      }
+      },
+      "source": "template-assets/title-lines.scene.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "A passage of text",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Consistent type and line spacing make a passage read as one thought."
+        }
+      ],
+      "alt": "Two lines of body text read “A quiet morning by the water.”",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 320
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 320
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

@@ -1,0 +1,45 @@
+{
+  "title": "A titled section",
+  "description": "A heading reading Preferences sits just above a group of two rows.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "text",
+      "text": "Preferences",
+      "x": 165,
+      "y": 100,
+      "size": 31,
+      "align": "start",
+      "style": "strong",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 165,
+      "y": 119,
+      "width": 310,
+      "height": 116,
+      "rx": 18,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 187,
+      "y": 147,
+      "width": 166,
+      "height": 12,
+      "rx": 6.0,
+      "fill": "raised"
+    },
+    {
+      "type": "rect",
+      "x": 187,
+      "y": 196,
+      "width": 116,
+      "height": 12,
+      "rx": 6.0,
+      "fill": "raised"
+    }
+  ]
+}

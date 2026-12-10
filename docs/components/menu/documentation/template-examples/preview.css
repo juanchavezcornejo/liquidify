@@ -22,10 +22,7 @@ body {
 .menu-example {
   justify-items: start;
 }
-.menu-example[data-preview="overlay"] {
-  min-block-size: calc(var(--lq-space-64) * 5);
-}
-.menu-example-stage {
+.menu-example-stage:has([aria-expanded="true"]) {
   min-block-size: calc(var(--lq-space-48) * 3);
 }
 .menu-example-row {
@@ -59,5 +56,5 @@ body {
 @media (max-width: 36rem) {
   .menu-direction-demo { justify-content: flex-end; }
   .menu-anatomy { grid-template-columns: minmax(0, 1fr); }
-  .menu-anatomy-demo { min-block-size: calc(var(--lq-space-48) * 6); }
+  .menu-anatomy-demo:has([aria-expanded="true"]) { min-block-size: calc(var(--lq-space-48) * 6); }
 }

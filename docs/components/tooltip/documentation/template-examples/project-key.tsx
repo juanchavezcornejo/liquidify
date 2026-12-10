@@ -1,5 +1,6 @@
 "use client"
 
+import { Text } from "@liquidify/react/text"
 import { Button } from "@liquidify/react/button"
 import { TextField } from "@liquidify/react/text-field"
 import { Tooltip } from "@liquidify/react/tooltip"
@@ -20,7 +21,7 @@ export default function ProjectKey() {
 
   return (
     <div data-doc-example data-preview="overlay" className="tooltip-example">
-      <label className="tooltip-field-label" htmlFor={fieldId}>Project key</label>
+      <label className="tooltip-field-label" htmlFor={fieldId}><Text variant="inherit" color="inherit">Project key</Text></label>
       <Tooltip
         label="Appears in links to this project"
         placement="top"
@@ -29,7 +30,7 @@ export default function ProjectKey() {
         onOpenChange={setOpen}
         trigger={<TextField id={fieldId} ref={field} aria-describedby={hintId} defaultValue="field-notes" />}
       />
-      <p id={hintId}>Use lowercase letters and hyphens.</p>
+      <Text as="p" id={hintId}>Use lowercase letters and hyphens.</Text>
       <Button aria-label="Explain project key" variant="plain" onClick={explain}>Explain project key</Button>
     </div>
   )

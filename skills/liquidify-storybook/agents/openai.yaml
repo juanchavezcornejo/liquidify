@@ -1,0 +1,4 @@
+interface:
+  display_name: "Liquidify Storybook"
+  short_description: "Author and review Liquidify’s public component stories"
+  default_prompt: "Use $liquidify-storybook to review the requested component’s public stories against the LQ-907 standard and show what a visitor can try."

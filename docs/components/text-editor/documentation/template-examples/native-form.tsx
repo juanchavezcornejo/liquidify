@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { useId, useState, type FormEvent } from "react"
 import { Button } from "@liquidify/react/button"
 import { TextEditor } from "@liquidify/react/text-editor"
@@ -17,7 +18,7 @@ export default function Example() {
   return (
     <div data-doc-example className="docs-text-editor-example">
       <form className="docs-text-editor-group" onSubmit={readNotes}>
-        <label htmlFor={id}>Meeting notes</label>
+        <label htmlFor={id}><Text variant="inherit" color="inherit">Meeting notes</Text></label>
         <TextEditor
           id={id}
           name="notes"
@@ -26,16 +27,16 @@ export default function Example() {
           maxLines={6}
           aria-describedby={`${id}-help`}
         />
-        <p id={`${id}-help`}>Keep decisions and next steps together. Enter starts a new line.</p>
+        <Text as="p" id={`${id}-help`}>Keep decisions and next steps together. Enter starts a new line.</Text>
         <div className="docs-text-editor-actions">
           <Button variant="plain" type="submit" aria-label="Read form data">Read form data</Button>
           <Button variant="plain" type="reset" aria-label="Reset notes">Reset notes</Button>
         </div>
       </form>
       <output>
-        {submitted === null ? "Edit the notes, then read their form value."
+        <Text variant="inherit" color="inherit">{submitted === null ? "Edit the notes, then read their form value."
           : submitted === "" ? "The submitted notes were empty."
-          : `Form value: ${submitted}`}
+          : `Form value: ${submitted}`}</Text>
       </output>
     </div>
   )

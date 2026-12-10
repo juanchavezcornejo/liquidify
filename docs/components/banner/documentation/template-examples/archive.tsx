@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { useRef, useState } from "react"
 import { Banner } from "@liquidify/react/banner"
 import { Button } from "@liquidify/react/button"
@@ -24,7 +25,7 @@ export default function ArchiveNotes() {
 
   return (
     <div className="map-notice-example" data-doc-example>
-      <p>Field notes · {archived ? "Archived" : "Current files"}</p>
+      <Text as="p">Field notes · {archived ? "Archived" : "Current files"}</Text>
       <Button ref={fileButton} aria-label={fileAction} onClick={moveNotes}>{fileAction}</Button>
       <Banner
         open={open}

@@ -97,6 +97,7 @@ describe("@liquidify/react barrel", () => {
       "Gauge",
       "GroupBox",
       "Heading",
+      "ICON_CANONICAL_NAMES",
       "ICON_NAMES",
       "Icon",
       "LIQUID_ACCENT",

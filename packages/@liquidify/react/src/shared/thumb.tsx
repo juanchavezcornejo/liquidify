@@ -4,7 +4,7 @@
  * Thumb — the shared glass knob of the `@liquidify/react` package.
  *
  * The single magnifier thumb {@link Toggle}, {@link Slider}, and
- * {@link SegmentedControl} render: one `GlassPrimitive material="clear" perf="high" shape="pill"`
+ * {@link SegmentedControl} render: one `GlassPrimitive shape="pill"`
  * (the only glass element in each control)
  * wrapping an `aria-hidden` opaque "coat" pill whose opacity is
  * `calc(1 - var(--lq-lens-progress))`, so the knob reads solid at rest and
@@ -37,8 +37,7 @@ import type { ReactElement, Ref } from "react"
  * Props for the {@link Thumb} primitive.
  *
  * The host control supplies its own geometry + coat classes; the component
- * adds the shared `lq-thumb` / `lq-thumb-coat` base classes and the fixed
- * engine glass detail (`material="clear" perf="high" shape="pill"`), which
+ * adds the shared `lq-thumb` / `lq-thumb-coat` classes and the pill shape, which
  * is never a knob.
  */
 export interface ThumbProps {
@@ -72,18 +71,10 @@ export interface ThumbProps {
  *
  * @remarks
  * - Named export only. No default export (ADR, biome).
- * - The glass material is the fixed engine detail `clear`; `perf="high"` opts
- *   the edge-lensing filter in. Neither is a consumer knob.
+ * - The pill inherits the enclosing Material and Backdrop settings.
  */
 export const Thumb = ({ className, coatClassName, ref }: ThumbProps): ReactElement => (
-  <GlassPrimitive
-    ref={ref}
-    as="span"
-    material="clear"
-    perf="high"
-    shape="pill"
-    className={["lq-thumb", className].filter(Boolean).join(" ")}
-  >
+  <GlassPrimitive ref={ref} as="span" shape="pill" className={["lq-thumb", className].filter(Boolean).join(" ")}>
     <span aria-hidden="true" className={["lq-thumb-coat", coatClassName].filter(Boolean).join(" ")} />
   </GlassPrimitive>
 )

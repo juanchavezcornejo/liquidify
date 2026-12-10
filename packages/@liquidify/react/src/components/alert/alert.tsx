@@ -94,7 +94,7 @@ export interface AlertAction {
 
 /** Props for {@link Alert}. */
 export interface AlertProps extends PresentationalProps<HTMLDivElement> {
-  /** The dialog title — required, bold; Modal wires it as the `aria-labelledby` target. */
+  /** Sets the visible title and names the alert dialog. */
   readonly title: string
 
   /** Optional secondary message; Modal wires it as the `aria-describedby` target. */
@@ -107,29 +107,33 @@ export interface AlertProps extends PresentationalProps<HTMLDivElement> {
   readonly children?: ReactNode
 
   /**
-   * Per-instance typography override for the title, forwarded to the internal
-   * {@link Text} (ADR-0028). Spread **last** over the computed default
-   * (`title3`/`bold`/`primary` with a message, else `body`/`secondary`), so an
-   * explicit consumer value wins.
+   * Overrides the title typography. The default treatment changes when the alert includes a message.
    */
   readonly labelProps?: LabelProps
 
   /**
-   * Per-instance typography override for the message, forwarded to the internal
-   * {@link Text} (ADR-0028). Spread **last** over the `body`/`secondary` default.
+   * Overrides the message typography, which uses secondary body text by default.
    */
   readonly messageProps?: LabelProps
 
-  /** Controlled open state. Passing it switches Alert to controlled mode. */
+  /**
+   * Sets visibility in controlled mode. Omit it to let the component manage visibility from defaultOpen.
+   */
   readonly open?: boolean
 
-  /** Uncontrolled seed for the open state (default `false`). */
+  /**
+   * Uncontrolled seed for the open state (default `false`).
+   * @defaultValue false
+   */
   readonly defaultOpen?: boolean
 
   /** Fires with the next open state on every close path (action, Escape, scrim). */
   readonly onOpenChange?: (open: boolean) => void
 
-  /** Whether Escape / a scrim tap dismiss the alert (forwarded to Overlay). Defaults to `true`. */
+  /**
+   * Whether Escape / a scrim tap dismiss the alert (forwarded to Overlay). Defaults to `true`.
+   * @defaultValue true
+   */
   readonly dismissible?: boolean
 }
 
@@ -193,7 +197,7 @@ export const Alert = ({
       <Modal
         ref={ref}
         size="small"
-        material={material ?? "frosted"}
+        material={material}
         perf={perf}
         className={["lq-alert", className].filter(Boolean).join(" ")}
       >

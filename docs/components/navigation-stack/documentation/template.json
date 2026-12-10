@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Use NavigationStack when each choice leads deeper into one hierarchy. It manages screen transitions, retained content and navigation focus. Your application supplies destinations and owns URLs, browser history and persistence."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -30,8 +31,18 @@
         {
           "kind": "example",
           "id": "basic"
+        },
+        {
+          "kind": "figure",
+          "id": "anatomy-reference"
         }
       ]
+    },
+    {
+      "id": "anatomy",
+      "title": "Anatomy of a navigation stack",
+      "role": "topic",
+      "blocks": []
     },
     {
       "id": "path-and-ownership",
@@ -103,10 +114,6 @@
         {
           "kind": "example",
           "id": "controlled"
-        },
-        {
-          "kind": "figure",
-          "id": "restored-path"
         },
         {
           "kind": "disclosure",
@@ -438,82 +445,84 @@
   "figures": [
     {
       "id": "path-model",
-      "title": "The root and destination path",
+      "title": "Shorten the destination path",
       "caption": [
         {
           "kind": "text",
           "text": "The application path contains Chapter and Notes. The root stays mounted as Notes covers Chapter. Going back once reveals Chapter with its earlier state."
         }
       ],
-      "alt": "The Library root leads to Chapter, then Notes. Notes is active. Back returns to Chapter and popToRoot returns to Library.",
+      "alt": "From Notes, Back leaves Chapter on the path. Returning to the root empties the path and reveals Library.",
       "kind": "diagram",
       "required": true,
-      "source": "template-assets/path-model.mjs",
+      "source": "template-assets/illustrations/path-model.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/path-model-light.svg",
-          "width": 960,
+          "source": "template-assets/illustrations/path-model-light.svg",
+          "width": 680,
           "height": 360
         },
         "dark": {
-          "source": "template-assets/path-model-dark.svg",
-          "width": 960,
+          "source": "template-assets/illustrations/path-model-dark.svg",
+          "width": 680,
           "height": 360
         }
       },
-      "provenance": "template-assets/path-model.receipt.json",
-      "mobile": {
-        "light": {
-          "source": "template-assets/path-model-mobile-light.svg",
-          "width": 360,
-          "height": 660
-        },
-        "dark": {
-          "source": "template-assets/path-model-mobile-dark.svg",
-          "width": 360,
-          "height": 660
-        }
-      }
+      "provenance": "template-assets/path-model.receipt.json"
     },
     {
-      "id": "restored-path",
-      "title": "What a restored path displays",
-      "kind": "capture",
-      "example": "controlled",
-      "required": true,
-      "brief": "Capture the controlled example on its saved path with the current Notes screen and standard Back control visible.",
-      "alt": "The committed path reads Chapter / Notes. The stack displays Notes with Back and Return to library controls.",
+      "id": "heading-artwork",
+      "title": "A destination on a stack",
       "caption": [
         {
           "kind": "text",
-          "text": "Restoring Chapter followed by Notes opens Notes directly. Back removes the last item and reveals Chapter. Return to library clears both items."
+          "text": "The front view is the current destination on the navigation stack."
         }
       ],
+      "alt": "Two offset views overlap. The front view has a back chevron and the title Details.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/restored-path-light.png",
-          "width": 800,
-          "height": 305
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 320
         },
         "dark": {
-          "source": "template-assets/restored-path-dark.png",
-          "width": 800,
-          "height": 305
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 320
         }
       },
-      "mobile": {
+      "provenance": "template-assets/heading-artwork.receipt.json"
+    },
+    {
+      "id": "anatomy-reference",
+      "title": "Which screens remain mounted",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Library remains the root while Chapter and Notes occupy the path. Back removes the active Notes screen and can restore the Chapter invoker."
+        }
+      ],
+      "alt": "Library is the persistent root, Chapter is a covered entry, and Notes is the active entry at the end of the path.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/anatomy-reference.scene.json",
+      "assets": {
         "light": {
-          "source": "template-assets/restored-path-mobile-light.png",
-          "width": 360,
-          "height": 305
+          "source": "template-assets/illustrations/anatomy-reference-light.svg",
+          "width": 680,
+          "height": 360
         },
         "dark": {
-          "source": "template-assets/restored-path-mobile-dark.png",
-          "width": 360,
-          "height": 305
+          "source": "template-assets/illustrations/anatomy-reference-dark.svg",
+          "width": 680,
+          "height": 360
         }
       },
-      "provenance": "template-assets/restored-path.receipt.json"
+      "provenance": "template-assets/anatomy-reference.receipt.json"
     }
   ],
   "props": [

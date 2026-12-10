@@ -39,7 +39,7 @@ export const Default: Story = {
               />
             </Sidebar.Header>
             <Sidebar.Section label="Documentation">
-              <Sidebar.Item aria-label="Overview" value="overview" icon={<Icon name="book.closed" />}>
+              <Sidebar.Item aria-label="Overview" value="overview" icon={<Icon name="book-closed" />}>
                 Overview
               </Sidebar.Item>
               <Sidebar.Item aria-label="Installation" value="installation">
@@ -48,7 +48,7 @@ export const Default: Story = {
               <Sidebar.Group
                 aria-label="Components"
                 label="Components"
-                icon={<Icon name="square.grid.2x2" />}
+                icon={<Icon name="square-grid-2x2-outline" />}
                 defaultExpanded
               >
                 <Sidebar.Item aria-label="Button" value="button">
@@ -130,7 +130,7 @@ export const RtlAndLongLabels: Story = {
           <Sidebar.Item
             aria-label="A long documentation title that wraps naturally when its navigation column becomes narrow"
             value="long"
-            icon={<Icon name="book.closed" />}
+            icon={<Icon name="book-closed" />}
           >
             A long documentation title that wraps naturally when its navigation column becomes narrow
           </Sidebar.Item>

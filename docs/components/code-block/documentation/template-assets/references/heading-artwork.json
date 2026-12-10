@@ -1,0 +1,17 @@
+{
+  "format": "liquidify-artwork-reference-v1",
+  "ticket": "LQ-908I",
+  "ticketUrl": "https://app.notion.com/p/4293d5cb95dd8155b1b0e53909efb5af",
+  "method": "Pillow RGB PNG, resized proportionally to 1080 pixels wide with Lanczos sampling",
+  "assets": {
+    "template-assets/references/heading.png": {
+      "origin": "artwork-references/code-block/concept.png",
+      "sha256": "29d956ddea7ff3809bd972af47847fcfb43a2d5b9a0e924924f9eccd8a31d0a9",
+      "sourceSha256": "2904819f998b73a4e0139738ccd66c9af7e958e946082f9f343d24c2f866436c"
+    }
+  },
+  "authoring": {
+    "tool": "Built-in ImageGen",
+    "prompt": "Use case: illustration-story. Landscape 3:2 editorial illustration for a technical component page in an original optical-glass object series. The subject must read as one clear physical metaphor in a small thumbnail. A tilted indigo translucent code panel with a stack of subtly indented teal and white lines and a second small aligned glass tile bearing an engraved copy symbol. Compact graphic, visually distinct indent levels. Art direction: restrained photographic still life of expertly milled translucent glass on matte warm ivory paper, strong sapphire edge and a restrained tea-green accent, soft natural contact shadow, macro-sharp etched details, close nearly frontal or oblique angle chosen for the subject. Form fills the central two-thirds, comfortable space all round. No words, readable letters, body text, numbers, logos, watermarks, devices, or unrelated decorative objects. Typographic lines are abstract strokes. Show exactly the requested hierarchy. This is a concept illustration, not a screenshot."
+  }
+}

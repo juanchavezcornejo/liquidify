@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { useState } from "react"
 import { Button } from "@liquidify/react/button"
 import { ColorPicker } from "@liquidify/react/color-picker"
@@ -22,7 +23,7 @@ export default function LabelColor() {
         <Button variant="plain" type="submit" aria-label="Save color">Save color</Button>
         <Button variant="plain" type="reset" aria-label="Reset field">Reset field</Button>
       </div>
-      <output>{saved ? <>Last saved color <bdi dir="ltr">{saved}</bdi></> : "No color saved yet."}</output>
+      <output><Text variant="inherit" color="inherit">{saved ? <>Last saved color <bdi dir="ltr">{saved}</bdi></> : "No color saved yet."}</Text></output>
     </form>
   )
 }

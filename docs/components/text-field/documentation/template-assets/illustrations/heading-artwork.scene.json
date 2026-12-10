@@ -1,0 +1,35 @@
+{
+  "title": "A single-line field",
+  "description": "A rounded text field contains the word Sample followed by an insertion caret.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 126,
+      "y": 122,
+      "width": 388,
+      "height": 76,
+      "rx": 17,
+      "fill": "inset"
+    },
+    {
+      "type": "text",
+      "text": "Sample",
+      "x": 151,
+      "y": 171,
+      "size": 31,
+      "align": "start",
+      "style": "body",
+      "fill": "ink"
+    },
+    {
+      "type": "line",
+      "x1": 264,
+      "y1": 140,
+      "x2": 264,
+      "y2": 180,
+      "stroke": "ink"
+    }
+  ]
+}

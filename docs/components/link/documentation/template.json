@@ -18,7 +18,8 @@
         "kind": "text",
         "text": ". Use an action button for saving. Both can appear inline in a passage or use a Button surface."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -572,42 +573,57 @@
   "figures": [
     {
       "id": "semantics-map",
-      "title": "Semantics and appearance are separate choices",
+      "title": "The destination determines the element",
       "caption": [
         {
           "kind": "text",
           "text": "Read across either row. Changing the surface preserves the element and its keyboard activation."
         }
       ],
-      "alt": "With href, both inline and Button surfaces render an anchor, activated with Enter. Without href, both render a button, activated with Enter or Space.",
+      "alt": "With an href, a link is an anchor activated by Enter. Without an href, it is a button activated by Enter or Space.",
       "kind": "diagram",
       "required": true,
-      "source": "template-assets/semantics-map.mjs",
+      "source": "template-assets/illustrations/semantics-map.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/semantics-map-light.svg",
-          "width": 640,
-          "height": 266
+          "source": "template-assets/illustrations/semantics-map-light.svg",
+          "width": 680,
+          "height": 360
         },
         "dark": {
-          "source": "template-assets/semantics-map-dark.svg",
-          "width": 640,
-          "height": 266
+          "source": "template-assets/illustrations/semantics-map-dark.svg",
+          "width": 680,
+          "height": 360
         }
       },
-      "provenance": "template-assets/semantics-map.receipt.json",
-      "mobile": {
+      "provenance": "template-assets/semantics-map.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "An underlined link",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "An underline identifies the link."
+        }
+      ],
+      "alt": "The underlined words “Read more” sit in the center of the frame.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
         "light": {
-          "source": "template-assets/semantics-map-mobile-light.svg",
-          "width": 320,
-          "height": 294
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 320
         },
         "dark": {
-          "source": "template-assets/semantics-map-mobile-dark.svg",
-          "width": 320,
-          "height": 294
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 320
         }
-      }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

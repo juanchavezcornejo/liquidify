@@ -17,7 +17,7 @@
 import { cleanup, render } from "@testing-library/react"
 import { type ComponentProps, createRef } from "react"
 import { afterEach, describe, expect, it } from "vitest"
-import { Icon, type IconName, type IconProps } from "./icon"
+import { ICON_CANONICAL_NAMES, ICON_NAMES, Icon, type IconName, type IconProps } from "./icon"
 
 afterEach(cleanup)
 
@@ -27,12 +27,68 @@ describe("Icon", () => {
     expect(container.querySelectorAll("circle.lq-icon-glyph")).toHaveLength(3)
     expect(container.querySelector(".lq-icon-wave")).not.toBeInTheDocument()
   })
-  it("renders an <svg> placeholder glyph keyed by a registered name", () => {
+  it("renders the authored SVG for a registered name", () => {
     const { container } = render(<Icon name="volume" />)
     const svg = container.querySelector("svg")
     expect(svg).toBeInTheDocument()
     expect(svg).toHaveAttribute("data-icon", "volume")
     expect(svg?.querySelector(".lq-icon-glyph")).toBeInTheDocument()
+  })
+
+  it("renders artwork for every registered name and reserves the fallback for unknown names", () => {
+    const unknown = [
+      "unregistered-test-name",
+      "constructor",
+      "__proto__",
+      "toString",
+    ] as readonly string[] as readonly IconName[]
+    const { container } = render([...ICON_NAMES, ...unknown].map((name) => <Icon key={name} name={name} />))
+    const icons = [...container.querySelectorAll("svg")]
+    expect(new Set(ICON_NAMES).size).toBe(ICON_NAMES.length)
+    expect(icons.map((icon) => icon.dataset.icon)).toEqual([...ICON_NAMES, ...unknown])
+    const fallback = icons.at(-1)?.innerHTML
+    expect(fallback).toContain('<rect class="lq-icon-glyph"')
+    for (const icon of icons.slice(0, ICON_NAMES.length)) {
+      expect(icon.querySelector("path, rect, circle, ellipse, line, polygon, polyline"), icon.dataset.icon).toBeTruthy()
+      expect(icon.innerHTML, icon.dataset.icon).not.toBe(fallback)
+    }
+    for (const icon of icons.slice(ICON_NAMES.length)) expect(icon.innerHTML).toBe(fallback)
+  })
+
+  it("lists only the canonical names and keeps the grid variants distinct", () => {
+    expect(ICON_NAMES).toBe(ICON_CANONICAL_NAMES)
+    expect(ICON_NAMES).toHaveLength(256)
+    for (const name of ICON_NAMES) expect(name).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+
+    const { container } = render(
+      <>
+        <Icon name="square-grid-2x2" />
+        <Icon name="square-grid-2x2-outline" />
+      </>,
+    )
+    const [filled, outline] = container.querySelectorAll("svg")
+    expect(filled).toBeDefined()
+    expect(outline).toBeDefined()
+    expect(filled?.innerHTML).not.toBe(outline?.innerHTML)
+  })
+
+  it("uses the requested artwork independently of the surrounding direction", () => {
+    const rtl = render(
+      <div dir="rtl">
+        <Icon name="arrow-back" />
+        <Icon name="arrow-back-rtl" />
+        <Icon name="list-number-rtl" />
+      </div>,
+    )
+    expect(rtl.container.querySelector('[data-icon="arrow-back"] g')).toBeNull()
+    expect(rtl.container.querySelector('[data-icon="arrow-back-rtl"] g')).toHaveAttribute(
+      "transform",
+      "translate(24 0) scale(-1 1)",
+    )
+    expect(rtl.container.querySelector('[data-icon="list-number-rtl"] g')).toHaveAttribute(
+      "transform",
+      "translate(13 0)",
+    )
   })
 
   it("carries the lq-icon class and no literal 'undefined'", () => {
@@ -48,64 +104,64 @@ describe("Icon", () => {
     "route",
     "module-map",
     "shippingbox",
-    "slider.horizontal.3",
+    "slider-horizontal-3",
     "sparkles",
-    "clock.arrow.circlepath",
-    "person.2",
-    "signpost.right",
-    "square.stack.3d.down.right",
-    "checkmark.circle",
-    "arrow.down.right.and.arrow.up.left",
-    "arrow.right.circle",
-    "play.circle",
-    "square.grid.2x2",
+    "clock-arrow-circlepath",
+    "person-2",
+    "signpost-right",
+    "square-stack-3d-down-right",
+    "checkmark-circle",
+    "arrow-down-right-and-arrow-up-left",
+    "arrow-right-circle",
+    "play-circle",
+    "square-grid-2x2-outline",
     "paintbrush",
-    "rectangle.split.2x1",
-    "point.topleft.down.to.point.bottomright.curvepath",
+    "rectangle-split-2x1",
+    "point-topleft-down-to-point-bottomright-curvepath",
     "puzzlepiece",
-    "circle.hexagongrid",
-    "bolt.horizontal.circle",
+    "circle-hexagongrid",
+    "bolt-horizontal-circle",
     "checklist",
-    "square.on.square",
+    "square-on-square",
     "scope",
     "textformat",
-    "hand.tap",
-    "square.stack.3d.up",
-    "book.closed",
-    "checkmark.seal",
-    "gauge.with.dots.needle.50percent",
-    "arrow.triangle.merge",
-    "rectangle.3.group",
+    "hand-tap",
+    "square-stack-3d-up",
+    "book-closed",
+    "checkmark-seal",
+    "gauge-with-dots-needle-50percent",
+    "arrow-triangle-merge",
+    "rectangle-3-group",
     "drop",
-    "arrow.triangle.2.circlepath",
-    "rectangle.portrait.on.rectangle.portrait",
+    "arrow-triangle-2-circlepath",
+    "rectangle-portrait-on-rectangle-portrait",
     "globe",
-    "arrow.up.right.square",
+    "arrow-up-right-square",
     "link",
-    "square.3.layers.3d",
-    "shippingbox.and.arrow.up",
+    "square-3-layers-3d",
+    "shippingbox-and-arrow-up",
     "tag",
-    "doc.on.doc",
-    "chart.bar",
-    "curlybraces.square",
-    "server.rack",
-    "text.bubble",
-    "info.circle",
-    "link.badge",
+    "doc-on-doc",
+    "chart-bar",
+    "curlybraces-square",
+    "server-rack",
+    "text-bubble",
+    "info-circle",
+    "link-badge",
     "hammer",
-    "arrow.triangle.pull",
-    "person.badge.checkmark",
-    "exclamationmark.triangle",
+    "arrow-triangle-pull",
+    "person-badge-checkmark",
+    "exclamationmark-triangle",
     "calendar",
-    "circles.row",
-    "slider.horizontal.1",
+    "circles-row",
+    "slider-horizontal-1",
     "plus-minus",
-    "folder.tabs",
-    "text.t",
-    "text.editor",
-    "password.field",
+    "folder-tabs",
+    "text-t",
+    "text-editor",
+    "password-field",
     "toggle",
-    "thought.bubble",
+    "thought-bubble",
     "shield",
   ] as const)("renders the registered %s glyph", (name) => {
     const { container } = render(<Icon name={name} />)
@@ -208,10 +264,11 @@ describe("Icon", () => {
 })
 
 /** Compile-only: public props wrappers must work without weakening literal validation. */
+const Wrapped = (forwarded: IconProps) => <Icon {...forwarded} />
+const Extracted = (forwarded: ComponentProps<typeof Icon>) => <Icon {...forwarded} />
+
 function iconForwardingTypeContracts(props: IconProps, registeredName: IconName, unionName: "volume" | "copy") {
   const ref = createRef<SVGSVGElement>()
-  const Wrapped = (forwarded: IconProps) => <Icon {...forwarded} />
-  const Extracted = (forwarded: ComponentProps<typeof Icon>) => <Icon {...forwarded} />
   ;<Wrapped {...props} />
   ;<Extracted {...props} />
   ;<Icon {...props} ref={ref} />

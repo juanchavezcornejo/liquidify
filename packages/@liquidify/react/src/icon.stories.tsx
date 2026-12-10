@@ -1,6 +1,9 @@
+"use client"
+
 import type { Meta, StoryObj } from "@storybook/react"
 import type { ComponentType } from "react"
-import { ICON_NAMES, Icon, type IconProps } from "./icon"
+import { Button } from "./components/button/button"
+import { ICON_CANONICAL_NAMES, Icon, type IconProps } from "./icon"
 import { LIQUID_COLORS } from "./liquid-component-props"
 import { Caption, Grid, Row, Stack, StoryBlock } from "./story-kit"
 
@@ -16,7 +19,7 @@ const meta = {
   component: IconForStory,
   args: { name: "volume" },
   argTypes: {
-    name: { control: "select", options: ICON_NAMES },
+    name: { control: "select", options: ICON_CANONICAL_NAMES },
     tint: { control: "select", options: LIQUID_COLORS },
     "aria-label": { control: "text" },
   },
@@ -31,12 +34,12 @@ type Story = StoryObj<typeof meta>
  * explicit custom-glyph path.
  *
  * - **Gallery** — every registered glyph, filled dynamically from
- *   {@link ICON_NAMES} so a newly-registered glyph appears here with no edit to
+ *   {@link ICON_CANONICAL_NAMES} so a newly-registered glyph appears here with no edit to
  *   this story. Each cell captions the `name` you pass to `<Icon name="…" />`.
  * - **Tints** — the SwiftUI `.tint(_:)` analogue; `currentColor` fill means one
  *   glyph recolours across the whole restricted {@link LIQUID_COLORS} palette.
  * - **Custom glyph** — a non-registered glyph via the explicit `glyph?: ReactNode`
- *   prop (audit §7): `name` is now strict, so anything outside {@link ICON_NAMES}
+ *   prop (audit §7): `name` is now strict, so anything outside {@link ICON_CANONICAL_NAMES}
  *   routes through `glyph` instead of the old any-string fallback.
  */
 export const Default: Story = {
@@ -44,12 +47,15 @@ export const Default: Story = {
     <Stack>
       <StoryBlock
         title="Every registered glyph"
-        details="Self-drawn / permissively-licensed glyphs — no Apple SF Symbol paths. `name` is a strict, registered IconName."
+        details="Original Liquidify artwork at mini and regular sizes. The caption is the registered name."
       >
         <Grid cols={5}>
-          {ICON_NAMES.map((name) => (
+          {ICON_CANONICAL_NAMES.map((name) => (
             <Stack key={name} gap="var(--lq-space-8)" align="center">
-              <Icon name={name} />
+              <Row>
+                <Icon name={name} size="mini" />
+                <Icon name={name} size="regular" />
+              </Row>
               <Caption>{name}</Caption>
             </Stack>
           ))}
@@ -93,7 +99,7 @@ export const Default: Story = {
               }
               name="brand-shield"
             />
-            <Caption>glyph="brand-shield"</Caption>
+            <Caption>name="brand-shield"</Caption>
           </Stack>
         </Row>
       </StoryBlock>
@@ -127,6 +133,16 @@ const directionExamples = (direction: "ltr" | "rtl") => (
   <Row>
     <Icon name="reading-list" glyph={textListGlyph(direction)} aria-label="Text list" />
     <Icon name="list-bullet" aria-label="Registered list" />
+    <Icon name={direction === "rtl" ? "list-number-rtl" : "list-number"} aria-label="Numbered list" />
+    <Icon
+      name={direction === "rtl" ? "arrow-uturn-backward-circle-rtl" : "arrow-uturn-backward-circle"}
+      aria-label="Backward turn"
+    />
+    <Button
+      aria-label="Next chapter"
+      leadingIcon={<Icon name={direction === "rtl" ? "chevron-forward-rtl" : "chevron-forward"} />}
+      onClick={() => {}}
+    />
     <Icon name="chevron-left" aria-label="Physical left" />
     <Icon name="chevron-right" aria-label="Physical right" />
   </Row>
@@ -138,16 +154,16 @@ export const Directionality: Story = {
     <Stack>
       <StoryBlock
         title="Caller-owned directionality"
-        details="The custom text list mirrors only when the caller selects RTL artwork. Registered glyphs and physical left/right arrows keep their authored geometry."
+        details="The caller selects artwork for the local direction. The physical left and right arrows keep their directions."
       >
         <Stack>
           <section dir="ltr" aria-label="LTR icon examples">
             {directionExamples("ltr")}
-            <Caption>LTR: custom list, registered list, physical left, physical right.</Caption>
+            <Caption>LTR: the forward control points right.</Caption>
           </section>
           <section dir="rtl" aria-label="RTL icon examples">
             {directionExamples("rtl")}
-            <Caption>RTL: only the custom text list is mirrored.</Caption>
+            <Caption>RTL: the custom list mirrors, numbered markers move, and the forward control points left.</Caption>
             <section dir="ltr" aria-label="Nested LTR icon examples">
               {directionExamples("ltr")}
               <Caption>A nested LTR scope selects the original artwork again.</Caption>

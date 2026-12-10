@@ -1,0 +1,25 @@
+{
+  "format": "liquidify-artwork-reference-v1",
+  "ticket": "LQ-908N",
+  "ticketUrl": "https://app.notion.com/p/4293d5cb95dd81989b81ec8d9b701cb3",
+  "method": "Original editable SVG, copied byte-for-byte",
+  "assets": {
+    "template-assets/references/anatomy.svg": {
+      "origin": "artwork-references/dialog/anatomy.svg",
+      "sha256": "80cc4f6089d7a5be46e0b75814f277f17844a6b5f93bcdfaa5db557164b6d2f5",
+      "sourceSha256": "80cc4f6089d7a5be46e0b75814f277f17844a6b5f93bcdfaa5db557164b6d2f5"
+    },
+    "template-assets/references/anatomy-dark.svg": {
+      "origin": "artwork-references/dialog/anatomy-dark.svg",
+      "sha256": "fcf8e13130905275fe55c2c1c19210d06d06786730843030977b14c7aa505745",
+      "sourceSha256": "fcf8e13130905275fe55c2c1c19210d06d06786730843030977b14c7aa505745"
+    }
+  },
+  "authoring": {
+    "format": "editable SVG",
+    "source": "library/docs/components/dialog/documentation/template.json",
+    "runtime": "library/packages/@liquidify/react/src/components/dialog/dialog.tsx",
+    "example": "library/docs/components/dialog/documentation/template-examples/content-anatomy.tsx",
+    "production": "Original code-native schematic of verified documentation behavior"
+  }
+}

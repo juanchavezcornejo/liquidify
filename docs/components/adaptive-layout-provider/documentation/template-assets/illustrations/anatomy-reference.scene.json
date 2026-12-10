@@ -1,0 +1,91 @@
+{
+  "title": "Connect the reading surfaces",
+  "description": "The reading desk supplies the root width. Its book excerpt supplies scroll events. Both connect to one controller.",
+  "width": 640,
+  "height": 348,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 50,
+      "y": 40,
+      "width": 540,
+      "height": 268,
+      "rx": 16,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Reading desk",
+      "x": 79,
+      "y": 89,
+      "size": 30,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Root width",
+      "x": 79,
+      "y": 136,
+      "size": 24,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 79,
+      "y": 161,
+      "width": 230,
+      "height": 117,
+      "rx": 16,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Book excerpt",
+      "x": 97,
+      "y": 205,
+      "size": 25,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Scroll events",
+      "x": 97,
+      "y": 250,
+      "size": 23,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "path",
+      "d": "M219 127 H341 V180 H379 M323 221 H341 V180",
+      "stroke": "guide",
+      "fill": "none"
+    },
+    {
+      "type": "rect",
+      "x": 392,
+      "y": 147,
+      "width": 169,
+      "height": 66,
+      "rx": 33.0,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Controller",
+      "x": 476.5,
+      "y": 187.82,
+      "size": 23,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    }
+  ]
+}

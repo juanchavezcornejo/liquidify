@@ -41,7 +41,7 @@ export default function Example() {
             if (draft.trim()) finish(true)
           }}>
             <Text as="h3" id={titleId} variant="headline">Edit recording title</Text>
-            <label htmlFor={fieldId}>Draft title</label>
+            <label htmlFor={fieldId}><Text variant="inherit" color="inherit">Draft title</Text></label>
             <TextField id={fieldId} value={draft} onChange={setDraft} />
             <div className="popover-actions">
               <Button type="submit" aria-label="Save" variant="bordered" disabled={!draft.trim()}>Save</Button>

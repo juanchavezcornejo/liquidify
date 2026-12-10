@@ -35,7 +35,7 @@ export default function FilmRoll() {
         />
       </div>
       <Button aria-label="Narrow the indicator row" aria-pressed={narrow} onClick={() => setNarrow(!narrow)}>
-        Narrow the indicator row
+        <Text as="span" color="inherit" wrap="breakWord">Narrow the indicator row</Text>
       </Button>
     </div>
   )

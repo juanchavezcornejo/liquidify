@@ -39,14 +39,14 @@ const PanelGallery = (): ReactElement => (
     <StoryBlock
       title="Icons"
       details={
-        "The node-label shape: a <Label> (doc.text glyph + \"Terms\") composed as the Panel label, wrapping a LabeledContent agree-to-terms row. labelProps carries Panel's headline/semibold/secondary heading typography — an element label bypasses Panel's own TextLabel styling, so Label owns it."
+        "The node-label shape: a <Label> (doc-text glyph + \"Terms\") composed as the Panel label, wrapping a LabeledContent agree-to-terms row. labelProps carries Panel's headline/semibold/secondary heading typography — an element label bypasses Panel's own TextLabel styling, so Label owns it."
       }
     >
       <Panel
         label={
           <Label
             title="Terms"
-            icon={<Icon name="doc.text" />}
+            icon={<Icon name="doc-text" />}
             labelProps={{ variant: "headline", weight: "semibold", color: "secondary" }}
           />
         }

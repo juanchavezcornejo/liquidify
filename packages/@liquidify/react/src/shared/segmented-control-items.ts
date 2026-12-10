@@ -18,6 +18,9 @@ export interface Segment {
   readonly id: string
   readonly value: string
   readonly label: ReactNode
+  /**
+   * @defaultValue false
+   */
   readonly disabled?: boolean
 }
 
@@ -31,16 +34,18 @@ export interface Segment {
  */
 export interface SegmentedControlItemProps {
   /**
-   * Stable, **unique** key — the collection identity (§16.6) AND the controlled
-   * value committed when this segment is selected. Resolved through the shared
-   * `shared/collection` contract; duplicate `value`s across `.Item`s are a
-   * dev-mode `console.error` (first wins in production). Identity is `value`,
-   * never the label, so two segments may share a visible label.
+   * Identifies the segment and the value reported when it is selected. Each item needs a unique value even when labels repeat.
    */
   readonly value: string
-  /** When `true`, the segment is greyed, ignores taps, and is keyboard-skipped. */
+  /**
+   * When `true`, the segment is greyed, ignores taps, and is keyboard-skipped.
+   * @defaultValue false
+   */
   readonly disabled?: boolean
-  /** Visible segment content (children role: `label`): text or an icon node. */
+  /**
+   * Provides the segment label as text or an icon.
+   * @remarks children role: `label`.
+   */
   readonly children: ReactNode
 }
 

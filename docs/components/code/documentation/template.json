@@ -18,7 +18,8 @@
         "kind": "text",
         "text": " for the exact characters a reader needs to recognize, such as a configuration key, a file path or an HTML tag. The surrounding prose explains what to do with them."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -53,10 +54,6 @@
         "guidelines"
       ],
       "blocks": [
-        {
-          "kind": "figure",
-          "id": "literal-boundary"
-        },
         {
           "kind": "prose",
           "content": [
@@ -260,43 +257,31 @@
   ],
   "figures": [
     {
-      "id": "literal-boundary",
-      "title": "Where the code fragment ends",
-      "kind": "diagram",
-      "required": true,
+      "id": "heading-artwork",
+      "title": "An inline code fragment",
       "caption": [
         {
           "kind": "text",
-          "text": "In “Read config.port.” the first dot selects a property. The final dot closes the sentence."
+          "text": "An inline code fragment fits into the surrounding line of text."
         }
       ],
-      "alt": "A bracket spans config.port, including the dot between the words. A separate line points to the period after port.",
-      "source": "figure-sources/literal-boundary.mjs",
+      "alt": "The monospace identifier item.id sits on a small filled background between two short text strokes.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/literal-boundary-light.svg",
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
           "width": 640,
-          "height": 166
+          "height": 320
         },
         "dark": {
-          "source": "template-assets/literal-boundary-dark.svg",
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
           "width": 640,
-          "height": 166
+          "height": 320
         }
       },
-      "mobile": {
-        "light": {
-          "source": "template-assets/literal-boundary-mobile-light.svg",
-          "width": 328,
-          "height": 166
-        },
-        "dark": {
-          "source": "template-assets/literal-boundary-mobile-dark.svg",
-          "width": 328,
-          "height": 166
-        }
-      },
-      "provenance": "template-assets/literal-boundary.receipt.json"
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

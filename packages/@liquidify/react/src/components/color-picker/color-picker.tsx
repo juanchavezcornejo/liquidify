@@ -86,15 +86,24 @@ export type { ControlProps } from "../../liquid-component-props"
  * mapping this interface implements.
  */
 export interface ColorPickerProps extends ControlProps<HTMLInputElement> {
-  /** Native input ID; the visible label follows it. Generated when omitted. */
+  /**
+   * Sets the native input ID used by the visible label.
+   * @defaultValue generated input ID
+   */
   readonly id?: string
   /** Native form-entry name; omitted controls do not contribute to FormData. */
   readonly name?: string
   /** ID of an external form owning the native input. */
   readonly form?: string
-  /** Requests native focus when the control mounts. */
+  /**
+   * Requests native focus when the control mounts.
+   * @defaultValue false
+   */
   readonly autoFocus?: boolean
-  /** Native input tab order. Disabled inputs remain natively unfocusable. */
+  /**
+   * Native input tab order. Disabled inputs remain natively unfocusable.
+   * @defaultValue 0
+   */
   readonly tabIndex?: number
   /** Native focus event from the color input. */
   readonly onFocus?: (event: FocusEvent<HTMLInputElement>) => void
@@ -106,58 +115,48 @@ export interface ColorPickerProps extends ControlProps<HTMLInputElement> {
   readonly "aria-invalid"?: AriaAttributes["aria-invalid"]
   /** ID of the native input's associated error message. */
   readonly "aria-errormessage"?: string
-  /** Explicit accessible name for the native color input. */
+  /**
+   * Names the native color input. With a hidden custom label element, supply an explicit accessible name.
+   * @defaultValue - Hidden string or numeric label → label text
+   * - Otherwise → unset
+   */
   readonly "aria-label"?: string
 
-  /** IDs naming the native input; takes precedence over aria-label and the visible label. */
+  /**
+   * References the elements that name the color input. An explicit reference takes precedence over the generated one.
+   * @defaultValue - Visible label without aria-label → label ID
+   * - Otherwise → unset
+   */
   readonly "aria-labelledby"?: string
 
   /**
-   * Visible label content — a string/number routes through the shared `Text`
-   * primitive (`color="inherit"`, ADR-0028); an element (e.g.
-   * `Label(systemImage:)`) passes through unwrapped. Required for an
-   * accessible name unless an explicit `aria-label`/`aria-labelledby` is
-   * supplied explicitly. Hidden element labels need an explicit naming prop.
+   * Names the color input and displays its label unless hidden. Supply an explicit accessible name for a hidden custom element.
    */
   readonly label?: ReactNode
 
   /**
-   * Per-instance typography override for a string/number {@link label},
-   * forwarded to the internal `Text` (ADR-0028).
+   * Adjusts the typography of a string or numeric label.
    */
   readonly labelProps?: LabelProps
 
   /**
-   * Controlled current colour. Passing this switches ColorPicker to
-   * controlled mode: the rendered disc always reflects this value and the
-   * consumer owns it via {@link ColorPickerProps.onChange}. Serialised as
-   * `#RRGGBB`, or `#RRGGBBAA` when {@link ColorPickerProps.supportsOpacity}.
-   * Shorthand (`#RGB` / `#RGBA`) is accepted and expanded; an unparseable
-   * string falls back to opaque black.
+   * Sets the color in controlled mode, accepting short or full hex notation. Changes use six hex digits, or eight with opacity enabled. Invalid colors fall back to opaque black.
    */
   readonly value?: string
 
   /**
-   * Uncontrolled seed for the internal colour (ignored once
-   * {@link ColorPickerProps.value} is supplied).
-   *
+   * Sets the initial uncontrolled color. Supplying value makes the color controlled.
    * @defaultValue `"#000000"`
    */
   readonly defaultValue?: string
 
   /**
-   * Fires with the next hex string on every colour change inside the OS
-   * picker — live, on each drag step. A same-value change emits nothing.
+   * Receives the next hex color as the native picker changes. Repeating the same color emits no change.
    */
   readonly onChange?: (next: string) => void
 
   /**
-   * Gates the alpha channel: sets the native control's `alpha` attribute, so
-   * the platform picker offers an opacity axis and the committed value carries
-   * `#RRGGBBAA`. On an engine that does not yet implement `alpha`, the
-   * attribute is ignored and the value degrades to `#RRGGBB` — a platform
-   * limitation, not a library behaviour.
-   *
+   * Enables opacity and includes the alpha channel in the committed hex color. Browsers without native alpha support use six-digit RGB.
    * @defaultValue `true`
    */
   readonly supportsOpacity?: boolean
@@ -179,8 +178,7 @@ export interface ColorPickerProps extends ControlProps<HTMLInputElement> {
   readonly disabled?: boolean
 
   /**
-   * Forwarded ref to the native color `<input>`
-   * (charter §4 native-control policy). Wrapper access uses the input's DOM ancestry.
+   * References the native color input.
    */
   readonly ref?: Ref<HTMLInputElement>
 }

@@ -1,0 +1,349 @@
+{
+  "title": "Follow a selection through a sort",
+  "description": "Field guide stays selected as the application sorts by Pages in ascending order. Research notes moves to the first row, Field guide moves to the second row, and the selected ID stays guide.",
+  "width": 900,
+  "height": 793,
+  "nodes": [
+    {
+      "type": "text",
+      "text": "Current order",
+      "x": 100,
+      "y": 103,
+      "size": 39,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "group",
+      "x": 100,
+      "y": 119,
+      "children": [
+        {
+          "type": "rect",
+          "x": 0,
+          "y": 0,
+          "width": 700,
+          "height": 192,
+          "rx": 0,
+          "fill": "panel"
+        },
+        {
+          "type": "rect",
+          "x": 0,
+          "y": 0,
+          "width": 700,
+          "height": 48,
+          "rx": 0,
+          "fill": "raised"
+        },
+        {
+          "type": "rect",
+          "x": 0,
+          "y": 48,
+          "width": 700,
+          "height": 48,
+          "rx": 0,
+          "fill": "inset"
+        },
+        {
+          "type": "text",
+          "text": "Project",
+          "x": 81,
+          "y": 34,
+          "size": 31,
+          "style": "strong",
+          "align": "start",
+          "fill": "ink"
+        },
+        {
+          "type": "text",
+          "text": "Pages",
+          "x": 675,
+          "y": 34,
+          "size": 31,
+          "style": "strong",
+          "align": "end",
+          "fill": "ink"
+        },
+        {
+          "type": "group",
+          "x": 12,
+          "y": 55,
+          "children": [
+            {
+              "type": "path",
+              "d": "M 6.75 16.875 13.5 23.625 25.65 9.45",
+              "stroke": "ink"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Field guide",
+          "x": 81,
+          "y": 82,
+          "size": 32,
+          "style": "strong",
+          "align": "start",
+          "fill": "ink"
+        },
+        {
+          "type": "text",
+          "text": "42",
+          "x": 675,
+          "y": 82,
+          "size": 32,
+          "style": "label",
+          "align": "end",
+          "fill": "ink"
+        },
+        {
+          "type": "text",
+          "text": "Atlas",
+          "x": 81,
+          "y": 130,
+          "size": 32,
+          "style": "body",
+          "align": "start",
+          "fill": "ink"
+        },
+        {
+          "type": "text",
+          "text": "120",
+          "x": 675,
+          "y": 130,
+          "size": 32,
+          "style": "label",
+          "align": "end",
+          "fill": "ink"
+        },
+        {
+          "type": "text",
+          "text": "Research notes",
+          "x": 81,
+          "y": 178,
+          "size": 32,
+          "style": "body",
+          "align": "start",
+          "fill": "ink"
+        },
+        {
+          "type": "text",
+          "text": "18",
+          "x": 675,
+          "y": 178,
+          "size": 32,
+          "style": "label",
+          "align": "end",
+          "fill": "ink"
+        }
+      ],
+      "clip": {
+        "type": "rect",
+        "x": 0,
+        "y": 0,
+        "width": 700,
+        "height": 192,
+        "rx": 17
+      }
+    },
+    {
+      "type": "group",
+      "x": 432,
+      "y": 315,
+      "children": [
+        {
+          "type": "path",
+          "d": "M 18 6 v 24 m -10.5 -10.5 10.5 10.5 10.5 -10.5",
+          "stroke": "ink"
+        }
+      ]
+    },
+    {
+      "type": "rect",
+      "x": 120,
+      "y": 353,
+      "width": 660,
+      "height": 90,
+      "rx": 22,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Application sorts by Pages",
+      "x": 450,
+      "y": 389,
+      "size": 33,
+      "style": "strong",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Ascending · Selected ID: guide",
+      "x": 450,
+      "y": 426,
+      "size": 28,
+      "style": "label",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "group",
+      "x": 432,
+      "y": 446,
+      "children": [
+        {
+          "type": "path",
+          "d": "M 18 6 v 24 m -10.5 -10.5 10.5 10.5 10.5 -10.5",
+          "stroke": "ink"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Next render",
+      "x": 100,
+      "y": 517,
+      "size": 39,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "group",
+      "x": 100,
+      "y": 533,
+      "children": [
+        {
+          "type": "rect",
+          "x": 0,
+          "y": 0,
+          "width": 700,
+          "height": 192,
+          "rx": 0,
+          "fill": "panel"
+        },
+        {
+          "type": "rect",
+          "x": 0,
+          "y": 0,
+          "width": 700,
+          "height": 48,
+          "rx": 0,
+          "fill": "raised"
+        },
+        {
+          "type": "rect",
+          "x": 0,
+          "y": 96,
+          "width": 700,
+          "height": 48,
+          "rx": 0,
+          "fill": "inset"
+        },
+        {
+          "type": "text",
+          "text": "Project",
+          "x": 81,
+          "y": 34,
+          "size": 31,
+          "style": "strong",
+          "align": "start",
+          "fill": "ink"
+        },
+        {
+          "type": "text",
+          "text": "Pages",
+          "x": 675,
+          "y": 34,
+          "size": 31,
+          "style": "strong",
+          "align": "end",
+          "fill": "ink"
+        },
+        {
+          "type": "text",
+          "text": "Research notes",
+          "x": 81,
+          "y": 82,
+          "size": 32,
+          "style": "body",
+          "align": "start",
+          "fill": "ink"
+        },
+        {
+          "type": "text",
+          "text": "18",
+          "x": 675,
+          "y": 82,
+          "size": 32,
+          "style": "label",
+          "align": "end",
+          "fill": "ink"
+        },
+        {
+          "type": "group",
+          "x": 12,
+          "y": 103,
+          "children": [
+            {
+              "type": "path",
+              "d": "M 6.75 16.875 13.5 23.625 25.65 9.45",
+              "stroke": "ink"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Field guide",
+          "x": 81,
+          "y": 130,
+          "size": 32,
+          "style": "strong",
+          "align": "start",
+          "fill": "ink"
+        },
+        {
+          "type": "text",
+          "text": "42",
+          "x": 675,
+          "y": 130,
+          "size": 32,
+          "style": "label",
+          "align": "end",
+          "fill": "ink"
+        },
+        {
+          "type": "text",
+          "text": "Atlas",
+          "x": 81,
+          "y": 178,
+          "size": 32,
+          "style": "body",
+          "align": "start",
+          "fill": "ink"
+        },
+        {
+          "type": "text",
+          "text": "120",
+          "x": 675,
+          "y": 178,
+          "size": 32,
+          "style": "label",
+          "align": "end",
+          "fill": "ink"
+        }
+      ],
+      "clip": {
+        "type": "rect",
+        "x": 0,
+        "y": 0,
+        "width": 700,
+        "height": 192,
+        "rx": 17
+      }
+    }
+  ]
+}

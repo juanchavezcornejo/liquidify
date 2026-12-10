@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { Picker, type ThemeScheme } from "@liquidify/react"
 import { useId } from "react"
 
@@ -17,7 +18,7 @@ export function AppearancePicker({
   const id = useId()
   return (
     <div className="theme-label-group">
-      <strong id={id}>Preview appearance</strong>
+      <Text as="strong" variant="inherit" color="inherit" weight="bold" id={id}>Preview appearance</Text>
       <Picker variant="radioGroup" aria-labelledby={id} items={choices} value={value}
         onChange={next => {
           const choice = choices.find(item => item.value === next)

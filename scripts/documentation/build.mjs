@@ -1,12 +1,17 @@
 import { createHash } from "node:crypto"
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises"
-import { dirname, relative, resolve } from "node:path"
+import { dirname, relative, resolve, sep } from "node:path"
 import Ajv from "ajv"
 import { verifyDependency } from "../metadata/button-documentation.mjs"
 import { linkedSelections, resolveLinkedComponents } from "./linked-components.mjs"
 export const hash = (value) => createHash("sha256").update(value).digest("hex")
 export const json = (value) => `${JSON.stringify(value, null, 2)}\n`
 export const readJson = async (path) => JSON.parse(await readFile(path, "utf8"))
+// Diagnostics are hashed into exported documentation. Preserve the failure and
+// filename while making paths inside the checkout independent of its location.
+export function evidenceDiagnostic(root, error) {
+  return error.message.replaceAll(resolve(root) + sep, "")
+}
 export const pageDirectory = (root, slug) => resolve(root, "docs/components", slug, "documentation")
 export const sectionOrder = [
   "usage",
@@ -180,7 +185,7 @@ export async function resolvePage(
         await addAsset(resolve(built, name), `examples/${example.id}/${name}`)
       }
     } catch (error) {
-      diagnostics.push(`Example ${example.id}: run docs:examples ${page.slug} (${error.message})`)
+      diagnostics.push(`Example ${example.id}: run docs:examples ${page.slug} (${evidenceDiagnostic(root, error)})`)
     }
   }
   for (const figure of page.figures) {
@@ -212,7 +217,7 @@ export async function resolvePage(
       }
       figures[figure.id] = { ...figure, themes, provenance: capture }
     } catch (error) {
-      diagnostics.push(`Figure ${figure.id}: ${error.message}`)
+      diagnostics.push(`Figure ${figure.id}: ${evidenceDiagnostic(root, error)}`)
     }
   }
   const selectedTokens = page.tokens.map(({ name }) => {

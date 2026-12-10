@@ -150,3 +150,7 @@ class TestStandaloneTemplatesExempt:
     def test_examples_manifest_without_lockfile_passes(self):
         r = _run_checker(["examples/foo/package.json"])
         assert r.passed
+
+    def test_skill_tooling_manifest_without_root_lockfile_passes(self):
+        r = _run_checker(["skills/liquidify-docs-image/package.json"])
+        assert r.passed

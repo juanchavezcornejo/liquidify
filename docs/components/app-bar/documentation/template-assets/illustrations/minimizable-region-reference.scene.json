@@ -1,0 +1,100 @@
+{
+  "title": "Restore retained AppBar controls",
+  "description": "The compact Restore button leads to the expanded Edit selection control. An outline follows keyboard focus from Restore to Edit selection.",
+  "width": 640,
+  "height": 285,
+  "nodes": [
+    {
+      "type": "text",
+      "text": "Minimized",
+      "x": 161,
+      "y": 83,
+      "size": 25,
+      "align": "middle",
+      "style": "body",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Expanded",
+      "x": 461,
+      "y": 83,
+      "size": 25,
+      "align": "middle",
+      "style": "body",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 57,
+      "y": 111,
+      "width": 208,
+      "height": 101,
+      "rx": 22,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 337,
+      "y": 111,
+      "width": 246,
+      "height": 101,
+      "rx": 22,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 81,
+      "y": 132,
+      "width": 160,
+      "height": 58,
+      "rx": 18,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Restore",
+      "x": 161.0,
+      "y": 170,
+      "size": 25,
+      "align": "middle",
+      "style": "strong",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 361,
+      "y": 132,
+      "width": 198,
+      "height": 58,
+      "rx": 18,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Edit selection",
+      "x": 460.0,
+      "y": 170,
+      "size": 25,
+      "align": "middle",
+      "style": "strong",
+      "fill": "ink"
+    },
+    {
+      "type": "path",
+      "d": "M75 149 Q75 126 98 126 H224 Q247 126 247 149 V174 Q247 196 224 196 H98 Q75 196 75 174 Z",
+      "stroke": "ink"
+    },
+    {
+      "type": "path",
+      "d": "M355 149 Q355 126 378 126 H542 Q565 126 565 149 V174 Q565 196 542 196 H378 Q355 196 355 174 Z",
+      "stroke": "ink"
+    },
+    {
+      "type": "path",
+      "d": "M279 161 H323 M314 152 L323 161 L314 170",
+      "stroke": "guide"
+    }
+  ],
+  "section": "components"
+}

@@ -1,0 +1,208 @@
+Category	Concept	Liquidify	Apple reference	Direction
+Navigation	Home	house	house	fixed
+Navigation	Search	search	magnifyingglass	fixed
+Navigation	Zoom in	zoom-in	plus.magnifyingglass	fixed
+Navigation	Zoom out	zoom-out	minus.magnifyingglass	fixed
+Navigation	Back	arrow-back	arrow.backward	logical
+Navigation	Forward	arrow-forward	arrow.forward	logical
+Navigation	Up	arrow-up	arrow.up	fixed
+Navigation	Down	arrow-down	arrow.down	fixed
+Navigation	Drill into a row	chevron-forward	chevron.forward	logical
+Navigation	Expand a row	chevron-down	chevron.down	fixed
+Navigation	Top of page	arrow-up-to-line	arrow.up.to.line	fixed
+Navigation	Bottom of page	arrow-down-to-line	arrow.down.to.line	fixed
+Navigation	Browser history	clock-arrow-circlepath	clock.arrow.circlepath	fixed
+Navigation	Refresh	arrow-clockwise	arrow.clockwise	fixed
+Navigation	External link	arrow-up-right	arrow.up.right	fixed
+Navigation	Link	link	link	fixed
+Navigation	Exit fullscreen	minimize	arrow.down.right.and.arrow.up.left	fixed
+Navigation	Enter fullscreen	maximize	arrow.up.left.and.arrow.down.right	fixed
+Navigation	Current location	location	location	fixed
+Navigation	Location pin	map-pin	mappin	fixed
+Navigation	Map	map	map	fixed
+Navigation	Compass	compass	location.north.circle	fixed
+Navigation	Route	route	point.topleft.down.to.point.bottomright.curvepath	fixed
+Navigation	Globe	globe	globe	fixed
+Navigation	Focus target	scope	scope	fixed
+Navigation	Signpost	signpost-right	signpost.right	fixed
+Navigation	More actions	ellipsis	ellipsis	fixed
+Editing	Cut	scissors	scissors	fixed
+Editing	Copy	copy	document.on.document	fixed
+Editing	Paste	clipboard	document.on.clipboard	fixed
+Editing	Done	checkmark	checkmark	fixed
+Editing	Close	xmark	xmark	fixed
+Editing	Delete	trash	trash	fixed
+Editing	Undo	undo	arrow.uturn.backward	logical
+Editing	Redo	redo	arrow.uturn.forward	logical
+Editing	Compose	square-pencil	square.and.pencil	fixed
+Editing	Duplicate	duplicate	plus.square.on.square	fixed
+Editing	Rename	pencil	pencil	fixed
+Editing	Add	plus	plus	fixed
+Editing	Remove	minus	minus	fixed
+Editing	Select	checkmark-circle	checkmark.circle	fixed
+Editing	Find in document	document-search	text.page.badge.magnifyingglass	logical
+Editing	Filter	filter	line.3.horizontal.decrease	fixed
+Editing	Sort	sort	arrow.up.arrow.down	fixed
+Editing	Paint	paintbrush	paintbrush	fixed
+Editing	Clear formatting	eraser	eraser	fixed
+Editing	Crop	crop	crop	fixed
+Editing	Rotate left	rotate-left	rotate.left	fixed
+Editing	Flip horizontally	flip-horizontal	arrow.left.and.right.righttriangle.left.righttriangle.right	fixed
+Editing	Color sample	eyedropper	eyedropper	fixed
+Editing	Opacity	drop	drop	fixed
+Editing	Magic effects	sparkles	sparkles	fixed
+Text and layout	Bold	bold	bold	fixed
+Text and layout	Italic	italic	italic	fixed
+Text and layout	Underline	underline	underline	fixed
+Text and layout	Strikethrough	strikethrough	strikethrough	fixed
+Text and layout	Superscript	superscript	textformat.superscript	fixed
+Text and layout	Subscript	subscript	textformat.subscript	fixed
+Text and layout	Align left	align-left	text.alignleft	fixed
+Text and layout	Align center	align-center	text.aligncenter	fixed
+Text and layout	Align right	align-right	text.alignright	fixed
+Text and layout	Justify	justify	text.justify	fixed
+Text and layout	Text size	text-size	textformat.size	fixed
+Text and layout	Heading	textformat	textformat	fixed
+Text and layout	Painter’s palette	paintpalette	paintpalette	fixed
+Text and layout	Bulleted list	list-bullet	list.bullet	logical
+Text and layout	Numbered list	list-number	list.number	logical
+Text and layout	Checklist	checklist	checklist	logical
+Text and layout	Indent	indent	increase.indent	logical
+Text and layout	Paragraph	paragraph	paragraphsign	fixed
+Text and layout	Code	code	chevron.left.forwardslash.chevron.right	fixed
+Text and layout	Keyboard	keyboard	keyboard	fixed
+Text and layout	Command key	command	command	fixed
+Text and layout	Grid	square-grid-2x2	square.grid.2x2	fixed
+Text and layout	Sidebar	sidebar	sidebar.left	logical
+Text and layout	Split view	rectangle-split-2x1	rectangle.split.2x1	fixed
+Text and layout	Stacked rows	rectangle-grid-1x2	rectangle.grid.1x2	fixed
+Text and layout	Table	table	tablecells	fixed
+Files and sharing	File	file	document	fixed
+Files and sharing	Text document	doc-text	doc.text	logical
+Files and sharing	Folder	folder	folder	fixed
+Files and sharing	New folder	folder-plus	folder.badge.plus	fixed
+Files and sharing	Attachment	paperclip	paperclip	fixed
+Files and sharing	Share or export	share	square.and.arrow.up	fixed
+Files and sharing	Print	printer	printer	fixed
+Files and sharing	Download	download	arrow.down.to.line.compact	fixed
+Files and sharing	Upload	upload	arrow.up.to.line.compact	fixed
+Files and sharing	Import	import-file	square.and.arrow.down	fixed
+Files and sharing	Archive	archive	archivebox	fixed
+Files and sharing	Inbox	tray	tray	fixed
+Files and sharing	Package	shippingbox	shippingbox	fixed
+Files and sharing	Tag	tag	tag	fixed
+Files and sharing	Bookmark	bookmark	bookmark	fixed
+Files and sharing	Cloud	cloud	cloud	fixed
+Files and sharing	Cloud download	cloud-download	icloud.and.arrow.down	fixed
+Files and sharing	Cloud upload	cloud-upload	icloud.and.arrow.up	fixed
+Files and sharing	Server	server-rack	server.rack	fixed
+Files and sharing	External drive	hard-drive	externaldrive	fixed
+Files and sharing	Save to library	books	books.vertical	fixed
+Files and sharing	Scan document	document-scan	document.viewfinder	fixed
+Files and sharing	QR code	qr-code	qrcode	fixed
+Files and sharing	Barcode	barcode	barcode	fixed
+Files and sharing	Compressed file	file-zip	doc.zipper	fixed
+People and communication	Account	account	person.crop.circle	fixed
+People and communication	People	person-2	person.2	fixed
+People and communication	Add person	person-plus	person.badge.plus	fixed
+People and communication	Verified person	person-badge-checkmark	person.crop.circle.badge.checkmark	fixed
+People and communication	Contact card	contact	person.text.rectangle	fixed
+People and communication	Mail	mail	envelope	fixed
+People and communication	Unread mail	mail-badge	envelope.badge	fixed
+People and communication	Send	paperplane	paperplane	fixed
+People and communication	Message	message	message	fixed
+People and communication	Comment	text-bubble	text.bubble	logical
+People and communication	Group conversation	messages	bubble.left.and.bubble.right	fixed
+People and communication	Reply	reply	arrowshape.turn.up.backward	logical
+People and communication	Forward message	forward-message	arrowshape.turn.up.forward	logical
+People and communication	Call	phone	phone	fixed
+People and communication	Video call	video	video	fixed
+People and communication	Notification	bell	bell	fixed
+People and communication	Mute notifications	bell-off	bell.slash	fixed
+People and communication	Like	thumbs-up	hand.thumbsup	fixed
+People and communication	Dislike	thumbs-down	hand.thumbsdown	fixed
+People and communication	Favorite	heart	heart	fixed
+People and communication	Rating	star	star	fixed
+People and communication	Translate	translate	translate	fixed
+People and communication	Accessibility	accessibility	accessibility	fixed
+People and communication	Hand interaction	hand-tap	hand.tap	fixed
+People and communication	Feedback	thought-bubble	ellipsis.bubble	fixed
+Media	Play	play	play	fixed
+Media	Pause	pause	pause	fixed
+Media	Stop	stop	stop	fixed
+Media	Record	record	record.circle	fixed
+Media	Next track	skip-next	forward.end	fixed
+Media	Previous track	skip-previous	backward.end	fixed
+Media	Fast forward	fast-forward	forward	fixed
+Media	Rewind	rewind	backward	fixed
+Media	Repeat	repeat	repeat	fixed
+Media	Shuffle	shuffle	shuffle	fixed
+Media	Volume	volume	speaker	fixed
+Media	High volume	volume-high	speaker.wave.3	fixed
+Media	Mute audio	volume-off	speaker.slash	fixed
+Media	Microphone	microphone	microphone	fixed
+Media	Mute microphone	microphone-off	microphone.slash	fixed
+Media	Headphones	headphones	headphones	fixed
+Media	Music	music	music.note	fixed
+Media	Camera	camera	camera	fixed
+Media	Photo	image	photo	fixed
+Media	Photo stack	images	photo.stack	fixed
+Media	Film	film	film	fixed
+Media	Closed captions	captions	captions.bubble	fixed
+Media	Picture in picture	picture-in-picture	pip	fixed
+Media	Screen sharing	screen-share	rectangle.on.rectangle	fixed
+Media	Audio signal	waveform	waveform	fixed
+Status and settings	Settings	gear	gearshape	fixed
+Status and settings	Adjustments	slider-horizontal-3	slider.horizontal.3	fixed
+Status and settings	Switch	toggle	switch.2	fixed
+Status and settings	Information	info-circle	info.circle	fixed
+Status and settings	Help	help	questionmark.circle	fixed
+Status and settings	Tip or idea	lightbulb	lightbulb	fixed
+Status and settings	Warning	exclamationmark-triangle	exclamationmark.triangle	fixed
+Status and settings	Error	error	exclamationmark.circle	fixed
+Status and settings	Verified status	checkmark-seal	checkmark.seal	fixed
+Status and settings	Sync	arrow-triangle-2-circlepath	arrow.triangle.2.circlepath	fixed
+Status and settings	Speed	gauge-with-dots-needle-50percent	gauge.with.dots.needle.50percent	fixed
+Status and settings	Lock	lock	lock	fixed
+Status and settings	Unlock	unlock	lock.open	fixed
+Status and settings	Password	password-field	lock.rectangle	fixed
+Status and settings	Security	shield	shield	fixed
+Status and settings	Key	key	key	fixed
+Status and settings	Visible	eye	eye	fixed
+Status and settings	Hidden	eye-off	eye.slash	fixed
+Status and settings	Wi-Fi	wifi	wifi	fixed
+Status and settings	Wi-Fi unavailable	wifi-slash	wifi.slash	fixed
+Status and settings	Network connectivity	network	network	fixed
+Status and settings	Wireless broadcast	dot-radiowaves-right	dot.radiowaves.right	fixed
+Status and settings	Cellular signal	cellular	chart.bar.xaxis	fixed
+Status and settings	Battery	battery	battery.75percent	fixed
+Status and settings	Power	power	power	fixed
+Status and settings	Light appearance	sun	sun.max	fixed
+Status and settings	Dark appearance	moon	moon	fixed
+Tools and utilities	Clock	clock	clock	fixed
+Tools and utilities	Alarm	alarm	alarm	fixed
+Tools and utilities	Timer	timer	timer	fixed
+Tools and utilities	Time remaining	hourglass	hourglass	fixed
+Tools and utilities	Calendar	calendar	calendar	fixed
+Tools and utilities	Flag	flag	flag	fixed
+Tools and utilities	Pin	pin	pin	fixed
+Tools and utilities	Backward turn	arrow-uturn-backward-circle	arrow.uturn.backward.circle	logical
+Tools and utilities	Chart	chart-bar	chart.bar	fixed
+Tools and utilities	Line chart	chart-line	chart.line.uptrend.xyaxis	fixed
+Tools and utilities	Pie chart	chart-pie	chart.pie	fixed
+Tools and utilities	Calculator	calculator	plus.forwardslash.minus	fixed
+Tools and utilities	Measure length	ruler	ruler	fixed
+Tools and utilities	Shopping cart	cart	cart	fixed
+Tools and utilities	Payment card	credit-card	creditcard	fixed
+Tools and utilities	Gift	gift	gift	fixed
+Tools and utilities	Briefcase	briefcase	briefcase	fixed
+Tools and utilities	Book	book-closed	book.closed	fixed
+Tools and utilities	Open book	book-open	book	fixed
+Tools and utilities	Laboratory	testtube	testtube.2	fixed
+Tools and utilities	Tools	hammer	hammer	fixed
+Tools and utilities	Extension	puzzlepiece	puzzlepiece	fixed
+Tools and utilities	Terminal	terminal	terminal	fixed
+Tools and utilities	Desktop display	display	display	fixed
+Tools and utilities	Mobile device	smartphone	smartphone	fixed
+Tools and utilities	Flight mode	airplane	airplane	fixed
+Tools and utilities	Weather rain	rain	cloud.rain	fixed

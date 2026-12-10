@@ -30,34 +30,22 @@ export interface ThemeProps {
   /** Subtree rendered under this scheme. */
   readonly children?: ReactNode
   /**
-   * Colour scheme — `light · dark · system`. `system` follows the user's
-   * preference (`color-scheme: light dark`). Defaults to `"light"`.
+   * Sets the colour scheme for this subtree. Choose system to follow the user's appearance preference.
    * @defaultValue "light"
    */
   readonly type?: ThemeScheme
 }
 
 /**
- * Scheme provider (§06, D7, ADR-0011) — an engine provider living in
- * `@liquidify/glass` beside {@link Material} and {@link Backdrop} because the
- * scheme governs the whole engine: every `--lq-glass-*` token pair and the
- * engine's default font colour are authored as `light-dark(…)` and resolve
- * against the `color-scheme` this provider sets.
+ * Applies a colour scheme to a subtree. The nearest Theme sets the scheme for text and glass surfaces.
  *
- * Scopes light/dark/system for its subtree by setting `color-scheme` on a
- * `display: contents` wrapper, so the scheme resolves in CSS with no re-render
- * and no runtime CSS-in-JS. Nestable; the innermost scope wins. Zero-config:
- * an explicit `<Theme>` without `type` defaults to light. With no `<Theme>`
- * at all, the document's own scheme applies; the distributed stylesheet seeds
- * `color-scheme: light dark` to follow the user's system preference.
+ * @remarks
+ * The wrapper uses `display: contents` and sets `color-scheme` without painting a background.
+ * Its `data-lq-theme` attribute identifies the declared scheme. Omitting `type` selects light.
+ * Outside a Theme, the document supplies the scheme. The distributed stylesheet allows light and dark.
  *
- * This scope draws no background. React portals retain its context but leave
- * its DOM inheritance; a custom portal must apply the declared scheme at its
- * destination (for example with another `<Theme>`).
- *
- * The wrapper carries `data-lq-theme` so stylesheets (and tests) can key off
- * the declared scheme. The inline style is two keywords — no length or colour
- * literal — so the ADR-0003 token policy is untouched.
+ * React portals retain the declared scheme in context. Apply it at a custom portal's
+ * destination with another Theme so its DOM content inherits the same appearance.
  */
 export function Theme({ children, type = "light" }: ThemeProps): ReactElement {
   const contextValue = useMemo<ThemeContextValue>(() => ({ type }), [type])

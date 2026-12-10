@@ -1,0 +1,102 @@
+{
+  "title": "Connect a title to the field",
+  "description": "Collection name sits inside an HTML label. Its htmlFor matches the input id below, where the value is Weekend reading.",
+  "width": 680,
+  "height": 360,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 45,
+      "y": 40,
+      "width": 590,
+      "height": 280,
+      "rx": 20,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Collection name",
+      "x": 73,
+      "y": 110,
+      "size": 40,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "htmlFor",
+      "x": 73,
+      "y": 151,
+      "size": 26,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "line",
+      "x1": 205,
+      "y1": 145,
+      "x2": 275,
+      "y2": 145,
+      "stroke": "guide"
+    },
+    {
+      "type": "text",
+      "text": "fieldId",
+      "x": 291,
+      "y": 151,
+      "size": 26,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 73,
+      "y": 179,
+      "width": 534,
+      "height": 76,
+      "rx": 14,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Weekend reading",
+      "x": 96,
+      "y": 229,
+      "size": 33,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "id",
+      "x": 73,
+      "y": 293,
+      "size": 26,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "line",
+      "x1": 120,
+      "y1": 285,
+      "x2": 275,
+      "y2": 285,
+      "stroke": "guide"
+    },
+    {
+      "type": "text",
+      "text": "fieldId",
+      "x": 291,
+      "y": 293,
+      "size": 26,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    }
+  ]
+}

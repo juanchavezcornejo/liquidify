@@ -80,18 +80,7 @@ export function ExpandableActionsComposition({ side, arrangement, actionCount }:
             aria-controls={contentId}
             onClick={() => setOpen((value) => !value)}
           >
-            <Icon
-              name={open ? "xmark" : "plus"}
-              glyph={
-                <path
-                  d={open ? "M6 6l12 12M18 6 6 18" : "M12 5v14M5 12h14"}
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                />
-              }
-            />
+            <Icon name={open ? "xmark" : "plus"} />
           </Button>
         </GlassEffectContainer.Item>
         {side === "bottom" && actions}

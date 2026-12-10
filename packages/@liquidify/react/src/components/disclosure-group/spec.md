@@ -132,7 +132,7 @@ per row below (charter §6 rule 3).
 | Variant | SwiftUI analogue | Description |
 |---|---|---|
 | `"plain"` (default) | No modifier applied — the demo's `"Basic"` section rows | No fill, no material; the background shows straight through. `useGlass()` is called (ADR-0012 D3) but its props are never applied. |
-| `"translucent"` | `.glassEffect(in: .rect(cornerRadius: 20))` wrapping a group (`"Nested on glass"` section) | The root becomes a Liquid Glass surface — **frosted** material (fixed, not a consumer `material` prop — DisclosureGroup extends `ControlProps`, not `PresentationalProps`, ADR-0023), corner radius `--lq-radius-22` (nearest existing token to the source's 20pt — no `--lq-radius-20` exists in the scale), padding `--lq-space-16`. `useGlass({ material: "frosted", perf: "low" })`'s props are spread onto the root. |
+| `"translucent"` | `.glassEffect(in: .rect(cornerRadius: 20))` wrapping a group (`"Nested on glass"` section) | The root becomes a Liquid Glass surface — material and perf inherited from the enclosing providers (regular/low without providers), corner radius `--lq-radius-22` (nearest existing token to the source's 20pt — no `--lq-radius-20` exists in the scale), padding `--lq-space-16`. `useGlass()`'s props are spread onto the root. |
 
 ### SwiftUI → React prop map
 
@@ -332,7 +332,7 @@ px or colour literals (ADR-0003/0025); resolution is via `data-variant` /
 - `--lq-space-16` — the root's inner padding when translucent, matching the
   demo's `.padding(16)`.
 - The full `--lq-glass-*` engine surface (blur, specular highlight, edge
-  refraction) reached via `useGlass({ material: "frosted", perf: "low" })`'s
+  refraction) reached via `useGlass()`'s
   spread props — frosted whitish translucent fill + top-left specular sheen in
   light, dark frosted fill + faint top rim-light in dark, per
   `refs/sim/disclosure-group/{light,dark}/05-*.png`. `perf: "low"` matches the
@@ -432,8 +432,7 @@ consistent with the rest of the catalog.
 - **Keyboard arrow navigation across groups** — this is the WAI-ARIA
   Disclosure pattern, not Tree/Accordion; no roving tabindex.
 - **Consumer-selectable `material` / `perf`** — `DisclosureGroupProps extends
-  ControlProps` (ADR-0023); the translucent variant's material is fixed to
-  `"frosted"`, not a consumer-tunable prop, mirroring `LabeledContent`.
+  ControlProps` (ADR-0023); the translucent variant takes its material and perf from the enclosing providers.
 - **`tint`** — not exposed; no `.tint(...)` in the SwiftUI source or demo.
   `DisclosureGroupProps extends ControlProps`, not `TintableControlProps`.
 - **`size` axis** — non-sizable; no `.controlSize` reference render exists

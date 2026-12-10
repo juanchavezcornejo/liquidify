@@ -1,0 +1,212 @@
+{
+  "title": "How a notice gets its role",
+  "description": "With live set to false, any Banner status renders a region with no live announcement. A live info, success, or neutral notice uses a polite status region. A live warning or error uses an assertive alert.",
+  "width": 960,
+  "height": 732,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 80,
+      "y": 72,
+      "width": 800,
+      "height": 180,
+      "rx": 34,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "On arrival",
+      "x": 104,
+      "y": 127,
+      "size": 46,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "live={false}",
+      "x": 104,
+      "y": 173,
+      "size": 33,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Any status",
+      "x": 104,
+      "y": 218,
+      "size": 35,
+      "style": "body",
+      "align": "start",
+      "fill": "secondary"
+    },
+    {
+      "type": "rect",
+      "x": 480,
+      "y": 96,
+      "width": 376,
+      "height": 132,
+      "rx": 24,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "region",
+      "x": 668,
+      "y": 154,
+      "size": 46,
+      "style": "label",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "No live announcement",
+      "x": 668,
+      "y": 195,
+      "size": 32,
+      "style": "body",
+      "align": "middle",
+      "fill": "secondary"
+    },
+    {
+      "type": "rect",
+      "x": 80,
+      "y": 276,
+      "width": 800,
+      "height": 180,
+      "rx": 34,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Routine update",
+      "x": 104,
+      "y": 331,
+      "size": 46,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "live={true}",
+      "x": 104,
+      "y": 377,
+      "size": 33,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "info, success, neutral",
+      "x": 104,
+      "y": 422,
+      "size": 33,
+      "style": "body",
+      "align": "start",
+      "fill": "secondary"
+    },
+    {
+      "type": "rect",
+      "x": 480,
+      "y": 300,
+      "width": 376,
+      "height": 132,
+      "rx": 24,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "status",
+      "x": 668,
+      "y": 358,
+      "size": 46,
+      "style": "label",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Polite live region",
+      "x": 668,
+      "y": 399,
+      "size": 32,
+      "style": "body",
+      "align": "middle",
+      "fill": "secondary"
+    },
+    {
+      "type": "rect",
+      "x": 80,
+      "y": 480,
+      "width": 800,
+      "height": 180,
+      "rx": 34,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Urgent update",
+      "x": 104,
+      "y": 535,
+      "size": 46,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "live={true}",
+      "x": 104,
+      "y": 581,
+      "size": 33,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "warning, error",
+      "x": 104,
+      "y": 626,
+      "size": 35,
+      "style": "body",
+      "align": "start",
+      "fill": "secondary"
+    },
+    {
+      "type": "rect",
+      "x": 480,
+      "y": 504,
+      "width": 376,
+      "height": 132,
+      "rx": 24,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "alert",
+      "x": 668,
+      "y": 562,
+      "size": 46,
+      "style": "label",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Assertive live region",
+      "x": 668,
+      "y": 603,
+      "size": 32,
+      "style": "body",
+      "align": "middle",
+      "fill": "secondary"
+    }
+  ]
+}

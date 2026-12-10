@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Use tabs for peer sections that people revisit, such as Profile and Security. Keep their order stable and choose short names that describe what people will find. An action such as saving a profile belongs inside the panel."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -149,6 +150,10 @@
               "text": ". Check the longest translated labels at your smallest width. The bar stays horizontal and has no overflow menu. The shipped selection indicator is sized for one through eight items."
             }
           ]
+        },
+        {
+          "kind": "figure",
+          "id": "anatomy-reference"
         }
       ],
       "aliases": [
@@ -664,42 +669,84 @@
   "figures": [
     {
       "id": "panel-lifetime",
-      "kind": "diagram",
       "title": "Where the draft lives",
-      "source": "figure-sources/panel-lifetime.mjs",
-      "required": true,
-      "alt": "The draft stays in the parent for three selections. The first Notes panel unmounts at Brief. A new Notes panel reads the same draft when selected again.",
       "caption": [
         {
           "kind": "text",
           "text": "The exhibition project keeps the note for as long as its parent is mounted. Returning to Notes creates a fresh field with the text that the parent still holds."
         }
       ],
-      "provenance": "template-assets/panel-lifetime.receipt.json",
+      "alt": "The parent retains the installation note across three selections. The Notes panel and field mount, unmount when Brief opens, and mount again with the same draft when Notes returns.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/panel-lifetime.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/panel-lifetime-light.svg",
-          "width": 640,
-          "height": 150
+          "source": "template-assets/illustrations/panel-lifetime-light.svg",
+          "width": 570,
+          "height": 546
         },
         "dark": {
-          "source": "template-assets/panel-lifetime-dark.svg",
-          "width": 640,
-          "height": 150
+          "source": "template-assets/illustrations/panel-lifetime-dark.svg",
+          "width": 570,
+          "height": 546
         }
       },
-      "mobile": {
+      "provenance": "template-assets/panel-lifetime.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "A tab bar",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The active tab identifies the panel currently in view."
+        }
+      ],
+      "alt": "A three-tab bar pairs glyphs with Home, Browse and Recent labels. Browse is highlighted.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
         "light": {
-          "source": "template-assets/panel-lifetime-mobile-light.svg",
-          "width": 320,
-          "height": 250
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 320
         },
         "dark": {
-          "source": "template-assets/panel-lifetime-mobile-dark.svg",
-          "width": 320,
-          "height": 250
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 320
         }
-      }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
+    },
+    {
+      "id": "anatomy-reference",
+      "title": "The selected tab names one panel",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The account tablist contains a button per section. Selecting Security identifies the mounted panel and its content."
+        }
+      ],
+      "alt": "The Account sections tablist contains Profile and selected Security, which has a badge of 2. An arrow links Security to the visible Security settings panel.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/anatomy-reference.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/anatomy-reference-light.svg",
+          "width": 620,
+          "height": 490
+        },
+        "dark": {
+          "source": "template-assets/illustrations/anatomy-reference-dark.svg",
+          "width": 620,
+          "height": 490
+        }
+      },
+      "provenance": "template-assets/anatomy-reference.receipt.json"
     }
   ],
   "tokens": [

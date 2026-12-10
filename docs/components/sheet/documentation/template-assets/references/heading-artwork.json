@@ -1,0 +1,17 @@
+{
+  "format": "liquidify-artwork-reference-v1",
+  "ticket": "LQ-908AM",
+  "ticketUrl": "https://app.notion.com/p/4293d5cb95dd81c5a30cc80524a42e10",
+  "method": "Pillow RGB PNG, resized proportionally to 1080 pixels wide with Lanczos sampling",
+  "assets": {
+    "template-assets/references/heading.png": {
+      "origin": "artwork-references/sheet/concept.png",
+      "sha256": "247b385a514fcbbf77562349368c3e7652cb66fec91f8d619ed44cc7636f31a0",
+      "sourceSha256": "d1a3e957afc5c650768a4ea9c0d56dd193d9249764e20fc107457629f0c111bc"
+    }
+  },
+  "authoring": {
+    "tool": "Built-in ImageGen",
+    "prompt": "Use case: illustration-story. Landscape 3:2 editorial illustration for a technical component page in an original optical-glass object series. The subject must read as one clear physical metaphor in a small thumbnail. A tall translucent ticket-detail sheet rising up from the lower lip of a larger backing plate. A horizontal grip bar at the very top of the sheet, with three tiny etched height marks beside it. Art direction: restrained photographic still life of expertly milled translucent glass on matte warm ivory paper, strong sapphire edge and a restrained tea-green accent, soft natural contact shadow, macro-sharp etched details, close nearly frontal or oblique angle chosen for the subject. Form fills the central two-thirds, comfortable space all round. No words, readable letters, body text, numbers, logos, watermarks, devices, or unrelated decorative objects. Typographic lines are abstract strokes. Show exactly the requested hierarchy. This is a concept illustration, not a screenshot."
+  }
+}

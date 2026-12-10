@@ -1,0 +1,28 @@
+{
+  "title": "A passage of text",
+  "description": "Two lines of body text read “A quiet morning by the water.”",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "text",
+      "text": "A quiet morning",
+      "x": 166,
+      "y": 151,
+      "size": 39,
+      "align": "start",
+      "style": "body",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "by the water.",
+      "x": 166,
+      "y": 203,
+      "size": 39,
+      "align": "start",
+      "style": "body",
+      "fill": "ink"
+    }
+  ]
+}

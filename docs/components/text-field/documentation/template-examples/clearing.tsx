@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text";
 import { useState } from "react";
 import { Icon } from "@liquidify/react/icon";
 import { TextField } from "@liquidify/react/text-field";
@@ -11,7 +12,7 @@ export default function Example() {
   return (
     <div data-doc-example className="docs-text-field-example">
       <div className="docs-text-field-group">
-        <label htmlFor="search-notes">Search notes</label>
+        <label htmlFor="search-notes"><Text variant="inherit" color="inherit">Search notes</Text></label>
         <TextField
           id="search-notes"
           type="search"
@@ -24,11 +25,11 @@ export default function Example() {
           onSubmit={(value) => setStatus(value ? `Search requested: ${value}` : "Enter a search term.")}
           aria-describedby="search-notes-help"
         />
-        <p id="search-notes-help" className="docs-text-field-help">
+        <Text as="p" id="search-notes-help" color="secondary">
           Use the clear button or Escape to empty the field.
-        </p>
+        </Text>
       </div>
-      <p role="status">{status}</p>
+      <Text as="p" role="status">{status}</Text>
     </div>
   );
 }

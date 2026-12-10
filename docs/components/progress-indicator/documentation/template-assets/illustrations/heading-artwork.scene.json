@@ -1,0 +1,26 @@
+{
+  "title": "Work in progress",
+  "description": "A horizontal track is filled to just over one third of its length.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 126,
+      "y": 151,
+      "width": 388,
+      "height": 18,
+      "rx": 9.0,
+      "fill": "raised"
+    },
+    {
+      "type": "rect",
+      "x": 126,
+      "y": 151,
+      "width": 144,
+      "height": 18,
+      "rx": 9.0,
+      "fill": "accent"
+    }
+  ]
+}

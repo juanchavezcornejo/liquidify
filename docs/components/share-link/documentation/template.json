@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Place ShareLink beside the content someone may want to pass along. The browser supplies the available destinations. Your app supplies the item, the button’s name and a useful alternative when sharing is unavailable."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -467,7 +468,7 @@
   "figures": [
     {
       "id": "share-outcomes",
-      "title": "Share outcomes",
+      "title": "What follows a share request",
       "caption": [
         {
           "kind": "text",
@@ -482,35 +483,50 @@
           "text": ". The timing differs, and only the unavailable path needs an alternative action."
         }
       ],
-      "alt": "After onClick allows sharing, a missing Web Share API calls onShare immediately. A fulfilled native promise calls it later. AbortError calls neither handler. Other rejections reach onError when supplied.",
+      "alt": "An unavailable API calls onShare immediately. A fulfilled share calls it later. Canceling calls neither handler. Other failures reach onError when supplied.",
       "kind": "diagram",
-      "source": "template-assets/share-outcomes.mjs",
       "required": true,
+      "source": "template-assets/illustrations/share-outcomes.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/share-outcomes-light.svg",
-          "width": 640,
-          "height": 264
+          "source": "template-assets/illustrations/share-outcomes-light.svg",
+          "width": 600,
+          "height": 429
         },
         "dark": {
-          "source": "template-assets/share-outcomes-dark.svg",
-          "width": 640,
-          "height": 264
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/share-outcomes-mobile-light.svg",
-          "width": 320,
-          "height": 384
-        },
-        "dark": {
-          "source": "template-assets/share-outcomes-mobile-dark.svg",
-          "width": 320,
-          "height": 384
+          "source": "template-assets/illustrations/share-outcomes-dark.svg",
+          "width": 600,
+          "height": 429
         }
       },
       "provenance": "template-assets/share-outcomes.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "A share action",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The share control offers content to the device’s sharing interface."
+        }
+      ],
+      "alt": "An upward share arrow and the label Send sit inside one button.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 320
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 320
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

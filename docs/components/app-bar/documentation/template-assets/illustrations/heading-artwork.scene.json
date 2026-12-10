@@ -1,0 +1,63 @@
+{
+  "title": "A bar at the top of a view",
+  "description": "A top bar places a back chevron, the title Overview and a more-actions control above an empty content area.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 104,
+      "y": 65,
+      "width": 432,
+      "height": 190,
+      "rx": 21,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 116,
+      "y": 77,
+      "width": 408,
+      "height": 56,
+      "rx": 15,
+      "fill": "raised"
+    },
+    {
+      "type": "path",
+      "d": "M156.958 97.083 149.042 105 156.958 112.917",
+      "fill": "none",
+      "stroke": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Overview",
+      "x": 320,
+      "y": 114,
+      "size": 27,
+      "align": "middle",
+      "style": "strong",
+      "fill": "ink"
+    },
+    {
+      "type": "circle",
+      "cx": 476.6666666666667,
+      "cy": 105,
+      "r": 2.4,
+      "fill": "ink"
+    },
+    {
+      "type": "circle",
+      "cx": 486.0,
+      "cy": 105,
+      "r": 2.4,
+      "fill": "ink"
+    },
+    {
+      "type": "circle",
+      "cx": 495.3333333333333,
+      "cy": 105,
+      "r": 2.4,
+      "fill": "ink"
+    }
+  ]
+}

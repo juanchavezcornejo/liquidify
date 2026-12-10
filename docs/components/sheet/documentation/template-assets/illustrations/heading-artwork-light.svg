@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 640 320" role="img" aria-labelledby="title desc">
+<title id="title">A sheet over a view</title><desc id="desc">A sheet rises from the bottom of a rounded frame. A short grabber sits along its top edge.</desc>
+<defs><linearGradient id="bg" gradientUnits="userSpaceOnUse" x2="640" y2="320"><stop offset="0" stop-color="#ffe853"/><stop offset="0.5" stop-color="#ffd426"/><stop offset="1" stop-color="#ffc526"/></linearGradient>
+<clipPath id="frame"><path d="M32.30769230769231 0 H607.6923076923077 C620 0 626.5384615384615 1.1538461538461537 632.6923076923077 7.3076923076923075 S640 20 640 32.30769230769231 V287.6923076923077 C640 300 638.8461538461538 306.53846153846155 632.6923076923077 312.6923076923077 S620 320 607.6923076923077 320 H32.30769230769231 C20 320 13.461538461538462 318.84615384615387 7.3076923076923075 312.6923076923077 S0 300 0 287.6923076923077 V32.30769230769231 C0 20 1.1538461538461537 13.461538461538462 7.3076923076923075 7.3076923076923075 S20 0 32.30769230769231 0 Z"/></clipPath></defs>
+<g clip-path="url(#frame)" stroke-linecap="round" stroke-linejoin="round"><rect width="640" height="320" fill="url(#bg)"/><rect x="156" y="49" width="328" height="222" rx="22" fill="#fff" fill-opacity="0.23"/>
+<rect x="169" y="113" width="302" height="146" rx="18" fill="#fff" fill-opacity="0.65"/>
+<rect x="293" y="127" width="54" height="6" rx="3" fill="#32270a" fill-opacity="1"/>
+<rect x="195" y="166" width="141" height="12" rx="6" fill="#32270a" fill-opacity="1"/>
+<rect x="195" y="196" width="202" height="11" rx="5.5" fill="#32270a" fill-opacity="1"/></g>
+</svg>

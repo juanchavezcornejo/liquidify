@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Choose the action, its label, and where activation should take the user. A native button can submit a form, while a button-styled anchor can take the reader to a destination."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -438,10 +439,6 @@
               "text": "A Liquidify Button can contain a text label, a leading icon, a trailing icon, or an icon with an accessible name. Its surface communicates visual emphasis; its role describes the action's purpose."
             }
           ]
-        },
-        {
-          "kind": "figure",
-          "id": "button-anatomy"
         },
         {
           "kind": "prose",
@@ -1229,44 +1226,6 @@
   ],
   "figures": [
     {
-      "id": "button-anatomy",
-      "title": "Button anatomy",
-      "caption": [
-        {
-          "kind": "text",
-          "text": "The label communicates the action; the surface communicates its emphasis."
-        }
-      ],
-      "alt": "Two regular bordered Save changes buttons: one with a leading checkmark and one with a trailing chevron. External labels identify icon placement, label, and surface.",
-      "kind": "retained",
-      "required": true,
-      "assets": {
-        "light": {
-          "source": "template-assets/approved/button-anatomy-light.png",
-          "width": 1280,
-          "height": 960
-        },
-        "dark": {
-          "source": "template-assets/approved/button-anatomy-dark.png",
-          "width": 1280,
-          "height": 960
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/approved/button-anatomy-light-mobile.png",
-          "width": 720,
-          "height": 724
-        },
-        "dark": {
-          "source": "template-assets/approved/button-anatomy-dark-mobile.png",
-          "width": 720,
-          "height": 724
-        }
-      },
-      "provenance": "template-assets/approved/provenance.json"
-    },
-    {
       "id": "button-state-comparison",
       "title": "Button states",
       "caption": [
@@ -1303,6 +1262,33 @@
         }
       },
       "provenance": "template-assets/approved/provenance.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "Two button treatments",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Emphasis helps distinguish the primary action from its alternative."
+        }
+      ],
+      "alt": "Two rounded buttons labeled Skip and Continue use different fill strengths.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 320
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 320
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

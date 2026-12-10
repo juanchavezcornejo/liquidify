@@ -11,5 +11,5 @@
     "emitDeclarationOnly": true,
     "types": ["react", "react-dom", "node"]
   },
-  "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx", "src/**/*.stories.tsx", "src/**/__tests__/**"]
+  "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx", "src/**/*.stories.tsx", "src/**/__tests__/**", "src/**/*.e2e.spec.ts", "src/test-utils/**", "src/story-kit/**"]
 }

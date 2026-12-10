@@ -74,7 +74,7 @@ export type {
 export { Button } from "./components/button/button"
 export type { CodeProps } from "./components/code/code"
 export { Code } from "./components/code/code"
-export type { CodeBlockProps, CodeToken } from "./components/code-block/code-block"
+export type { CodeBlockLabels, CodeBlockProps, CodeToken } from "./components/code-block/code-block"
 export { CodeBlock } from "./components/code-block/code-block"
 export type { ColorPickerProps } from "./components/color-picker/color-picker"
 export { ColorPicker } from "./components/color-picker/color-picker"
@@ -99,6 +99,7 @@ export type { EmptyStateProps } from "./components/empty-state/empty-state"
 export { EmptyState } from "./components/empty-state/empty-state"
 export type {
   AppBarExpandableRegionActions,
+  AppBarExpandableRegionLabels,
   AppBarExpandableRegionProps,
 } from "./components/expandable-bar-region/expandable-bar-region"
 export type { FigureProps } from "./components/figure/figure"
@@ -152,8 +153,13 @@ export { Menu } from "./components/menu/menu"
 export type { AppBarMinimizableRegionProps } from "./components/minimizable-bar-region/minimizable-bar-region"
 export type {
   NavigationSplitViewBarOptions,
+  NavigationSplitViewCompactNavigation,
+  NavigationSplitViewContentProps,
   NavigationSplitViewProps,
+  NavigationSplitViewSidebarContentProps,
+  NavigationSplitViewSidebarProps,
   NavigationSplitViewSlot,
+  NavigationSplitViewToggleLabels,
 } from "./components/navigation-split-view/navigation-split-view"
 export { NavigationSplitView } from "./components/navigation-split-view/navigation-split-view"
 export type { NavigationStackController, NavigationStackProps } from "./components/navigation-stack/navigation-stack"
@@ -253,7 +259,7 @@ export { SegmentedControl } from "./families/segmented-control"
 export { Sidebar } from "./families/sidebar"
 export { Tabs } from "./families/tabs"
 export type { IconName, IconProps } from "./icon"
-export { ICON_NAMES, Icon } from "./icon"
+export { ICON_CANONICAL_NAMES, ICON_NAMES, Icon } from "./icon"
 export type {
   ComposedProps,
   ControlProps,

@@ -1,0 +1,42 @@
+{
+  "title": "A destination on a stack",
+  "description": "Two offset views overlap. The front view has a back chevron and the title Details.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 155,
+      "y": 64,
+      "width": 290,
+      "height": 161,
+      "rx": 20,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 195,
+      "y": 95,
+      "width": 290,
+      "height": 161,
+      "rx": 20,
+      "fill": "inset"
+    },
+    {
+      "type": "path",
+      "d": "M234.854 127.292 227.146 135 234.854 142.708",
+      "fill": "none",
+      "stroke": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Details",
+      "x": 339,
+      "y": 145,
+      "size": 29,
+      "align": "middle",
+      "style": "strong",
+      "fill": "ink"
+    }
+  ]
+}

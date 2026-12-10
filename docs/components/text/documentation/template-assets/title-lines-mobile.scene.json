@@ -1,0 +1,88 @@
+{
+  "title": "Two ways to wrap a title",
+  "description": "The same words fit in two equal-width boxes. Normal wrapping leaves a short second line. Balanced wrapping makes the lines similar in length.",
+  "width": 320,
+  "height": 300,
+  "section": "components",
+  "radius": 14,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 26,
+      "y": 25,
+      "width": 268,
+      "height": 114,
+      "rx": 10,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Normal",
+      "x": 44,
+      "y": 57,
+      "size": 18,
+      "style": "strong",
+      "align": "start",
+      "fill": "secondary"
+    },
+    {
+      "type": "text",
+      "text": "An evening of paper",
+      "x": 44,
+      "y": 95,
+      "size": 23,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "and ink",
+      "x": 44,
+      "y": 120,
+      "size": 23,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 26,
+      "y": 160,
+      "width": 268,
+      "height": 114,
+      "rx": 10,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Balanced",
+      "x": 44,
+      "y": 192,
+      "size": 18,
+      "style": "strong",
+      "align": "start",
+      "fill": "secondary"
+    },
+    {
+      "type": "text",
+      "text": "An evening of",
+      "x": 44,
+      "y": 230,
+      "size": 23,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "paper and ink",
+      "x": 44,
+      "y": 255,
+      "size": 23,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    }
+  ]
+}

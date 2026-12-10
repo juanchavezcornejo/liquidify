@@ -1,0 +1,16 @@
+{
+  "section": "developing-and-support",
+  "headingPalette": "apple-blue",
+  "title": "Frequently asked questions",
+  "description": "A question mark inside a circle.",
+  "width": 320,
+  "height": 224,
+  "nodes": [
+    {
+      "type": "icon",
+      "d": "M82.04 112A77.96 77.96 0 0 1 237.96 112A77.96 77.96 0 0 1 82.04 112ZM136.612 90.561C137.587 61.326 191.184 61.326 183.388 90.561C179.49 103.23 160 104.204 160 115.898M160 153.903V154.098",
+      "strokeWidth": 15
+    }
+  ],
+  "iconSource": "Optical adaptation of Liquidify Icon: help"
+}

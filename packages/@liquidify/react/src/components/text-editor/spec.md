@@ -41,7 +41,7 @@ but neither is a style or a mode of the other: SwiftUI ships them as two views,
 and so does this library.
 
 The editor is **always** multiline: it renders a native `<textarea>` inside a
-`GlassPrimitive material="regular"` shell and commits to the long-form surface
+`GlassPrimitive` shell and commits to the long-form surface
 as its only presentation. It carries **no** style-variant family, **no** `secure`
 / `pattern` masking, and **no** single-line branch — the surface SwiftUI ships as
 a distinct `TextEditor` view, not a `TextField` style.
@@ -86,7 +86,7 @@ component directories (`no_circular_imports`).
 
 Inside the root, two children:
 
-1. **Editor shell** — a `GlassPrimitive material="regular"` that wraps the
+1. **Editor shell** — a `GlassPrimitive` that wraps the
    native `<textarea>`. The shell is the glass surface for this component (the
    affordance surface is the entire editable region, not a thumb). It carries
    the fill, the hairline border, and the larger corner radius. The demo's
@@ -135,7 +135,7 @@ is orthogonal to the `size` scale.
 `.textEditorStyle` axis in the surface exercised, and the demo shows exactly one
 treatment (rect regular glass). There is no `automatic` / `plain` / `rounded` /
 `prominent` axis, no `data-variant` attribute, and no `variant` prop. The single
-fixed presentation is a translucent regular-glass rounded-rect panel with a
+presentation is a translucent glass rounded-rect panel with a
 hairline border.
 
 `secure` and `multiline` are **not** props: an editor is never masked, and it is
@@ -162,7 +162,7 @@ is not meaningful (ADR-0016).
 | SwiftUI `TextEditor` | React `<TextEditor>` | Notes |
 |----------------------|----------------------|-------|
 | `TextEditor(text: Binding<String>)` | `value?: string` (controlled) / `defaultValue?: string` (uncontrolled seed) + `onChange?(next: string)` | String-bearing controlled triad (ADR-0015/0017), wired through the shared `useControllableState` machine exactly as TextField. The `Binding<String>` splits into the controlled/uncontrolled pair; `value !== undefined` selects controlled mode (audit §16). `defaultValue` is read once on mount, default `""`. `onChange` fires the next full string on every edit, in both modes, **never** while `disabled` or `readOnly` (hard-suppressed in the handler, not only via the native attribute — charter §3). |
-| `.glassEffect(in: .rect(cornerRadius: 18))` | *(internal — fixed rect glass shell)* | Not a consumer prop. `GlassPrimitive material="regular"` shell at the 18pt-equivalent corner radius token (**[RESOLVED Q3]** — `--lq-radius-18`). `material` is not public (ControlProps, ADR-0023). |
+| `.glassEffect(in: .rect(cornerRadius: 18))` | *(internal — fixed rect glass shell)* | Not a consumer prop. `GlassPrimitive` shell at the 18pt-equivalent corner radius token (**[RESOLVED Q3]** — `--lq-radius-18`). `material` is not public (ControlProps, ADR-0023). |
 | `.scrollContentBackground(.hidden)` | *(internal)* | The engine shell owns the background; the native `<textarea>` background is transparent so the glass shows through. Not a consumer prop. |
 | `.frame(height:)` (demo layout: 160pt / 80pt) | `sizing?: TextEditorSizing` + `minLines?: number` + `maxLines?: number` (**[Q2 SUPERSEDED]**) | The demo pins a fixed height per section, and `sizing="fixed"` + `minLines={6}` can reproduce the pinned older presentation. By default the editor uses uncapped `relative` growth from the native textarea height. `minLines` sets native `<textarea rows>` and `maxLines` caps relative growth when supplied. Both values normalize independently; there are no implicit row bounds. **Not** mapped to `SIZE_SCALE`. |
 | — (web-only) | `resizable?: TextEditorResizable` | No SwiftUI analogue: the axis is off by default (`"none"`). `"vertical"` exposes the native drag handle; the inline axis is never resizable. See ## Interaction for its interaction with `field-sizing`. |
@@ -383,9 +383,9 @@ the TextField foundation except the corner radius (which differs).
   **[RESOLVED Q3]** — a new semantic radius token `--lq-radius-18` (1.125rem) is
   added to `@liquidify/tokens` (implementation phase, additions-only exception);
   **never** inline `18px` (ADR-0003).
-- **Editor glass material:** `GlassPrimitive material="regular"` — the shell
-  reads the regular Liquid Glass material (frosted·regular·clear → regular),
-  the same material token as the TextField shell; `material` is NOT a consumer
+- **Editor glass material:** `GlassPrimitive` — the shell
+  inherits Material and Backdrop settings (regular/low without providers),
+  like the TextField shell; `material` is NOT a consumer
   prop (TextEditor extends `TintableControlProps`, ADR-0023).
 - **Content typography (Text `body` parity, ADR-0028):** the native `<textarea>`
   cannot nest the `Text` primitive, so it renders on the **same `body` type-ramp

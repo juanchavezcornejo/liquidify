@@ -1,0 +1,25 @@
+{
+  "format": "liquidify-artwork-reference-v1",
+  "ticket": "LQ-908AD",
+  "ticketUrl": "https://app.notion.com/p/4293d5cb95dd81b28589f1c6f4ef48b7",
+  "method": "Original editable SVG, copied byte-for-byte",
+  "assets": {
+    "template-assets/references/anatomy.svg": {
+      "origin": "artwork-references/navigation-stack/anatomy.svg",
+      "sha256": "3cf0912920e46479dce14926601557ee43cefd688e0ad3e3bd679393fae74b1f",
+      "sourceSha256": "3cf0912920e46479dce14926601557ee43cefd688e0ad3e3bd679393fae74b1f"
+    },
+    "template-assets/references/anatomy-dark.svg": {
+      "origin": "artwork-references/navigation-stack/anatomy-dark.svg",
+      "sha256": "ff4cb2f993b9d3ee4a6099b08c000e32c3d047ef9c518a6c78d8b9d88405dcc1",
+      "sourceSha256": "ff4cb2f993b9d3ee4a6099b08c000e32c3d047ef9c518a6c78d8b9d88405dcc1"
+    }
+  },
+  "authoring": {
+    "format": "editable SVG",
+    "source": "library/docs/components/navigation-stack/documentation/template.json",
+    "runtime": "library/packages/@liquidify/react/src/components/navigation-stack/navigation-stack.tsx",
+    "example": "library/docs/components/navigation-stack/documentation/template-examples/basic.tsx",
+    "production": "Original code-native schematic of verified documentation behavior"
+  }
+}

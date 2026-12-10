@@ -1,7 +1,8 @@
 import { access, mkdir, readFile, rm, writeFile } from "node:fs/promises"
 import { dirname, relative, resolve } from "node:path"
 import { propDisplayTypes } from "../api-types.mjs"
-import { assertSchema, context, hash, json, pageDirectory, readJson } from "../build.mjs"
+import { validateArtworkReference } from "../artwork-reference.mjs"
+import { assertSchema, context, evidenceDiagnostic, hash, json, pageDirectory, readJson } from "../build.mjs"
 import { resolveLinkedComponents } from "../linked-components.mjs"
 import {
   compactProp,
@@ -11,12 +12,12 @@ import {
   imageDimensions,
   inside,
   inspectStructure,
+  mobileSceneSource,
   resolveFacts,
   seal,
   templateSchemas,
 } from "./model.mjs"
 import { resolveResearch } from "./sources.mjs"
-
 import { componentTokens } from "./tokens.mjs"
 
 export const templateOutput = (root) => resolve(root, "packages/@liquidify/react/dist/documentation/templates")
@@ -27,6 +28,7 @@ export async function templateContext(root, payload) {
     root,
     payload,
     tokens,
+    storyDestinations: await readJson(resolve(root, "apps/playground/public/component-stories.json")),
     apiTypes: await readJson(resolve(root, "packages/@liquidify/react/dist/documentation/api-type-evidence.json")),
     catalog: await readJson(resolve(root, "docs/component-documentation/sources.json")),
     validate: await templateSchemas(root),
@@ -73,8 +75,10 @@ export async function prepareTemplate(ctx, component, page) {
     sources[path] = hash(await readFile(resolve(root, path)))
   for (const figure of page.figures)
     if (figure.source) {
-      const files = await exampleFiles(dir, figure.source)
-      for (const [path, code] of Object.entries(files)) sources[relative(root, resolve(dir, path))] = hash(code)
+      for (const source of [figure.source, await mobileSceneSource(dir, figure)].filter(Boolean)) {
+        const files = await exampleFiles(dir, source)
+        for (const [path, code] of Object.entries(files)) sources[relative(root, resolve(dir, path))] = hash(code)
+      }
     }
   sources["generated:api-display"] = hash(
     JSON.stringify(
@@ -120,16 +124,25 @@ export async function prepareTemplate(ctx, component, page) {
   ]
   const selectedTokens = ordered.map((name) => ({ name, values: tokens.get(name), package: "@liquidify/tokens" }))
   const resources = []
-  for (const resource of page.resources) {
+  const primaryId = ctx.storyDestinations[component.slug]
+  const storyHref = (id) => `/playground/index.html?path=/story/${id}`
+  const declared = [...page.resources]
+  if (primaryId && !declared.some((resource) => resource.kind === "storybook")) declared.push({ kind: "storybook" })
+  for (const resource of declared) {
     if (resource.kind === "source")
       resources.push({
         title: "Source",
         href: `https://github.com/juanchavezcornejo/liquidify/blob/main/${component.sourcePath}`,
       })
     else if (resource.kind === "storybook") {
-      if (component.storyIds[0])
-        resources.push({ title: "Storybook", href: `/playground/index.html?path=/story/${component.storyIds[0]}` })
+      if (!primaryId) throw new Error(`Missing canonical Storybook destination for ${component.slug}`)
+      resources.push({ title: "Storybook", href: storyHref(primaryId) })
     } else resources.push({ title: resource.title, href: resource.href })
+  }
+  for (const member of component.linkedComponents ?? []) {
+    const id = ctx.storyDestinations[`${component.slug}#${member.anchor}`]
+    if (id)
+      resources.push({ title: `${member.usageName} in Storybook`, href: storyHref(id), memberAnchor: member.anchor })
   }
   return {
     page,
@@ -179,7 +192,9 @@ export async function resolveTemplate(ctx, component, page) {
         await asset(source, `examples/${example.id}/${path}`)
       }
     } catch (error) {
-      diagnostics.push(`Example ${example.id}: run docs:examples --template ${page.slug} (${error.message})`)
+      diagnostics.push(
+        `Example ${example.id}: run docs:examples --template ${page.slug} (${evidenceDiagnostic(root, error)})`,
+      )
     }
   }
   for (const figure of page.figures) {
@@ -220,7 +235,13 @@ export async function resolveTemplate(ctx, component, page) {
     }
     if (!resolved.assets || (figure.mobile && !resolved.mobile)) continue
     let provenance
-    if (figure.kind === "retained") {
+    if (figure.kind === "reference") {
+      provenance = await readJson(await inside(dir, figure.provenance))
+      validateArtworkReference(figure, provenance, assets, page.slug)
+      diagnostics.push(
+        `Figure ${figure.id}: provisional artwork for ${provenance.ticket}; replacement and editorial approval pending.`,
+      )
+    } else if (figure.kind === "retained") {
       if (figure.provenance) provenance = await readJson(await inside(dir, figure.provenance))
       diagnostics.push(
         `Figure ${figure.id}: retained approved asset; current capture provenance is pending. No new capture or review is claimed.`,
@@ -254,7 +275,7 @@ export async function resolveTemplate(ctx, component, page) {
                 throw new Error(`asset receipt mismatch: ${size}/${theme}`)
             }
       } catch (error) {
-        diagnostics.push(`Figure ${figure.id}: ${error.message}`)
+        diagnostics.push(`Figure ${figure.id}: ${evidenceDiagnostic(root, error)}`)
       }
     }
     figures[figure.id] = {

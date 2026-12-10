@@ -37,7 +37,7 @@ export default function App() {
   const [collection, setCollection] = useState(collections[0]!)
   const [walk, setWalk] = useState(collection.walks[0]!)
   return (
-    <div data-doc-example="navigation-split-view">
+    <div className="split-example-viewport" data-doc-example="navigation-split-view">
       <NavigationSplitView
         title="Route notes"
         sidebarProps={{ "aria-label": "Walk collections" }}

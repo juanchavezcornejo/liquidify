@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text";
 import { Icon } from "@liquidify/react/icon";
 import { Label } from "@liquidify/react/label";
 import "@liquidify/react/styles.css";
@@ -8,13 +9,13 @@ export default function BilingualCollection() {
     <div data-doc-example className="collection-example collection-stack">
       <div dir="ltr" lang="en">
         <Label
-          title={<strong>Reading list</strong>}
+          title={<Text as="strong" variant="inherit" color="inherit" weight="bold">Reading list</Text>}
           icon={<Icon name="bookmark" size="regular" />}
         />
       </div>
       <div dir="rtl" lang="ar">
         <Label
-          title={<strong>قائمة القراءة</strong>}
+          title={<Text as="strong" variant="inherit" color="inherit" weight="bold">قائمة القراءة</Text>}
           icon={<Icon name="bookmark" size="regular" />}
         />
       </div>

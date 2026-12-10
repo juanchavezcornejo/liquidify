@@ -2,33 +2,21 @@
   "format": "liquidify-template-figure",
   "schemaVersion": 1,
   "package": "0.0.0",
-  "evidence": "056b1d56a4d34c135df47bf924af0cf3a4ab638d81daf5f27a2520cbccdbfc75",
-  "source": "bdb08f36725e2b7054e57663dcf7ce321bcf3cbb9ebb29f7aa2f1408e222899d",
-  "browser": "code-driven-svg",
+  "evidence": "2d7efd7c2a5b577fb1d5af65f9cc5d9ed865f0d8c059415830a112ac1b335235",
+  "source": "25542591093feb89df4c093089032c6495dbe67d33ac250d0febeb8ab1e99f54",
+  "browser": "liquidify-docs-image",
   "assets": {
     "assets/light": {
-      "path": "template-assets/battery-reading-light.svg",
-      "width": 600,
-      "height": 252,
-      "sha256": "4eb6d28b213d4247ff9fc692cb899f69cd42c5a49a778f437e676d739ffd5128"
+      "path": "template-assets/illustrations/battery-reading-light.svg",
+      "width": 680,
+      "height": 360,
+      "sha256": "9a7506ee5de17b9224fd9f9f99dc9569fe335c369926e5c1ad741f3f3a731ca2"
     },
     "assets/dark": {
-      "path": "template-assets/battery-reading-dark.svg",
-      "width": 600,
-      "height": 252,
-      "sha256": "de75a006af536e22ca3da4388432676eaf60d8cc083482217f0baba0a9449a58"
-    },
-    "mobile/light": {
-      "path": "template-assets/battery-reading-mobile-light.svg",
-      "width": 320,
-      "height": 362,
-      "sha256": "d69562d46c9d0fc6bd85adf3513b1042a5f5d451a7114b430c4c7c46ac5948e6"
-    },
-    "mobile/dark": {
-      "path": "template-assets/battery-reading-mobile-dark.svg",
-      "width": 320,
-      "height": 362,
-      "sha256": "d24c4e2202c83254a522b8cbafb2d9cc932be837e2cd3f1a3aaa3bffcea07d27"
+      "path": "template-assets/illustrations/battery-reading-dark.svg",
+      "width": 680,
+      "height": 360,
+      "sha256": "70e458a9c51c17d69356122840c35f7a7e470d88dcf32a3590991a18eb16415e"
     }
   }
 }

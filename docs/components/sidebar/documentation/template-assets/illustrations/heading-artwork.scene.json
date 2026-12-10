@@ -1,0 +1,152 @@
+{
+  "title": "A selected sidebar destination",
+  "description": "A narrow sidebar contains three rows beside an open content pane. The middle row is highlighted.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 98,
+      "y": 60,
+      "width": 444,
+      "height": 200,
+      "rx": 21,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 111,
+      "y": 73,
+      "width": 170,
+      "height": 174,
+      "rx": 13,
+      "fill": "raised"
+    },
+    {
+      "type": "rect",
+      "x": 122,
+      "y": 139,
+      "width": 148,
+      "height": 44,
+      "rx": 22.0,
+      "fill": "inset"
+    },
+    {
+      "type": "path",
+      "d": "M146 95.438C140.719 95.438 136.438 99.719 136.438 105C136.438 110.281 140.719 114.562 146 114.562C151.281 114.562 155.562 110.281 155.562 105C155.562 99.719 151.281 95.438 146 95.438ZM146 99.938V105.562L149.375 107.812",
+      "fill": "none",
+      "stroke": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 172,
+      "y": 101,
+      "width": 65,
+      "height": 9,
+      "rx": 4.5,
+      "fill": "raised"
+    },
+    {
+      "type": "rect",
+      "x": 137.0,
+      "y": 152.0,
+      "width": 8.0,
+      "height": 8.0,
+      "rx": 1.5,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 137.0,
+      "y": 162.0,
+      "width": 8.0,
+      "height": 8.0,
+      "rx": 1.5,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 147.0,
+      "y": 152.0,
+      "width": 8.0,
+      "height": 8.0,
+      "rx": 1.5,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 147.0,
+      "y": 162.0,
+      "width": 8.0,
+      "height": 8.0,
+      "rx": 1.5,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 172,
+      "y": 157,
+      "width": 75,
+      "height": 9,
+      "rx": 4.5,
+      "fill": "raised"
+    },
+    {
+      "type": "circle",
+      "cx": 137.5625,
+      "cy": 210.25,
+      "r": 1.6875,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 141.5,
+      "y": 209.125,
+      "width": 13.5,
+      "height": 2.25,
+      "rx": 1.125,
+      "fill": "ink"
+    },
+    {
+      "type": "circle",
+      "cx": 137.5625,
+      "cy": 217.0,
+      "r": 1.6875,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 141.5,
+      "y": 215.875,
+      "width": 13.5,
+      "height": 2.25,
+      "rx": 1.125,
+      "fill": "ink"
+    },
+    {
+      "type": "circle",
+      "cx": 137.5625,
+      "cy": 223.75,
+      "r": 1.6875,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 141.5,
+      "y": 222.625,
+      "width": 13.5,
+      "height": 2.25,
+      "rx": 1.125,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 172,
+      "y": 213,
+      "width": 54,
+      "height": 9,
+      "rx": 4.5,
+      "fill": "raised"
+    }
+  ]
+}

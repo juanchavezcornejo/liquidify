@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "A bookmark beside an article can mark a favorite. The same bookmark inside a button can let someone change that state. Decide what the mark means in its surroundings before choosing where to put its accessible name."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -72,11 +73,11 @@
           "content": [
             {
               "kind": "text",
-              "text": "Search the names exported by the installed package in "
+              "text": "Search canonical names exported by the installed package in "
             },
             {
               "kind": "code",
-              "text": "ICON_NAMES"
+              "text": "ICON_CANONICAL_NAMES"
             },
             {
               "kind": "text",
@@ -96,7 +97,7 @@
             },
             {
               "kind": "text",
-              "text": " type when storing a selection in application state. For data arriving as a string, check for membership before rendering it."
+              "text": " type when storing a selection in application state. For incoming strings, check membership in ICON_NAMES."
             }
           ]
         },
@@ -449,42 +450,57 @@
   "figures": [
     {
       "id": "bookmark-names",
-      "title": "Who supplies the bookmark’s meaning?",
-      "kind": "diagram",
-      "required": true,
-      "source": "figure-sources/bookmark-names.mjs",
-      "assets": {
-        "light": {
-          "source": "template-assets/bookmark-names-light.svg",
-          "width": 570,
-          "height": 175
-        },
-        "dark": {
-          "source": "template-assets/bookmark-names-dark.svg",
-          "width": 570,
-          "height": 175
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/bookmark-names-mobile-light.svg",
-          "width": 320,
-          "height": 278
-        },
-        "dark": {
-          "source": "template-assets/bookmark-names-mobile-dark.svg",
-          "width": 320,
-          "height": 278
-        }
-      },
-      "provenance": "template-assets/bookmark-names.receipt.json",
-      "alt": "Beside the visible word Favorite, the text supplies the meaning. A standalone bookmark is an image named Favorite. In a toggle, the button supplies the name and pressed state.",
+      "title": "One glyph, three naming roles",
       "caption": [
         {
           "kind": "text",
           "text": "The same bookmark drawing can accompany visible text, carry a name of its own or sit inside a named control. Only the control receives keyboard focus."
         }
-      ]
+      ],
+      "alt": "Three bookmark glyphs are paired with their naming source: visible text, the image label, or a pressed button’s label.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/bookmark-names.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/bookmark-names-light.svg",
+          "width": 680,
+          "height": 360
+        },
+        "dark": {
+          "source": "template-assets/illustrations/bookmark-names-dark.svg",
+          "width": 680,
+          "height": 360
+        }
+      },
+      "provenance": "template-assets/bookmark-names.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "A standalone glyph",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "A simple silhouette makes the glyph recognizable at a glance."
+        }
+      ],
+      "alt": "A single four-tile grid glyph is centered on the canvas.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 320
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 320
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

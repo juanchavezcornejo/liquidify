@@ -316,6 +316,16 @@
   }
 }
 
+/* A containing layout can be much narrower than the viewport. Share its
+   width between cells before reserving space for horizontal gutters. */
+@container (max-width: 24rem) {
+  .lq-tabs-bar[data-count] {
+    --lq-tabs-pad: var(--lq-space-4);
+    --lq-tabs-gap: var(--lq-space-2);
+    --lq-tabs-cell-pad-inline: 0;
+  }
+}
+
 /* Badge — filled system-red dot, its value folded into the tab's accessible
    name (visible text, never colour-alone). Positioning is the sibling rule
    below; these are the intrinsic box and paint.

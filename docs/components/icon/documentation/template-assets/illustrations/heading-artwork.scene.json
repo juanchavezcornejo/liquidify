@@ -1,0 +1,44 @@
+{
+  "title": "A standalone glyph",
+  "description": "A single four-tile grid glyph is centered on the canvas.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 270.125,
+      "y": 110.125,
+      "width": 44.333333333333336,
+      "height": 44.333333333333336,
+      "rx": 8.3125,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 270.125,
+      "y": 165.54166666666666,
+      "width": 44.333333333333336,
+      "height": 44.333333333333336,
+      "rx": 8.3125,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 325.5416666666667,
+      "y": 110.125,
+      "width": 44.333333333333336,
+      "height": 44.333333333333336,
+      "rx": 8.3125,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 325.5416666666667,
+      "y": 165.54166666666666,
+      "width": 44.333333333333336,
+      "height": 44.333333333333336,
+      "rx": 8.3125,
+      "fill": "ink"
+    }
+  ]
+}

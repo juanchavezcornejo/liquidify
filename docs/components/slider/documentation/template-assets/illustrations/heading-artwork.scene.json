@@ -1,0 +1,33 @@
+{
+  "title": "An adjustable value",
+  "description": "A circular thumb sits beyond the midpoint of a horizontal track; the track before it is filled.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 125,
+      "y": 154,
+      "width": 231,
+      "height": 12,
+      "rx": 6.0,
+      "fill": "accent"
+    },
+    {
+      "type": "rect",
+      "x": 386,
+      "y": 154,
+      "width": 129,
+      "height": 12,
+      "rx": 6.0,
+      "fill": "raised"
+    },
+    {
+      "type": "circle",
+      "cx": 371,
+      "cy": 160,
+      "r": 22,
+      "fill": "ink"
+    }
+  ]
+}

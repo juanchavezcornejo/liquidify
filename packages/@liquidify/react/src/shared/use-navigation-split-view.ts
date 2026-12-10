@@ -471,18 +471,31 @@ export function useAdaptiveLayoutController(options: AdaptiveLayoutControllerOpt
   }
 
   return {
+    /** Current presentation of the top bar. */
     topBarState: top.state,
+    /** Current presentation of the bottom bar. */
     bottomBarState: bottom.state,
+    /** Whether the sidebar is shown in the expanded layout. */
     sidebarOpen: sidebar.state,
+    /** Whether the observed layout root currently uses compact geometry. */
     compactLayout,
+    /** Requests a presentation for the top or bottom bar and accepts a change reason. */
     requestBarState,
+    /** Requests a change to sidebar visibility and accepts a change reason. */
     setSidebarOpen,
+    /** Restores the top bar, bottom bar or both bars to expanded presentation. */
     expand,
+    /** Pauses automatic bar transitions for the chosen target. Call the returned cleanup when the interaction ends. */
     registerInteraction,
+    /** Registers a region element so the bar can check its availability before minimizing. Call the returned cleanup when the region is removed. */
     registerRegion,
+    /** Connects the layout root, including its ref and keyboard handling. */
     getRootProps,
+    /** Connects the element that owns scrolling to the layout’s scroll handler. */
     getScrollProps,
+    /** Connects the bar element for the chosen placement, including its visibility and interaction handlers. */
     getBarProps,
+    /** Connects the sidebar element, including its ref and focus handlers. */
     getSidebarProps,
   }
 }
@@ -510,7 +523,10 @@ export interface UseNavigationSplitViewOptionsBase
   readonly defaultPreferredCompactColumn?: NavigationSplitViewColumn
   /** Receives requested compact columns. @defaultValue undefined */
   readonly onPreferredCompactColumnChange?: (column: NavigationSplitViewColumn) => void
-  /** Controlled compact modal visibility. @defaultValue undefined */
+  /**
+   * Sets the compact sidebar visibility in controlled mode. Omit it to manage visibility internally from defaultCompactOpen.
+   * @defaultValue undefined
+   */
   readonly compactOpen?: boolean
   /** Initial compact modal visibility. @defaultValue false */
   readonly defaultCompactOpen?: boolean
@@ -594,14 +610,22 @@ export function useNavigationSplitView({
   }, [columnVisibility])
   return {
     ...engine,
+    /** The requested column visibility when using a split-view controller. */
     columnVisibility,
+    /** Requests expanded column visibility for a split view. */
     setColumnVisibility,
+    /** Requests a change to sidebar visibility and accepts a change reason. */
     setSidebarOpen: (open: boolean, reason: AdaptiveLayoutReason = "programmatic") =>
       requestVisibility(open ? "all" : columns === 3 ? "doubleColumn" : "detailOnly", reason),
+    /** The column requested for compact split-view navigation. */
     preferredCompactColumn: preferredColumn,
+    /** The compact column available for the current two- or three-column configuration. */
     compactColumn: preferredColumn === "content" && columns === 2 ? ("detail" as const) : preferredColumn,
+    /** Requests a different compact column in a split view. */
     setPreferredCompactColumn,
+    /** Whether the split view’s compact sidebar is open. */
     compactOpen: isCompactOpen,
+    /** Requests an open or closed compact sidebar in a split view. */
     setCompactOpen,
   }
 }

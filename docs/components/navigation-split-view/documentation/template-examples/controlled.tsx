@@ -13,7 +13,7 @@ export default function App() {
   const [pinned, setPinned] = useState(true)
   const [message, setMessage] = useState("Trip notes are pinned.")
   return (
-    <div data-doc-example="navigation-split-view">
+    <div className="split-example-viewport" data-doc-example="navigation-split-view">
       <NavigationSplitView
         value={visibility}
         onChange={(next) => {

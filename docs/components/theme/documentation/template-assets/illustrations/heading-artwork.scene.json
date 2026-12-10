@@ -1,0 +1,21 @@
+{
+  "title": "Two appearances",
+  "description": "A circle is divided into contrasting light and dark halves.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "circle",
+      "cx": 320,
+      "cy": 160,
+      "r": 77,
+      "fill": "inset"
+    },
+    {
+      "type": "path",
+      "d": "M320 83A77 77 0 0 1 320 237Z",
+      "fill": "accent",
+      "stroke": "none"
+    }
+  ]
+}

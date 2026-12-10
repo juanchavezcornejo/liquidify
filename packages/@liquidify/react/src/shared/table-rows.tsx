@@ -19,7 +19,8 @@ import type {
   TableRenderRow,
 } from "../components/table/table"
 import { Text } from "../components/text/text"
-import { Icon } from "../icon"
+import { Toggle } from "../components/toggle/toggle"
+import { IconFrame } from "./icon-frame"
 import { tableDropPosition } from "./table-drop-position"
 import { useTableHover } from "./table-hover"
 
@@ -183,20 +184,24 @@ export function TableRows<T>({
           >
             {mode !== "none" && (
               <td>
-                <input
-                  type={mode === "single" ? "radio" : "checkbox"}
-                  name={mode === "single" ? `${id}-selection` : undefined}
-                  aria-label={labels.selectRow(rowName)}
-                  checked={selected.has(row.id)}
-                  disabled={data.isRowSelectable?.(row.item) === false}
-                  onChange={(event) =>
-                    select(
-                      row,
-                      event.target.checked,
-                      "shiftKey" in event.nativeEvent && event.nativeEvent.shiftKey === true,
-                    )
-                  }
-                />
+                {mode === "single" ? (
+                  <input
+                    type="radio"
+                    name={`${id}-selection`}
+                    aria-label={labels.selectRow(rowName)}
+                    checked={selected.has(row.id)}
+                    disabled={data.isRowSelectable?.(row.item) === false}
+                    onChange={(event) => select(row, event.target.checked, false)}
+                  />
+                ) : (
+                  <Toggle
+                    variant="checkbox"
+                    aria-label={labels.selectRow(rowName)}
+                    checked={selected.has(row.id)}
+                    disabled={data.isRowSelectable?.(row.item) === false}
+                    onClick={(event) => select(row, !selected.has(row.id), event.shiftKey)}
+                  />
+                )}
               </td>
             )}
             {visibleColumns.map((column, index) => (
@@ -212,7 +217,9 @@ export function TableRows<T>({
                       )
                     }
                   >
-                    <Icon
+                    <IconFrame
+                      name="custom"
+                      aria-hidden="true"
                       glyph={
                         <path
                           d={expanded.includes(row.id) ? "m6 9 6 6 6-6" : "m9 6 6 6-6 6"}
@@ -226,7 +233,9 @@ export function TableRows<T>({
                 )}
                 {index === 0 && row.parent !== null && (
                   <span className="lq-table-child-marker" aria-hidden="true">
-                    <Icon
+                    <IconFrame
+                      name="custom"
+                      aria-hidden="true"
                       glyph={<path d="M6 4v12h12m-5-5 5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2" />}
                     />
                   </span>

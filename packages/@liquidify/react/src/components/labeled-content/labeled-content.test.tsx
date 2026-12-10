@@ -85,7 +85,7 @@ describe("LabeledContent — label", () => {
       <LabeledContent
         label={
           <>
-            <Icon name="dot.radiowaves.right" />
+            <Icon name="dot-radiowaves-right" />
             Bluetooth
           </>
         }
@@ -294,7 +294,7 @@ describe("LabeledContent — labelProps / valueProps seams", () => {
       <LabeledContent
         label={
           <>
-            <Icon name="dot.radiowaves.right" />
+            <Icon name="dot-radiowaves-right" />
             Bluetooth
           </>
         }

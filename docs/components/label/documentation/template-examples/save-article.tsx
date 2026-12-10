@@ -25,7 +25,7 @@ export default function SaveArticle() {
         >
           <Label title={action} icon={<Icon name="bookmark" size="regular" />} variant="iconOnly" />
         </Button>
-        <span>{saved ? "In your reading list" : "Outside your reading list"}</span>
+        <Text variant="inherit" color="inherit">{saved ? "In your reading list" : "Outside your reading list"}</Text>
       </div>
     </div>
   );

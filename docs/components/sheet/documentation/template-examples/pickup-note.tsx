@@ -28,7 +28,7 @@ export default function PickupNote() {
           }
         }}>
           <Text as="h2" variant="title3" id={titleId}>Edit pickup note</Text>
-          <label htmlFor={fieldId}>Pickup note</label>
+          <label htmlFor={fieldId}><Text variant="inherit" color="inherit">Pickup note</Text></label>
           <TextField id={fieldId} value={draft} onChange={setDraft} />
           <Text as="p">Save your note or cancel to keep the previous one.</Text>
           <div className="sheet-actions">

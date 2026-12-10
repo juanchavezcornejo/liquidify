@@ -13,7 +13,7 @@ export default function App() {
       <Form>
         <Form.Header key="digest-heading" labelProps={{ color: "primary" }}>Email digest</Form.Header>
         <Form.Body key="digest-settings">
-          <LabeledContent label="Send digest">
+          <LabeledContent label="Send digest" align="center">
             <Toggle aria-label="Send digest" checked={enabled} onChange={setEnabled} />
           </LabeledContent>
           {enabled && <LabeledContent label="Frequency" value="Daily" valueProps={{ color: "primary" }} />}

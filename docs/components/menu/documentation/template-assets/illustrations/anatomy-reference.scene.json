@@ -1,0 +1,77 @@
+{
+  "title": "Move between command levels",
+  "description": "Right Arrow from Export focuses Export PDF in the submenu. Left Arrow returns focus to Export.",
+  "width": 680,
+  "height": 316,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 53,
+      "y": 64,
+      "width": 234,
+      "height": 188,
+      "rx": 22,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 393,
+      "y": 64,
+      "width": 234,
+      "height": 188,
+      "rx": 22,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Export",
+      "x": 170,
+      "y": 136,
+      "size": 31,
+      "align": "middle",
+      "style": "strong",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Export PDF",
+      "x": 510,
+      "y": 136,
+      "size": 31,
+      "align": "middle",
+      "style": "strong",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Left Arrow",
+      "x": 170,
+      "y": 209,
+      "size": 23,
+      "align": "middle",
+      "style": "label",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Right Arrow",
+      "x": 510,
+      "y": 209,
+      "size": 23,
+      "align": "middle",
+      "style": "label",
+      "fill": "ink"
+    },
+    {
+      "type": "path",
+      "d": "M304 130 H376 M365 119 L376 130 L365 141",
+      "stroke": "guide"
+    },
+    {
+      "type": "path",
+      "d": "M376 186 H304 M315 175 L304 186 L315 197",
+      "stroke": "guide"
+    }
+  ],
+  "section": "components"
+}

@@ -42,7 +42,7 @@
  * ```tsx
  * <LabeledContent label="Version" value="2.6.0" />
  * <LabeledContent label="Storage">128 GB</LabeledContent>
- * <LabeledContent label={<><Icon name="dot.radiowaves.right" /> Bluetooth</>} value="On" />
+ * <LabeledContent label={<><Icon name="dot-radiowaves-right" /> Bluetooth</>} value="On" />
  * <LabeledContent label="Version" value="2.6.0" valueProps={{ color: "primary" }} />
  * ```
  */

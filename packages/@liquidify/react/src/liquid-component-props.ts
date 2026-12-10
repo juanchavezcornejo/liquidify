@@ -132,23 +132,12 @@ export type LiquidTintValue = LiquidColor | typeof LIQUID_ACCENT
  */
 export interface LiquidBaseProps<E extends HTMLElement = HTMLElement> {
   /**
-   * Optional additional CSS class merged into the glass surface class. The
-   * supported per-instance customisation seam: override any `--lq-*` custom
-   * property from this class's CSS — the token cascade the engine reads
-   * (ADR-0004). No raw inline style is involved, so this stays ADR-0003 clean.
+   * Adds a CSS class to the rendered root. Use it to scope token overrides to this instance.
    */
   readonly className?: string
 
   /**
-   * Forwarded ref to the rendered element — the component's native root (or the
-   * merged child element on a component that opts into {@link SlottableProps}).
-   *
-   * Generic over `E` (charter `docs/api-conventions.md` §4 rule 1, default
-   * `HTMLElement`) so a component with a polymorphic root (Link's navigation /
-   * action mode union, Text's `as`) can instantiate the concrete element per
-   * variant instead of leaving every consumer with a widened `Ref<HTMLElement>`.
-   * A component that does not narrow simply inherits the `HTMLElement` default —
-   * source-compatible with every pre-existing non-generic `extends ControlProps`.
+   * References the rendered root element. With slot composition, the ref targets the child that receives the component’s props.
    */
   readonly ref?: Ref<E>
 }
@@ -205,11 +194,7 @@ export interface ComposedProps<E extends HTMLElement = HTMLElement> extends Liqu
  */
 export interface TintableControlProps<E extends HTMLElement = HTMLElement> extends ControlProps<E> {
   /**
-   * System-accent of the control — drawn from the RESTRICTED {@link LIQUID_COLORS}
-   * palette (the thirteen Apple system colours). **Orthogonal to a component's
-   * `variant`**: it recolours the accent the surface draws from (focus ring,
-   * tinted fill, selection) without changing its variant. Resolved via
-   * `data-tint` attribute selectors in CSS (tokens-only, ADR-0003).
+   * Sets the control accent to a system color or the app’s configured accent.
    */
   readonly tint?: LiquidTintValue
 }
@@ -253,21 +238,14 @@ export interface SizedControlProps<E extends HTMLElement = HTMLElement> extends 
  */
 export interface PresentationalProps<E extends HTMLElement = HTMLElement> extends LiquidBaseProps<E> {
   /**
-   * Material of the glass surface — `frosted · regular · clear` (§06).
-   * Forwarded to the engine, which resolves the chain
-   * `prop ?? <Material default> ?? "regular"`, so a bare surface inherits the
-   * enclosing provider default.
-   *
-   * @defaultValue enclosing `<Material default>`, else `"regular"`
+   * Chooses the glass material for this surface. Omit it to inherit the enclosing Material provider’s setting.
+   * @defaultValue `<Material default>` → "regular"
    */
   readonly material?: GlassMaterial
 
   /**
-   * Perf budget of the glass surface (ADR-0006/0007). Forwarded to the engine
-   * as `data-glass-perf`; `"high"` opts this surface into the edge-lensing
-   * filter. When omitted, derives from the enclosing `<Backdrop type>` (§04).
-   *
-   * @defaultValue derived from `<Backdrop type>`, else `"low"`
+   * Sets the surface’s rendering budget. When omitted, Backdrop type="high" enables edge lensing and other backdrop types use the low budget.
+   * @defaultValue `<Backdrop default>` → "low"
    */
   readonly perf?: GlassPerf
 }

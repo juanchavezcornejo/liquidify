@@ -38,7 +38,7 @@ import {
   useId,
   useState,
 } from "react"
-import type { TintableControlProps } from "../liquid-component-props"
+import type { LiquidTintValue, TintableControlProps } from "../liquid-component-props"
 import { useForwardedRef } from "./merge-refs"
 import { useControllableState } from "./use-controllable-state"
 
@@ -70,7 +70,18 @@ export type TextInputMode = "none" | "text" | "search" | "tel" | "url" | "email"
 export interface TextSurfaceProps<E extends TextSurfaceElement>
   extends Omit<TintableControlProps, "ref">,
     Pick<AriaAttributes, "aria-label" | "aria-labelledby" | "aria-describedby" | "aria-invalid" | "aria-errormessage"> {
-  /** Ref forwarded to the native element — the surface's primary interactive element. */
+  /**
+   * Sets the native field’s validation state. An explicit value, including false, overrides the invalid shorthand.
+   * @defaultValue - With invalid set to true → true
+   * - Otherwise → unset
+   */
+  "aria-invalid"?: AriaAttributes["aria-invalid"]
+  /**
+   * Sets the accent color of the text control.
+   * @defaultValue "blue"
+   */
+  readonly tint?: LiquidTintValue
+  /** References the native text input or textarea. */
   readonly ref?: Ref<E>
 
   /**
@@ -80,11 +91,7 @@ export interface TextSurfaceProps<E extends TextSurfaceElement>
   readonly value?: string
 
   /**
-   * Initial uncontrolled text, read once on mount. Ignored when value is supplied.
-   * An uncanceled native form reset silently restores this mount-time seed;
-   * a canceled reset keeps the edited value.
-   * Controlled values remain owned by the caller, including during reset.
-   *
+   * Seeds uncontrolled text at mount. An uncanceled native form reset restores that seed without firing onChange. Controlled fields continue to display value.
    * @defaultValue `""`
    */
   readonly defaultValue?: string
@@ -103,6 +110,7 @@ export interface TextSurfaceProps<E extends TextSurfaceElement>
   /**
    * Prevents editing and removes the native element from the tab order and form
    * submission. The native disabled attribute supplies the accessibility state.
+   * @defaultValue false
    */
   readonly disabled?: boolean
 
@@ -112,17 +120,20 @@ export interface TextSurfaceProps<E extends TextSurfaceElement>
   readonly name?: string
 
   /**
-   * ID of the native element for a visible label or related message.
-   * Falls back to a generated stable ID when omitted.
+   * Sets the native field ID for labels and error messages.
+   * @defaultValue generated field ID
    */
   readonly id?: string
 
-  /** Requires a value through native form validation and the aria-required state. */
+  /**
+   * Requires a value through native form validation and the aria-required state.
+   * @defaultValue false
+   */
   readonly required?: boolean
 
   /**
-   * Shorthand for the aria-invalid state. An explicit aria-invalid value takes
-   * precedence, including false, grammar and spelling. This does not validate text.
+   * Marks the field invalid without validating the text. An explicit aria-invalid value overrides this setting.
+   * @defaultValue false
    */
   readonly invalid?: boolean
 
@@ -135,13 +146,18 @@ export interface TextSurfaceProps<E extends TextSurfaceElement>
   /**
    * Prevents editing while keeping the text focusable, selectable and included
    * in form data. Editing callbacks are suppressed.
+   * @defaultValue false
    */
   readonly readOnly?: boolean
 
-  /** Native maximum text length. */
+  /**
+   * Maximum text length accepted by the field. Omit it to apply no maximum.
+   */
   readonly maxLength?: number
 
-  /** Native minimum text length used by form validation. */
+  /**
+   * Minimum text length for native validation. Omit it to apply no minimum.
+   */
   readonly minLength?: number
 
   /**
@@ -189,7 +205,13 @@ export interface TextSurfaceNativeProps<E extends TextSurfaceElement> {
   readonly autoComplete: string | undefined
   readonly inputMode: TextInputMode | undefined
   readonly readOnly: boolean | undefined
+  /**
+   * Maximum text length accepted by the field. Omit it to apply no maximum.
+   */
   readonly maxLength: number | undefined
+  /**
+   * Minimum text length for native validation. Omit it to apply no minimum.
+   */
   readonly minLength: number | undefined
   readonly value: string
   readonly onChange: (event: ChangeEvent<E>) => void

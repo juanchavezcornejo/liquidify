@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { useState } from "react"
 import { Button } from "@liquidify/react/button"
 import { List } from "@liquidify/react/list"
@@ -43,9 +44,9 @@ export default function App() {
           ))}
         </List.Section>
       </List>
-      <p className="list-doc-status" role="status">
+      <Text as="p" wrap="breakWord" role="status">
         Selected workspace: {selected ?? "none"}
-      </p>
+      </Text>
     </main>
   )
 }

@@ -1,0 +1,24 @@
+{
+  "title": "An underlined link",
+  "description": "The underlined words “Read more” sit in the center of the frame.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "text",
+      "text": "Read more",
+      "x": 320,
+      "y": 169,
+      "size": 35,
+      "align": "middle",
+      "style": "body",
+      "fill": "ink"
+    },
+    {
+      "type": "path",
+      "d": "M235 178 H405",
+      "stroke": "ink"
+    }
+  ],
+  "section": "components"
+}

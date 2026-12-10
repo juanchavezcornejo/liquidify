@@ -32,8 +32,7 @@ action semantics.
 
 Dialog is a **presentational surface** (`DialogProps extends
 SizedPresentationalProps`, ADR-0023 — see Sizes): the consumer may choose the
-card's glass `material` and its `size`, unlike an interactive control whose
-material is fixed. It is **not value-bearing** — Dialog threads no
+card's size and override its inherited glass material and perf. It is **not value-bearing** — Dialog threads no
 `value`/`checked`; any nested accessory owns its own value.
 
 ## Anatomy
@@ -261,7 +260,7 @@ carve-out is allowed inline).
 - **Padding.** One `--lq-dialog-pad` token (ADR-0026) feeds both card axes
   symmetrically (`padding_symmetry`-ready), composed from `--lq-space-20`.
 - **Card:** glass surface via `GlassPrimitive` (engine-owned `--lq-glass-*`),
-  `material` defaulting to `frosted`; width from the mapped Modal `data-size`
+  `material` inherited from `Material.default` with a `regular` fallback; width from the mapped Modal `data-size`
   (`--lq-dialog-w-small` / `-w-regular` / `-w-large`); border-radius
   `calc(--lq-dialog-pad + --lq-space-20)` so the card corners stay concentric
   with the action pills; `--lq-space-16` (header→body→accessory→actions gap);

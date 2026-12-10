@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Use a context menu for commands that belong to one item, such as pinning an itinerary. Give people a visible way to perform the same actions in the main interface."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -38,6 +39,10 @@
         {
           "kind": "example",
           "id": "basic"
+        },
+        {
+          "kind": "figure",
+          "id": "touch-outcomes"
         }
       ],
       "aliases": [
@@ -240,6 +245,10 @@
         {
           "kind": "figure",
           "id": "source-preview-actions"
+        },
+        {
+          "kind": "figure",
+          "id": "anatomy-reference"
         }
       ]
     },
@@ -524,7 +533,7 @@
           "text": "The resting source stays compact. The open instance replaces its source content with a preview and anchors a separate action panel nearby."
         }
       ],
-      "alt": "A compact itinerary card and its expanded preview, with Copy details and Delete itinerary in a separate menu below the preview.",
+      "alt": "A compact itinerary card and its expanded preview are shown with the open actions. The focus ring around Copy details extends beyond the top and sides of the action panel. Delete itinerary follows.",
       "kind": "capture",
       "example": "preview",
       "required": true,
@@ -540,7 +549,7 @@
           "height": 320
         }
       },
-      "brief": "Capture the documented preview comparison in both themes with all labels and actions visible.",
+      "brief": "Capture the documented preview comparison in both themes, including the focus ring beyond the top and sides of the action panel.",
       "provenance": "template-assets/source-preview-actions.receipt.json",
       "mobile": {
         "light": {
@@ -554,6 +563,87 @@
           "height": 495
         }
       }
+    },
+    {
+      "id": "heading-artwork",
+      "title": "Press and hold an item",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Press and hold an item to reveal its commands."
+        }
+      ],
+      "alt": "A hand presses a list item. A nearby menu offers Rename and Move.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 320
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 320
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
+    },
+    {
+      "id": "anatomy-reference",
+      "title": "Hold an item for more options",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "On touch, press and hold the item to see its actions. An optional preview can replace the item while the menu is open."
+        }
+      ],
+      "alt": "A press and hold on an item reveals its preview beside a menu of actions, including Copy and Share.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/anatomy-reference.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/anatomy-reference-light.svg",
+          "width": 640,
+          "height": 302
+        },
+        "dark": {
+          "source": "template-assets/illustrations/anatomy-reference-dark.svg",
+          "width": 640,
+          "height": 302
+        }
+      },
+      "provenance": "template-assets/anatomy-reference.receipt.json"
+    },
+    {
+      "id": "touch-outcomes",
+      "title": "Three outcomes from one touch",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "A touch starts a pending hold. Releasing promptly leaves the primary action available, while moving away cancels the pending menu gesture."
+        }
+      ],
+      "alt": "A touch branches three ways. A tap activates the item, a sustained hold opens the menu, and moving away before the hold completes cancels it.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/touch-outcomes.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/touch-outcomes-light.svg",
+          "width": 640,
+          "height": 324
+        },
+        "dark": {
+          "source": "template-assets/illustrations/touch-outcomes-dark.svg",
+          "width": 640,
+          "height": 324
+        }
+      },
+      "provenance": "template-assets/touch-outcomes.receipt.json"
     }
   ],
   "props": [

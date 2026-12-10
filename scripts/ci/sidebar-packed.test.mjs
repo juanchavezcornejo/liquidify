@@ -143,13 +143,16 @@ test("the real Sidebar JSDoc example compiles against packed declarations and un
 test("packed declarations and metadata retain the Sidebar.Item children role", () => {
   const reactPackage = join(fixture, "node_modules/@liquidify/react")
   const declaration = readFileSync(join(reactPackage, "dist/components/sidebar/sidebar.d.ts"), "utf8")
-  assert.match(declaration, /children role: label/)
+  assert.match(declaration, /children role: `label`/)
   const metadata = JSON.parse(readFileSync(join(reactPackage, "dist/metadata.json"), "utf8"))
   const item = metadata.components
     .find((component) => component.name === "Sidebar")
     .linkedComponents.find((member) => member.member === "Item")
   assert.ok(item, "Sidebar.Item must remain a public callable member")
-  assert.match(item.props.find((prop) => prop.name === "children")?.description ?? "", /children role: label/)
+  assert.match(
+    item.props.find((prop) => prop.name === "children")?.description ?? "",
+    /visible item label and its accessible name/,
+  )
   const documentation = JSON.parse(
     readFileSync(join(reactPackage, "dist/documentation/templates/sidebar.json"), "utf8"),
   )
@@ -157,7 +160,7 @@ test("packed declarations and metadata retain the Sidebar.Item children role", (
     documentation.linkedComponents
       .find((member) => member.member === "Item")
       .props.find((prop) => prop.name === "children")?.description ?? "",
-    /children role: label/,
+    /visible item label and its accessible name/,
   )
 })
 

@@ -1,0 +1,17 @@
+{
+  "format": "liquidify-artwork-reference-v1",
+  "ticket": "LQ-908S",
+  "ticketUrl": "https://app.notion.com/p/4293d5cb95dd817db91cca5dd00dde44",
+  "method": "Pillow RGB PNG, resized proportionally to 1080 pixels wide with Lanczos sampling",
+  "assets": {
+    "template-assets/references/heading.png": {
+      "origin": "artwork-references/form/concept.png",
+      "sha256": "e5fa405507b483bde800fa067d1f32eafa5031b7bba0c579ee3e3f81e7387dc4",
+      "sourceSha256": "127fc9d4fa968ef3d2dd4207c19aefec5b1475e84f9f8a4e021d689dbbdbc6ba"
+    }
+  },
+  "authoring": {
+    "tool": "Built-in ImageGen",
+    "prompt": "Use case: illustration-story. Landscape 3:2 editorial illustration for a technical component page in an original optical-glass object series. The subject must read as one clear physical metaphor in a small thumbnail. An organized input card with two related switches in a top section and one distinct required field below. A fine cobalt brace groups the switches. Clear functional hierarchy with no text. Art direction: restrained photographic still life of expertly milled translucent glass on matte warm ivory paper, strong sapphire edge and a restrained tea-green accent, soft natural contact shadow, macro-sharp etched details, close nearly frontal or oblique angle chosen for the subject. Form fills the central two-thirds, comfortable space all round. No words, readable letters, body text, numbers, logos, watermarks, devices, or unrelated decorative objects. Typographic lines are abstract strokes. Show exactly the requested hierarchy. This is a concept illustration, not a screenshot."
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "title": "Reveal extra AppBar actions",
+  "description": "The closed bar contains More. Opening it keeps More visible and reveals Mark for review beside it.",
+  "width": 600,
+  "height": 322,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 66,
+      "y": 42,
+      "width": 468,
+      "height": 90,
+      "rx": 24,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 88,
+      "y": 58,
+      "width": 111,
+      "height": 58,
+      "rx": 18,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "More",
+      "x": 143.5,
+      "y": 96,
+      "size": 25,
+      "align": "middle",
+      "style": "strong",
+      "fill": "ink"
+    },
+    {
+      "type": "path",
+      "d": "M300 147 V175 M292 167 L300 175 L308 167",
+      "stroke": "guide"
+    },
+    {
+      "type": "rect",
+      "x": 66,
+      "y": 190,
+      "width": 468,
+      "height": 90,
+      "rx": 24,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 88,
+      "y": 206,
+      "width": 111,
+      "height": 58,
+      "rx": 18,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "More",
+      "x": 143.5,
+      "y": 244,
+      "size": 25,
+      "align": "middle",
+      "style": "strong",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 215,
+      "y": 206,
+      "width": 226,
+      "height": 58,
+      "rx": 18,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Mark for review",
+      "x": 328.0,
+      "y": 244,
+      "size": 25,
+      "align": "middle",
+      "style": "strong",
+      "fill": "ink"
+    }
+  ],
+  "section": "components"
+}

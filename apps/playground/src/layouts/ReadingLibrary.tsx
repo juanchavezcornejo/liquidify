@@ -55,8 +55,8 @@ const books = [
   },
 ]
 const destinations: { label: string; icon: IconName }[] = [
-  { label: "Library", icon: "book.closed" },
-  { label: "Reading", icon: "doc.text" },
+  { label: "Library", icon: "book-closed" },
+  { label: "Reading", icon: "doc-text" },
   { label: "Saved", icon: "bookmark" },
 ]
 
@@ -155,7 +155,7 @@ export function ReadingLibrary({
                     expandLabel="Expand destinations"
                     compactLabel={destination}
                     compactIcon={
-                      <Icon name={destinations.find((item) => item.label === destination)?.icon ?? "book.closed"} />
+                      <Icon name={destinations.find((item) => item.label === destination)?.icon ?? "book-closed"} />
                     }
                     items={destinations.map(({ label, icon }) => ({
                       id: label,
@@ -238,7 +238,7 @@ export function ReadingLibrary({
       minimize={{
         navigation: {
           label: destination,
-          icon: <Icon name={destinations.find((item) => item.label === destination)?.icon ?? "book.closed"} />,
+          icon: <Icon name={destinations.find((item) => item.label === destination)?.icon ?? "book-closed"} />,
         },
         disabled: searchOpen,
         resetKey: `${destination}:${selected?.title ?? "collection"}`,

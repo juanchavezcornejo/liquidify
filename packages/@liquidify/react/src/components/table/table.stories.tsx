@@ -264,13 +264,13 @@ function WorldTable({
             <>
               <Button
                 variant="borderless"
-                leadingIcon={<Icon name="info.circle" />}
+                leadingIcon={<Icon name="info-circle" />}
                 aria-label="About countries"
                 onClick={() => setMessage("Country data demonstrates table presentation")}
               />
               <Button
                 variant="borderless"
-                leadingIcon={<Icon name="ellipsis.circle" />}
+                leadingIcon={<Icon name="ellipsis-circle" />}
                 aria-label="More actions"
                 onClick={() => setMessage("Additional actions requested")}
               />

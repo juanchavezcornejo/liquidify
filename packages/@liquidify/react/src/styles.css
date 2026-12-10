@@ -2027,7 +2027,6 @@
 
 /* ======================================================================== */
 /* LIBRARY FOCUS RING — single source of truth (WCAG 2.2 SC 2.4.13).         */
-/*                                                                          */
 /* ONE keyboard focus ring for every control, replacing the per-component   */
 /* copies each of Button / Toggle / Slider / Stepper used to declare. The   */
 /* geometry is identical everywhere: `:focus-visible` (keyboard nav only) a  */
@@ -2036,7 +2035,7 @@
 /* SC 2.4.13 minimum-area criterion. `outline` (never box-shadow) paints     */
 /* outside the border-box independent of shadows, so it never fights the     */
 /* glass specular rim or an inset state border.                             */
-/*                                                                          */
+/* @internal-css-var --lq-focus-ring-color: optional per-control tint.      */
 /* Colour follows each control's tint via `--lq-focus-ring-color` (set on    */
 /* the control root — see `.lq-button` / `.lq-toggle` / `.lq-slider`),        */
 /* defaulting to the scheme-aware system accent (Stepper has no tint axis;    */
@@ -2047,6 +2046,7 @@
 /* that would otherwise box the ring into a square.                         */
 /* ======================================================================== */
 .lq-button[data-variant]:focus-visible,
+:is(.lq-menu-focus-ring, .lq-menu-row[role="menuitem"]:focus-visible),
 .lq-toggle:focus-visible,
 .lq-slider:focus-visible .lq-slider-track,
 .lq-stepper:focus-visible .lq-stepper-capsule,
@@ -4677,9 +4677,9 @@
     outline-offset: var(--lq-space-2);
   }
 
-  /* Outline-based rings — keep the base width/offset, remap the accent colour
-     to the system Highlight so the OS palette drives the focus indicator. */
+  /* Preserve base ring geometry while drawing its stroke in the system Highlight color. */
   .lq-button[data-variant]:focus-visible,
+  :is(.lq-menu-focus-ring, .lq-menu-row[role="menuitem"]:focus-visible),
   .lq-toggle:focus-visible,
   .lq-sheet-resize:focus-visible,
   .lq-slider:focus-visible .lq-slider-track,
@@ -5978,12 +5978,12 @@
 /* Tokens-only (ADR-0003/0025).                                              */
 /* ======================================================================== */
 
-/* MenuRow reuses Picker's option (`.lq-picker-option`, LQ-716) verbatim for its
-   flat shape, instant 8%-tint hover (no transition — the hover is a state, not
-   an animation), focus ring, padding, radius, and colour. `.lq-menu-row` adds
-   only what a menu-of-actions needs beyond a value listbox option: the
-   destructive role colour and the leading icon slot. Disabled reuses Picker's
-   `.lq-picker-option--disabled`. */
+/* This sibling paints the focused action's outline beyond the clipped glass. */
+.lq-menu-focus-ring {
+  position: fixed;
+  pointer-events: none;
+}
+
 .lq-menu-row[data-role="destructive"] {
   /* Beats .lq-picker-option's label-primary (attribute selector out-specifies
      the plain class); the icon inherits it via the rule below. */
@@ -6296,7 +6296,7 @@
 
 /* Icon — always decorative (aria-hidden set in the component). Sized via
    --lq-empty-state-icon-size; coloured secondary-label in both themes so a
-   caller's currentColor glyph (bookmark, wifi.slash, …) or the default
+   caller's currentColor glyph (bookmark, wifi-slash, …) or the default
    search glyph reads grey in both schemes. */
 .lq-empty-state-icon {
   display: inline-flex;
@@ -7638,7 +7638,7 @@
   --lq-date-picker-gap: var(--lq-space-8);
   --lq-date-picker-icon-size: calc(var(--lq-space-24) - var(--lq-space-2));
   --lq-date-picker-width: calc(7 * var(--lq-date-picker-cell) + 6 * var(--lq-date-picker-gap));
-  --lq-date-picker-selected-label: var(--lq-color-on-action-secondary);
+  --lq-date-picker-selected-fill: color-mix(in srgb, var(--lq-color-accent) 75%, var(--lq-color-accent-ic));
   box-sizing: border-box;
   display: block;
   inline-size: calc(var(--lq-date-picker-width) + 2 * var(--lq-space-16));
@@ -7666,35 +7666,21 @@
   pointer-events: none;
 }
 
-/* Header (spec ## Anatomy): the DisclosureGroup (month-year label + its own
-   rotating chevron) plus the nav ‹ › chevrons, side by side in normal flow.
-   The disclosure is the calendar body's MODE SWITCH: collapsed the card shows
-   the month view (weekday row + day grid) and the nav sits beside the label;
-   expanded the nav unmounts with the grid, so the disclosure — and therefore
-   its month/year wheel — owns the header's FULL width (spec ## Interaction). */
+/* The header uses the same seven tracks as the calendar. The disclosure
+   spans the first five, or all seven when the wheel replaces the day grid. */
 .lq-date-picker-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--lq-space-12);
+  align-items: start;
 }
 
-/* The DisclosureGroup (month label + chevron, growing DOWN with the disclosed
-   wheel) takes the remaining width — which is the card's ENTIRE content width
-   once the nav unmounts on expand, so the wheel fills the card edge to edge.
-   The nav cluster keeps its natural two-circle footprint while it is mounted.
-   `:first-child` avoids coupling to DisclosureGroup's own class name. */
 .lq-date-picker-header > :first-child {
-  flex: 1;
-  min-width: 0;
+  grid-column: 1 / -3;
+  min-inline-size: 0;
 }
 
-/* Give the disclosure's header row the same height as a nav arrow circle so the
-   two vertically CENTRE-align: the header is `align-items: flex-start` (so the
-   nav stays on the month row when the wheels expand below), and matching the
-   label-row height to the nav makes flex-start line their centres up. The
-   DisclosureGroup header is already `align-items: center`, so the label sits in
-   the middle of this height. */
+.lq-date-picker[data-expanded] .lq-date-picker-header > :first-child {
+  grid-column-end: -1;
+}
+
 /* DatePicker's month/year disclosure is instant (animated={false}) — kill the
    chevron's rotation transition too so the whole toggle has no motion. */
 .lq-date-picker-header .lq-disclosure-group-chevron {
@@ -7702,6 +7688,7 @@
 }
 
 .lq-date-picker-header .lq-disclosure-group-header {
+  padding-inline-start: calc(var(--lq-date-picker-cell) / 4);
   min-height: var(--lq-date-picker-cell, var(--lq-space-40));
   /* Chevron hugs the month label (beside the text), rather than being pushed
      to the far edge by DisclosureGroup's default `space-between`. `align-items:
@@ -7730,21 +7717,21 @@
 }
 
 .lq-date-picker-monthyear .lq-picker--wheel {
+  /* Give the dark selection label a stable surface over a translucent calendar card. */
+  --lq-picker-wheel-band-fill: light-dark(
+    var(--lq-color-label-quaternary-light),
+    var(--lq-color-system-gray-4-default-dark)
+  );
   flex: 1;
   min-width: 0;
 }
 
-/* Prev/next nav — in normal flow (a flex sibling of the DisclosureGroup) so the
-   header box respects the two circular arrow buttons' size + the card padding,
-   rather than pinning them absolutely on top of it. `flex: none` keeps the
-   two-circle footprint; `align-items: center` centres the glyphs in their
-   circles. It stays on the month-label row (header `align-items: flex-start`)
-   when the disclosed wheels grow the DisclosureGroup below. */
+/* Center the arrows over the last two weekday columns as the gaps shrink. */
 .lq-date-picker-nav {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: var(--lq-space-12);
+  grid-column: span 2;
+  display: grid;
+  grid-template-columns: subgrid;
+  justify-items: center;
 }
 
 /* Prev/next month nav buttons — a day-cell-sized circular hitbox with the Icon
@@ -7775,6 +7762,7 @@
   height: var(--lq-date-picker-icon-size, var(--lq-space-20));
 }
 
+.lq-date-picker-header,
 .lq-date-picker-weekdays,
 .lq-date-picker-week {
   display: grid;
@@ -7843,11 +7831,11 @@
 }
 
 .lq-date-picker-day[data-selected] {
-  background-color: var(--lq-color-accent);
+  background-color: var(--lq-date-picker-selected-fill);
 }
 
 .lq-date-picker-day[data-selected] .lq-text {
-  color: var(--lq-date-picker-selected-label);
+  color: var(--lq-color-on-action-primary);
 }
 
 .lq-date-picker-day:focus-visible,
@@ -7875,11 +7863,11 @@
 /* ======================================================================== */
 @media (prefers-contrast: more) {
   .lq-date-picker {
-    --lq-date-picker-selected-label: var(--lq-color-on-action-primary);
+    --lq-date-picker-selected-fill: var(--lq-color-accent);
   }
 }
 .lq-date-picker[data-glass-contrast="on"] {
-  --lq-date-picker-selected-label: var(--lq-color-on-action-primary);
+  --lq-date-picker-selected-fill: var(--lq-color-accent);
 }
 @media (forced-colors: active) {
   .lq-date-picker-day[data-selected] {
@@ -8860,6 +8848,16 @@
    bar's outer inset, inter-item gap, and redundant per-cell inline gutter. */
 @media (max-width: 40rem) {
   .lq-tabs-bar[data-count="5"] {
+    --lq-tabs-pad: var(--lq-space-4);
+    --lq-tabs-gap: var(--lq-space-2);
+    --lq-tabs-cell-pad-inline: 0;
+  }
+}
+
+/* A containing layout can be much narrower than the viewport. Share its
+   width between cells before reserving space for horizontal gutters. */
+@container (max-width: 24rem) {
+  .lq-tabs-bar[data-count] {
     --lq-tabs-pad: var(--lq-space-4);
     --lq-tabs-gap: var(--lq-space-2);
     --lq-tabs-cell-pad-inline: 0;
@@ -10243,7 +10241,7 @@
   min-block-size: var(--lq-space-48);
   padding: var(--lq-space-12) var(--lq-space-16);
   border: 0;
-  border-radius: 0;
+  border-radius: var(--lq-radius-8);
   background: transparent;
   color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
   font: inherit;
@@ -10476,11 +10474,16 @@ label.lq-list-control {
 .lq-table[data-variant="bordered"] {
   border: var(--lq-space-1) solid var(--lq-table-separator);
 }
-.lq-table[data-alternating="true"] > tbody > tr:nth-child(even) > :is(th, td) {
+.lq-table:where([data-alternating="true"]) > tbody > tr:nth-child(even) > :is(th, td) {
   background: var(--lq-color-bg-secondary);
 }
 .lq-table > tbody > tr[data-selected="true"] > :is(th, td) {
-  background: var(--lq-color-bg-tertiary);
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+  background: color-mix(
+    in srgb,
+    var(--lq-color-accent) 24%,
+    light-dark(var(--lq-color-bg-primary), var(--lq-color-system-gray-6-default-dark))
+  );
 }
 @media (hover: hover) and (pointer: fine) {
   .lq-table:not([data-hover-effect="false"])
@@ -10586,9 +10589,9 @@ label.lq-list-control {
   gap: var(--lq-space-8);
   padding-block: var(--lq-space-8);
 }
-.lq-table-column-settings label {
-  display: inline-flex;
-  align-items: center;
+.lq-table-width-control {
+  display: grid;
+  inline-size: min(100%, 12rem);
   gap: var(--lq-space-8);
 }
 .lq-table-customization {

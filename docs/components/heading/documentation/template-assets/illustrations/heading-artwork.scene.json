@@ -1,0 +1,36 @@
+{
+  "title": "A heading above body text",
+  "description": "The large heading Summary appears above two thinner text strokes.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "text",
+      "text": "Summary",
+      "x": 179,
+      "y": 147,
+      "size": 52,
+      "align": "start",
+      "style": "strong",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 179,
+      "y": 175,
+      "width": 282,
+      "height": 12,
+      "rx": 6.0,
+      "fill": "raised"
+    },
+    {
+      "type": "rect",
+      "x": 179,
+      "y": 203,
+      "width": 203,
+      "height": 12,
+      "rx": 6.0,
+      "fill": "raised"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "title": "Presentation and application ownership",
+  "description": "Two columns assign showing controls to AppBar and running actions to the app.",
+  "width": 640,
+  "height": 286,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 50,
+      "y": 54,
+      "width": 258,
+      "height": 178,
+      "rx": 22,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 332,
+      "y": 54,
+      "width": 258,
+      "height": 178,
+      "rx": 22,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "AppBar",
+      "x": 179,
+      "y": 117,
+      "size": 29,
+      "align": "middle",
+      "style": "strong",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Show controls",
+      "x": 179,
+      "y": 185,
+      "size": 26,
+      "align": "middle",
+      "style": "body",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "App",
+      "x": 461,
+      "y": 117,
+      "size": 29,
+      "align": "middle",
+      "style": "strong",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Run actions",
+      "x": 461,
+      "y": 185,
+      "size": 26,
+      "align": "middle",
+      "style": "body",
+      "fill": "ink"
+    }
+  ],
+  "section": "components"
+}

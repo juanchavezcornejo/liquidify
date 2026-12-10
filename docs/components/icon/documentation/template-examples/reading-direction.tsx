@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text";
 import { Icon } from "@liquidify/react/icon";
 import "@liquidify/react/styles.css";
 import "./examples.css";
@@ -16,7 +17,7 @@ function ContentsLabel({ direction, language, text }: {
           <path d="M10 7h10M10 17h6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
         </g>
       } />
-      <span>{text}</span>
+      <Text variant="inherit" color="inherit">{text}</Text>
     </div>
   );
 }

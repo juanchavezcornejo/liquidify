@@ -1,5 +1,7 @@
 "use client"
 
+import { Code } from "@liquidify/react/code"
+import { Text } from "@liquidify/react/text"
 import { Toggle } from "@liquidify/react/toggle"
 import { useId, useState } from "react"
 import "@liquidify/react/styles.css"
@@ -12,14 +14,14 @@ export default function Presentations() {
   return (
     <div data-doc-example className="toggle-example toggle-samples">
       <div className="toggle-sample">
-        <code>switch</code>
+        <Code>switch</Code>
         <div className="toggle-setting">
-          <span id={labelId}>Show guides</span>
+          <Text variant="inherit" color="inherit" id={labelId}>Show guides</Text>
           <Toggle aria-labelledby={labelId} defaultChecked />
         </div>
       </div>
       <div className="toggle-sample">
-        <code>button</code>
+        <Code>button</Code>
         <div>
           <Toggle
             variant="button"
@@ -31,10 +33,10 @@ export default function Presentations() {
             Bold
           </Toggle>
         </div>
-        <span>{bold ? "Formatting on" : "Formatting off"}</span>
+        <Text variant="inherit" color="inherit">{bold ? "Formatting on" : "Formatting off"}</Text>
       </div>
       <div className="toggle-sample">
-        <code>checkbox</code>
+        <Code>checkbox</Code>
         <div>
           <Toggle variant="checkbox" defaultChecked>Include notes</Toggle>
         </div>

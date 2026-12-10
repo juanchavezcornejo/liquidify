@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { useState } from "react"
 import { Button } from "@liquidify/react/button"
 import { Dialog } from "@liquidify/react/dialog"
@@ -13,7 +14,7 @@ export default function Example() {
       <Button aria-label="Show reminder" variant="bordered" onClick={() => setMounted(true)}>
         Show reminder
       </Button>
-      <p role="status">{result}</p>
+      <Text as="p" role="status">{result}</Text>
       {mounted && (
         <Dialog
           size="small"

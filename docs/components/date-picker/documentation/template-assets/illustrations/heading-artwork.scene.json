@@ -1,0 +1,105 @@
+{
+  "title": "A calendar selection",
+  "description": "A June calendar excerpt shows dates 15 through 21 with 18 highlighted.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 117,
+      "y": 65,
+      "width": 406,
+      "height": 190,
+      "rx": 22,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "June",
+      "x": 156,
+      "y": 118,
+      "size": 28,
+      "align": "start",
+      "style": "strong",
+      "fill": "ink"
+    },
+    {
+      "type": "circle",
+      "cx": 320,
+      "cy": 181,
+      "r": 27,
+      "fill": "inset"
+    },
+    {
+      "type": "text",
+      "text": "15",
+      "x": 170,
+      "y": 189,
+      "size": 22,
+      "align": "middle",
+      "style": "body",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "16",
+      "x": 220,
+      "y": 189,
+      "size": 22,
+      "align": "middle",
+      "style": "body",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "17",
+      "x": 270,
+      "y": 189,
+      "size": 22,
+      "align": "middle",
+      "style": "body",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "18",
+      "x": 320,
+      "y": 189,
+      "size": 22,
+      "align": "middle",
+      "style": "body",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "19",
+      "x": 370,
+      "y": 189,
+      "size": 22,
+      "align": "middle",
+      "style": "body",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "20",
+      "x": 420,
+      "y": 189,
+      "size": 22,
+      "align": "middle",
+      "style": "body",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "21",
+      "x": 470,
+      "y": 189,
+      "size": 22,
+      "align": "middle",
+      "style": "body",
+      "fill": "ink"
+    }
+  ],
+  "section": "components"
+}

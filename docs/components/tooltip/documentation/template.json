@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "A tooltip can explain a detail that the control’s name leaves open. For a Duplicate button, the name identifies the action and the tooltip tells people where the copy will go."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -436,35 +437,50 @@
           "text": "The project key keeps its name and format instruction in both states. Showing the tooltip appends a second description about links."
         }
       ],
-      "alt": "Two diagrams of Project key. Both connect to the instruction to use lowercase letters and hyphens. Only Help shown also connects to the text about project links.",
+      "alt": "Project key always has a lowercase-and-hyphens instruction. Showing help adds a description about project links.",
       "kind": "diagram",
       "required": true,
-      "source": "figure-sources/description.mjs",
+      "source": "template-assets/illustrations/description.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/description-light.svg",
-          "width": 700,
-          "height": 154
+          "source": "template-assets/illustrations/description-light.svg",
+          "width": 600,
+          "height": 488
         },
         "dark": {
-          "source": "template-assets/description-dark.svg",
-          "width": 700,
-          "height": 154
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/description-mobile-light.svg",
-          "width": 320,
-          "height": 270
-        },
-        "dark": {
-          "source": "template-assets/description-mobile-dark.svg",
-          "width": 320,
-          "height": 270
+          "source": "template-assets/illustrations/description-dark.svg",
+          "width": 600,
+          "height": 488
         }
       },
       "provenance": "template-assets/description.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "A hint for a control",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The hint describes the control nearest to it."
+        }
+      ],
+      "alt": "A compact hint reading Edit appears above a pencil button.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 320
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 320
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

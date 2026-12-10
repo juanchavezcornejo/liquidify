@@ -1,0 +1,52 @@
+{
+  "title": "A divider between groups",
+  "description": "A thin horizontal rule separates two pairs of short content strokes.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 165,
+      "y": 84,
+      "width": 214,
+      "height": 12,
+      "rx": 6.0,
+      "fill": "raised"
+    },
+    {
+      "type": "rect",
+      "x": 165,
+      "y": 112,
+      "width": 137,
+      "height": 10,
+      "rx": 5.0,
+      "fill": "raised"
+    },
+    {
+      "type": "line",
+      "x1": 165,
+      "y1": 160,
+      "x2": 475,
+      "y2": 160,
+      "stroke": "guide"
+    },
+    {
+      "type": "rect",
+      "x": 165,
+      "y": 198,
+      "width": 242,
+      "height": 12,
+      "rx": 6.0,
+      "fill": "raised"
+    },
+    {
+      "type": "rect",
+      "x": 165,
+      "y": 226,
+      "width": 150,
+      "height": 10,
+      "rx": 5.0,
+      "fill": "raised"
+    }
+  ]
+}

@@ -120,7 +120,7 @@ dark:
 | StorySection | Shows |
 |---|---|
 | Content | The four `"Value rows"` rows verbatim: `label`+`value` string pairs ("Version"/"2.6.0", "Wi-Fi"/"Liquid-5G") and `label`+`children` content pairs ("Storage"/"128 GB", "Downloaded"/formatted date "7 Jul"). |
-| Icons | The `"With icon label"` row: an icon+text composite in `label` ("Bluetooth" + `dot.radiowaves.right` glyph), value "On". |
+| Icons | The `"With icon label"` row: an icon+text composite in `label` ("Bluetooth" + `dot-radiowaves-right` glyph), value "On". |
 
 ## Variants
 
@@ -154,7 +154,7 @@ root; the label↔value gap (`--lq-labeled-content-gap`) is shared by both.
 | `init(_ titleKey:, value: V, format: FormatStyle)` | ~ (via `Text(Date(), format:)` inside a `content:` closure) | Folds into the `children` path — React's value slot accepts any formatted/rich node, not only plain strings; no dedicated `format` prop. |
 | `init(_ configuration: LabeledContentStyleConfiguration)` | ✗ | Style-plumbing internal; not a public React prop. |
 | `.labeledContentStyle(_:)` | ✗ (no custom style used in the demo) | Not surfaced; only the default/automatic layout ships in v1 (see Out of scope). |
-| `Label(_:, systemImage:)` in the `label` slot | ✅ | `label` is a plain `ReactNode` — the caller composes its own icon+text node (e.g. `<><Icon name="wifi" />Bluetooth</>`); no dedicated `icon` prop in v1 (see Out of scope). |
+| `Label(_:, systemImage:)` in the `label` slot | ✅ | `label` is a plain `ReactNode` — the caller composes its own icon+text node (e.g. `<><Icon name="wifi" />Wi-Fi</>`); no dedicated `icon` prop in v1 (see Out of scope). |
 | `.foregroundStyle(.secondary)` on value content | ✅ (explicit on "Storage", matching the automatic default) | `value`/`children` default to `color="secondary"` via the internal `TextLabel` routing — overridable via `valueProps` below, never opted out entirely. |
 | `.font(_:)` / `.foregroundStyle(_:)` on the label | ~ (web-only seam, ADR-0028) | `labelProps?: LabelProps` — the shared `Pick<TextProps, …>` from `shared/text-label`, spread last into the label `TextLabel`. Applies only to a `string \| number` label; a composite `ReactNode` label bypasses it. |
 | `.font(_:)` / `.foregroundStyle(_:)` on value content | ~ (web-only seam, ADR-0028) | `valueProps?: LabelProps` — same shared `Pick`, spread last into the value `TextLabel`. Applies only to a `string \| number` `value` or bare `string \| number` `children`; a `ReactNode` child bypasses it. |

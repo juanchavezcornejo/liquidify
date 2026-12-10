@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "A segmented control keeps every choice visible. Its sliding indicator marks the current value, so someone comparing two views or changing a time range can see both their selection and the alternatives."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -249,10 +250,6 @@
               "text": " when the control shares a toolbar with other content. Both modes divide the track into equal columns. A longer label can therefore affect the width needed by every segment."
             }
           ]
-        },
-        {
-          "kind": "figure",
-          "id": "track-width"
         },
         {
           "kind": "example",
@@ -494,43 +491,31 @@
   ],
   "figures": [
     {
-      "id": "track-width",
-      "title": "Where the extra width goes",
-      "alt": "Two rows show Day, Week and Month with Week selected. The upper track fills the row. The lower track ends after it has enough room for the three labels.",
+      "id": "heading-artwork",
+      "title": "A segmented choice",
       "caption": [
         {
           "kind": "text",
-          "text": "Both tracks divide their space equally among Day, Week and Month. The full row spreads the extra width across all three columns. The compact row leaves that space outside the control."
+          "text": "One selected segment identifies the active choice."
         }
       ],
-      "kind": "capture",
-      "example": "distribution",
+      "alt": "Three segments read Day, Week and Month. Week has a distinct selection fill.",
+      "kind": "diagram",
       "required": true,
-      "provenance": "template-assets/track-width.receipt.json",
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/track-width-light.png",
-          "width": 560,
-          "height": 202
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 320
         },
         "dark": {
-          "source": "template-assets/track-width-dark.png",
-          "width": 560,
-          "height": 202
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 320
         }
       },
-      "mobile": {
-        "light": {
-          "source": "template-assets/track-width-mobile-light.png",
-          "width": 320,
-          "height": 202
-        },
-        "dark": {
-          "source": "template-assets/track-width-mobile-dark.png",
-          "width": 320,
-          "height": 202
-        }
-      }
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "tokens": [],

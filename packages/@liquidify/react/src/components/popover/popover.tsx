@@ -29,7 +29,7 @@ import type { PresentationalProps } from "../../liquid-component-props"
  * bubble surface, appearance-inverting per scheme, with no accent.
  *
  * The panel's surface is Popup's `GlassPrimitive` (glass is obligatory,
- * ADR-0012/D3, defaulting to `frosted` to match Alert / ActionSheet); Popover
+ * ADR-0012/D3, inheriting the enclosing Material like Alert and ActionSheet); Popover
  * styles its content only and never mounts the engine itself.
  *
  * The open state is a *presentation* triad (`open` / `defaultOpen` /
@@ -77,16 +77,27 @@ interface PopoverBaseProps extends PresentationalProps<HTMLDivElement> {
   /** Free-form body of the bubble. */
   readonly children: ReactNode
 
-  /** Which side of the trigger the bubble sits on. Defaults to `"bottom"`. */
+  /**
+   * Chooses which side of the trigger displays the popover.
+   * @defaultValue "bottom"
+   */
   readonly placement?: PopoverPlacement
 
-  /** Cross-axis alignment of the bubble. Defaults to `"center"`. */
+  /**
+   * Aligns the popover along the trigger’s cross axis.
+   * @defaultValue "center"
+   */
   readonly align?: PopoverAlign
 
-  /** Controlled open state. Passing it switches Popover to controlled mode. */
+  /**
+   * Sets visibility in controlled mode. Omit it to let the component manage visibility from defaultOpen.
+   */
   readonly open?: boolean
 
-  /** Uncontrolled seed for the open state (default `false`). */
+  /**
+   * Uncontrolled seed for the open state (default `false`).
+   * @defaultValue false
+   */
   readonly defaultOpen?: boolean
 
   /** Fires with the next open state on every open/close path (Escape, outside tap, focus-loss). */
@@ -226,7 +237,7 @@ export const Popover = ({
         role="dialog"
         closeOnFocusOut
         focusOnOpen
-        material={material ?? "frosted"}
+        material={material}
         perf={perf}
         className={["lq-popover", className].filter(Boolean).join(" ")}
         aria-label={resolvedAriaLabel}

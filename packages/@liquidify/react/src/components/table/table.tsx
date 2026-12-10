@@ -28,7 +28,7 @@ import { TableColumnControls } from "../../shared/table-controls"
 import { useTableDataState } from "../../shared/table-data-state"
 import { tableDropPosition } from "../../shared/table-drop-position"
 import { TableBar, TableHead, tableCaption } from "../../shared/table-head"
-import { tableColumns, tableColumnWidth, tableRows, tableSortOrder } from "../../shared/table-model"
+import { tableColumns, tableColumnWidth, tableMoveColumn, tableRows, tableSortOrder } from "../../shared/table-model"
 import { useTableMoveSession } from "../../shared/table-move-session"
 import { TableRows } from "../../shared/table-rows"
 import { tableSelection } from "../../shared/table-selection"
@@ -103,9 +103,7 @@ interface TableBaseProps
     readonly end?: ReactNode
   }
   /**
-   * Row hover presentation. Automatic uses highlight; false disables only visuals.
-   * Lift adds block-axis scale and shadow; reduced motion retains the static surface.
-   * These are web adaptations, without native cursor morphing or gaze effects.
+   * Automatic highlights the row, and false disables the visual effect. Lift adds scale and shadow while respecting reduced motion.
    * @defaultValue "automatic"
    */
   readonly hoverEffect?: TableHoverEffect | false
@@ -119,7 +117,11 @@ interface TableBaseProps
   readonly columnHeaders?: "automatic" | "visible" | "hidden"
 }
 interface TableSemanticProps extends TableBaseProps {
-  /** Native children. children role: content. @defaultValue undefined */
+  /**
+   * Places native table content inside the table.
+   * @remarks children role: `content`.
+   * @defaultValue undefined
+   */
   readonly children?: ReactNode
   /** Typed row data is unavailable in semantic-child mode. @defaultValue undefined */
   readonly items?: never
@@ -179,7 +181,9 @@ export interface TableDataBaseProps<T> extends TableBaseProps {
   readonly renderRowActions?: (item: T) => ReactNode
   /** Payload transfer and accessible move actions. @defaultValue undefined */
   readonly dragDrop?: TableDragDropOptions<T>
-  /** Consumer-owned text for enabled selection, hierarchy, customization and transfer features. */
+  /** Consumer-owned text for enabled selection, hierarchy, customization and transfer features.
+   * @referenceType TableLabels
+   */
   readonly labels?: Partial<TableLabels>
 }
 interface TableDisplayProps<T> extends TableDataBaseProps<T> {
@@ -346,18 +350,8 @@ export function Table<T = unknown>({ ref, className = "", ...props }: TableProps
   const select = tableSelection({ data, mode, visibleRows, selected, anchor, setSelection })
   const sortColumn = (column: TableColumn<T>, additive: boolean) => setSort(tableSortOrder(sort, column.id, additive))
   function moveColumn(column: TableColumn<T>, delta: number) {
-    const next = [...order],
-      index = next.indexOf(column.id),
-      other = index + delta
-    if (
-      other < 0 ||
-      other >= next.length ||
-      column.disabledCustomization?.includes("reorder") ||
-      columns.find((c) => c.id === next[other])?.disabledCustomization?.includes("reorder")
-    )
-      return
-    ;[next[index], next[other]] = [next[other] as string, next[index] as string]
-    setCustom({ ...custom, order: next })
+    const next = tableMoveColumn(columns, order, column, delta)
+    if (next) setCustom({ ...custom, order: next })
   }
   const width = (column: TableColumn<T>) => tableColumnWidth(column, custom.widths)
   function validDrop(target: TableRenderRow<T> | null, position: TableDropPosition, sources: readonly string[]) {

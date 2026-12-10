@@ -1,0 +1,17 @@
+{
+  "format": "liquidify-artwork-reference-v1",
+  "ticket": "LQ-908T",
+  "ticketUrl": "https://app.notion.com/p/4293d5cb95dd81379718d0bd75ff3d4f",
+  "method": "Pillow RGB PNG, resized proportionally to 1080 pixels wide with Lanczos sampling",
+  "assets": {
+    "template-assets/references/heading.png": {
+      "origin": "artwork-references/gauge/concept.png",
+      "sha256": "9ce0da0840f2c38b16e871630b51a4010657b93892b7ed13fb5fa24f9e9a33df",
+      "sourceSha256": "7bfb0ffabc3f53c5a4ed3518e3c63505483a15bf0b23522d2a5c099209e881f2"
+    }
+  },
+  "authoring": {
+    "tool": "Built-in ImageGen",
+    "prompt": "Use case: illustration-story. Landscape 3:2 editorial illustration for a technical component page in an original optical-glass object series. The subject must read as one clear physical metaphor in a small thumbnail. An optical-glass battery gauge, big luminous cobalt arc filled around two-thirds, unfilled remainder clear, with a small battery glyph at center. A physical reading instrument, never a speedometer with random ticks. Art direction: restrained photographic still life of expertly milled translucent glass on matte warm ivory paper, strong sapphire edge and a restrained tea-green accent, soft natural contact shadow, macro-sharp etched details, close nearly frontal or oblique angle chosen for the subject. Form fills the central two-thirds, comfortable space all round. No words, readable letters, body text, numbers, logos, watermarks, devices, or unrelated decorative objects. Typographic lines are abstract strokes. Show exactly the requested hierarchy. This is a concept illustration, not a screenshot."
+  }
+}

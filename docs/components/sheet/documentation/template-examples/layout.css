@@ -23,3 +23,10 @@
   flex-wrap: wrap;
   gap: var(--lq-space-12);
 }
+
+.sheet-itinerary {
+  display: grid;
+  gap: var(--lq-space-12);
+  margin: 0;
+  padding-inline-start: 1.5em;
+}

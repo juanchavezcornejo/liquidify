@@ -53,6 +53,22 @@ export function tableColumns<T>(columns: readonly TableColumn<T>[], custom: Tabl
   return { order, ordered, visibleColumns }
 }
 
+/** Reorder adjacent columns only when both descriptors allow the move. */
+export function tableMoveColumn<T>(
+  columns: readonly TableColumn<T>[],
+  order: readonly string[],
+  column: TableColumn<T>,
+  delta: number,
+): string[] | undefined {
+  const index = order.indexOf(column.id)
+  const other = index + delta
+  if (other < 0 || other >= order.length || column.disabledCustomization?.includes("reorder")) return
+  if (columns.find((candidate) => candidate.id === order[other])?.disabledCustomization?.includes("reorder")) return
+  const next = [...order]
+  ;[next[index], next[other]] = [next[other] as string, next[index] as string]
+  return next
+}
+
 /** Cycle one sort descriptor while preserving secondary descriptors on additive requests. */
 export function tableSortOrder(
   sort: readonly TableSortDescriptor[],

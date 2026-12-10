@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text";
 import { LabeledContent } from "@liquidify/react/labeled-content";
 import "@liquidify/react/styles.css";
 import "./examples.css";
@@ -12,7 +13,7 @@ export default function StorageLocation() {
       </div>
       <div lang="ar" dir="rtl">
         <LabeledContent label="موقع تخزين النسخة الاحتياطية" labelProps={{ weight: "semibold" }}>
-          <bdi dir="ltr">{host}</bdi>
+          <bdi dir="ltr"><Text variant="inherit" color="inherit">{host}</Text></bdi>
         </LabeledContent>
       </div>
     </div>

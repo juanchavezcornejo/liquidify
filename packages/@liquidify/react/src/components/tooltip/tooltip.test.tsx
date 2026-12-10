@@ -380,9 +380,9 @@ describe("Tooltip — surface props", () => {
     expect(ref.current).toBe(screen.getByRole("tooltip"))
   })
 
-  it("defaults the panel glass material to frosted", () => {
+  it("defaults the panel glass material to regular", () => {
     render(<Tooltip trigger={trigger} label="Helpful text" defaultOpen />)
-    expect(screen.getByRole("tooltip")).toHaveAttribute("data-glass-material", "frosted")
+    expect(screen.getByRole("tooltip")).toHaveAttribute("data-glass-material", "regular")
   })
 
   it("forwards an explicit material", () => {

@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { useState } from "react"
 import { List } from "@liquidify/react/list"
 import "@liquidify/react/styles.css"
@@ -24,9 +25,9 @@ export default function App() {
           <List.Item key="never" label="Never" value="never" />
         </List.Section>
       </List>
-      <p className="list-doc-status" role="status">
+      <Text as="p" wrap="breakWord" role="status">
         Last change: {lastRequest}
-      </p>
+      </Text>
     </main>
   )
 }

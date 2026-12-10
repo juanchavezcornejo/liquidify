@@ -1,0 +1,24 @@
+{
+  "title": "An empty collection",
+  "description": "An empty tray sits above the words “Nothing here”.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "path",
+      "d": "M286.633 128 294 102H346L353.367 128V156.167H286.633V128ZM286.633 130.167H306.133L311.333 139.7H328.667L333.867 130.167H353.367",
+      "fill": "none",
+      "stroke": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Nothing here",
+      "x": 320,
+      "y": 222,
+      "size": 32,
+      "align": "middle",
+      "style": "strong",
+      "fill": "ink"
+    }
+  ]
+}

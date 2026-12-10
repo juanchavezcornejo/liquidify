@@ -245,7 +245,7 @@ selectors, never inline `style`.
   `--lq-space-*`); coloured `light-dark(var(--lq-color-label-secondary-light),
   var(--lq-color-label-secondary-dark))` so the wrapped `<Icon>`'s
   `currentColor` glyph reads secondary grey in both themes — bookmark, search,
-  and wifi.slash all render grey in both schemes (`light/overview--top.png`,
+  and wifi-slash all render grey in both schemes (`light/overview--top.png`,
   `dark/with-actions--default.png`).
 - **Title:** `--lq-font-size-title2` / `--lq-font-weight-bold` /
   `--lq-color-label-primary-{light,dark}` (near-black in light, near-white in
@@ -263,7 +263,7 @@ selectors, never inline `style`.
 - **Token-parity case (charter §2 rule 5):** `title`/`description` render
   as native nodes in the fixed component anatomy, using the exact tokens above — no
   `labelProps`/`descriptionProps` seam is exposed; see §Variants.
-- **Icons:** `bookmark`, `search`, and `wifi.slash` are self-drawn glyphs in
+- **Icons:** `bookmark`, `search`, and `wifi-slash` are self-drawn glyphs in
   `icon.tsx`'s `ICON_GLYPHS` registry (permissively-licensed or self-drawn
   paths — no SF Symbol vectors; licensing note in `icon.tsx`).
 - **Children:** EmptyState owns no action-specific tokens. The caller's own

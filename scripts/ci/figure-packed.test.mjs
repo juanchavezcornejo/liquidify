@@ -107,7 +107,7 @@ test("packed entries preserve static members, display names, contexts and Figure
     join(fixture, "contracts.mjs"),
     `
 import assert from "node:assert/strict";
-import {createElement as h} from "react";
+import {createElement as h,useRef} from "react";
 import {renderToString} from "react-dom/server";
 import * as root from "@liquidify/react";
 import {Figure} from "@liquidify/react/figure";
@@ -120,10 +120,15 @@ for (const [name,slots] of Object.entries({Form:["Section","Body","Header","Foot
 }
 assert.equal(root.Form.displayName,"Form");assert.equal(root.Form.Body.displayName,"Form.Body");assert.equal(root.List.Item.displayName,"List.Item");assert.equal(root.Tabs.Item.displayName,"Tabs.Item");
 for(const [Group,Child]of [[root.ControlGroup,Button],[ControlGroup,root.Button]])assert.match(renderToString(h(Group,{size:"small"},h(Child,{"aria-label":"Action"},"Action"))),/data-size="small"/);
-const controller={id:"shared-controller"};
-function RootReader(){assert.equal(root.useAdaptiveLayoutContext(),controller);return h("span",null,"Root context")}
-function SubReader(){assert.equal(useAdaptiveLayoutContext(),controller);return h("span",null,"Subpath context")}
-renderToString(h(root.AdaptiveLayoutProvider,{controller},h(SubReader)));renderToString(h(AdaptiveLayoutProvider,{controller},h(RootReader)));
+function MixedProvider({Provider,Reader}) {
+  const rootRef=useRef(null);
+  const scrollRef=useRef(null);
+  const layout=root.useNavigationSplitView({rootRef,scrollRef,topBar:{defaultState:"minimized"}});
+  return h(Provider,layout,h(Reader,{expand:layout.expand}));
+}
+function RootReader({expand}){const layout=root.useAdaptiveLayoutContext();assert.equal(layout.topBarState,"minimized");assert.equal(layout.expand,expand);return h("span",null,"Root context")}
+function SubReader({expand}){const layout=useAdaptiveLayoutContext();assert.equal(layout.topBarState,"minimized");assert.equal(layout.expand,expand);return h("span",null,"Subpath context")}
+renderToString(h(MixedProvider,{Provider:root.AdaptiveLayoutProvider,Reader:SubReader}));renderToString(h(MixedProvider,{Provider:AdaptiveLayoutProvider,Reader:RootReader}));
 for(const Component of [root.Figure,Figure]) {const html=renderToString(h(Component,{caption:"Caption"},"Media"));assert.match(html,/data-color="primary"/);assert.match(html,/data-wrap="breakWord"/);assert.match(html,/<figcaption/)}
 const template=JSON.parse(readFileSync(new URL(import.meta.resolve("@liquidify/react/documentation/figure.json"))));assert.equal(template.schemaVersion,5);assert.equal(template.page.slug,"figure");assert.equal(template.page.status,"draft");
 console.log("Packed static, context, Figure and documentation contracts passed");

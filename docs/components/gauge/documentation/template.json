@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "A partly filled battery and a thermometer both report a level. Use a fill when the question is “How much is left?” and a marker when the question is “Where does this reading fall?”"
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -531,42 +532,57 @@
   "figures": [
     {
       "id": "battery-reading",
-      "title": "Where each part of a battery reading appears",
+      "title": "Three forms of the same measurement",
       "caption": [
         {
           "kind": "text",
           "text": "The same 68 percent reading has three representations. The rich label supplies the ordinary visible value. The application supplies the longer text used in forced colors and as the accessible value."
         }
       ],
-      "alt": "The backup battery meter exposes a numeric value of 68 between 0 and 100, shows 68% in the standard marker, and uses “68 percent, about six hours remaining” as its accessible value and forced-colors reading.",
+      "alt": "The meter value is 68 in a range of 0 to 100. Its ordinary label is 68%. The accessible and forced-colors text adds about six hours remaining.",
       "kind": "diagram",
       "required": true,
-      "source": "figure-sources/battery-reading.mjs",
+      "source": "template-assets/illustrations/battery-reading.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/battery-reading-light.svg",
-          "width": 600,
-          "height": 252
+          "source": "template-assets/illustrations/battery-reading-light.svg",
+          "width": 680,
+          "height": 360
         },
         "dark": {
-          "source": "template-assets/battery-reading-dark.svg",
-          "width": 600,
-          "height": 252
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/battery-reading-mobile-light.svg",
-          "width": 320,
-          "height": 362
-        },
-        "dark": {
-          "source": "template-assets/battery-reading-mobile-dark.svg",
-          "width": 320,
-          "height": 362
+          "source": "template-assets/illustrations/battery-reading-dark.svg",
+          "width": 680,
+          "height": 360
         }
       },
       "provenance": "template-assets/battery-reading.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "A value within a range",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The marker locates the current value on a fixed scale."
+        }
+      ],
+      "alt": "An open circular gauge surrounds the number 40, with a marker partway around its arc.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 320
+        },
+        "dark": {
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 320
+        }
+      },
+      "provenance": "template-assets/heading-artwork.receipt.json"
     }
   ],
   "props": [

@@ -10,7 +10,8 @@
         "kind": "text",
         "text": "Let everyday content follow the reader’s system appearance. A fixed scheme is useful when checking a print proof or previewing a cover against a dark surface."
       }
-    ]
+    ],
+    "figure": "heading-artwork"
   },
   "sections": [
     {
@@ -38,6 +39,10 @@
         {
           "kind": "example",
           "id": "dynamic"
+        },
+        {
+          "kind": "figure",
+          "id": "local-theme-boundary"
         }
       ]
     },
@@ -153,10 +158,6 @@
               "text": "The print proof has a fixed light surface and a dark cover. Its sibling has a fixed dark surface with a reader preview that follows the system. Change the system appearance while the example is open. Only the reader preview inside the two proofs changes."
             }
           ]
-        },
-        {
-          "kind": "figure",
-          "id": "proof-scopes"
         },
         {
           "kind": "example",
@@ -413,43 +414,58 @@
   ],
   "figures": [
     {
-      "id": "proof-scopes",
-      "title": "Two proofs of the same guide",
+      "id": "heading-artwork",
+      "title": "Two appearances",
       "caption": [
         {
           "kind": "text",
-          "text": "The print sheet and cover keep their light and dark appearances. In the screen proof, only the inset reader preview follows the system."
+          "text": "A color scheme sets the appearance of the content within its scope."
         }
       ],
-      "alt": "Two station-guide proofs. The print proof has a dark cover inside a light sheet. The dark screen proof has an inset reader preview labeled System.",
-      "kind": "capture",
-      "example": "nested",
+      "alt": "A circle is divided into contrasting light and dark halves.",
+      "kind": "diagram",
       "required": true,
+      "source": "template-assets/illustrations/heading-artwork.scene.json",
       "assets": {
         "light": {
-          "source": "template-assets/proof-scopes-light.png",
-          "width": 800,
-          "height": 180
+          "source": "template-assets/illustrations/heading-artwork-light.svg",
+          "width": 640,
+          "height": 320
         },
         "dark": {
-          "source": "template-assets/proof-scopes-dark.png",
-          "width": 800,
-          "height": 180
+          "source": "template-assets/illustrations/heading-artwork-dark.svg",
+          "width": 640,
+          "height": 320
         }
       },
-      "mobile": {
+      "provenance": "template-assets/heading-artwork.receipt.json"
+    },
+    {
+      "id": "local-theme-boundary",
+      "title": "The boundary of a local theme",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Changing the local theme reaches both children. Their sibling keeps the appearance inherited from the surrounding page."
+        }
+      ],
+      "alt": "Two trees contain children A and B inside Theme and a sibling outside. Only the enclosed children change with the local appearance.",
+      "kind": "diagram",
+      "required": true,
+      "source": "template-assets/illustrations/local-theme-boundary.scene.json",
+      "assets": {
         "light": {
-          "source": "template-assets/proof-scopes-mobile-light.png",
-          "width": 320,
-          "height": 360
+          "source": "template-assets/illustrations/local-theme-boundary-light.svg",
+          "width": 640,
+          "height": 310
         },
         "dark": {
-          "source": "template-assets/proof-scopes-mobile-dark.png",
-          "width": 320,
-          "height": 360
+          "source": "template-assets/illustrations/local-theme-boundary-dark.svg",
+          "width": 640,
+          "height": 310
         }
       },
-      "provenance": "template-assets/proof-scopes.receipt.json"
+      "provenance": "template-assets/local-theme-boundary.receipt.json"
     }
   ],
   "props": [

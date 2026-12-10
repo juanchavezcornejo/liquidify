@@ -1,0 +1,54 @@
+{
+  "title": "A sheet over a view",
+  "description": "A sheet rises from the bottom of a rounded frame. A short grabber sits along its top edge.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 156,
+      "y": 49,
+      "width": 328,
+      "height": 222,
+      "rx": 22,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 169,
+      "y": 113,
+      "width": 302,
+      "height": 146,
+      "rx": 18,
+      "fill": "inset"
+    },
+    {
+      "type": "rect",
+      "x": 293,
+      "y": 127,
+      "width": 54,
+      "height": 6,
+      "rx": 3.0,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 195,
+      "y": 166,
+      "width": 141,
+      "height": 12,
+      "rx": 6.0,
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 195,
+      "y": 196,
+      "width": 202,
+      "height": 11,
+      "rx": 5.5,
+      "fill": "ink"
+    }
+  ],
+  "section": "components"
+}

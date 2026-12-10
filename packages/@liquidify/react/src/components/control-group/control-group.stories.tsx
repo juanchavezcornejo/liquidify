@@ -54,16 +54,8 @@ export const Default: Story = {
         <Block>
           <Stack>
             <ControlGroup aria-label="Zoom">
-              <Button
-                aria-label="Zoom out"
-                leadingIcon={<Icon name="minus" glyph={<path fill="currentColor" d="M5 11h14v2H5z" />} />}
-              />
-              <Button
-                aria-label="Zoom in"
-                leadingIcon={
-                  <Icon name="plus" glyph={<path fill="currentColor" d="M5 11h6V5h2v6h6v2h-6v6h-2v-6H5z" />} />
-                }
-              />
+              <Button aria-label="Zoom out" leadingIcon={<Icon name="minus" />} />
+              <Button aria-label="Zoom in" leadingIcon={<Icon name="plus" />} />
             </ControlGroup>
             <ControlGroup aria-label="Clipboard" separators={false}>
               <Button aria-label="Copy" leadingIcon={<Icon name="copy" />}>
@@ -84,27 +76,14 @@ export const Default: Story = {
         <Block>
           <Stack>
             <ControlGroup aria-label="Prominent actions" prominent tint="indigo">
-              <Button
-                aria-label="Add"
-                leadingIcon={
-                  <Icon name="plus" glyph={<path fill="currentColor" d="M5 11h6V5h2v6h6v2h-6v6h-2v-6H5z" />} />
-                }
-              >
+              <Button aria-label="Add" leadingIcon={<Icon name="plus" />}>
                 Add
               </Button>
               <Button aria-label="More">More</Button>
             </ControlGroup>
             <ControlGroup aria-label="Prominent without separators" prominent separators={false} tint="indigo">
-              <Button
-                aria-label="Decrease"
-                leadingIcon={<Icon name="minus" glyph={<path fill="currentColor" d="M5 11h14v2H5z" />} />}
-              />
-              <Button
-                aria-label="Increase"
-                leadingIcon={
-                  <Icon name="plus" glyph={<path fill="currentColor" d="M5 11h6V5h2v6h6v2h-6v6h-2v-6H5z" />} />
-                }
-              />
+              <Button aria-label="Decrease" leadingIcon={<Icon name="minus" />} />
+              <Button aria-label="Increase" leadingIcon={<Icon name="plus" />} />
             </ControlGroup>
             <ControlGroup aria-label="Prominent disabled" prominent disabled>
               <Button aria-label="Add">Add</Button>

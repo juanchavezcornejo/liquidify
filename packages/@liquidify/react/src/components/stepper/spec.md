@@ -62,8 +62,8 @@ hosting both segments:
    right half; pressing fires the increment action. Carries `aria-disabled` and
    `data-at-max` when the value has reached `max`. The `+` glyph is `aria-hidden`.
 
-The capsule is a `GlassPrimitive material="regular"` (the Stepper reads as a
-frosted/regular material pill, not the thin-coat `clear` Toggle uses). The
+The capsule is a `GlassPrimitive` that inherits the enclosing
+Material and Backdrop settings, falling back to regular/low. The
 two segments are **not** separate `GlassPrimitive` elements — only one glass
 layer wraps both. The root `<div role="spinbutton">` draws no glass of its own;
 it is the geometry basis, value bearer, and keyboard target only.
@@ -325,8 +325,8 @@ All styling derives from `@liquidify/tokens` `var(--lq-*)` variables — no raw
 component CSS, not inline `style` (only engine-owned custom-property write-back
 via `GlassPrimitive` is allowed inline).
 
-- **Capsule glass material:** `GlassPrimitive material="regular"` — the capsule
-  reads as a frosted/regular pill (not Toggle's `clear` lens). The engine's
+- **Capsule glass material:** `GlassPrimitive` — the capsule
+  uses the inherited material and rendering budget. The engine's
   `--lq-glass-*` surface tokens are owned by `useGlass()`; the component never
   references them directly.
 - **Glyph foreground:** `--lq-color-label-primary` (resolves dark-on-light in the

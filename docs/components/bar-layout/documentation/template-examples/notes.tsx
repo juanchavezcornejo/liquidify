@@ -1,3 +1,4 @@
+import { Text } from "@liquidify/react/text"
 import { useId, useRef } from "react"
 import { AdaptiveLayoutProvider, BarLayout, Button, useNavigationSplitView } from "@liquidify/react"
 import "@liquidify/react/styles.css"
@@ -7,7 +8,7 @@ function ProofNotes() {
   const notesId = useId()
   return (
     <BarLayout
-      center={<strong>Harbor proof</strong>}
+      center={<Text as="strong" variant="inherit" color="inherit" weight="bold">Harbor proof</Text>}
       end={layout => layout && (
         <Button aria-label="Proof notes" aria-expanded={layout.sidebarOpen}
           aria-controls={layout.sidebarOpen ? notesId : undefined}
@@ -17,7 +18,7 @@ function ProofNotes() {
       )}
       sidebar={layout => layout?.sidebarOpen ? (
         <aside id={notesId} aria-label="Proof notes" className="proof-results">
-          Keep the reflection on the left edge of the frame.
+          <Text>Keep the reflection on the left edge of the frame.</Text>
         </aside>
       ) : null}
     />
@@ -32,7 +33,28 @@ export default function ReviewDesk() {
   return (
     <section data-doc-example className="proof-review" aria-label="Proof review desk"
       ref={root.ref} onKeyDownCapture={root.onKeyDownCapture}>
-      <AdaptiveLayoutProvider controller={layout}>
+      <AdaptiveLayoutProvider
+        topBarState={layout.topBarState}
+        bottomBarState={layout.bottomBarState}
+        sidebarOpen={layout.sidebarOpen}
+        compactLayout={layout.compactLayout}
+        requestBarState={layout.requestBarState}
+        setSidebarOpen={layout.setSidebarOpen}
+        expand={layout.expand}
+        registerInteraction={layout.registerInteraction}
+        registerRegion={layout.registerRegion}
+        getRootProps={layout.getRootProps}
+        getScrollProps={layout.getScrollProps}
+        getBarProps={layout.getBarProps}
+        getSidebarProps={layout.getSidebarProps}
+        columnVisibility={layout.columnVisibility}
+        setColumnVisibility={layout.setColumnVisibility}
+        preferredCompactColumn={layout.preferredCompactColumn}
+        compactColumn={layout.compactColumn}
+        setPreferredCompactColumn={layout.setPreferredCompactColumn}
+        compactOpen={layout.compactOpen}
+        setCompactOpen={layout.setCompactOpen}
+      >
         <ProofNotes />
       </AdaptiveLayoutProvider>
     </section>

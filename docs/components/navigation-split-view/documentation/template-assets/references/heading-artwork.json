@@ -1,0 +1,17 @@
+{
+  "format": "liquidify-artwork-reference-v1",
+  "ticket": "LQ-908AC",
+  "ticketUrl": "https://app.notion.com/p/4293d5cb95dd81d69dbcca635287c623",
+  "method": "Pillow RGB PNG, resized proportionally to 1080 pixels wide with Lanczos sampling",
+  "assets": {
+    "template-assets/references/heading.png": {
+      "origin": "artwork-references/navigation-split-view/concept.png",
+      "sha256": "bef11b38baa2b4f76461f64133667034fe48868b0233eb78b73e5375e9285148",
+      "sourceSha256": "6ea0acb894c5ed242d8a8ccf4bfb8ecbd3a2f3c040a86380876ca24f46806118"
+    }
+  },
+  "authoring": {
+    "tool": "Built-in ImageGen",
+    "prompt": "Use case: illustration-story. Landscape 3:2 editorial illustration for a technical component page in an original optical-glass object series. The subject must read as one clear physical metaphor in a small thumbnail. Three connected vertical glass panes showing a narrow trail collection, a short list of routes, and a larger engraved contour map. A single cobalt trail continues across the selected items. Art direction: restrained photographic still life of expertly milled translucent glass on matte warm ivory paper, strong sapphire edge and a restrained tea-green accent, soft natural contact shadow, macro-sharp etched details, close nearly frontal or oblique angle chosen for the subject. Form fills the central two-thirds, comfortable space all round. No words, readable letters, body text, numbers, logos, watermarks, devices, or unrelated decorative objects. Typographic lines are abstract strokes. Show exactly the requested hierarchy. This is a concept illustration, not a screenshot."
+  }
+}

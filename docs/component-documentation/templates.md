@@ -40,6 +40,8 @@ Unregistered templates preview at `/en/design-preview/component-template/<slug>`
 
 ## Content structure
 
+For each component introduction, create one minimal illustration of its defining feature. Use generic labels distinct from its live example. Set `header.figure` to the illustration ID (normally `heading-artwork`). Render it once, directly after the header import code block and before Usage. Keep topic-specific diagrams beside the passage they explain.
+
 Keep Header and Usage first. Follow with as many `topic` sections as the component needs; use their titles and order to explain its actual decisions. End with Accessibility, API reference, Customization and tokens, and Related guidance. Each ready page includes those core sections. Drafts may be incomplete and receive actionable diagnostics.
 
 Use stable section and subsection IDs. Aliases preserve old links. Heading levels derive from nesting; do not encode presentation choices in JSON. The section index derives from the same sections. A subsection may nest until heading level five, leaving level six for its examples. Each example and figure is rendered once so its heading and caption identifiers remain unique.
@@ -61,6 +63,8 @@ Prop facts expose compact types, requirement status, and defaults. Branch select
 An example's `source` is a local JSX or TSX module with a default React component export. Static relative imports bring local helper modules and CSS into its editor, compilation, and evidence fingerprint. Use only exported package imports. Dynamic computed imports and CommonJS `require` are rejected because they prevent complete source accounting. Include the component stylesheet and local layout CSS in the source when needed. The template adds no invented component styling.
 
 Use real examples for component captures. Define light/dark asset destinations and pixel dimensions; an optional `mobile` mapping supplies separate mobile captures. `docs:capture --template` uses those same compiled files and records package evidence, complete example-source fingerprint, browser, viewport, themes and asset hashes. A `[data-capture-focus]` element requests real keyboard focus before capture. Arrange an overlay's initial state in its documented source when its figure needs to show it open.
+
+Author diagram artwork with the [Liquidify documentation image skill](../../skills/liquidify-docs-image/SKILL.md). Keep the editable scene with the template sources. Render both SVG variants at the dimensions declared in the template. Set the figure source to the local `.scene.json` file and run `pnpm docs:capture --template <slug>` to produce the SVGs and receipt. Capture uses the installed skill renderer by default. Set `LIQUIDIFY_DOCS_IMAGE_RENDERER` to the path to `scripts/render` for a different installation.
 
 Diagrams use `kind: "diagram"` and a local `.mjs` source exporting `renderFigure({theme, width, height})`, which returns SVG. Capture invokes this explicitly, validates safe SVG and dimensions, and records source/asset evidence. Keep production imports local and static. Never substitute an illustration for evidence of component behavior.
 

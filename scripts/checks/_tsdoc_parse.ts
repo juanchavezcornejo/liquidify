@@ -1,13 +1,17 @@
 import { existsSync, readFileSync } from "node:fs"
 import { createInterface } from "node:readline"
-import { TSDocParser } from "@microsoft/tsdoc"
+import { TSDocConfiguration, TSDocParser, TSDocTagDefinition, TSDocTagSyntaxKind } from "@microsoft/tsdoc"
 // typescript@7 (native-preview) drops the classic compiler API this script
 // relies on (createSourceFile/ScriptTarget). Pin the real 5.x API via alias.
 import * as ts from "typescript-classic"
 
 const errorsOnly = process.argv.includes("--errors-only")
 
-const parser = new TSDocParser()
+const configuration = new TSDocConfiguration()
+configuration.addTagDefinition(
+  new TSDocTagDefinition({ tagName: "@referenceType", syntaxKind: TSDocTagSyntaxKind.BlockTag }),
+)
+const parser = new TSDocParser(configuration)
 
 interface SyntaxErrorInfo {
   line: number

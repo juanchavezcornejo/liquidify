@@ -1,0 +1,17 @@
+{
+  "format": "liquidify-artwork-reference-v1",
+  "ticket": "LQ-908AD",
+  "ticketUrl": "https://app.notion.com/p/4293d5cb95dd81b28589f1c6f4ef48b7",
+  "method": "Pillow RGB PNG, resized proportionally to 1080 pixels wide with Lanczos sampling",
+  "assets": {
+    "template-assets/references/heading.png": {
+      "origin": "artwork-references/navigation-stack/concept.png",
+      "sha256": "528b732d4b545f5773e3f48daaa066b722ad7e04448f862237c0d37e974a1382",
+      "sourceSha256": "880d20e58e88a97887369204b771504866481912670621b2fab3b56ae7e0abff"
+    }
+  },
+  "authoring": {
+    "tool": "Built-in ImageGen",
+    "prompt": "Use case: illustration-story. Landscape 3:2 editorial illustration for a technical component page in an original optical-glass object series. The subject must read as one clear physical metaphor in a small thumbnail. A staggered stack of three translucent chapter cards at increasing depth. Foreground indigo chapter card is sharply focused; a small back-chevron engraving reveals a route to the card below. Art direction: restrained photographic still life of expertly milled translucent glass on matte warm ivory paper, strong sapphire edge and a restrained tea-green accent, soft natural contact shadow, macro-sharp etched details, close nearly frontal or oblique angle chosen for the subject. Form fills the central two-thirds, comfortable space all round. No words, readable letters, body text, numbers, logos, watermarks, devices, or unrelated decorative objects. Typographic lines are abstract strokes. Show exactly the requested hierarchy. This is a concept illustration, not a screenshot."
+  }
+}

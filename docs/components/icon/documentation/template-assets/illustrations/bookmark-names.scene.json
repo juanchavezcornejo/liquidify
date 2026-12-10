@@ -1,0 +1,116 @@
+{
+  "title": "One glyph, three naming roles",
+  "description": "Three bookmark glyphs are paired with their naming source: visible text, the image label, or a pressed button’s label.",
+  "width": 680,
+  "height": 360,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 40,
+      "y": 40,
+      "width": 600,
+      "height": 280,
+      "rx": 20,
+      "fill": "panel"
+    },
+    {
+      "type": "group",
+      "x": 53.2,
+      "y": 66.2,
+      "children": [
+        {
+          "type": "path",
+          "d": "M18.55 11.925h26.5a1.855 1.855 0 0 1 1.855 1.855v38.425L31.8 42.4l-15.105 9.805V13.78a1.855 1.855 0 0 1 1.855 -1.855Z",
+          "stroke": "ink",
+          "fill": "none"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Favorite",
+      "x": 131,
+      "y": 109,
+      "size": 33,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Text",
+      "x": 365,
+      "y": 109,
+      "size": 26,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "group",
+      "x": 53.2,
+      "y": 148.2,
+      "children": [
+        {
+          "type": "path",
+          "d": "M18.55 11.925h26.5a1.855 1.855 0 0 1 1.855 1.855v38.425L31.8 42.4l-15.105 9.805V13.78a1.855 1.855 0 0 1 1.855 -1.855Z",
+          "stroke": "ink",
+          "fill": "none"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Favorite",
+      "x": 131,
+      "y": 191,
+      "size": 33,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Image label",
+      "x": 365,
+      "y": 191,
+      "size": 26,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "group",
+      "x": 53.2,
+      "y": 230.2,
+      "children": [
+        {
+          "type": "path",
+          "d": "M18.55 11.925h26.5a1.855 1.855 0 0 1 1.855 1.855v38.425L31.8 42.4l-15.105 9.805V13.78a1.855 1.855 0 0 1 1.855 -1.855Z",
+          "stroke": "ink",
+          "fill": "none"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Favorite",
+      "x": 131,
+      "y": 273,
+      "size": 33,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Button label",
+      "x": 365,
+      "y": 273,
+      "size": 26,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    }
+  ]
+}

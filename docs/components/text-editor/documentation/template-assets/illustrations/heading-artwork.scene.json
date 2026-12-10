@@ -1,0 +1,45 @@
+{
+  "title": "A multiline editing area",
+  "description": "An inset area contains two lines of text, “First line” and “Next line”, with a caret on the line below.",
+  "width": 640,
+  "height": 320,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 148,
+      "y": 66,
+      "width": 344,
+      "height": 188,
+      "rx": 19,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "First line",
+      "x": 177,
+      "y": 125,
+      "size": 29,
+      "align": "start",
+      "style": "body",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Next line",
+      "x": 177,
+      "y": 172,
+      "size": 29,
+      "align": "start",
+      "style": "body",
+      "fill": "ink"
+    },
+    {
+      "type": "line",
+      "x1": 179,
+      "y1": 189,
+      "x2": 179,
+      "y2": 222,
+      "stroke": "ink"
+    }
+  ]
+}

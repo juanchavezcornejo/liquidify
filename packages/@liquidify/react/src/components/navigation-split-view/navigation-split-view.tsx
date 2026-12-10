@@ -8,39 +8,29 @@ import { AdaptiveLayoutProvider } from "../../shared/adaptive-layout-context"
 import { requireText } from "../../shared/consumer-text"
 import type { ExclusiveState } from "../../shared/exclusive-state"
 import { useForwardedRef } from "../../shared/merge-refs"
+import type {
+  NavigationSplitViewBarOptions,
+  NavigationSplitViewCompactNavigation,
+  NavigationSplitViewContentProps,
+  NavigationSplitViewSidebarContentProps,
+  NavigationSplitViewSidebarProps,
+  NavigationSplitViewSlot,
+  NavigationSplitViewToggleLabels,
+} from "../../shared/navigation-split-view-slots"
 import { Overlay } from "../../shared/overlay"
 import { useNavigationSplitMeasurements } from "../../shared/use-navigation-split-measurements"
 import {
-  type AdaptiveBarOptionsBase,
   type NavigationSplitViewColumn,
-  type NavigationSplitViewController,
   type UseNavigationSplitViewOptionsBase,
   useNavigationSplitView,
 } from "../../shared/use-navigation-split-view"
 import { AppBar } from "../app-bar/app-bar"
-import type { BarLayoutSlots, LayoutSpacing } from "../bar-layout/bar-layout"
+import type { LayoutSpacing } from "../bar-layout/bar-layout"
 import { Button } from "../button/button"
 import { MinimizableBarRegion } from "../minimizable-bar-region/minimizable-bar-region"
 import { Text } from "../text/text"
 
-interface NavigationSplitViewBarOptionsBase
-  extends Omit<BarLayoutSlots, "start" | "center" | "end" | "sidebar">,
-    AdaptiveBarOptionsBase {
-  /** Leading bar slot. @defaultValue undefined */
-  readonly start?: NavigationSplitViewSlot
-  /** Center bar slot. @defaultValue undefined */
-  readonly center?: NavigationSplitViewSlot
-  /** Trailing bar slot. @defaultValue undefined */
-  readonly end?: NavigationSplitViewSlot
-  /** Custom sidebar content. @defaultValue undefined */
-  readonly sidebar?: NavigationSplitViewSlot
-  /** Native bar header attributes. @defaultValue undefined */
-  readonly props?: ComponentPropsWithRef<"header">
-}
-
-export type NavigationSplitViewBarOptions = ExclusiveState<NavigationSplitViewBarOptionsBase, "state", "defaultState">
-
-export type NavigationSplitViewSlot = ReactNode | ((controller: NavigationSplitViewController) => ReactNode)
+export type * from "../../shared/navigation-split-view-slots"
 
 interface NavigationSplitViewBaseProps
   extends ControlProps<HTMLDivElement>,
@@ -66,7 +56,11 @@ interface NavigationSplitViewBaseProps
   readonly asChild?: never
   /** Decorative content outside the scrolling document. @defaultValue undefined */
   readonly background?: ReactNode
-  /** Content for compact modal navigation. @defaultValue sidebar content */
+  /** Provides content for compact modal navigation. The stack presentation uses columns instead.
+   * @defaultValue - Compact modal with sidebar content → sidebar content
+   * - Compact modal without sidebar content → no modal content
+   * - Stack presentation → unused
+   */
   readonly compactSidebar?: NavigationSplitViewSlot
   /** Compact column presentation. @defaultValue "stack" */
   readonly compactPresentation?: "stack" | "modal"
@@ -94,45 +88,60 @@ interface NavigationSplitViewBaseProps
   readonly navigation?: NavigationSplitViewSlot
   /** Custom sidebar content. @defaultValue undefined */
   readonly sidebar?: NavigationSplitViewSlot
-  /** Whether a sidebar region exists. @defaultValue true when sidebar or navigation is supplied */
+  /** Whether a sidebar region exists.
+   * @defaultValue - With sidebar or navigation content → true
+   * - Without either → false
+   */
   readonly showSidebar?: boolean
   /** Expanded sidebar allocation. @defaultValue "inset" */
   readonly sidebarPresentation?: "inset" | "overlay"
   /** Title beside the sidebar toggle. @defaultValue undefined */
   readonly sidebarTitle?: string
-  /** Custom toggle; null hides the standard control. @defaultValue undefined */
+  /** Custom toggle; null hides the standard control. @defaultValue undefined
+   * @referenceType NavigationSplitViewSlot
+   */
   readonly sidebarToggle?: NavigationSplitViewSlot
-  /** Complete consumer-owned show/hide names, required for the standard sidebar toggle. */
-  readonly sidebarToggleLabels?: { readonly show: string; readonly hide: string }
-  /** Native sidebar landmark attributes. @defaultValue undefined */
-  readonly sidebarProps?: ComponentPropsWithRef<"aside">
-  /** Native sidebar content attributes. @defaultValue undefined */
-  readonly sidebarContentProps?: ComponentPropsWithRef<"div">
+  /** Complete consumer-owned show/hide names, required for the standard sidebar toggle.
+   * @referenceType NavigationSplitViewToggleLabels
+   */
+  readonly sidebarToggleLabels?: NavigationSplitViewToggleLabels
+  /** Native sidebar landmark attributes. @defaultValue undefined
+   * @referenceType NavigationSplitViewSidebarProps
+   */
+  readonly sidebarProps?: NavigationSplitViewSidebarProps
+  /** Native sidebar content attributes. @defaultValue undefined
+   * @referenceType NavigationSplitViewSidebarContentProps
+   */
+  readonly sidebarContentProps?: NavigationSplitViewSidebarContentProps
   /** Document clearance owned by the shell. @defaultValue "automatic" */
   readonly contentInset?: "automatic" | "none"
-  /** Native detail main attributes and handlers. @defaultValue undefined */
-  readonly contentProps?: ComponentPropsWithRef<"main">
+  /** Native detail main attributes and handlers. @defaultValue undefined
+   * @referenceType NavigationSplitViewContentProps
+   */
+  readonly contentProps?: NavigationSplitViewContentProps
   /** Spacing between shell regions. @defaultValue "regular" */
   readonly separation?: LayoutSpacing
   /** Spacing inside bars. @defaultValue "compact" */
   readonly gap?: LayoutSpacing
   /** Show the default compact navigation recipe. @defaultValue true */
   readonly showCompactNavigation?: boolean
-  /** Label and icon for minimized navigation. @defaultValue undefined */
-  readonly compactNavigation?: {
-    readonly label: string
-    readonly icon?: ReactNode
-    /** Required complete consumer-owned restore name, independent of the compact label. */
-    readonly expandLabel: string
-  }
+  /** Label and icon for minimized navigation. @defaultValue undefined
+   * @referenceType NavigationSplitViewCompactNavigation
+   */
+  readonly compactNavigation?: NavigationSplitViewCompactNavigation
+  /** Provides the main detail content. A render function receives the current split-view controller. */
   readonly children: NavigationSplitViewSlot
   /** Leading default top-bar content. @defaultValue undefined */
   readonly leading?: NavigationSplitViewSlot
   /** Trailing default top-bar actions. @defaultValue undefined */
   readonly actions?: NavigationSplitViewSlot
-  /** Top-bar configuration; null omits the bar. @defaultValue default bar composition */
+  /** Top-bar configuration; null omits the bar. @defaultValue default bar composition
+   * @referenceType NavigationSplitViewBarOptions
+   */
   readonly topBar?: NavigationSplitViewBarOptions | null
-  /** Bottom-bar configuration; null omits the bar. @defaultValue default bar composition */
+  /** Bottom-bar configuration; null omits the bar. @defaultValue default bar composition
+   * @referenceType NavigationSplitViewBarOptions
+   */
   readonly bottomBar?: NavigationSplitViewBarOptions | null
   /** Content after default sidebar destinations. @defaultValue undefined */
   readonly sidebarFooter?: NavigationSplitViewSlot
@@ -142,7 +151,6 @@ interface NavigationSplitViewBaseProps
   readonly skipLinkLabel: string
 }
 
-/** Each state axis accepts either its controlled value or its uncontrolled seed. */
 interface SplitWithoutSidebarProps extends NavigationSplitViewBaseProps {
   readonly showSidebar: false
 }
@@ -150,7 +158,7 @@ interface SplitCustomToggleProps extends NavigationSplitViewBaseProps {
   readonly sidebarToggle: Exclude<NavigationSplitViewSlot, undefined>
 }
 interface SplitStandardToggleProps extends NavigationSplitViewBaseProps {
-  readonly sidebarToggleLabels: { readonly show: string; readonly hide: string }
+  readonly sidebarToggleLabels: NavigationSplitViewToggleLabels
 }
 interface SplitWithoutSidebarContentProps extends NavigationSplitViewBaseProps {
   readonly showSidebar?: undefined
@@ -291,7 +299,7 @@ export function NavigationSplitView({
     <Button
       className="lq-adaptive-sidebar-toggle"
       variant="glass"
-      leadingIcon={<Icon name="rectangle.split.2x1" />}
+      leadingIcon={<Icon name="rectangle-split-2x1" />}
       aria-label={(sidebarHidden ? sidebarToggleLabels?.show : sidebarToggleLabels?.hide) as string}
       aria-expanded={!sidebarHidden}
       aria-controls={`${id}-primary`}
@@ -307,7 +315,7 @@ export function NavigationSplitView({
     (resolvedToggle != null && typeof resolvedToggle !== "boolean") || (!sidebarHidden && !!sidebarTitle)
   const contentId = contentProps?.id ?? `${id}-content`
   return (
-    <AdaptiveLayoutProvider controller={layout}>
+    <AdaptiveLayoutProvider {...layout}>
       <div
         {...layout.getRootProps({
           ...rootProps,

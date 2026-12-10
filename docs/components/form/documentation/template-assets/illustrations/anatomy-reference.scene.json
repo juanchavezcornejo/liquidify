@@ -1,0 +1,105 @@
+{
+  "title": "The parts of a form section",
+  "description": "Header names the group, Body holds its fields, and Footer provides help text.",
+  "width": 680,
+  "height": 360,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 40,
+      "y": 42,
+      "width": 600,
+      "height": 276,
+      "rx": 20,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 60,
+      "y": 62,
+      "width": 560,
+      "height": 64,
+      "rx": 14,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 60,
+      "y": 148,
+      "width": 560,
+      "height": 64,
+      "rx": 14,
+      "fill": "raised"
+    },
+    {
+      "type": "rect",
+      "x": 60,
+      "y": 234,
+      "width": 560,
+      "height": 64,
+      "rx": 14,
+      "fill": "panel"
+    },
+    {
+      "type": "text",
+      "text": "Header",
+      "x": 82,
+      "y": 105,
+      "size": 26,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Group title",
+      "x": 236,
+      "y": 105,
+      "size": 27,
+      "style": "strong",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Body",
+      "x": 82,
+      "y": 191,
+      "size": 26,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Fields and controls",
+      "x": 236,
+      "y": 191,
+      "size": 27,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Footer",
+      "x": 82,
+      "y": 277,
+      "size": 26,
+      "style": "label",
+      "align": "start",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Help text",
+      "x": 236,
+      "y": 277,
+      "size": 27,
+      "style": "body",
+      "align": "start",
+      "fill": "ink"
+    }
+  ],
+  "section": "components"
+}

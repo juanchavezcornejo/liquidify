@@ -1,0 +1,17 @@
+{
+  "format": "liquidify-artwork-reference-v1",
+  "ticket": "LQ-908N",
+  "ticketUrl": "https://app.notion.com/p/4293d5cb95dd81989b81ec8d9b701cb3",
+  "method": "Pillow RGB PNG, resized proportionally to 1080 pixels wide with Lanczos sampling",
+  "assets": {
+    "template-assets/references/heading.png": {
+      "origin": "artwork-references/dialog/concept.png",
+      "sha256": "1738eb5738060eae303142c7877eb28b16ab68889d5a337175105c84f032083d",
+      "sourceSha256": "5c19d7c6c4beec8d644b3c88e3ab19a4db0c16f546df2f6fa70e2b599564fa61"
+    }
+  },
+  "authoring": {
+    "tool": "Built-in ImageGen",
+    "prompt": "Use case: illustration-story. Landscape 3:2 editorial illustration for a technical component page in an original optical-glass object series. The subject must read as one clear physical metaphor in a small thumbnail. A thin frosted rectangular decision card hovering centrally above a larger dim cobalt backing plate. Two distinct decision keys sit along its lower edge; dialog is unmistakably foreground. Art direction: restrained photographic still life of expertly milled translucent glass on matte warm ivory paper, strong sapphire edge and a restrained tea-green accent, soft natural contact shadow, macro-sharp etched details, close nearly frontal or oblique angle chosen for the subject. Form fills the central two-thirds, comfortable space all round. No words, readable letters, body text, numbers, logos, watermarks, devices, or unrelated decorative objects. Typographic lines are abstract strokes. Show exactly the requested hierarchy. This is a concept illustration, not a screenshot."
+  }
+}
