@@ -6,7 +6,6 @@ export default function Example() {
   return (
     <div data-doc-example="link" className="link-example link-example-row">
       <Link
-        tint="indigo"
         href="https://developer.apple.com"
         target="_blank"
         aria-label="Apple Developer"
@@ -16,7 +15,6 @@ export default function Example() {
       </Link>
       <Text variant="inherit" color="inherit" lang="es">
         <Link
-          tint="indigo"
           href="https://developer.apple.com"
           target="_blank"
           variant="bordered"
@@ -28,7 +26,6 @@ export default function Example() {
       </Text>
       <Text variant="inherit" color="inherit" lang="fr">
         <Link
-          tint="indigo"
           href="https://developer.apple.com"
           target="_blank"
           aria-label="Documentation Apple"

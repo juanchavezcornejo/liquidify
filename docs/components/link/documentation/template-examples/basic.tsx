@@ -6,7 +6,7 @@ export default function Example() {
     <div data-doc-example="link" className="link-example">
       <Text>
         Read the{" "}
-        <Link tint="indigo" href="#reading-details" aria-label="reading details">
+        <Link href="#reading-details" aria-label="reading details">
           reading details
         </Link>{" "}
         before you continue.

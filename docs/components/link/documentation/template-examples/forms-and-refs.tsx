@@ -37,13 +37,13 @@ export default function Example() {
           >
             Save reading list
           </Link>
-          <Link tint="indigo" type="reset" aria-label="Reset reading list">
+          <Link type="reset" aria-label="Reset reading list">
             Reset reading list
           </Link>
           <Link variant="bordered" aria-label="Focus title" onClick={() => input.current?.focus()}>
             Focus title
           </Link>
-          <Link tint="indigo" aria-label="Focus save button" onClick={() => submit.current?.focus()}>
+          <Link aria-label="Focus save button" onClick={() => submit.current?.focus()}>
             Focus save button
           </Link>
         </div>

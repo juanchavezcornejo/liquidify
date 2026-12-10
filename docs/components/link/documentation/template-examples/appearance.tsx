@@ -18,7 +18,7 @@ export default function Example() {
     <div data-doc-example="link" className="link-example link-example-row">
       {variants.map((variant) => (
         <div key={variant} className="link-example-cell">
-          <Link tint="indigo" href="#appearance-destination" variant={variant} aria-label={`Open guide, ${variant}`}>
+          <Link href="#appearance-destination" variant={variant} aria-label={`Open guide, ${variant}`}>
             Open guide
           </Link>
           <Text variant="footnote">{variant}</Text>
