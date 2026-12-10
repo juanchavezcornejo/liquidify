@@ -50,6 +50,7 @@ import type { Attributes, ReactElement, ReactNode, Ref } from "react"
 import { ICON_OUTLINES, REDRAWN_ICON_OUTLINES } from "./icon-catalog"
 import { REVIEWED_ICON_GLYPHS } from "./icon-reviewed"
 import type { LiquidTintValue } from "./liquid-component-props"
+import { CHEVRON_RIGHT_GLYPH } from "./shared/chevron-glyph"
 import { CHECKMARK_GLYPH, COPY_GLYPH } from "./shared/clipboard-glyphs"
 import { IconFrame } from "./shared/icon-frame"
 import type { Size } from "./sizing"
@@ -204,15 +205,7 @@ const ICON_GLYPHS = {
    * web name (NOT the SF Symbol `chevron.right`); no Apple vector paths (see
    * registry note above).
    */
-  "chevron-right": (
-    <path
-      className="lq-icon-wave"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M9.5 7 14.5 12 9.5 17"
-    />
-  ),
+  "chevron-right": CHEVRON_RIGHT_GLYPH,
   checkmark: CHECKMARK_GLYPH,
   copy: COPY_GLYPH,
   /** code — paired angle brackets divided by a slash, for source/API views. */

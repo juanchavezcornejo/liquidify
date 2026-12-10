@@ -56,8 +56,9 @@
 import { useGlass } from "@liquidify/glass"
 import type { ReactElement, ReactNode } from "react"
 import { useCallback, useContext, useId, useLayoutEffect, useRef, useState } from "react"
-import { Icon } from "../../icon"
 import type { ControlProps } from "../../liquid-component-props"
+import { CHEVRON_RIGHT_GLYPH } from "../../shared/chevron-glyph"
+import { IconFrame } from "../../shared/icon-frame"
 import { useForwardedRef } from "../../shared/merge-refs"
 import { Presence } from "../../shared/presence"
 import { PresentationActivityContext } from "../../shared/presentation-layer"
@@ -369,7 +370,7 @@ export const DisclosureGroup = /* @__PURE__ */ (() => {
             data-default-icon={icon === undefined || icon === null || undefined}
             aria-hidden="true"
           >
-            {icon ?? <Icon name="chevron-right" tint="accent" />}
+            {icon ?? <IconFrame name="chevron-right" tint="accent" glyph={CHEVRON_RIGHT_GLYPH} aria-hidden="true" />}
           </span>
         </button>
         {contentRegion === null ? null : animated ? (

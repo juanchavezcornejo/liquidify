@@ -4,7 +4,7 @@ import { Children, type ComponentPropsWithRef, cloneElement, isValidElement, typ
 import { Button } from "../components/button/button"
 import type { TableColumn, TableColumnWidth, TableRenderRow, TableSortDescriptor } from "../components/table/table"
 import { Toggle } from "../components/toggle/toggle"
-import { Icon } from "../icon"
+import { IconFrame } from "./icon-frame"
 import type { TableLabels } from "./table-labels"
 import { TextLabel } from "./text-label"
 
@@ -86,7 +86,9 @@ export function TableHead<T>({
                   {column.header}
                 </TextLabel>
                 {sort.some((entry) => entry.columnId === column.id) && (
-                  <Icon
+                  <IconFrame
+                    name="custom"
+                    aria-hidden="true"
                     glyph={
                       <path
                         d={
