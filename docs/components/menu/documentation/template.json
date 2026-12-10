@@ -40,10 +40,6 @@
       "role": "topic",
       "blocks": [
         {
-          "kind": "figure",
-          "id": "anatomy-reference"
-        },
-        {
           "kind": "prose",
           "content": [
             {
@@ -57,6 +53,10 @@
           "id": "grouped"
         },
         {
+          "kind": "figure",
+          "id": "grouped-anatomy"
+        },
+        {
           "kind": "prose",
           "content": [
             {
@@ -64,6 +64,10 @@
               "text": "Use a clear verb for a destructive command. The destructive role changes its appearance. The application decides when to ask for confirmation. Here, choosing Archive project… opens a dialog, and Cancel leaves the project available."
             }
           ]
+        },
+        {
+          "kind": "figure",
+          "id": "anatomy-reference"
         }
       ]
     },
@@ -530,6 +534,46 @@
   ],
   "figures": [
     {
+      "id": "grouped-anatomy",
+      "title": "Command menu structure",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The focus ring around Duplicate project extends just past the left and right edges of the menu. Move project is disabled, Export leads to more commands, and a divider separates Archive project."
+        }
+      ],
+      "alt": "The open menu groups Duplicate project and the disabled Move project under Organize. A focus ring around Duplicate project extends just beyond both sides of the panel. Export has a submenu, and a divider separates Archive project.",
+      "kind": "capture",
+      "example": "grouped",
+      "required": true,
+      "assets": {
+        "light": {
+          "source": "template-assets/grouped-anatomy-light.png",
+          "width": 208,
+          "height": 274
+        },
+        "dark": {
+          "source": "template-assets/grouped-anatomy-dark.png",
+          "width": 208,
+          "height": 274
+        }
+      },
+      "brief": "Capture the open panel from the grouped example with its shadow and the full focus ring extending beyond the panel around Duplicate project.",
+      "provenance": "template-assets/grouped-anatomy.receipt.json",
+      "mobile": {
+        "light": {
+          "source": "template-assets/grouped-anatomy-mobile-light.png",
+          "width": 208,
+          "height": 274
+        },
+        "dark": {
+          "source": "template-assets/grouped-anatomy-mobile-dark.png",
+          "width": 208,
+          "height": 274
+        }
+      }
+    },
+    {
       "id": "heading-artwork",
       "title": "A menu of commands",
       "caption": [
@@ -573,12 +617,12 @@
         "light": {
           "source": "template-assets/illustrations/anatomy-reference-light.svg",
           "width": 680,
-          "height": 360
+          "height": 316
         },
         "dark": {
           "source": "template-assets/illustrations/anatomy-reference-dark.svg",
           "width": 680,
-          "height": 360
+          "height": 316
         }
       },
       "provenance": "template-assets/anatomy-reference.receipt.json"

@@ -93,10 +93,6 @@
       "role": "topic",
       "blocks": [
         {
-          "kind": "figure",
-          "id": "anatomy-reference"
-        },
-        {
           "kind": "prose",
           "content": [
             {
@@ -132,6 +128,10 @@
         {
           "kind": "example",
           "id": "semantic"
+        },
+        {
+          "kind": "figure",
+          "id": "anatomy-reference"
         }
       ]
     },

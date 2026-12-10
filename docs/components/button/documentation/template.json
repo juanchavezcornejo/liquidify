@@ -630,6 +630,10 @@
               ]
             },
             {
+              "kind": "figure",
+              "id": "button-state-comparison"
+            },
+            {
               "kind": "examples",
               "ids": [
                 "states-content"
@@ -641,7 +645,15 @@
               "content": [
                 {
                   "kind": "text",
-                  "text": "Tab through the example to see keyboard focus on the enabled and loading buttons. The disabled button is skipped."
+                  "text": "The state figure uses the same "
+                },
+                {
+                  "kind": "code",
+                  "text": "borderedProminent"
+                },
+                {
+                  "kind": "text",
+                  "text": " button in each state. Keyboard focus is independent of loading: a loading button can retain focus while its action is suppressed."
                 }
               ]
             },
@@ -1171,8 +1183,8 @@
     },
     {
       "id": "states-content",
-      "title": "Compare button states",
-      "description": "Tab between the enabled and loading buttons and compare their focus rings with the disabled button.",
+      "title": "Availability and icon placement",
+      "description": "Compare an enabled prominent button, a disabled one, and a leading bookmark icon with a label. The save form in Usage demonstrates loading.",
       "source": "template-examples/states-content.jsx"
     },
     {
@@ -1213,6 +1225,44 @@
     }
   ],
   "figures": [
+    {
+      "id": "button-state-comparison",
+      "title": "Button states",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "State changes communicate availability and progress without changing the action’s identity."
+        }
+      ],
+      "alt": "The same prominent Save changes Button in default, keyboard focus, disabled, and loading states. Only the focus example has a keyboard ring; loading shows a spinner.",
+      "kind": "retained",
+      "required": true,
+      "assets": {
+        "light": {
+          "source": "template-assets/approved/button-state-comparison-light.png",
+          "width": 1280,
+          "height": 720
+        },
+        "dark": {
+          "source": "template-assets/approved/button-state-comparison-dark.png",
+          "width": 1280,
+          "height": 720
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/approved/button-state-comparison-light-mobile.png",
+          "width": 720,
+          "height": 1312
+        },
+        "dark": {
+          "source": "template-assets/approved/button-state-comparison-dark-mobile.png",
+          "width": 720,
+          "height": 1312
+        }
+      },
+      "provenance": "template-assets/approved/provenance.json"
+    },
     {
       "id": "heading-artwork",
       "title": "Two button treatments",

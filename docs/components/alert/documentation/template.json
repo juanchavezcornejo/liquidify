@@ -221,6 +221,10 @@
           ]
         },
         {
+          "kind": "figure",
+          "id": "rename-anatomy"
+        },
+        {
           "kind": "example",
           "id": "rename"
         }
@@ -377,6 +381,45 @@
     }
   ],
   "figures": [
+    {
+      "id": "rename-anatomy",
+      "kind": "capture",
+      "example": "rename",
+      "title": "One field before the decision",
+      "required": true,
+      "alt": "Rename collection alert with explanatory text, a labeled Collection name field, and Cancel and Rename actions.",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The title names the decision. The message explains where the result will appear. The field has its own label, and its value remains editable before either action is chosen."
+        }
+      ],
+      "assets": {
+        "light": {
+          "source": "template-assets/rename-light.png",
+          "width": 520,
+          "height": 440
+        },
+        "dark": {
+          "source": "template-assets/rename-dark.png",
+          "width": 520,
+          "height": 440
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/rename-mobile-light.png",
+          "width": 320,
+          "height": 480
+        },
+        "dark": {
+          "source": "template-assets/rename-mobile-dark.png",
+          "width": 320,
+          "height": 480
+        }
+      },
+      "provenance": "template-assets/rename-anatomy.receipt.json"
+    },
     {
       "id": "heading-artwork",
       "title": "An alert decision",

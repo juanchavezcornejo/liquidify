@@ -14,7 +14,7 @@ export default function Example() {
   const [result, setResult] = useState("No project created.")
 
   return (
-    <div className="dialog-example" data-doc-example data-preview="overlay">
+    <div className="dialog-example" data-doc-example data-capture-isolate="[role=dialog]" data-preview="overlay">
       <Button
         aria-label="New project"
         variant="bordered"

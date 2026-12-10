@@ -64,6 +64,10 @@
               "text": "Present one sheet at a time. A brief, focused task works well here. For a multistep booking flow, give the task a page of its own. When someone needs to interact with the underlying page while details are visible, use an anchored Popover. For a short list of commands, use ActionSheet."
             }
           ]
+        },
+        {
+          "kind": "figure",
+          "id": "anatomy-reference"
         }
       ],
       "aliases": [
@@ -75,12 +79,7 @@
       "id": "anatomy",
       "title": "Anatomy of a sheet",
       "role": "topic",
-      "blocks": [
-        {
-          "kind": "figure",
-          "id": "anatomy-reference"
-        }
-      ]
+      "blocks": []
     },
     {
       "id": "height",

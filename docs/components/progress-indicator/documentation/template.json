@@ -115,7 +115,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "The three tracks below show why substituting zero for an unknown total can mislead. The first two have completed no measurable work, yet only one has a known starting value. With reduced motion, the unknown-total segment rests in the middle."
+              "text": "The three tracks below show why substituting zero for an unknown total can mislead. The first two have completed no measurable work, yet only one has a known starting value. With reduced motion enabled, the unknown-total segment rests in the middle."
             }
           ]
         },

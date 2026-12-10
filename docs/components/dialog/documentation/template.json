@@ -161,10 +161,6 @@
       "role": "topic",
       "blocks": [
         {
-          "kind": "figure",
-          "id": "anatomy-reference"
-        },
-        {
           "kind": "prose",
           "content": [
             {
@@ -172,6 +168,10 @@
               "text": "Use a specific title such as Create a project or Delete this draft? Add a description only when it explains something the title and actions do not. Label actions with their outcome, such as Keep draft or Delete draft."
             }
           ]
+        },
+        {
+          "kind": "figure",
+          "id": "dialog-content-anatomy"
         },
         {
           "kind": "table",
@@ -311,6 +311,10 @@
         {
           "kind": "example",
           "id": "body-and-actions"
+        },
+        {
+          "kind": "figure",
+          "id": "anatomy-reference"
         }
       ],
       "aliases": [
@@ -931,6 +935,45 @@
   ],
   "figures": [
     {
+      "id": "dialog-content-anatomy",
+      "title": "A focused task with one field",
+      "kind": "capture",
+      "example": "content-anatomy",
+      "required": true,
+      "alt": "Create a project dialog with a task title, a short description, a labeled Project name field and hint, then Cancel and Create project actions.",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The description explains the task. The field has its own label and hint, and receives focus when the dialog opens. Cancel and Create project follow the field in keyboard order."
+        }
+      ],
+      "assets": {
+        "light": {
+          "source": "template-assets/dialog-content-anatomy-light.png",
+          "width": 440,
+          "height": 324
+        },
+        "dark": {
+          "source": "template-assets/dialog-content-anatomy-dark.png",
+          "width": 440,
+          "height": 324
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/dialog-content-anatomy-mobile-light.png",
+          "width": 348,
+          "height": 346
+        },
+        "dark": {
+          "source": "template-assets/dialog-content-anatomy-mobile-dark.png",
+          "width": 348,
+          "height": 346
+        }
+      },
+      "provenance": "template-assets/dialog-content-anatomy.receipt.json"
+    },
+    {
       "id": "heading-artwork",
       "title": "A focused editing task",
       "caption": [
@@ -1009,15 +1052,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Supply body content, or accessory content when "
-        },
-        {
-          "kind": "code",
-          "text": "description"
-        },
-        {
-          "kind": "text",
-          "text": " is present."
+          "text": "Supply body content, or accessory content when description is present."
         }
       ]
     },
@@ -1074,12 +1109,6 @@
           "text": "Fit the card to the task and viewport."
         }
       ]
-    },
-    {
-      "name": "material"
-    },
-    {
-      "name": "perf"
     },
     {
       "name": "labelProps",

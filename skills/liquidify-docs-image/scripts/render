@@ -126,6 +126,12 @@ function renderSvg(scene, theme) {
       const x = number(node.x ?? 0, 'x'), y = number(node.y ?? 0, 'y');
       return `<g transform="translate(${x} ${y})"${clip}>${nodes(node.children)}</g>`;
     }
+    if (node.type === 'icon') {
+      const d = xml(string(node.d, 'icon path'));
+      const width = number(node.strokeWidth ?? 15, 'icon strokeWidth');
+      if (width <= 0) throw Error('Icon strokeWidth must be positive');
+      return `<path d="${d}" fill="none" ${paint('stroke', 'inset')} stroke-width="${width}"/>`;
+    }
     if (node.type === 'measurement') {
       const x = number(node.x1, 'x1'), y = number(node.y1, 'y1');
       const dx = number(node.x2, 'x2') - x, dy = number(node.y2, 'y2') - y;
@@ -181,7 +187,9 @@ async function main() {
   const slug = filename.slice(0, -'.scene.json'.length);
   const scene = JSON.parse(await readFile(source, 'utf8'));
   const files = new Map();
-  for (const [mode, theme] of Object.entries(themesForSection(scene.section))) {
+  const blueSupportHeading = scene.section === 'developing-and-support' && scene.headingPalette === 'apple-blue';
+  const palette = blueSupportHeading ? 'engineering-guides' : scene.section;
+  for (const [mode, theme] of Object.entries(themesForSection(palette))) {
     const svg = renderSvg(scene, theme);
     const png = new Resvg(svg, {font: {loadSystemFonts:false}}).render().asPng();
     files.set(`${slug}-${mode}.svg`, svg);

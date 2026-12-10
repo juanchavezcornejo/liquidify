@@ -1,6 +1,6 @@
 {
-  "title": "Three adjacent regions",
-  "description": "Header, Body and Footer appear in order beside Email digest, Send digest and Uses the account email.",
+  "title": "The parts of a form section",
+  "description": "Header names the group, Body holds its fields, and Footer provides help text.",
   "width": 680,
   "height": 360,
   "nodes": [
@@ -52,10 +52,10 @@
     },
     {
       "type": "text",
-      "text": "Email digest",
+      "text": "Group title",
       "x": 236,
       "y": 105,
-      "size": 30,
+      "size": 27,
       "style": "strong",
       "align": "start",
       "fill": "ink"
@@ -72,10 +72,10 @@
     },
     {
       "type": "text",
-      "text": "Send digest",
+      "text": "Fields and controls",
       "x": 236,
       "y": 191,
-      "size": 30,
+      "size": 27,
       "style": "body",
       "align": "start",
       "fill": "ink"
@@ -92,13 +92,14 @@
     },
     {
       "type": "text",
-      "text": "Uses the account email.",
+      "text": "Help text",
       "x": 236,
       "y": 277,
-      "size": 29,
+      "size": 27,
       "style": "body",
       "align": "start",
       "fill": "ink"
     }
-  ]
+  ],
+  "section": "components"
 }

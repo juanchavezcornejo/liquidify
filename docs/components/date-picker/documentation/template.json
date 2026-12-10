@@ -316,10 +316,6 @@
       "role": "topic",
       "blocks": [
         {
-          "kind": "figure",
-          "id": "anatomy-reference"
-        },
-        {
           "kind": "prose",
           "content": [
             {
@@ -364,6 +360,10 @@
               ]
             }
           ]
+        },
+        {
+          "kind": "figure",
+          "id": "anatomy-reference"
         }
       ]
     },

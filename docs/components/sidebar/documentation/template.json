@@ -88,6 +88,10 @@
               "text": ". Activating the current item again leaves the value alone and skips the change callback."
             }
           ]
+        },
+        {
+          "kind": "figure",
+          "id": "anatomy-reference"
         }
       ],
       "aliases": [
@@ -99,12 +103,7 @@
       "id": "anatomy",
       "title": "Anatomy of a sidebar",
       "role": "topic",
-      "blocks": [
-        {
-          "kind": "figure",
-          "id": "anatomy-reference"
-        }
-      ]
+      "blocks": []
     },
     {
       "id": "destinations",

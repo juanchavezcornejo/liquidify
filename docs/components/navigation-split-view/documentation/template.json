@@ -64,6 +64,10 @@
               "text": "The shell measures its own width. At 48rem and above, it can display multiple columns side by side. Below that width, the default compact stack displays one column at a time. An example embedded in a wide page can therefore show the stack."
             }
           ]
+        },
+        {
+          "kind": "figure",
+          "id": "anatomy-reference"
         }
       ],
       "aliases": [
@@ -74,12 +78,7 @@
       "id": "anatomy",
       "title": "Anatomy of a split view",
       "role": "topic",
-      "blocks": [
-        {
-          "kind": "figure",
-          "id": "anatomy-reference"
-        }
-      ]
+      "blocks": []
     },
     {
       "id": "three-columns",

@@ -11,7 +11,7 @@ export default function Example() {
     { id: "delete", label: "Delete itinerary", role: "destructive" as const },
   ]
   return (
-    <div className="context-example context-anatomy" data-doc-example data-preview="overlay">
+    <div className="context-example context-anatomy" data-doc-example data-preview="overlay" data-capture-keys="ArrowDown ArrowUp">
       <section>
         <Heading as="h2">Source</Heading>
         <ContextMenu aria-label="Original itinerary actions" items={actions}>

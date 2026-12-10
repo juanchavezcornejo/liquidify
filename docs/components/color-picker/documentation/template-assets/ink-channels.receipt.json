@@ -2,33 +2,33 @@
   "format": "liquidify-template-figure",
   "schemaVersion": 1,
   "package": "0.0.0",
-  "evidence": "e8acc419198a577420abb5484de2b6afa049e43a9e04ecf5f52849b4cd186f42",
-  "source": "390c9843bde5e4fef8d88b08323f35ff6a5b333aa50ca839fcf1dcb8a22625c5",
-  "browser": "159.0.8154.6",
+  "evidence": "979d90e528293b7c32bd26bdfc310b9be733d3eb6a0d4d0c65e30da7c0fab932",
+  "source": "6535867310bb14ec15fbec044a26425ebd535207863e9ea2f687fc7041f7785d",
+  "browser": "liquidify-docs-image",
   "assets": {
     "assets/light": {
-      "path": "template-assets/ink-channels-light.png",
-      "width": 512,
-      "height": 285,
-      "sha256": "5d0bc93fec836173f90580093bea7033c82cab17f083d06a70b7eb0669afb4e8"
+      "path": "template-assets/ink-channels-light.svg",
+      "width": 640,
+      "height": 172,
+      "sha256": "1840dcd471fe952828ed02969efde0b739deef56f709bf3a6e6af37f475c5cb4"
     },
     "assets/dark": {
-      "path": "template-assets/ink-channels-dark.png",
-      "width": 512,
-      "height": 285,
-      "sha256": "006a4ff254a6bd97b47cb358362a56982a4cc535ff5fcc1dd9e594af3ab68d4a"
+      "path": "template-assets/ink-channels-dark.svg",
+      "width": 640,
+      "height": 172,
+      "sha256": "90b691c9bbb5109a3ce9d166bbfedbadbf7101f65ed459be082ba33f7e7ed40b"
     },
     "mobile/light": {
-      "path": "template-assets/ink-channels-mobile-light.png",
+      "path": "template-assets/ink-channels-mobile-light.svg",
       "width": 320,
-      "height": 304,
-      "sha256": "1c9b6093169ee6f5a9702faa9e71786bff2a5d65f1ae6b70ee5b2df1175de880"
+      "height": 164,
+      "sha256": "103901dd25953cfcdc149d7202f71b1019be53a6a72bf190e510dfb8deea3bd3"
     },
     "mobile/dark": {
-      "path": "template-assets/ink-channels-mobile-dark.png",
+      "path": "template-assets/ink-channels-mobile-dark.svg",
       "width": 320,
-      "height": 304,
-      "sha256": "c5873c12a3dfe5f840a25f03088e6bf3ef92a20dc1f6d8694bc2808c5f3bb41e"
+      "height": 164,
+      "sha256": "a244aea953515b0645d6932d8f9cc50e5402c29467fc4f0131e7b25f61f7669b"
     }
   }
 }

@@ -40,10 +40,6 @@
       "role": "topic",
       "blocks": [
         {
-          "kind": "figure",
-          "id": "anatomy-reference"
-        },
-        {
           "kind": "prose",
           "content": [
             {
@@ -105,6 +101,10 @@
               "text": " row or offer a separate way to reach less frequent actions."
             }
           ]
+        },
+        {
+          "kind": "figure",
+          "id": "anatomy-reference"
         }
       ]
     },

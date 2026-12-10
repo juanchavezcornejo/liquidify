@@ -85,10 +85,6 @@
       "role": "topic",
       "blocks": [
         {
-          "kind": "figure",
-          "id": "anatomy-reference"
-        },
-        {
           "kind": "prose",
           "content": [
             {
@@ -154,6 +150,10 @@
               "text": ". Check the longest translated labels at your smallest width. The bar stays horizontal and has no overflow menu. The shipped selection indicator is sized for one through eight items."
             }
           ]
+        },
+        {
+          "kind": "figure",
+          "id": "anatomy-reference"
         }
       ],
       "aliases": [

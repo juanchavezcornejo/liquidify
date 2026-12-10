@@ -200,6 +200,10 @@
           "id": "line-breaks"
         },
         {
+          "kind": "figure",
+          "id": "title-lines"
+        },
+        {
           "kind": "prose",
           "content": [
             {
@@ -539,6 +543,45 @@
     }
   ],
   "figures": [
+    {
+      "id": "title-lines",
+      "title": "Line lengths in a short title",
+      "kind": "diagram",
+      "required": true,
+      "alt": "The same title wraps into two lines in equal-width panels. Normal wrapping leaves “and ink” on the second line. Balanced wrapping moves “paper” onto that line.",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Both titles have the same width, words and type size. Balancing moves a word to the second line, giving the two lines more even lengths."
+        }
+      ],
+      "provenance": "template-assets/title-lines.receipt.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/title-lines-light.png",
+          "width": 640,
+          "height": 170
+        },
+        "dark": {
+          "source": "template-assets/title-lines-dark.png",
+          "width": 640,
+          "height": 170
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/title-lines-mobile-light.png",
+          "width": 320,
+          "height": 300
+        },
+        "dark": {
+          "source": "template-assets/title-lines-mobile-dark.png",
+          "width": 320,
+          "height": 300
+        }
+      },
+      "source": "template-assets/title-lines.scene.json"
+    },
     {
       "id": "heading-artwork",
       "title": "A passage of text",

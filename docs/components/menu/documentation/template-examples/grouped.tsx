@@ -12,7 +12,16 @@ export default function Example() {
   const [archived, setArchived] = useState(false)
   const trigger = useRef<HTMLButtonElement>(null)
   return (
-    <div className="menu-anatomy" data-doc-example="menu" data-preview="overlay">
+    <div
+      className="menu-anatomy"
+      data-doc-example="menu"
+      data-preview="overlay"
+      data-capture-isolate="[role=menu]"
+      data-capture-include="[role=menu] + .lq-menu-focus-ring"
+      data-capture-stage="680x400"
+      data-capture-mobile-stage="320x420"
+      data-capture-keys="ArrowDown ArrowUp"
+    >
       <div className="menu-anatomy-demo">
         <Text as="p" variant="caption">
           1 · Visible trigger

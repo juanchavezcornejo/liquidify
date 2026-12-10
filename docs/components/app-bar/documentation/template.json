@@ -53,10 +53,6 @@
       "role": "topic",
       "blocks": [
         {
-          "kind": "figure",
-          "id": "family-overview-reference"
-        },
-        {
           "kind": "prose",
           "content": [
             {
@@ -82,6 +78,10 @@
               "text": "The gap on slots takes precedence over the gap on AppBar. The center can shrink and, by default on AppBar, grow into available space. Keep essential controls visible at small widths and group optional work behind an explicitly named disclosure."
             }
           ]
+        },
+        {
+          "kind": "figure",
+          "id": "family-overview-reference"
         }
       ]
     },
@@ -180,10 +180,6 @@
       "role": "topic",
       "blocks": [
         {
-          "kind": "figure",
-          "id": "minimizable-region-reference"
-        },
-        {
           "kind": "prose",
           "content": [
             {
@@ -213,6 +209,10 @@
               "text": "On a committed keyboard expansion, selected or current controls take priority, then available native controls, including a details summary. onExpandAutoFocus receives a cancellable event. Call preventDefault to choose your own policy, or move focus to a connected target in the callback. The region respects that choice."
             }
           ]
+        },
+        {
+          "kind": "figure",
+          "id": "minimizable-region-reference"
         }
       ]
     },
@@ -553,10 +553,6 @@
       "role": "topic",
       "blocks": [
         {
-          "kind": "figure",
-          "id": "expandable-region-reference"
-        },
-        {
           "kind": "prose",
           "content": [
             {
@@ -618,6 +614,10 @@
         {
           "kind": "example",
           "id": "expandable-close-focus"
+        },
+        {
+          "kind": "figure",
+          "id": "expandable-region-reference"
         }
       ]
     },
@@ -810,23 +810,23 @@
       "caption": [
         {
           "kind": "text",
-          "text": "AppBar.ExpandableRegion links its trigger to controls that remain mounted while closed. The application runs each action and decides when to close the region or save a draft."
+          "text": "AppBar manages the visibility of the controls. The application decides what each action does."
         }
       ],
-      "alt": "AppBar.ExpandableRegion links a named trigger to controls that stay mounted and become inert when closed. The application runs actions, chooses when to close and where focus goes, and stores drafts.",
+      "alt": "Two columns assign showing controls to AppBar and running actions to the app.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/expandable-ownership.scene.json",
       "assets": {
         "light": {
           "source": "template-assets/illustrations/expandable-ownership-light.svg",
-          "width": 600,
-          "height": 640
+          "width": 640,
+          "height": 286
         },
         "dark": {
           "source": "template-assets/illustrations/expandable-ownership-dark.svg",
-          "width": 600,
-          "height": 640
+          "width": 640,
+          "height": 286
         }
       },
       "provenance": "template-assets/expandable-ownership.receipt.json"
@@ -894,20 +894,20 @@
           "text": "Activate the compact button to request the return of retained tools. The layout, local state or controlled parent determines when the presentation changes. Focus follows the committed change."
         }
       ],
-      "alt": "The minimized region shows Restore editing controls. The layout, local state or a controlled parent commits expansion. A focused restore button hands focus to a selected or current control, then an available control if needed. Minimizing from inside returns focus to the restore button. Outside focus stays outside.",
+      "alt": "The compact Restore button leads to the expanded Edit selection control. An outline follows keyboard focus from Restore to Edit selection.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/minimizable-region-reference.scene.json",
       "assets": {
         "light": {
           "source": "template-assets/illustrations/minimizable-region-reference-light.svg",
-          "width": 570,
-          "height": 626
+          "width": 640,
+          "height": 285
         },
         "dark": {
           "source": "template-assets/illustrations/minimizable-region-reference-dark.svg",
-          "width": 570,
-          "height": 626
+          "width": 640,
+          "height": 285
         }
       },
       "provenance": "template-assets/minimizable-region-reference.receipt.json"
@@ -921,20 +921,20 @@
           "text": "More remains visible in both states. The trigger requests a toggle, Escape normally requests dismissal from inside the region, and the action can close explicitly. A controlled parent commits by updating open."
         }
       ],
-      "alt": "More stays visible when the disclosure opens to show Mark for review. Local state or the controlled parent commits opening. Escape inside or the action can request dismissal. Opening leaves focus in place, and closing from inside normally returns it to More.",
+      "alt": "The closed bar contains More. Opening it keeps More visible and reveals Mark for review beside it.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/expandable-region-reference.scene.json",
       "assets": {
         "light": {
           "source": "template-assets/illustrations/expandable-region-reference-light.svg",
-          "width": 570,
-          "height": 624
+          "width": 600,
+          "height": 322
         },
         "dark": {
           "source": "template-assets/illustrations/expandable-region-reference-dark.svg",
-          "width": 570,
-          "height": 624
+          "width": 600,
+          "height": 322
         }
       },
       "provenance": "template-assets/expandable-region-reference.receipt.json"

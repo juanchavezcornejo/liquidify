@@ -600,14 +600,14 @@
     },
     {
       "id": "heading-artwork",
-      "title": "A link in a line of text",
+      "title": "An underlined link",
       "caption": [
         {
           "kind": "text",
-          "text": "An underline distinguishes the link within running text."
+          "text": "An underline identifies the link."
         }
       ],
-      "alt": "The underlined words “Read more” follow a short neutral text stroke.",
+      "alt": "The underlined words “Read more” sit in the center of the frame.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",

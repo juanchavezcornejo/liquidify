@@ -81,10 +81,6 @@
       "role": "topic",
       "blocks": [
         {
-          "kind": "figure",
-          "id": "anatomy-reference"
-        },
-        {
           "kind": "prose",
           "content": [
             {
@@ -142,6 +138,10 @@
               "text": "The provider forwards its controller through React context without adding an HTML element. Keep labels, classes, refs and event handlers on the elements they describe. Pass handlers and additional refs through the controller’s prop getters so its own handlers stay connected."
             }
           ]
+        },
+        {
+          "kind": "figure",
+          "id": "anatomy-reference"
         }
       ]
     },

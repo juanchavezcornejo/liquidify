@@ -12,6 +12,7 @@ import {
   imageDimensions,
   inside,
   inspectStructure,
+  mobileSceneSource,
   resolveFacts,
   seal,
   templateSchemas,
@@ -74,8 +75,10 @@ export async function prepareTemplate(ctx, component, page) {
     sources[path] = hash(await readFile(resolve(root, path)))
   for (const figure of page.figures)
     if (figure.source) {
-      const files = await exampleFiles(dir, figure.source)
-      for (const [path, code] of Object.entries(files)) sources[relative(root, resolve(dir, path))] = hash(code)
+      for (const source of [figure.source, await mobileSceneSource(dir, figure)].filter(Boolean)) {
+        const files = await exampleFiles(dir, source)
+        for (const [path, code] of Object.entries(files)) sources[relative(root, resolve(dir, path))] = hash(code)
+      }
     }
   sources["generated:api-display"] = hash(
     JSON.stringify(

@@ -57,17 +57,6 @@
           "id": "basic"
         },
         {
-          "kind": "subsection",
-          "id": "anatomy",
-          "title": "Anatomy of a popover",
-          "blocks": [
-            {
-              "kind": "figure",
-              "id": "anatomy-reference"
-            }
-          ]
-        },
-        {
           "kind": "prose",
           "content": [
             {
@@ -75,6 +64,10 @@
               "text": "A button provides pointer, Enter and Space activation. A custom trigger must pass the injected event handlers, attributes and ref through to one focusable DOM element. Text, fragments and arrays cannot provide that anchor. Keep essential information visible in the page if readers need it throughout their task."
             }
           ]
+        },
+        {
+          "kind": "figure",
+          "id": "anatomy-reference"
         }
       ],
       "aliases": [

@@ -55,10 +55,6 @@
       ],
       "blocks": [
         {
-          "kind": "figure",
-          "id": "literal-boundary"
-        },
-        {
           "kind": "prose",
           "content": [
             {
@@ -260,33 +256,6 @@
     }
   ],
   "figures": [
-    {
-      "id": "literal-boundary",
-      "title": "Punctuation inside and outside inline code",
-      "caption": [
-        {
-          "kind": "text",
-          "text": "In “Read config.port.” the first dot selects a property. The final dot closes the sentence."
-        }
-      ],
-      "alt": "In “Read config.port.” the highlighted literal includes the inner dot. A leader identifies the separate sentence-ending period.",
-      "kind": "diagram",
-      "required": true,
-      "source": "template-assets/illustrations/literal-boundary.scene.json",
-      "assets": {
-        "light": {
-          "source": "template-assets/illustrations/literal-boundary-light.svg",
-          "width": 640,
-          "height": 303
-        },
-        "dark": {
-          "source": "template-assets/illustrations/literal-boundary-dark.svg",
-          "width": 640,
-          "height": 303
-        }
-      },
-      "provenance": "template-assets/literal-boundary.receipt.json"
-    },
     {
       "id": "heading-artwork",
       "title": "An inline code fragment",

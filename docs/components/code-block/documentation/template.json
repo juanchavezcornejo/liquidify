@@ -190,10 +190,6 @@
           "id": "shell-tokens"
         },
         {
-          "kind": "figure",
-          "id": "command-boundaries"
-        },
-        {
           "kind": "prose",
           "content": [
             {
@@ -382,33 +378,6 @@
     }
   ],
   "figures": [
-    {
-      "id": "command-boundaries",
-      "title": "Keep whitespace between tokens",
-      "caption": [
-        {
-          "kind": "text",
-          "text": "These four pieces join to the original shell command. The space and final line feed each need an entry when the neighboring tokens omit them."
-        }
-      ],
-      "alt": "Four labeled pieces form pnpm --version followed by a line feed: command, space, option, and newline.",
-      "kind": "diagram",
-      "required": true,
-      "source": "template-assets/illustrations/command-boundaries.scene.json",
-      "assets": {
-        "light": {
-          "source": "template-assets/illustrations/command-boundaries-light.svg",
-          "width": 640,
-          "height": 271
-        },
-        "dark": {
-          "source": "template-assets/illustrations/command-boundaries-dark.svg",
-          "width": 640,
-          "height": 271
-        }
-      },
-      "provenance": "template-assets/command-boundaries.receipt.json"
-    },
     {
       "id": "heading-artwork",
       "title": "A short source listing",

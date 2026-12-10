@@ -31,6 +31,10 @@
         {
           "kind": "example",
           "id": "basic"
+        },
+        {
+          "kind": "figure",
+          "id": "anatomy-reference"
         }
       ]
     },
@@ -38,12 +42,7 @@
       "id": "anatomy",
       "title": "Anatomy of a navigation stack",
       "role": "topic",
-      "blocks": [
-        {
-          "kind": "figure",
-          "id": "anatomy-reference"
-        }
-      ]
+      "blocks": []
     },
     {
       "id": "path-and-ownership",

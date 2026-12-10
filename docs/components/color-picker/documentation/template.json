@@ -154,11 +154,24 @@
           ]
         },
         {
+          "kind": "example",
+          "id": "overlay-ink"
+        },
+        {
           "kind": "prose",
           "content": [
             {
               "kind": "text",
-              "text": "You can also replace the color from the parent. A controlled picker follows the value you pass, including after a native form reset. Reset the parent’s state in the form’s reset handler when you want to restore the original color there too."
+              "text": "The two samples use the same ink. Try translucent blue, then opaque blue. A translucent layer lets the underlying paper change its appearance. Keep a text value next to the result when people need to identify or reproduce a color precisely."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "You can also replace the color from the parent, as the two buttons do. A controlled picker follows the value you pass, including after a native form reset. Reset the parent’s state in the form’s reset handler when you want to restore the original color there too."
             }
           ]
         }
@@ -211,17 +224,8 @@
           ]
         },
         {
-          "kind": "example",
-          "id": "overlay-ink"
-        },
-        {
-          "kind": "prose",
-          "content": [
-            {
-              "kind": "text",
-              "text": "The two samples use the same ink. Try translucent blue, then opaque blue. A translucent layer lets the underlying paper change its appearance. Keep a text value next to the result when people need to identify or reproduce a color precisely."
-            }
-          ]
+          "kind": "figure",
+          "id": "ink-channels"
         },
         {
           "kind": "prose",
@@ -506,15 +510,62 @@
   ],
   "figures": [
     {
-      "id": "heading-artwork",
-      "title": "A color well",
+      "id": "ink-channels",
+      "title": "Read the alpha pair",
+      "kind": "diagram",
+      "required": true,
       "caption": [
         {
           "kind": "text",
-          "text": "The well shows the current color before the chooser opens."
+          "text": "In "
+        },
+        {
+          "kind": "code",
+          "text": "#22668c80"
+        },
+        {
+          "kind": "text",
+          "text": ", the first three pairs set the color. The final pair, 80 in hexadecimal, sets opacity to about 50%."
         }
       ],
-      "alt": "A single rounded well surrounds a solid swatch of the selected color.",
+      "alt": "The four hex pairs 22, 66, 8c and 80 stand for red, green, blue and alpha. The last pair is highlighted.",
+      "source": "template-assets/ink-channels.scene.json",
+      "assets": {
+        "light": {
+          "source": "template-assets/ink-channels-light.svg",
+          "width": 640,
+          "height": 172
+        },
+        "dark": {
+          "source": "template-assets/ink-channels-dark.svg",
+          "width": 640,
+          "height": 172
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/ink-channels-mobile-light.svg",
+          "width": 320,
+          "height": 164
+        },
+        "dark": {
+          "source": "template-assets/ink-channels-mobile-dark.svg",
+          "width": 320,
+          "height": 164
+        }
+      },
+      "provenance": "template-assets/ink-channels.receipt.json"
+    },
+    {
+      "id": "heading-artwork",
+      "title": "A painter’s palette",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "Choose a color from the picker."
+        }
+      ],
+      "alt": "A painter’s palette has four paint wells and a round thumb hole.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
