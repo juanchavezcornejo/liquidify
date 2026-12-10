@@ -10,13 +10,13 @@
       "path": "template-assets/illustrations/anatomy-reference-light.svg",
       "width": 600,
       "height": 410,
-      "sha256": "77ad9c8f93f9f70504d9ae38e45def97cc838b99e7e75c365805d4cf2550aea6"
+      "sha256": "a732a8b9e2ae4a3e0944ad24fa750ae22de4504a099250f7d1427abe6d680019"
     },
     "assets/dark": {
       "path": "template-assets/illustrations/anatomy-reference-dark.svg",
       "width": 600,
       "height": 410,
-      "sha256": "c6f6d6b913a73f65a71bd4b5c8ed8c44db7ac6ca60f00b47d02737a42e2e9022"
+      "sha256": "c091129527abbc8b89e03a31f32745767c555dc426f4b3d471d5f166fb996977"
     }
   }
 }

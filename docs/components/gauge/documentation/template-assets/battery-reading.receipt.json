@@ -10,13 +10,13 @@
       "path": "template-assets/illustrations/battery-reading-light.svg",
       "width": 680,
       "height": 360,
-      "sha256": "b8bf994559d4457af764f00fead0ed42015169eeffab266c5045d7ac55d01139"
+      "sha256": "9a7506ee5de17b9224fd9f9f99dc9569fe335c369926e5c1ad741f3f3a731ca2"
     },
     "assets/dark": {
       "path": "template-assets/illustrations/battery-reading-dark.svg",
       "width": 680,
       "height": 360,
-      "sha256": "1757ee85f273f995f4682e4c07c137c087a62e0f17c961460b89cc371f64408e"
+      "sha256": "70e458a9c51c17d69356122840c35f7a7e470d88dcf32a3590991a18eb16415e"
     }
   }
 }

@@ -1,22 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 640 320" role="img" aria-labelledby="title desc">
 <title id="title">A selected sidebar destination</title><desc id="desc">A narrow sidebar contains three rows beside an open content pane. The middle row is highlighted.</desc>
-<defs><linearGradient id="bg" gradientUnits="userSpaceOnUse" x2="640" y2="320"><stop offset="0" stop-color="#ff8550"/><stop offset="0.5" stop-color="#ff6c64"/><stop offset="1" stop-color="#ec6e8b"/></linearGradient>
+<defs><linearGradient id="bg" gradientUnits="userSpaceOnUse" x2="640" y2="320"><stop offset="0" stop-color="#ffe853"/><stop offset="0.5" stop-color="#ffd426"/><stop offset="1" stop-color="#ffc526"/></linearGradient>
 <clipPath id="frame"><path d="M32.30769230769231 0 H607.6923076923077 C620 0 626.5384615384615 1.1538461538461537 632.6923076923077 7.3076923076923075 S640 20 640 32.30769230769231 V287.6923076923077 C640 300 638.8461538461538 306.53846153846155 632.6923076923077 312.6923076923077 S620 320 607.6923076923077 320 H32.30769230769231 C20 320 13.461538461538462 318.84615384615387 7.3076923076923075 312.6923076923077 S0 300 0 287.6923076923077 V32.30769230769231 C0 20 1.1538461538461537 13.461538461538462 7.3076923076923075 7.3076923076923075 S20 0 32.30769230769231 0 Z"/></clipPath></defs>
 <g clip-path="url(#frame)" stroke-linecap="round" stroke-linejoin="round"><rect width="640" height="320" fill="url(#bg)"/><rect x="98" y="60" width="444" height="200" rx="21" fill="#fff" fill-opacity="0.23"/>
 <rect x="111" y="73" width="170" height="174" rx="13" fill="#fff" fill-opacity="0.5"/>
 <rect x="122" y="139" width="148" height="44" rx="22" fill="#fff" fill-opacity="0.65"/>
-<path d="M146 95.438C140.719 95.438 136.438 99.719 136.438 105C136.438 110.281 140.719 114.562 146 114.562C151.281 114.562 155.562 110.281 155.562 105C155.562 99.719 151.281 95.438 146 95.438ZM146 99.938V105.562L149.375 107.812" fill="none" stroke="#391813" stroke-opacity="0.72" stroke-width="3.5"/>
+<path d="M146 95.438C140.719 95.438 136.438 99.719 136.438 105C136.438 110.281 140.719 114.562 146 114.562C151.281 114.562 155.562 110.281 155.562 105C155.562 99.719 151.281 95.438 146 95.438ZM146 99.938V105.562L149.375 107.812" fill="none" stroke="#32270a" stroke-opacity="0.72" stroke-width="3.5"/>
 <rect x="172" y="101" width="65" height="9" rx="4.5" fill="#fff" fill-opacity="0.5"/>
-<rect x="137" y="152" width="8" height="8" rx="1.5" fill="#391813" fill-opacity="1"/>
-<rect x="137" y="162" width="8" height="8" rx="1.5" fill="#391813" fill-opacity="1"/>
-<rect x="147" y="152" width="8" height="8" rx="1.5" fill="#391813" fill-opacity="1"/>
-<rect x="147" y="162" width="8" height="8" rx="1.5" fill="#391813" fill-opacity="1"/>
+<rect x="137" y="152" width="8" height="8" rx="1.5" fill="#32270a" fill-opacity="1"/>
+<rect x="137" y="162" width="8" height="8" rx="1.5" fill="#32270a" fill-opacity="1"/>
+<rect x="147" y="152" width="8" height="8" rx="1.5" fill="#32270a" fill-opacity="1"/>
+<rect x="147" y="162" width="8" height="8" rx="1.5" fill="#32270a" fill-opacity="1"/>
 <rect x="172" y="157" width="75" height="9" rx="4.5" fill="#fff" fill-opacity="0.5"/>
-<circle cx="137.5625" cy="210.25" r="1.6875" fill="#391813" fill-opacity="1"/>
-<rect x="141.5" y="209.125" width="13.5" height="2.25" rx="1.125" fill="#391813" fill-opacity="1"/>
-<circle cx="137.5625" cy="217" r="1.6875" fill="#391813" fill-opacity="1"/>
-<rect x="141.5" y="215.875" width="13.5" height="2.25" rx="1.125" fill="#391813" fill-opacity="1"/>
-<circle cx="137.5625" cy="223.75" r="1.6875" fill="#391813" fill-opacity="1"/>
-<rect x="141.5" y="222.625" width="13.5" height="2.25" rx="1.125" fill="#391813" fill-opacity="1"/>
+<circle cx="137.5625" cy="210.25" r="1.6875" fill="#32270a" fill-opacity="1"/>
+<rect x="141.5" y="209.125" width="13.5" height="2.25" rx="1.125" fill="#32270a" fill-opacity="1"/>
+<circle cx="137.5625" cy="217" r="1.6875" fill="#32270a" fill-opacity="1"/>
+<rect x="141.5" y="215.875" width="13.5" height="2.25" rx="1.125" fill="#32270a" fill-opacity="1"/>
+<circle cx="137.5625" cy="223.75" r="1.6875" fill="#32270a" fill-opacity="1"/>
+<rect x="141.5" y="222.625" width="13.5" height="2.25" rx="1.125" fill="#32270a" fill-opacity="1"/>
 <rect x="172" y="213" width="54" height="9" rx="4.5" fill="#fff" fill-opacity="0.5"/></g>
 </svg>

@@ -10,13 +10,13 @@
       "path": "template-assets/illustrations/resting-heights-light.svg",
       "width": 600,
       "height": 391,
-      "sha256": "08b4c978d664956c160160678dcdb6be3c976d912462187f62a6787accee7de2"
+      "sha256": "64b6cb53050a3fcab1d635d335ae8cbc4a6cd31208fa1b46c413f6de4f083701"
     },
     "assets/dark": {
       "path": "template-assets/illustrations/resting-heights-dark.svg",
       "width": 600,
       "height": 391,
-      "sha256": "1a744489ba267594df609674cccd252554e457b4b2dc9eaee0fdf56e87e20737"
+      "sha256": "e032098474b5aab572394d38bc97d3e695d2c1cfb53bd04041ed547c9115813c"
     }
   }
 }

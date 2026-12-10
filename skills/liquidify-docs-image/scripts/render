@@ -4,7 +4,7 @@ import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import opentype from 'opentype.js';
 import { Resvg } from '@resvg/resvg-js';
-import { themes, framePath, surfaceRoles, lineWidth } from './style.mjs';
+import { themesForSection, framePath, surfaceRoles, lineWidth } from './style.mjs';
 
 const fonts = new Map();
 function fontFor(style) {
@@ -181,7 +181,7 @@ async function main() {
   const slug = filename.slice(0, -'.scene.json'.length);
   const scene = JSON.parse(await readFile(source, 'utf8'));
   const files = new Map();
-  for (const [mode, theme] of Object.entries(themes)) {
+  for (const [mode, theme] of Object.entries(themesForSection(scene.section))) {
     const svg = renderSvg(scene, theme);
     const png = new Resvg(svg, {font: {loadSystemFonts:false}}).render().asPng();
     files.set(`${slug}-${mode}.svg`, svg);

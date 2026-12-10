@@ -19,6 +19,21 @@ Start with the question the reader needs the figure to answer. An image can expl
    The script derives filenames from the scene and replaces its four matching exports on a rerun. Both themes share coordinates and lettering. It runs offline with Node and the installed dependencies. On a fresh copy without dependencies, run `npm ci --ignore-scripts` once inside the skill folder.
 5. Inspect both PNGs at their exported size and intended reading width. For documentation pages, also check a narrow reading width (around 320 px). Look for crowded label–annotation pairs, off-center connectors and icons, and selection fills that reduce text contrast in either theme. Adjust the scene and rerun if needed. Deliver the editable scene, both SVGs, and both PNGs. Preserve the user's chosen output location.
 
+## Documentation section colors
+
+Choose the section that owns the article. Set the scene’s top-level `section` to the URL segment below. A Button illustration on its component page uses yellow. A diagram of buttons in a Patterns article uses red. Use the [sampled Apple HIG gradients](references/scene.md#reference-calibration) for both appearances. Keep real UI captures in their rendered colors.
+
+| Section | Scene value | Light and dark color family |
+| --- | --- | --- |
+| Quickstart | `quickstart` | Green |
+| Components | `components` | Yellow |
+| Styling & theming | `styling-and-theming` | Orange |
+| Patterns | `patterns` | Red |
+| Engineering guides | `engineering-guides` | Blue |
+| Developing & Support | `developing-and-support` | Purple |
+
+Existing component scenes that omit the field use yellow in both themes. Use labels, shapes, or marks to communicate states independently of hue.
+
 ## Component page headers
 
 For each component introduction, create one minimal illustration of its defining feature. Use generic labels distinct from its live example. Set `header.figure` to the illustration ID (normally `heading-artwork`). Render it once, directly after the header import code block and before Usage. Keep topic-specific diagrams beside the passage they explain.

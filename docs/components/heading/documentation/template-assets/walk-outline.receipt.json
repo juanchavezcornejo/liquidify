@@ -10,13 +10,13 @@
       "path": "template-assets/illustrations/walk-outline-light.svg",
       "width": 680,
       "height": 360,
-      "sha256": "e782d6161c04f244313c3d8a71bd06f1c31eb6e972217fcfdc20e6cc16ada0fc"
+      "sha256": "c7b3d90b898b931e156ef2acc890b6b1c9fcce2ec2163ab0687ede915952007a"
     },
     "assets/dark": {
       "path": "template-assets/illustrations/walk-outline-dark.svg",
       "width": 680,
       "height": 360,
-      "sha256": "1e242e096c5fc79628b6d0623cf4f7a3169ded738a121394d768ceb26801c013"
+      "sha256": "b171b5ff3a4becc393ad4b99c010bc841ac410d1995e28d3915cfd05e2831cfb"
     }
   }
 }

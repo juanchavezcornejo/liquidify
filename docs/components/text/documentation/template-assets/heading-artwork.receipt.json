@@ -10,13 +10,13 @@
       "path": "template-assets/illustrations/heading-artwork-light.svg",
       "width": 640,
       "height": 320,
-      "sha256": "a7722798d6524c74e15dbdc051d712fb3b478178fab027edb4feb8602869da81"
+      "sha256": "2467925f02cc2ced91557a35129e6f3e1fd07264d6a4524f9db8c23b9f94b49a"
     },
     "assets/dark": {
       "path": "template-assets/illustrations/heading-artwork-dark.svg",
       "width": 640,
       "height": 320,
-      "sha256": "66c47c97e3cd311fc9faa4400db4fefc66f03131866b3c68dcd9b0880ee1530b"
+      "sha256": "d5df7a914be728879d10a5aa20c08cdc3f4a7a0b9d839548bd3ba1d9efb0b52f"
     }
   }
 }

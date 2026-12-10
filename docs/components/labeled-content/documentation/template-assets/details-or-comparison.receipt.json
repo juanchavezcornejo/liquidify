@@ -10,13 +10,13 @@
       "path": "template-assets/illustrations/details-or-comparison-light.svg",
       "width": 640,
       "height": 300,
-      "sha256": "13c7e0463b2aba40ff55bf06389d9a33ffcdb2cfb93dc4c5e840ca3b4467087b"
+      "sha256": "17a3b8d1d45f3d3a1139a6bf61166788595cec3a88390a7ab854b80ff7ffe36c"
     },
     "assets/dark": {
       "path": "template-assets/illustrations/details-or-comparison-dark.svg",
       "width": 640,
       "height": 300,
-      "sha256": "cb92e8d3ea36406a56096e76d1a31dfb52b85189c816edff2485c30fd179c920"
+      "sha256": "c9d50c65269a6a721e7ec337759d4c2fe0d65a38b9592f68ef8a3039a04bb8a8"
     }
   }
 }

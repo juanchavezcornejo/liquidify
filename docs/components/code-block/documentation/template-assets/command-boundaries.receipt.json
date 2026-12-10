@@ -10,13 +10,13 @@
       "path": "template-assets/illustrations/command-boundaries-light.svg",
       "width": 640,
       "height": 271,
-      "sha256": "b5ba9c4439f5fef4d26c313ee8507ce3deebb20657a2514fe0001f9f60aa0970"
+      "sha256": "7fdd03aab3c098198519eb61987fbfaf8655ecc1e4564499e0d6de77194d9bd0"
     },
     "assets/dark": {
       "path": "template-assets/illustrations/command-boundaries-dark.svg",
       "width": 640,
       "height": 271,
-      "sha256": "c53bd73e2243ed4177910e956c426a85e12a72d2e1bb5f308f905fa86f6205e0"
+      "sha256": "5ca0d5403547eca93b02599b9c966f7dbee3c0a1b92832912125d27551c3f3ef"
     }
   }
 }

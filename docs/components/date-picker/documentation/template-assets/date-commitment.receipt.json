@@ -10,13 +10,13 @@
       "path": "template-assets/illustrations/date-commitment-light.svg",
       "width": 640,
       "height": 365,
-      "sha256": "9c3504b2aeedb0d67272e6761f4b6b50eb7bcc7d9a9803b380b21dd9a3f5339c"
+      "sha256": "c7797ab126e98fe1fdffaf616b2d02b47fca0cacbb32be801e4fc666a1be471e"
     },
     "assets/dark": {
       "path": "template-assets/illustrations/date-commitment-dark.svg",
       "width": 640,
       "height": 365,
-      "sha256": "74c2aec6ec85a905e68c8ddb014bf88291492092e2f86c5fc3bed34f288b1722"
+      "sha256": "a93af2b1d63ae8a9177592f2fdd1aa1df4cc7848a6a897ed3624b7a15c6f7682"
     }
   }
 }

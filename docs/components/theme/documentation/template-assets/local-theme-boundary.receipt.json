@@ -10,13 +10,13 @@
       "path": "template-assets/illustrations/local-theme-boundary-light.svg",
       "width": 640,
       "height": 310,
-      "sha256": "403b3e3e64b818a454132bd19460d7eeeac5275cea3e441e2c5225562221c7c4"
+      "sha256": "fbad53be7618338e75c5daa1fff7aefcc1a69f68db767834e2c4d662fb4db7a0"
     },
     "assets/dark": {
       "path": "template-assets/illustrations/local-theme-boundary-dark.svg",
       "width": 640,
       "height": 310,
-      "sha256": "1025a4f27ff7c47169dea3a44f66887e7dcae795d8f0e203584c061ea47a72a6"
+      "sha256": "58e5fd14623b9ba469508d42b60279fe3a009e27170f8adcb39879c3b525dc5b"
     }
   }
 }

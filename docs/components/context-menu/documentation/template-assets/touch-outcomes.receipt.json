@@ -10,13 +10,13 @@
       "path": "template-assets/illustrations/touch-outcomes-light.svg",
       "width": 640,
       "height": 324,
-      "sha256": "25474c063d564e4b94c93f24856ccb8a90e0cf0cda474783dd37ac15a8231650"
+      "sha256": "625eeccc370581cb2b46dbc093802320e0dc39c7d4a95c66487364ad5a7fa89a"
     },
     "assets/dark": {
       "path": "template-assets/illustrations/touch-outcomes-dark.svg",
       "width": 640,
       "height": 324,
-      "sha256": "d6209b16a878cd56ea3df7e5315f139ebba9bd46d6faa0df108fa2594387be66"
+      "sha256": "5c7fe308dce40bf2b8270f85ee1bc97b059305e4ee41bc5f1d355ec053cf3d92"
     }
   }
 }

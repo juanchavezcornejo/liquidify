@@ -10,13 +10,13 @@
       "path": "template-assets/illustrations/panel-lifetime-light.svg",
       "width": 570,
       "height": 546,
-      "sha256": "fc566f54af5e5370c9fe45fb59f5816d853f5807f6d4253e68497eae735f11bc"
+      "sha256": "e0cd915a54406ed96f446172acb21034075247f017e4e6910f846dcc9e743469"
     },
     "assets/dark": {
       "path": "template-assets/illustrations/panel-lifetime-dark.svg",
       "width": 570,
       "height": 546,
-      "sha256": "a5723298b0983fe8086ec4badf3833416a43be04f6f47a3e6d91d52ee730efcc"
+      "sha256": "9d54cb0e0e9638478991653d779f71cc837e099f266cf04e9d43fac96f768780"
     }
   }
 }

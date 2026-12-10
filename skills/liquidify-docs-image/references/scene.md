@@ -7,6 +7,7 @@ All coordinates are in canvas pixels, measured from the top left. Nodes paint in
 | `title`, `description` | Required strings used for the SVG accessible name and description |
 | `width`, `height` | Positive integer output dimensions, default 1480 × 832. A compact or square figure can specify either dimension |
 | `radius` | Corner extent in pixels. Defaults to 84 at a short side of 832 and scales proportionally. Set to zero for square corners |
+| `section` | [Documentation section](../SKILL.md#documentation-section-colors), e.g. `"section": "components"`. Defaults to yellow Components artwork. |
 | `nodes` | Ordered array of shapes, groups, text, and callouts |
 
 ## Composition
@@ -59,6 +60,17 @@ Inter Medium (500) and Semibold (600) are the body and strong faces. IBM Plex Mo
 
 ## Reference calibration
 
-The palette was fitted to a grid across all 64 light/dark reference pairs. Samples where a majority of pages agreed isolated exposed background. The linear gradient follows the canvas diagonal, with light stops #FF8550, #FF6C64, #EC6E8B and dark stops #D6561F, #D63C33, #C23E5C. Surface strengths come from common observed composites. These values approximate the flattened reference artwork. Foreground inks are chosen for legibility. The renderer contains the full palette in one file, scripts/style.mjs.
+The canvas gradients use sRGB samples from the paired 2× introductory illustrations on the linked Apple Human Interface Guidelines pages. Each gradient follows the canvas diagonal. The three stops are fitted to exposed background pixels across the outer bands to exclude the drawing, guide lines, and transparent corners. Dark mode has its own measured colors. Ink, surface opacity, and annotation colors are Liquidify roles.
+
+| Liquidify section | Apple HIG reference | Light gradient | Dark gradient |
+| --- | --- | --- | --- |
+| Quickstart | [designing-for-ios](https://developer.apple.com/design/human-interface-guidelines/designing-for-ios) | `#51C7A2` → `#52CF72` → `#97D153` | `#299774` → `#2A9F47` → `#6AA12B` |
+| Components | [color](https://developer.apple.com/design/human-interface-guidelines/color) | `#FFE853` → `#FFD426` → `#FFC526` | `#CCB62B` → `#CCA300` → `#CC9600` |
+| Styling & theming | [onboarding](https://developer.apple.com/design/human-interface-guidelines/onboarding) | `#FFB13B` → `#FF9326` → `#FF8652` | `#CC8314` → `#CC6600` → `#CC5A29` |
+| Patterns | [buttons](https://developer.apple.com/design/human-interface-guidelines/buttons) | `#FF8550` → `#FF6C64` → `#EC6E8B` | `#D6561F` → `#D63C33` → `#C23E5C` |
+| Engineering guides | [airplay](https://developer.apple.com/design/human-interface-guidelines/airplay) | `#6180F4` → `#268EFF` → `#3FA8F2` | `#3855C1` → `#0061CC` → `#187AC0` |
+| Developing & Support | [gestures](https://developer.apple.com/design/human-interface-guidelines/gestures) | `#D066B6` → `#BB6CE3` → `#9D73E8` | `#9F3C88` → `#8C42B2` → `#7048B7` |
+
+The renderer stores the stops and middle offsets in `scripts/style.mjs`.
 
 See the editable examples for [anatomy](../examples/slider/slider.scene.json), [state change](../examples/segmented-control/segmented-control.scene.json), [nested surfaces](../examples/group-box/group-box.scene.json), and [layout spacing](../examples/spacing/spacing.scene.json).
