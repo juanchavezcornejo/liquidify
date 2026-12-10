@@ -452,6 +452,7 @@ test("generated anchors resolve and resource placement cannot duplicate IDs", as
   for (const id of [
     "basic-heading",
     "preview-basic",
+    original.header.figure,
     "button-state-comparison",
     "developer-resources",
     "button-title",
