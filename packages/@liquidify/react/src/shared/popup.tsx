@@ -50,6 +50,7 @@
  * </Popup>
  * ```
  */
+import { autoUpdate } from "@floating-ui/dom"
 import { type GlassMaterial, type GlassPerf, GlassPrimitive, useThemeContext } from "@liquidify/glass"
 import {
   type AnimationEvent,
@@ -409,6 +410,99 @@ export interface PopupContentProps {
   readonly "aria-label"?: string
   /** Id of the element labelling the panel. */
   readonly "aria-labelledby"?: string
+}
+
+/** Paint a focused action above the glass without changing its box or the scrollport. */
+function MenuRowFocusRing({ panelRef }: { panelRef: RefObject<HTMLDivElement | null> }): ReactElement {
+  const ringRef = useRef<HTMLSpanElement>(null)
+  useLayoutEffect(() => {
+    const panel = panelRef.current
+    const ring = ringRef.current
+    const port = panel?.querySelector<HTMLElement>(".lq-popup-content-inner")
+    if (!panel || !ring || !port) return
+    let row: HTMLElement | null = null
+    let unobserve: (() => void) | undefined
+    let frame = 0
+    let rovingWithKeyboard = false
+
+    function paint() {
+      if (!row || !panel || !ring || !port) return
+      const bounds = row.getBoundingClientRect()
+      const clip = port.getBoundingClientRect()
+      const left = Math.max(bounds.left, clip.left)
+      const top = Math.max(bounds.top, clip.top)
+      const width = Math.min(bounds.right, clip.right) - left
+      const height = Math.min(bounds.bottom, clip.bottom) - top
+      ring.hidden = width <= 0 || height <= 0
+      if (ring.hidden) return
+      // Match the native indicator, including custom tint, forced colors and modal stacking.
+      const style = getComputedStyle(row)
+      ring.style.setProperty("--lq-focus-ring-color", style.getPropertyValue("--lq-focus-ring-color"))
+      Object.assign(ring.style, {
+        left: `${left}px`,
+        top: `${top}px`,
+        width: `${width}px`,
+        height: `${height}px`,
+        borderRadius: style.borderRadius,
+        colorScheme: style.colorScheme,
+        zIndex: getComputedStyle(panel).zIndex,
+      })
+      // The bloom transforms the panel independently of the viewport-fixed ring.
+      if (panel.getAnimations?.().some((animation) => animation.playState === "running")) schedule()
+    }
+
+    function sync() {
+      frame = 0
+      const active = document.activeElement
+      const next =
+        active instanceof HTMLElement &&
+        panel?.contains(active) &&
+        active.matches('.lq-menu-row[role="menuitem"]') &&
+        (rovingWithKeyboard || active.matches(":focus-visible"))
+          ? active
+          : null
+      if (row !== next) {
+        unobserve?.()
+        row = next
+        if (row && ring) {
+          unobserve = autoUpdate(row, ring, paint, {
+            elementResize: typeof ResizeObserver === "function",
+            layoutShift: typeof IntersectionObserver === "function",
+          })
+        }
+      }
+      if (row) paint()
+      else if (ring) ring.hidden = true
+    }
+
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(sync)
+    }
+
+    // Firefox keeps pointer modality when a right-clicked menu moves focus programmatically.
+    // Its roving keys still need a visible indicator for the newly focused action.
+    function onInteraction(event: Event) {
+      if (event.type === "pointerdown") rovingWithKeyboard = false
+      if (
+        event instanceof KeyboardEvent &&
+        ["ArrowDown", "ArrowUp", "ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key)
+      )
+        rovingWithKeyboard = true
+      schedule()
+    }
+    const events = ["focusin", "focusout", "keydown", "pointerdown"] as const
+    for (const event of events) panel.addEventListener(event, onInteraction)
+    const changes = new MutationObserver(schedule)
+    changes.observe(panel, { attributes: true, childList: true, subtree: true })
+    sync()
+    return () => {
+      for (const event of events) panel.removeEventListener(event, onInteraction)
+      changes.disconnect()
+      unobserve?.()
+      cancelAnimationFrame(frame)
+    }
+  }, [panelRef])
+  return <span ref={ringRef} className="lq-menu-focus-ring" aria-hidden="true" hidden />
 }
 
 /**
@@ -779,7 +873,13 @@ const PopupContent = ({
     </GlassPrimitive>
   )
 
-  return typeof document !== "undefined" ? createPortal(panel, document.body) : panel
+  const surface = (
+    <>
+      {panel}
+      {isOpen && role === "menu" && <MenuRowFocusRing panelRef={panelRef} />}
+    </>
+  )
+  return typeof document !== "undefined" ? createPortal(surface, document.body) : surface
 }
 
 /**

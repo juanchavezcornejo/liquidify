@@ -715,14 +715,14 @@
     },
     {
       "id": "anatomy-reference",
-      "title": "Three adjacent regions",
+      "title": "The parts of a form section",
       "caption": [
         {
           "kind": "text",
-          "text": "The immediately preceding Header names the Body, while its immediately following Footer describes it. The Send digest toggle owns its own state."
+          "text": "The Header names the adjacent Body. The Footer can describe the group or give help that applies to its controls."
         }
       ],
-      "alt": "Header, Body and Footer appear in order beside Email digest, Send digest and Uses the account email.",
+      "alt": "Header names the group, Body holds its fields, and Footer provides help text.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/anatomy-reference.scene.json",

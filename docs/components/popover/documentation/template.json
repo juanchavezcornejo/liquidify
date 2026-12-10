@@ -90,10 +90,6 @@
           ]
         },
         {
-          "kind": "figure",
-          "id": "recording-draft"
-        },
-        {
           "kind": "prose",
           "content": [
             {
@@ -420,46 +416,6 @@
     }
   ],
   "figures": [
-    {
-      "id": "recording-draft",
-      "title": "A draft beside the saved title",
-      "kind": "capture",
-      "example": "edit-title",
-      "required": true,
-      "alt": "The track is titled East pier. The open editor contains East pier at dawn in the Draft title field, with Save and Cancel below.",
-      "caption": [
-        {
-          "kind": "text",
-          "text": "The track still displays “East pier” while the field holds “East pier at dawn”. Closing and reopening preserves the draft. Save replaces the displayed title."
-        }
-      ],
-      "brief": "Show the saved track and its open editor together, with the explanation below at narrow widths.",
-      "assets": {
-        "light": {
-          "source": "template-assets/recording-draft-light.png",
-          "width": 626,
-          "height": 320
-        },
-        "dark": {
-          "source": "template-assets/recording-draft-dark.png",
-          "width": 626,
-          "height": 320
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/recording-draft-mobile-light.png",
-          "width": 320,
-          "height": 485
-        },
-        "dark": {
-          "source": "template-assets/recording-draft-mobile-dark.png",
-          "width": 320,
-          "height": 485
-        }
-      },
-      "provenance": "template-assets/recording-draft.receipt.json"
-    },
     {
       "id": "heading-artwork",
       "title": "An anchored popover",

@@ -434,7 +434,7 @@ test("actual capture and diagram receipts validate light/dark, mobile and stale 
   }))
 
 test("generated anchors resolve and resource placement cannot duplicate IDs", async () => {
-  for (const id of ["basic-heading", "preview-basic", "button-anatomy", "developer-resources", "button-title"]) {
+  for (const id of ["basic-heading", "preview-basic", "button-state-comparison", "developer-resources", "button-title"]) {
     const page = clone()
     page.header.introduction = [{ kind: "link", href: `#${id}`, content: [{ kind: "text", text: "Jump" }] }]
     await prepareTemplate(ctx, component, page)

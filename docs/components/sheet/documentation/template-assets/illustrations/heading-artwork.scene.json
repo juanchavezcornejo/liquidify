@@ -29,7 +29,7 @@
       "width": 54,
       "height": 6,
       "rx": 3.0,
-      "fill": "raised"
+      "fill": "ink"
     },
     {
       "type": "rect",
@@ -38,7 +38,7 @@
       "width": 141,
       "height": 12,
       "rx": 6.0,
-      "fill": "raised"
+      "fill": "ink"
     },
     {
       "type": "rect",
@@ -47,7 +47,8 @@
       "width": 202,
       "height": 11,
       "rx": 5.5,
-      "fill": "raised"
+      "fill": "ink"
     }
-  ]
+  ],
+  "section": "components"
 }

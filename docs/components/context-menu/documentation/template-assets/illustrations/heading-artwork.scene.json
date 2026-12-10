@@ -1,41 +1,58 @@
 {
-  "title": "Commands for an item",
-  "description": "A menu with Rename and Move sits beside a highlighted list row.",
+  "title": "Press and hold an item",
+  "description": "A hand presses a list item. A nearby menu offers Rename and Move.",
   "width": 640,
   "height": 320,
   "nodes": [
     {
       "type": "rect",
       "x": 107,
-      "y": 92,
-      "width": 259,
-      "height": 57,
-      "rx": 16,
+      "y": 65,
+      "width": 267,
+      "height": 70,
+      "rx": 17,
       "fill": "panel"
     },
     {
       "type": "rect",
-      "x": 135,
-      "y": 115,
-      "width": 117,
+      "x": 132,
+      "y": 95,
+      "width": 105,
       "height": 9,
       "rx": 4.5,
       "fill": "raised"
     },
     {
+      "type": "group",
+      "x": 192,
+      "y": 93,
+      "children": [
+        {
+          "type": "path",
+          "d": "M61.75 65 V35.75 a13 13 0 0 1 26 0 V78 m0 -16.25 a13 13 0 0 1 26 0 V78 m0 -6.5 a13 13 0 0 1 22.75 8.45 v20.8 c0 23.4 -18.85 42.25 -42.25 42.25 h-7.8 a39 39 0 0 1 -30.55 -14.95 l-20.8 -26.65 a13.325 13.325 0 0 1 19.5 -18.2 l7.15 6.5",
+          "stroke": "ink"
+        },
+        {
+          "type": "path",
+          "d": "M42.25 48.75 31.2 40.95 M52 27.3 48.1 13 M100.75 27.95 110.5 17.55",
+          "stroke": "ink"
+        }
+      ]
+    },
+    {
       "type": "rect",
-      "x": 313,
-      "y": 118,
-      "width": 220,
-      "height": 111,
-      "rx": 18,
+      "x": 344,
+      "y": 119,
+      "width": 189,
+      "height": 126,
+      "rx": 19,
       "fill": "inset"
     },
     {
       "type": "text",
       "text": "Rename",
-      "x": 338,
-      "y": 161,
+      "x": 372,
+      "y": 167,
       "size": 26,
       "align": "start",
       "style": "body",
@@ -44,12 +61,14 @@
     {
       "type": "text",
       "text": "Move",
-      "x": 338,
-      "y": 204,
+      "x": 372,
+      "y": 211,
       "size": 26,
       "align": "start",
       "style": "body",
       "fill": "ink"
     }
-  ]
+  ],
+  "section": "components",
+  "iconSource": "Liquidify hand-tap, icon.tsx. Geometry scaled uniformly."
 }

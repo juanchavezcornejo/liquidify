@@ -110,10 +110,6 @@
           "id": "controlled"
         },
         {
-          "kind": "figure",
-          "id": "restored-path"
-        },
-        {
           "kind": "disclosure",
           "title": "Adapt the SwiftUI concept to the browser",
           "blocks": [
@@ -467,46 +463,6 @@
         }
       },
       "provenance": "template-assets/path-model.receipt.json"
-    },
-    {
-      "id": "restored-path",
-      "title": "What a restored path displays",
-      "kind": "capture",
-      "example": "controlled",
-      "required": true,
-      "brief": "Capture the controlled example on its saved path with the current Notes screen and standard Back control visible.",
-      "alt": "The committed path reads Chapter / Notes. The stack displays Notes with Back and Return to library controls.",
-      "caption": [
-        {
-          "kind": "text",
-          "text": "Restoring Chapter followed by Notes opens Notes directly. Back removes the last item and reveals Chapter. Return to library clears both items."
-        }
-      ],
-      "assets": {
-        "light": {
-          "source": "template-assets/restored-path-light.png",
-          "width": 800,
-          "height": 305
-        },
-        "dark": {
-          "source": "template-assets/restored-path-dark.png",
-          "width": 800,
-          "height": 305
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/restored-path-mobile-light.png",
-          "width": 360,
-          "height": 305
-        },
-        "dark": {
-          "source": "template-assets/restored-path-mobile-dark.png",
-          "width": 360,
-          "height": 305
-        }
-      },
-      "provenance": "template-assets/restored-path.receipt.json"
     },
     {
       "id": "heading-artwork",

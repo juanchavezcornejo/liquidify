@@ -219,10 +219,6 @@
           ]
         },
         {
-          "kind": "figure",
-          "id": "field-anatomy"
-        },
-        {
           "kind": "disclosure",
           "title": "Try the field parts",
           "blocks": [
@@ -1149,45 +1145,6 @@
     }
   ],
   "figures": [
-    {
-      "id": "field-anatomy",
-      "title": "A label that survives entry",
-      "caption": [
-        {
-          "kind": "text",
-          "text": "The label and help remain visible in both fields. The placeholder disappears after entry, and the clear action appears beside an editable value. The leading icon is a decorative cue."
-        }
-      ],
-      "alt": "Two Search notes fields before and after entry. Both retain a visible label and help. The empty field shows a placeholder; the filled field shows Meeting notes and a clear button.",
-      "kind": "capture",
-      "example": "anatomy",
-      "required": true,
-      "assets": {
-        "light": {
-          "source": "template-assets/field-anatomy-light.png",
-          "width": 880,
-          "height": 200
-        },
-        "dark": {
-          "source": "template-assets/field-anatomy-dark.png",
-          "width": 880,
-          "height": 200
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/field-anatomy-mobile-light.png",
-          "width": 320,
-          "height": 360
-        },
-        "dark": {
-          "source": "template-assets/field-anatomy-mobile-dark.png",
-          "width": 320,
-          "height": 360
-        }
-      },
-      "provenance": "template-assets/field-anatomy.receipt.json"
-    },
     {
       "id": "heading-artwork",
       "title": "A single-line field",

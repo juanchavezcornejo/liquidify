@@ -134,10 +134,6 @@
           ]
         },
         {
-          "kind": "figure",
-          "id": "components-toggle-overview"
-        },
-        {
           "kind": "example",
           "id": "presentations"
         },
@@ -519,45 +515,6 @@
     }
   ],
   "figures": [
-    {
-      "id": "components-toggle-overview",
-      "title": "Where the name and state appear",
-      "caption": [
-        {
-          "kind": "text",
-          "text": "The switch has an external label and a moving thumb. Bold puts its label inside the active capsule. Include notes places its label beside a checked box inside the same control."
-        }
-      ],
-      "alt": "Three enabled settings. Show guides has a thumb toward the right of a green track, Bold has a filled capsule and the text Formatting on, and Include notes has a checkmark.",
-      "kind": "capture",
-      "example": "presentations",
-      "required": true,
-      "assets": {
-        "light": {
-          "source": "template-assets/components-toggle-overview-light.png",
-          "width": 760,
-          "height": 138
-        },
-        "dark": {
-          "source": "template-assets/components-toggle-overview-dark.png",
-          "width": 760,
-          "height": 138
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/components-toggle-overview-mobile-light.png",
-          "width": 320,
-          "height": 335
-        },
-        "dark": {
-          "source": "template-assets/components-toggle-overview-mobile-dark.png",
-          "width": 320,
-          "height": 335
-        }
-      },
-      "provenance": "template-assets/components-toggle-overview.receipt.json"
-    },
     {
       "id": "heading-artwork",
       "title": "Off and on",

@@ -441,10 +441,6 @@
           ]
         },
         {
-          "kind": "figure",
-          "id": "button-anatomy"
-        },
-        {
           "kind": "prose",
           "content": [
             {
@@ -1229,44 +1225,6 @@
     }
   ],
   "figures": [
-    {
-      "id": "button-anatomy",
-      "title": "Button anatomy",
-      "caption": [
-        {
-          "kind": "text",
-          "text": "The label communicates the action; the surface communicates its emphasis."
-        }
-      ],
-      "alt": "Two regular bordered Save changes buttons: one with a leading checkmark and one with a trailing chevron. External labels identify icon placement, label, and surface.",
-      "kind": "retained",
-      "required": true,
-      "assets": {
-        "light": {
-          "source": "template-assets/approved/button-anatomy-light.png",
-          "width": 1280,
-          "height": 960
-        },
-        "dark": {
-          "source": "template-assets/approved/button-anatomy-dark.png",
-          "width": 1280,
-          "height": 960
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/approved/button-anatomy-light-mobile.png",
-          "width": 720,
-          "height": 724
-        },
-        "dark": {
-          "source": "template-assets/approved/button-anatomy-dark-mobile.png",
-          "width": 720,
-          "height": 724
-        }
-      },
-      "provenance": "template-assets/approved/provenance.json"
-    },
     {
       "id": "button-state-comparison",
       "title": "Button states",

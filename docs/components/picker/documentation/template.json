@@ -318,10 +318,6 @@
           ]
         },
         {
-          "kind": "figure",
-          "id": "wheel-anatomy"
-        },
-        {
           "kind": "note",
           "title": "When the options change",
           "blocks": [
@@ -684,46 +680,6 @@
     }
   ],
   "figures": [
-    {
-      "id": "wheel-anatomy",
-      "title": "Read the booked delivery window",
-      "caption": [
-        {
-          "kind": "text",
-          "text": "Afternoon is the booked window in the center band. An adjacent row requests a new window. The booking changes when the application confirms it."
-        }
-      ],
-      "alt": "A delivery wheel centers Afternoon between Morning and Evening. The adjacent text identifies Afternoon as booked and shows no outstanding request.",
-      "kind": "capture",
-      "example": "ownership",
-      "required": true,
-      "assets": {
-        "light": {
-          "source": "template-assets/wheel-anatomy-light.png",
-          "width": 640,
-          "height": 365
-        },
-        "dark": {
-          "source": "template-assets/wheel-anatomy-dark.png",
-          "width": 640,
-          "height": 365
-        }
-      },
-      "provenance": "template-assets/wheel-anatomy.receipt.json",
-      "brief": "Capture the owner-confirmed wheel with its accepted value, separate request and confirmation controls.",
-      "mobile": {
-        "light": {
-          "source": "template-assets/wheel-anatomy-mobile-light.png",
-          "width": 320,
-          "height": 459
-        },
-        "dark": {
-          "source": "template-assets/wheel-anatomy-mobile-dark.png",
-          "width": 320,
-          "height": 459
-        }
-      }
-    },
     {
       "id": "heading-artwork",
       "title": "A wheel selection",

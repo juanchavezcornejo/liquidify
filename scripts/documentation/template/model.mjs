@@ -31,6 +31,18 @@ export async function inside(base, path) {
   if (!target.startsWith(root + sep)) throw new Error(`Source escapes documentation directory: ${path}`)
   return target
 }
+// A narrow scene can recompose the same figure for a separately registered mobile asset.
+export async function mobileSceneSource(dir, figure) {
+  if (!figure.mobile || !figure.source?.endsWith(".scene.json")) return
+  const mobile = figure.source.replace(/\.scene\.json$/, "-mobile.scene.json")
+  try {
+    await inside(dir, mobile)
+    return mobile
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error
+  }
+}
+
 export function safeHref(href) {
   // biome-ignore lint/suspicious/noControlCharactersInRegex: Reject control characters in authored URLs.
   if (!/^(https?:\/\/[^\s]+|\/(?!\/)[^\s]*|#[a-z][a-z0-9-]*)$/.test(href) || /[\u0000-\u0020\\]/.test(href))

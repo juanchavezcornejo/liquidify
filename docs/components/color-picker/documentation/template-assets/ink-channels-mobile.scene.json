@@ -1,0 +1,126 @@
+{
+  "title": "Four pairs in a hex color",
+  "description": "The red, green and blue channels are 22, 66 and 8c. The highlighted final pair, 80, sets the opacity.",
+  "width": 320,
+  "height": 164,
+  "section": "components",
+  "radius": 14,
+  "nodes": [
+    {
+      "type": "rect",
+      "x": 35.0,
+      "y": 26,
+      "width": 58,
+      "height": 112,
+      "rx": 8,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "22",
+      "x": 64.0,
+      "y": 70,
+      "size": 31,
+      "style": "label",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Red",
+      "x": 64.0,
+      "y": 111,
+      "size": 17,
+      "style": "body",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 99.0,
+      "y": 26,
+      "width": 58,
+      "height": 112,
+      "rx": 8,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "66",
+      "x": 128.0,
+      "y": 70,
+      "size": 31,
+      "style": "label",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Green",
+      "x": 128.0,
+      "y": 111,
+      "size": 17,
+      "style": "body",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 163.0,
+      "y": 26,
+      "width": 58,
+      "height": 112,
+      "rx": 8,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "8c",
+      "x": 192.0,
+      "y": 70,
+      "size": 31,
+      "style": "label",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Blue",
+      "x": 192.0,
+      "y": 111,
+      "size": 17,
+      "style": "body",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 227.0,
+      "y": 26,
+      "width": 58,
+      "height": 112,
+      "rx": 8,
+      "fill": "inset"
+    },
+    {
+      "type": "text",
+      "text": "80",
+      "x": 256.0,
+      "y": 70,
+      "size": 31,
+      "style": "label",
+      "align": "middle",
+      "fill": "ink"
+    },
+    {
+      "type": "text",
+      "text": "Alpha",
+      "x": 256.0,
+      "y": 111,
+      "size": 17,
+      "style": "body",
+      "align": "middle",
+      "fill": "ink"
+    }
+  ]
+}

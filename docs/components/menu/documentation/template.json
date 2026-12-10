@@ -539,37 +539,37 @@
       "caption": [
         {
           "kind": "text",
-          "text": "A visible trigger opens a sectioned command surface. Section labels, a submenu cue and a separator make different groups of actions easier to scan."
+          "text": "The focus ring around Duplicate project extends just past the left and right edges of the menu. Move project is disabled, Export leads to more commands, and a divider separates Archive project."
         }
       ],
-      "alt": "An open Project actions menu with an Organize section, disabled Move project command, Export submenu, and separate Archive project command; numbered explanations identify the trigger and grouping.",
+      "alt": "The open menu groups Duplicate project and the disabled Move project under Organize. A focus ring around Duplicate project extends just beyond both sides of the panel. Export has a submenu, and a divider separates Archive project.",
       "kind": "capture",
       "example": "grouped",
       "required": true,
       "assets": {
         "light": {
           "source": "template-assets/grouped-anatomy-light.png",
-          "width": 680,
-          "height": 320
+          "width": 208,
+          "height": 274
         },
         "dark": {
           "source": "template-assets/grouped-anatomy-dark.png",
-          "width": 680,
-          "height": 320
+          "width": 208,
+          "height": 274
         }
       },
-      "brief": "Capture the live grouped example. Place the explanation beside the open panel on wide screens and below it on narrow screens.",
+      "brief": "Capture the open panel from the grouped example with its shadow and the full focus ring extending beyond the panel around Duplicate project.",
       "provenance": "template-assets/grouped-anatomy.receipt.json",
       "mobile": {
         "light": {
           "source": "template-assets/grouped-anatomy-mobile-light.png",
-          "width": 320,
-          "height": 450
+          "width": 208,
+          "height": 274
         },
         "dark": {
           "source": "template-assets/grouped-anatomy-mobile-dark.png",
-          "width": 320,
-          "height": 450
+          "width": 208,
+          "height": 274
         }
       }
     },
@@ -617,12 +617,12 @@
         "light": {
           "source": "template-assets/illustrations/anatomy-reference-light.svg",
           "width": 680,
-          "height": 360
+          "height": 316
         },
         "dark": {
           "source": "template-assets/illustrations/anatomy-reference-dark.svg",
           "width": 680,
-          "height": 360
+          "height": 316
         }
       },
       "provenance": "template-assets/anatomy-reference.receipt.json"

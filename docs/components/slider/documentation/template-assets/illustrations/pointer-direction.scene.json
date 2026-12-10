@@ -2,46 +2,46 @@
   "title": "Where higher values fall on the track",
   "description": "Two number lines show left-to-right and right-to-left reading directions. The first rises from 0% on the left to 100% on the right. The second rises from 0% on the right to 100% on the left. Both arrows point toward 100%.",
   "width": 720,
-  "height": 350,
+  "height": 412,
   "nodes": [
     {
       "type": "group",
-      "y": 42,
+      "y": 39,
       "children": [
         {
           "type": "rect",
-          "x": 62,
+          "x": 47,
           "y": 0,
-          "width": 596,
-          "height": 127,
+          "width": 626,
+          "height": 157,
           "rx": 20,
           "fill": "panel"
         },
         {
           "type": "text",
           "text": "Left to right",
-          "x": 85,
-          "y": 37,
-          "size": 30,
+          "x": 81,
+          "y": 45,
+          "size": 28,
           "style": "strong",
           "align": "start"
         },
         {
           "type": "path",
-          "d": "M106 72 H614 M600 58 L614 72 L600 86",
+          "d": "M118 82 H602 M589 69 L602 82 L589 95",
           "stroke": "ink"
         },
         {
           "type": "path",
-          "d": "M106 84V89 M360 77V89 M614 84V89",
+          "d": "M118 92V100 M360 91V100 M602 92V100",
           "stroke": "guide"
         },
         {
           "type": "text",
           "text": "0%",
-          "x": 106,
-          "y": 112,
-          "size": 28,
+          "x": 118,
+          "y": 130,
+          "size": 26,
           "style": "label",
           "align": "middle"
         },
@@ -49,17 +49,17 @@
           "type": "text",
           "text": "50%",
           "x": 360,
-          "y": 112,
-          "size": 28,
+          "y": 130,
+          "size": 26,
           "style": "label",
           "align": "middle"
         },
         {
           "type": "text",
           "text": "100%",
-          "x": 614,
-          "y": 112,
-          "size": 28,
+          "x": 602,
+          "y": 130,
+          "size": 26,
           "style": "label",
           "align": "middle"
         }
@@ -67,42 +67,42 @@
     },
     {
       "type": "group",
-      "y": 181,
+      "y": 216,
       "children": [
         {
           "type": "rect",
-          "x": 62,
+          "x": 47,
           "y": 0,
-          "width": 596,
-          "height": 127,
+          "width": 626,
+          "height": 157,
           "rx": 20,
           "fill": "panel"
         },
         {
           "type": "text",
           "text": "Right to left",
-          "x": 85,
-          "y": 37,
-          "size": 30,
+          "x": 81,
+          "y": 45,
+          "size": 28,
           "style": "strong",
           "align": "start"
         },
         {
           "type": "path",
-          "d": "M614 72 H106 M120 58 L106 72 L120 86",
+          "d": "M602 82 H118 M131 69 L118 82 L131 95",
           "stroke": "ink"
         },
         {
           "type": "path",
-          "d": "M106 84V89 M360 77V89 M614 84V89",
+          "d": "M118 92V100 M360 91V100 M602 92V100",
           "stroke": "guide"
         },
         {
           "type": "text",
           "text": "100%",
-          "x": 106,
-          "y": 112,
-          "size": 28,
+          "x": 118,
+          "y": 130,
+          "size": 26,
           "style": "label",
           "align": "middle"
         },
@@ -110,21 +110,22 @@
           "type": "text",
           "text": "50%",
           "x": 360,
-          "y": 112,
-          "size": 28,
+          "y": 130,
+          "size": 26,
           "style": "label",
           "align": "middle"
         },
         {
           "type": "text",
           "text": "0%",
-          "x": 614,
-          "y": 112,
-          "size": 28,
+          "x": 602,
+          "y": 130,
+          "size": 26,
           "style": "label",
           "align": "middle"
         }
       ]
     }
-  ]
+  ],
+  "section": "components"
 }

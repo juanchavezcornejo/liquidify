@@ -1,139 +1,67 @@
 {
   "title": "Presentation and application ownership",
-  "description": "AppBar.ExpandableRegion links a named trigger to controls that stay mounted and become inert when closed. The application runs actions, chooses when to close and where focus goes, and stores drafts.",
-  "width": 600,
-  "height": 640,
+  "description": "Two columns assign showing controls to AppBar and running actions to the app.",
+  "width": 640,
+  "height": 286,
   "nodes": [
     {
       "type": "rect",
-      "x": 48,
-      "y": 48,
-      "width": 504,
-      "height": 320,
-      "rx": 25,
+      "x": 50,
+      "y": 54,
+      "width": 258,
+      "height": 178,
+      "rx": 22,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 332,
+      "y": 54,
+      "width": 258,
+      "height": 178,
+      "rx": 22,
       "fill": "panel"
     },
     {
       "type": "text",
-      "text": "AppBar.ExpandableRegion",
-      "x": 72,
-      "y": 94,
-      "size": 30,
-      "style": "strong",
-      "align": "start",
-      "fill": "ink"
-    },
-    {
-      "type": "rect",
-      "x": 72,
+      "text": "AppBar",
+      "x": 179,
       "y": 117,
-      "width": 456,
-      "height": 85,
-      "rx": 16,
-      "fill": "raised"
-    },
-    {
-      "type": "text",
-      "text": "Named trigger",
-      "x": 96,
-      "y": 151,
-      "size": 27,
+      "size": 29,
+      "align": "middle",
       "style": "strong",
-      "align": "start",
       "fill": "ink"
     },
     {
       "type": "text",
-      "text": "Requests open or close",
-      "x": 96,
-      "y": 181,
-      "size": 25,
+      "text": "Show controls",
+      "x": 179,
+      "y": 185,
+      "size": 26,
+      "align": "middle",
       "style": "body",
-      "align": "start",
       "fill": "ink"
     },
     {
-      "type": "path",
-      "d": "M300 210 V241 M292 232 L300 241 L308 232",
-      "stroke": "guide"
-    },
-    {
-      "type": "rect",
-      "x": 72,
-      "y": 249,
-      "width": 456,
-      "height": 95,
-      "rx": 16,
-      "fill": "raised"
-    },
-    {
       "type": "text",
-      "text": "Persistent controls",
-      "x": 96,
-      "y": 287,
-      "size": 27,
+      "text": "App",
+      "x": 461,
+      "y": 117,
+      "size": 29,
+      "align": "middle",
       "style": "strong",
-      "align": "start",
       "fill": "ink"
     },
     {
       "type": "text",
-      "text": "Stay mounted. Inert when closed.",
-      "x": 96,
-      "y": 317,
-      "size": 25,
-      "style": "body",
-      "align": "start",
-      "fill": "ink"
-    },
-    {
-      "type": "rect",
-      "x": 48,
-      "y": 392,
-      "width": 504,
-      "height": 200,
-      "rx": 25,
-      "fill": "panel"
-    },
-    {
-      "type": "text",
-      "text": "Application",
-      "x": 72,
-      "y": 443,
-      "size": 31,
-      "style": "strong",
-      "align": "start",
-      "fill": "ink"
-    },
-    {
-      "type": "text",
-      "text": "Runs each action.",
-      "x": 72,
-      "y": 483,
+      "text": "Run actions",
+      "x": 461,
+      "y": 185,
       "size": 26,
+      "align": "middle",
       "style": "body",
-      "align": "start",
-      "fill": "ink"
-    },
-    {
-      "type": "text",
-      "text": "Chooses when to close and where",
-      "x": 72,
-      "y": 516,
-      "size": 26,
-      "style": "body",
-      "align": "start",
-      "fill": "ink"
-    },
-    {
-      "type": "text",
-      "text": "focus goes. Stores durable drafts.",
-      "x": 72,
-      "y": 549,
-      "size": 26,
-      "style": "body",
-      "align": "start",
       "fill": "ink"
     }
-  ]
+  ],
+  "section": "components"
 }

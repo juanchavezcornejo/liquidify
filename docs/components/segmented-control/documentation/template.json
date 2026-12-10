@@ -252,10 +252,6 @@
           ]
         },
         {
-          "kind": "figure",
-          "id": "track-width"
-        },
-        {
           "kind": "example",
           "id": "distribution"
         },
@@ -494,45 +490,6 @@
     }
   ],
   "figures": [
-    {
-      "id": "track-width",
-      "title": "Where the extra width goes",
-      "alt": "Two rows show Day, Week and Month with Week selected. The upper track fills the row. The lower track ends after it has enough room for the three labels.",
-      "caption": [
-        {
-          "kind": "text",
-          "text": "Both tracks divide their space equally among Day, Week and Month. The full row spreads the extra width across all three columns. The compact row leaves that space outside the control."
-        }
-      ],
-      "kind": "capture",
-      "example": "distribution",
-      "required": true,
-      "provenance": "template-assets/track-width.receipt.json",
-      "assets": {
-        "light": {
-          "source": "template-assets/track-width-light.png",
-          "width": 560,
-          "height": 202
-        },
-        "dark": {
-          "source": "template-assets/track-width-dark.png",
-          "width": 560,
-          "height": 202
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/track-width-mobile-light.png",
-          "width": 320,
-          "height": 202
-        },
-        "dark": {
-          "source": "template-assets/track-width-mobile-dark.png",
-          "width": 320,
-          "height": 202
-        }
-      }
-    },
     {
       "id": "heading-artwork",
       "title": "A segmented choice",

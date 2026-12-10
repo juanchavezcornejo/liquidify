@@ -950,25 +950,25 @@
       "assets": {
         "light": {
           "source": "template-assets/dialog-content-anatomy-light.png",
-          "width": 720,
-          "height": 400
+          "width": 440,
+          "height": 324
         },
         "dark": {
           "source": "template-assets/dialog-content-anatomy-dark.png",
-          "width": 720,
-          "height": 400
+          "width": 440,
+          "height": 324
         }
       },
       "mobile": {
         "light": {
           "source": "template-assets/dialog-content-anatomy-mobile-light.png",
-          "width": 390,
-          "height": 460
+          "width": 348,
+          "height": 346
         },
         "dark": {
           "source": "template-assets/dialog-content-anatomy-mobile-dark.png",
-          "width": 390,
-          "height": 460
+          "width": 348,
+          "height": 346
         }
       },
       "provenance": "template-assets/dialog-content-anatomy.receipt.json"

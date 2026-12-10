@@ -1,168 +1,100 @@
 {
   "title": "Restore retained AppBar controls",
-  "description": "The minimized region shows Restore editing controls. The layout, local state or a controlled parent commits expansion. A focused restore button hands focus to a selected or current control, then an available control if needed. Minimizing from inside returns focus to the restore button. Outside focus stays outside.",
-  "width": 570,
-  "height": 626,
+  "description": "The compact Restore button leads to the expanded Edit selection control. An outline follows keyboard focus from Restore to Edit selection.",
+  "width": 640,
+  "height": 285,
   "nodes": [
-    {
-      "type": "rect",
-      "x": 48,
-      "y": 48,
-      "width": 474,
-      "height": 105,
-      "rx": 22,
-      "fill": "panel"
-    },
     {
       "type": "text",
       "text": "Minimized",
-      "x": 285,
+      "x": 161,
       "y": 83,
-      "size": 24,
-      "style": "label",
-      "align": "middle",
-      "fill": "ink"
-    },
-    {
-      "type": "rect",
-      "x": 125,
-      "y": 94,
-      "width": 320,
-      "height": 44,
-      "rx": 22.0,
-      "fill": "raised"
-    },
-    {
-      "type": "text",
-      "text": "Restore editing controls",
-      "x": 285.0,
-      "y": 124.5,
       "size": 25,
-      "style": "strong",
       "align": "middle",
-      "fill": "ink"
-    },
-    {
-      "type": "text",
-      "text": "Restore requests expansion",
-      "x": 285,
-      "y": 185,
-      "size": 27,
-      "style": "strong",
-      "align": "middle",
-      "fill": "ink"
-    },
-    {
-      "type": "text",
-      "text": "Layout, local state or parent commits",
-      "x": 285,
-      "y": 217,
-      "size": 23,
       "style": "body",
-      "align": "middle",
-      "fill": "secondary"
-    },
-    {
-      "type": "path",
-      "d": "M285 229 V254 M277 245 L285 254 L293 245",
-      "stroke": "guide"
-    },
-    {
-      "type": "rect",
-      "x": 48,
-      "y": 263,
-      "width": 474,
-      "height": 105,
-      "rx": 22,
-      "fill": "panel"
+      "fill": "ink"
     },
     {
       "type": "text",
       "text": "Expanded",
-      "x": 285,
-      "y": 298,
-      "size": 24,
-      "style": "label",
+      "x": 461,
+      "y": 83,
+      "size": 25,
       "align": "middle",
+      "style": "body",
       "fill": "ink"
     },
     {
       "type": "rect",
-      "x": 176,
-      "y": 309,
-      "width": 218,
-      "height": 44,
-      "rx": 22.0,
+      "x": 57,
+      "y": 111,
+      "width": 208,
+      "height": 101,
+      "rx": 22,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 337,
+      "y": 111,
+      "width": 246,
+      "height": 101,
+      "rx": 22,
+      "fill": "panel"
+    },
+    {
+      "type": "rect",
+      "x": 81,
+      "y": 132,
+      "width": 160,
+      "height": 58,
+      "rx": 18,
+      "fill": "raised"
+    },
+    {
+      "type": "text",
+      "text": "Restore",
+      "x": 161.0,
+      "y": 170,
+      "size": 25,
+      "align": "middle",
+      "style": "strong",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 361,
+      "y": 132,
+      "width": 198,
+      "height": 58,
+      "rx": 18,
       "fill": "raised"
     },
     {
       "type": "text",
       "text": "Edit selection",
-      "x": 285.0,
-      "y": 339.5,
+      "x": 460.0,
+      "y": 170,
       "size": 25,
-      "style": "strong",
       "align": "middle",
-      "fill": "ink"
-    },
-    {
-      "type": "rect",
-      "x": 48,
-      "y": 392,
-      "width": 474,
-      "height": 186,
-      "rx": 22,
-      "fill": "panel"
-    },
-    {
-      "type": "text",
-      "text": "After a committed change",
-      "x": 72,
-      "y": 431,
-      "size": 27,
       "style": "strong",
-      "align": "start",
       "fill": "ink"
     },
     {
-      "type": "text",
-      "text": "Focus moves from Restore to a current,",
-      "x": 72,
-      "y": 468,
-      "size": 23,
-      "style": "body",
-      "align": "start",
-      "fill": "ink"
+      "type": "path",
+      "d": "M75 149 Q75 126 98 126 H224 Q247 126 247 149 V174 Q247 196 224 196 H98 Q75 196 75 174 Z",
+      "stroke": "ink"
     },
     {
-      "type": "text",
-      "text": "selected or first available control.",
-      "x": 72,
-      "y": 497,
-      "size": 23,
-      "style": "body",
-      "align": "start",
-      "fill": "ink"
+      "type": "path",
+      "d": "M355 149 Q355 126 378 126 H542 Q565 126 565 149 V174 Q565 196 542 196 H378 Q355 196 355 174 Z",
+      "stroke": "ink"
     },
     {
-      "type": "text",
-      "text": "Minimizing from inside returns focus",
-      "x": 72,
-      "y": 533,
-      "size": 23,
-      "style": "body",
-      "align": "start",
-      "fill": "ink"
-    },
-    {
-      "type": "text",
-      "text": "to Restore. Outside focus stays put.",
-      "x": 72,
-      "y": 562,
-      "size": 23,
-      "style": "body",
-      "align": "start",
-      "fill": "ink"
+      "type": "path",
+      "d": "M279 161 H323 M314 152 L323 161 L314 170",
+      "stroke": "guide"
     }
-  ]
+  ],
+  "section": "components"
 }

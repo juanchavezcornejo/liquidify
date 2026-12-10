@@ -533,7 +533,7 @@
           "text": "The resting source stays compact. The open instance replaces its source content with a preview and anchors a separate action panel nearby."
         }
       ],
-      "alt": "A compact itinerary card and its expanded preview, with Copy details and Delete itinerary in a separate menu below the preview.",
+      "alt": "A compact itinerary card and its expanded preview are shown with the open actions. The focus ring around Copy details extends beyond the top and sides of the action panel. Delete itinerary follows.",
       "kind": "capture",
       "example": "preview",
       "required": true,
@@ -549,7 +549,7 @@
           "height": 320
         }
       },
-      "brief": "Capture the documented preview comparison in both themes with all labels and actions visible.",
+      "brief": "Capture the documented preview comparison in both themes, including the focus ring beyond the top and sides of the action panel.",
       "provenance": "template-assets/source-preview-actions.receipt.json",
       "mobile": {
         "light": {
@@ -566,14 +566,14 @@
     },
     {
       "id": "heading-artwork",
-      "title": "Commands for an item",
+      "title": "Press and hold an item",
       "caption": [
         {
           "kind": "text",
-          "text": "A context menu keeps commands close to the item they affect."
+          "text": "Press and hold an item to reveal its commands."
         }
       ],
-      "alt": "A menu with Rename and Move sits beside a highlighted list row.",
+      "alt": "A hand presses a list item. A nearby menu offers Rename and Move.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/heading-artwork.scene.json",
@@ -593,14 +593,14 @@
     },
     {
       "id": "anatomy-reference",
-      "title": "Where preview content and commands live",
+      "title": "Hold an item for more options",
       "caption": [
         {
           "kind": "text",
-          "text": "The optional preview replaces the source children while the commands appear in a separate panel anchored to the same host."
+          "text": "On touch, press and hold the item to see its actions. An optional preview can replace the item while the menu is open."
         }
       ],
-      "alt": "The source host contains the itinerary preview. A separate action panel contains Copy details and Delete itinerary.",
+      "alt": "A press and hold on an item reveals its preview beside a menu of actions, including Copy and Share.",
       "kind": "diagram",
       "required": true,
       "source": "template-assets/illustrations/anatomy-reference.scene.json",
@@ -608,12 +608,12 @@
         "light": {
           "source": "template-assets/illustrations/anatomy-reference-light.svg",
           "width": 640,
-          "height": 326
+          "height": 302
         },
         "dark": {
           "source": "template-assets/illustrations/anatomy-reference-dark.svg",
           "width": 640,
-          "height": 326
+          "height": 302
         }
       },
       "provenance": "template-assets/anatomy-reference.receipt.json"

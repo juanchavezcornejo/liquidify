@@ -616,38 +616,38 @@
       "caption": [
         {
           "kind": "text",
-          "text": "With the same eight-line draft, fixed shows three rows, relative shows five before scrolling, and content expands to show all eight. The fixed editor also has a vertical resize handle. These captures show a browser with content sizing."
+          "text": "With this eight-line draft, fixed reserves three rows. Relative grows to the five-row limit before scrolling. Content grows to fit the entire draft in browsers that support content sizing."
         }
       ],
-      "alt": "Three labeled editors show the same eight-line notes: fixed with a three-row viewport and resize handle, relative with a five-row viewport, and content with the full draft visible.",
-      "kind": "capture",
-      "example": "sizing",
+      "alt": "The same eight-line draft appears in three editor frames. Fixed displays three lines, relative displays five and content displays all eight.",
+      "kind": "diagram",
       "required": true,
       "assets": {
         "light": {
           "source": "template-assets/sizing-comparison-light.png",
-          "width": 960,
-          "height": 264
+          "width": 640,
+          "height": 262
         },
         "dark": {
           "source": "template-assets/sizing-comparison-dark.png",
-          "width": 960,
-          "height": 264
+          "width": 640,
+          "height": 262
         }
       },
       "mobile": {
         "light": {
           "source": "template-assets/sizing-comparison-mobile-light.png",
           "width": 320,
-          "height": 596
+          "height": 420
         },
         "dark": {
           "source": "template-assets/sizing-comparison-mobile-dark.png",
           "width": 320,
-          "height": 596
+          "height": 420
         }
       },
-      "provenance": "template-assets/sizing-comparison.receipt.json"
+      "provenance": "template-assets/sizing-comparison.receipt.json",
+      "source": "template-assets/sizing-comparison.scene.json"
     },
     {
       "id": "heading-artwork",

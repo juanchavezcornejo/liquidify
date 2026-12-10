@@ -52,10 +52,6 @@
           ]
         },
         {
-          "kind": "figure",
-          "id": "visit-details"
-        },
-        {
           "kind": "prose",
           "content": [
             {
@@ -396,45 +392,6 @@
     }
   ],
   "figures": [
-    {
-      "id": "visit-details",
-      "title": "A visible summary and two independent headers",
-      "caption": [
-        {
-          "kind": "text",
-          "text": "The time stays visible. Meeting point shows its directions beneath a downward chevron, while Step-free access occupies a single header row. On a narrow screen, the directions wrap within the open group."
-        }
-      ],
-      "alt": "The studio tour is Saturday at 10 am. Meeting point is expanded with directions to the garden entrance. Step-free access is collapsed beneath it.",
-      "kind": "capture",
-      "required": true,
-      "example": "visit",
-      "assets": {
-        "light": {
-          "source": "figures/visit-details-light.png",
-          "width": 560,
-          "height": 186
-        },
-        "dark": {
-          "source": "figures/visit-details-dark.png",
-          "width": 560,
-          "height": 186
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "figures/visit-details-mobile-light.png",
-          "width": 320,
-          "height": 210
-        },
-        "dark": {
-          "source": "figures/visit-details-mobile-dark.png",
-          "width": 320,
-          "height": 210
-        }
-      },
-      "provenance": "template-assets/visit-details.receipt.json"
-    },
     {
       "id": "heading-artwork",
       "title": "A disclosure row",

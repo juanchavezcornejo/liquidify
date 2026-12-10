@@ -538,12 +538,12 @@
         "light": {
           "source": "template-assets/illustrations/pointer-direction-light.svg",
           "width": 720,
-          "height": 350
+          "height": 412
         },
         "dark": {
           "source": "template-assets/illustrations/pointer-direction-dark.svg",
           "width": 720,
-          "height": 350
+          "height": 412
         }
       },
       "provenance": "template-assets/pointer-direction.receipt.json"

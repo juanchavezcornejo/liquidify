@@ -1,35 +1,24 @@
 {
-  "title": "A link in a line of text",
-  "description": "The underlined words “Read more” follow a short neutral text stroke.",
+  "title": "An underlined link",
+  "description": "The underlined words “Read more” sit in the center of the frame.",
   "width": 640,
   "height": 320,
   "nodes": [
     {
-      "type": "rect",
-      "x": 132,
-      "y": 157,
-      "width": 139,
-      "height": 10,
-      "rx": 5.0,
-      "fill": "raised"
-    },
-    {
       "type": "text",
       "text": "Read more",
-      "x": 295,
-      "y": 170,
+      "x": 320,
+      "y": 169,
       "size": 35,
-      "align": "start",
+      "align": "middle",
       "style": "body",
       "fill": "ink"
     },
     {
-      "type": "line",
-      "x1": 295,
-      "y1": 179,
-      "x2": 473,
-      "y2": 179,
+      "type": "path",
+      "d": "M235 178 H405",
       "stroke": "ink"
     }
-  ]
+  ],
+  "section": "components"
 }

@@ -1,103 +1,91 @@
 {
-  "title": "Where preview content and commands live",
-  "description": "The source host contains the itinerary preview. A separate action panel contains Copy details and Delete itinerary.",
+  "title": "Hold an item for more options",
+  "description": "A press and hold on an item reveals its preview beside a menu of actions, including Copy and Share.",
   "width": 640,
-  "height": 326,
+  "height": 302,
   "nodes": [
     {
       "type": "rect",
       "x": 36,
-      "y": 54,
-      "width": 263,
-      "height": 218,
-      "rx": 16,
+      "y": 84,
+      "width": 164,
+      "height": 134,
+      "rx": 20,
       "fill": "panel"
     },
     {
       "type": "text",
-      "text": "Source host",
-      "x": 58,
-      "y": 107,
-      "size": 28,
+      "text": "Item",
+      "x": 118,
+      "y": 162,
+      "size": 30,
+      "align": "middle",
       "style": "strong",
-      "align": "start",
-      "fill": "ink"
-    },
-    {
-      "type": "rect",
-      "x": 58,
-      "y": 135,
-      "width": 219,
-      "height": 109,
-      "rx": 14,
-      "fill": "raised"
-    },
-    {
-      "type": "text",
-      "text": "Itinerary",
-      "x": 78,
-      "y": 180,
-      "size": 25,
-      "style": "body",
-      "align": "start",
       "fill": "ink"
     },
     {
       "type": "text",
-      "text": "preview",
-      "x": 78,
-      "y": 217,
+      "text": "Hold",
+      "x": 266,
+      "y": 136,
       "size": 25,
-      "style": "body",
-      "align": "start",
+      "align": "middle",
+      "style": "strong",
       "fill": "ink"
     },
     {
-      "type": "line",
-      "x1": 312,
-      "y1": 162,
-      "x2": 328,
-      "y2": 162,
+      "type": "path",
+      "d": "M215 158 H317 M306 148 L317 158 L306 168",
       "stroke": "guide"
     },
     {
       "type": "rect",
-      "x": 341,
-      "y": 54,
-      "width": 263,
-      "height": 218,
-      "rx": 16,
+      "x": 332,
+      "y": 55,
+      "width": 219,
+      "height": 107,
+      "rx": 19,
       "fill": "panel"
     },
     {
       "type": "text",
-      "text": "Action panel",
-      "x": 363,
-      "y": 107,
-      "size": 28,
+      "text": "Preview",
+      "x": 441.5,
+      "y": 119,
+      "size": 27,
+      "align": "middle",
       "style": "strong",
+      "fill": "ink"
+    },
+    {
+      "type": "rect",
+      "x": 411,
+      "y": 146,
+      "width": 193,
+      "height": 101,
+      "rx": 18,
+      "fill": "inset"
+    },
+    {
+      "type": "text",
+      "text": "Copy",
+      "x": 436,
+      "y": 188,
+      "size": 24,
       "align": "start",
+      "style": "body",
       "fill": "ink"
     },
     {
       "type": "text",
-      "text": "Copy details",
-      "x": 363,
-      "y": 169,
-      "size": 25,
-      "style": "body",
+      "text": "Share",
+      "x": 436,
+      "y": 225,
+      "size": 24,
       "align": "start",
-      "fill": "ink"
-    },
-    {
-      "type": "text",
-      "text": "Delete itinerary",
-      "x": 363,
-      "y": 224,
-      "size": 25,
       "style": "body",
-      "align": "start",
       "fill": "ink"
     }
-  ]
+  ],
+  "section": "components"
 }

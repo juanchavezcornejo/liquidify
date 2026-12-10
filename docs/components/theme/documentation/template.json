@@ -160,10 +160,6 @@
           ]
         },
         {
-          "kind": "figure",
-          "id": "proof-scopes"
-        },
-        {
           "kind": "example",
           "id": "nested"
         },
@@ -417,45 +413,6 @@
     }
   ],
   "figures": [
-    {
-      "id": "proof-scopes",
-      "title": "Two proofs of the same guide",
-      "caption": [
-        {
-          "kind": "text",
-          "text": "The print sheet and cover keep their light and dark appearances. In the screen proof, only the inset reader preview follows the system."
-        }
-      ],
-      "alt": "Two station-guide proofs. The print proof has a dark cover inside a light sheet. The dark screen proof has an inset reader preview labeled System.",
-      "kind": "capture",
-      "example": "nested",
-      "required": true,
-      "assets": {
-        "light": {
-          "source": "template-assets/proof-scopes-light.png",
-          "width": 800,
-          "height": 180
-        },
-        "dark": {
-          "source": "template-assets/proof-scopes-dark.png",
-          "width": 800,
-          "height": 180
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/proof-scopes-mobile-light.png",
-          "width": 320,
-          "height": 360
-        },
-        "dark": {
-          "source": "template-assets/proof-scopes-mobile-dark.png",
-          "width": 320,
-          "height": 360
-        }
-      },
-      "provenance": "template-assets/proof-scopes.receipt.json"
-    },
     {
       "id": "heading-artwork",
       "title": "Two appearances",

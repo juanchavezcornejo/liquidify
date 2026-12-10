@@ -196,7 +196,6 @@
 
 /* ======================================================================== */
 /* LIBRARY FOCUS RING — single source of truth (WCAG 2.2 SC 2.4.13).         */
-/*                                                                          */
 /* ONE keyboard focus ring for every control, replacing the per-component   */
 /* copies each of Button / Toggle / Slider / Stepper used to declare. The   */
 /* geometry is identical everywhere: `:focus-visible` (keyboard nav only) a  */
@@ -205,7 +204,7 @@
 /* SC 2.4.13 minimum-area criterion. `outline` (never box-shadow) paints     */
 /* outside the border-box independent of shadows, so it never fights the     */
 /* glass specular rim or an inset state border.                             */
-/*                                                                          */
+/* @internal-css-var --lq-focus-ring-color: optional per-control tint.      */
 /* Colour follows each control's tint via `--lq-focus-ring-color` (set on    */
 /* the control root — see `.lq-button` / `.lq-toggle` / `.lq-slider`),        */
 /* defaulting to the scheme-aware system accent (Stepper has no tint axis;    */
@@ -216,6 +215,7 @@
 /* that would otherwise box the ring into a square.                         */
 /* ======================================================================== */
 .lq-button[data-variant]:focus-visible,
+:is(.lq-menu-focus-ring, .lq-menu-row[role="menuitem"]:focus-visible),
 .lq-toggle:focus-visible,
 .lq-slider:focus-visible .lq-slider-track,
 .lq-stepper:focus-visible .lq-stepper-capsule,
@@ -330,9 +330,9 @@
     outline-offset: var(--lq-space-2);
   }
 
-  /* Outline-based rings — keep the base width/offset, remap the accent colour
-     to the system Highlight so the OS palette drives the focus indicator. */
+  /* Preserve base ring geometry while drawing its stroke in the system Highlight color. */
   .lq-button[data-variant]:focus-visible,
+  :is(.lq-menu-focus-ring, .lq-menu-row[role="menuitem"]:focus-visible),
   .lq-toggle:focus-visible,
   .lq-sheet-resize:focus-visible,
   .lq-slider:focus-visible .lq-slider-track,
@@ -690,12 +690,12 @@
 /* Tokens-only (ADR-0003/0025).                                              */
 /* ======================================================================== */
 
-/* MenuRow reuses Picker's option (`.lq-picker-option`, LQ-716) verbatim for its
-   flat shape, instant 8%-tint hover (no transition — the hover is a state, not
-   an animation), focus ring, padding, radius, and colour. `.lq-menu-row` adds
-   only what a menu-of-actions needs beyond a value listbox option: the
-   destructive role colour and the leading icon slot. Disabled reuses Picker's
-   `.lq-picker-option--disabled`. */
+/* This sibling paints the focused action's outline beyond the clipped glass. */
+.lq-menu-focus-ring {
+  position: fixed;
+  pointer-events: none;
+}
+
 .lq-menu-row[data-role="destructive"] {
   /* Beats .lq-picker-option's label-primary (attribute selector out-specifies
      the plain class); the icon inherits it via the rule below. */

@@ -109,10 +109,6 @@
           "id": "three-columns"
         },
         {
-          "kind": "figure",
-          "id": "walk-columns"
-        },
-        {
           "kind": "prose",
           "content": [
             {
@@ -923,46 +919,6 @@
     }
   ],
   "figures": [
-    {
-      "id": "walk-columns",
-      "title": "One collection at two widths",
-      "kind": "capture",
-      "example": "three-columns",
-      "required": true,
-      "brief": "Capture the three-level walking guide with the Coast collection selected. At compact width show the seeded middle column and Back.",
-      "alt": "The walking guide has Coast and Harbor loop selected. A wide layout shows Collections, Coast walks and the route notes together. A narrow layout shows Coast walks and Back.",
-      "caption": [
-        {
-          "kind": "text",
-          "text": "Coast and Harbor loop stay selected at both widths. With enough space, the walk list sits between the collections and the route notes. The compact view opens on the walk list, one step from either neighbor."
-        }
-      ],
-      "assets": {
-        "light": {
-          "source": "template-assets/walk-columns-light.png",
-          "width": 960,
-          "height": 260
-        },
-        "dark": {
-          "source": "template-assets/walk-columns-dark.png",
-          "width": 960,
-          "height": 260
-        }
-      },
-      "mobile": {
-        "light": {
-          "source": "template-assets/walk-columns-mobile-light.png",
-          "width": 360,
-          "height": 280
-        },
-        "dark": {
-          "source": "template-assets/walk-columns-mobile-dark.png",
-          "width": 360,
-          "height": 280
-        }
-      },
-      "provenance": "template-assets/walk-columns.receipt.json"
-    },
     {
       "id": "heading-artwork",
       "title": "A split view",
