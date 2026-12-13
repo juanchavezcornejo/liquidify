@@ -97,6 +97,8 @@ export interface DialogAction {
   readonly label: string
   /** Semantic role: `default` (plain), `cancel` (the Escape/scrim dismiss default), `destructive` (red). */
   readonly role?: DialogActionRole
+  /** Emphasize the primary action with a filled button. Defaults to false. */
+  readonly prominent?: boolean
   /** Runs once with the native click event. preventDefault() cancels automatic dismissal. */
   readonly onClick?: (event: MouseEvent<HTMLButtonElement>) => void
   /** Disable the action — dimmed, not focusable, not activatable (SwiftUI `.disabled`). */
@@ -303,7 +305,7 @@ export const Dialog = ({
               <Button
                 aria-label={action.label}
                 key={action.id}
-                variant="plain"
+                variant={action.prominent ? "borderedProminent" : "plain"}
                 role={role === "default" ? undefined : role}
                 className="lq-dialog-action"
                 disabled={action.disabled}

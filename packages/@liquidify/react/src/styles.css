@@ -5745,27 +5745,30 @@
   flex-wrap: wrap;
 }
 
-/* The action buttons are `<Button variant="plain">` — no capsule glass, no
-   box-shadow, default label ink. Dialog re-skins them into opaque grey pills:
-   a solid grey fill (darker in light, subtler in dark). Selector
-   `.lq-button.lq-dialog-action` (0,2,0) so `--lq-button-fill` beats plain's own
-   transparent fill on source order; a role tint (destructive → red) still wins
-   via `--lq-button-label`. */
-.lq-button.lq-dialog-action {
+/* Plain actions share the accessory's solid tonal fill. */
+.lq-button.lq-dialog-action[data-variant="plain"] {
   --lq-button-fill: var(--lq-dialog-control-fill);
 }
 
-/* Restore the hover scale-up the plain variant suppresses. The plain-trio rule
-   `.lq-button[data-variant="plain"]:hover` (0,4,0) sets transform:none; this
-   matches its specificity and, coming later, wins — the grey pill lifts like a
-   default button. The same rule re-points `--lq-button-fill` at the hover tone:
-   this selector (0,4,0) out-specifies the resting `.lq-button.lq-dialog-action`
-   (0,2,0) declaration, so the reader `.lq-button[data-variant]` paints the
-   hover fill without Dialog touching `background-color` itself — the Alert
-   pill idiom, verbatim. */
-.lq-button.lq-dialog-action:hover:not(:disabled) {
+/* Restore the hover lift suppressed by the plain variant. */
+.lq-button.lq-dialog-action[data-variant="plain"]:hover:not(:disabled) {
   --lq-button-fill: var(--lq-dialog-control-fill-hover);
   transform: scale(var(--lq-motion-hover-scale));
+}
+
+/* Keep glass on the dialog card and use the theme accent for the primary action. */
+.lq-button.lq-dialog-action[data-variant="borderedProminent"] {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+
+.lq-button.lq-dialog-action[data-variant="borderedProminent"]::after {
+  display: none;
+}
+
+.lq-button.lq-dialog-action[data-variant="borderedProminent"]:not(:disabled, [data-role="destructive"]) {
+  --lq-button-fill: var(--lq-color-accent);
 }
 
 /* Retain flex sharing while intrinsic label minima determine row wrapping. */
