@@ -203,7 +203,7 @@ export const glassRootDecorator: Decorator = (Story, context) => {
 export const labGlobalTypes = {
   labBackground: {
     name: "Lab background",
-    description: "Refraction Lab background harness (LQ-424).",
+    description: "Choose a background for the preview.",
     defaultValue: "checker",
     toolbar: {
       icon: "photo",
@@ -277,7 +277,7 @@ export const labGlobalTypes = {
   },
   labContrast: {
     name: "Lab contrast",
-    description: "App-forced high contrast applied via <IncreaseContrast> (LQ-532).",
+    description: "Preview the effect of <IncreaseContrast>.",
     defaultValue: "auto",
     toolbar: {
       icon: "accessibility",
