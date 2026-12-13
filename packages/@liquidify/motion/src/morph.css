@@ -35,6 +35,23 @@
   clip-path: inset(50%);
   --lq-glass-filter: none;
 }
+/* Blink clips the fill but filters the whole bounding box. Mask the backdrop
+   with the same live path so the gaps between surfaces stay clear. */
+@supports (backdrop-filter: url(#lens)) and (background: paint(lq)) {
+  .lq-glass-morph-group > .lq-glass-morph-material {
+    mask-image: var(--lq-morph-mask, none);
+  }
+  /* GlassPrimitive's rectangular lens and edge ring cannot follow a morph. */
+  @media (forced-colors: none) {
+    .lq-glass-morph-group > .lq-glass-morph-material.lq-glass {
+      backdrop-filter: blur(var(--lq-glass-blur, var(--lq-glass-material-blur)))
+        saturate(var(--lq-glass-saturate, var(--lq-glass-engine-saturate, 1.1)));
+    }
+    .lq-glass-morph-group > .lq-glass-morph-material.lq-glass::after {
+      display: none;
+    }
+  }
+}
 .lq-glass-morph-item {
   position: relative;
   border-radius: var(--lq-radius-pill, 999rem);

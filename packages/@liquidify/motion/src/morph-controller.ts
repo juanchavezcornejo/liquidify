@@ -67,7 +67,7 @@ export function createMorphController(
   }
   let stop: (() => void) | undefined
   let initial = true
-  const observed = new Set<Element>()
+  const observed = new Set<HTMLElement>()
   const media = window.matchMedia("(prefers-reduced-motion: reduce)")
   const paint = () => {
     const rects = [...shapes.values()].map((shape) => shape.current)
@@ -87,8 +87,10 @@ export function createMorphController(
     for (const shape of shapes.values()) {
       const content = shape.item?.content
       if (!content) continue
-      // Clear outgoing labels before incoming content becomes legible.
-      const opacity = Math.min(1, Math.max(0, (shape.opacity - 0.5) * 2))
+      // Crossfade through the middle half of the spring. Complementary
+      // progress keeps icons visible even when a split reverses mid-flight.
+      const fade = Math.min(1, Math.max(0, (shape.opacity - 0.25) * 2))
+      const opacity = fade * fade * (3 - 2 * fade)
       const x = shape.current.x + (shape.current.width - shape.layout.width) / 2 - shape.layout.x
       const y = shape.current.y + (shape.current.height - shape.layout.height) / 2 - shape.layout.y
       content.style.translate = `${x}px ${y}px`
@@ -101,8 +103,10 @@ export function createMorphController(
     stop = undefined
     for (const [key, shape] of shapes) {
       if (!shape.active) {
+        // Completion schedules a render. Restoring layout before the node is
+        // hidden would push the remaining controls aside for a frame.
+        if (shape.item && !shape.item.present) shape.item.content.style.opacity = "0"
         shape.item?.complete()
-        if (shape.item) resetExit(shape.item.node)
         shapes.delete(key)
       } else {
         shape.current = { ...shape.target }
@@ -146,8 +150,8 @@ export function createMorphController(
         }
       }
     }
-    paint()
     if (settled) finish()
+    else paint()
   }
   const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(invalidate)
   const measure = () => {
@@ -155,7 +159,7 @@ export function createMorphController(
     // animation's visual offset cannot feed back into its own target.
     for (const item of items.values()) {
       item.content.style.removeProperty("translate")
-      if (item.present) resetExit(item.node)
+      if (item.present || item.node.hidden) resetExit(item.node)
     }
     for (const shape of shapes.values()) {
       const item = items.get(shape.item?.id ?? "")
@@ -185,7 +189,7 @@ export function createMorphController(
       item.node.style.left = `${bounds.x + shape.box.x - parentBounds.x - parent.clientLeft + parent.scrollLeft}px`
       item.node.style.top = `${bounds.y + shape.box.y - parentBounds.y - parent.clientTop + parent.scrollTop}px`
     }
-    const nextObserved = new Set<Element>([root])
+    const nextObserved = new Set<HTMLElement>([root])
     const targets = new Map<string, { rect: MorphRect; box: MorphRect; item: MorphRegistration }>()
     for (const item of items.values()) {
       nextObserved.add(item.node)
@@ -196,6 +200,7 @@ export function createMorphController(
     }
     for (const node of observed)
       if (!nextObserved.has(node)) {
+        resetExit(node)
         observer?.unobserve(node)
         observed.delete(node)
       }
@@ -265,12 +270,15 @@ export function createMorphController(
             : collapseRect(shape.current))),
       }
     }
-    if (initial || !options().animated || media.matches) finish()
-    else if (changed && !stop) {
+    if (initial || !options().animated || media.matches) {
+      initial = false
+      finish()
+      return
+    }
+    if (changed && !stop) {
       root.dataset.morphAnimating = "true"
       stop = getSharedScheduler().subscribe(tick)
     }
-    initial = false
     paint()
   }
   media.addEventListener("change", measure)
@@ -288,8 +296,8 @@ export function createMorphController(
         item.content.style.removeProperty("translate")
         item.content.style.removeProperty("opacity")
         item.surface?.removeAttribute("data-glass-morph-surface")
-        resetExit(item.node)
       }
+      for (const node of exitStyles.keys()) resetExit(node)
       shapes.clear()
     },
   }

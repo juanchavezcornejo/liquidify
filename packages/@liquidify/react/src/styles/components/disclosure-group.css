@@ -126,16 +126,10 @@
   }
 }
 
-/* Content region carries no component-owned padding of its own (spec
-   ## Tokens); it sizes to `children`, matching SwiftUI's own content insets.
-   Show/hide is a height ROLL synced to the chevron rotation — same
-   --lq-duration-standard / --lq-easing-standard. The outer `.content` is a grid
-   whose single row animates 0fr↔1fr (height-agnostic, no measured max-height);
-   the inner clips (overflow:hidden, min-height:0) so children don't spill while
-   the row collapses. The exit lifecycle is driven by the shared Presence
-   primitive (audit §6.2): `data-state` is stamped on THIS element (not the
-   root), so the keyframes below key off it directly rather than the root's
-   [data-expanded]. */
+/* Children own their insets. The grid row rolls between 0fr and 1fr in
+   sync with the chevron. Presence sets data-state on this content region,
+   and the inner wrapper clips children while the row animates.
+   No measured height is needed. */
 .lq-disclosure-group-content {
   display: grid;
   grid-template-rows: 1fr;
@@ -164,6 +158,12 @@
 .lq-disclosure-group-content-inner {
   overflow: hidden;
   min-height: 0;
+}
+
+/* Allow controls to paint shadows and focus rings outside the content only
+   after the height animation completes. */
+.lq-disclosure-group-content[data-state="mounted"] > .lq-disclosure-group-content-inner {
+  overflow: var(--lq-disclosure-group-content-overflow, hidden);
 }
 
 @keyframes lq-disclosure-roll-in {

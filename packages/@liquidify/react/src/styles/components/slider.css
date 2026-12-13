@@ -60,7 +60,7 @@
    * are pixel-identical at rest and at full lens. The track is a ~220pt rail at
    * the 44pt hit height; --lq-slider-rail-h is the rail/fill thickness.
    */
-  --lq-slider-track-w: calc(var(--lq-space-64) * 3 + var(--lq-space-24));
+  --lq-slider-track-w: var(--lq-slider-width, calc(var(--lq-space-64) * 3 + var(--lq-space-24)));
   --lq-slider-track-h: var(--lq-hit-target-touch);
   --lq-slider-rail-h: calc(var(--lq-space-4) + var(--lq-space-2));
   /*
