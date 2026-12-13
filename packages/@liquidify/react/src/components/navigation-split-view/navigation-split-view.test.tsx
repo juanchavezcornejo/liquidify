@@ -740,6 +740,12 @@ it("supports independent uncontrolled compact modal state and respects controlle
       compactSidebarCloseLabel="Close navigation"
       compactPresentation="modal"
       compactSidebar="Navigation content"
+      compactSidebarHeader={(closeButtonProps) => (
+        <header>
+          <Button {...closeButtonProps} size="large" />
+          <a href="/">Home</a>
+        </header>
+      )}
       topBar={{
         start: (navigation) => (
           <Button aria-label="Open navigation" onClick={() => navigation.setCompactOpen(true)}>
@@ -754,6 +760,7 @@ it("supports independent uncontrolled compact modal state and respects controlle
   )
   fireEvent.click(screen.getByRole("button", { name: "Open navigation" }))
   expect(screen.getByRole("dialog", { name: "Navigation" })).toBeVisible()
+  expect(screen.getByRole("link", { name: "Home" })).toBeVisible()
   fireEvent.click(screen.getByRole("button", { name: "Close navigation" }))
   expect(onCompactOpenChange).toHaveBeenLastCalledWith(false)
   unmount()

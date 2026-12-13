@@ -10764,7 +10764,8 @@ label.lq-list-control {
   min-block-size: 0;
   block-size: 100%;
 }
-.lq-navigation-stack[hidden]:not([hidden="until-found" i]) {
+.lq-navigation-stack[hidden]:not([hidden="until-found" i]),
+.lq-navigation-stack-header:empty {
   display: none;
 }
 .lq-navigation-stack:dir(rtl) > .lq-navigation-stack-header > .lq-navigation-stack-back .lq-icon {
@@ -10778,7 +10779,7 @@ label.lq-list-control {
 }
 .lq-navigation-stack-screens {
   display: grid;
-  overflow: hidden;
+  overflow: clip; /* Focusing an entering screen must not scroll the stack sideways. */
   flex: 1;
   min-block-size: 0;
 }
@@ -10814,11 +10815,13 @@ label.lq-list-control {
   transform: translateX(-100%);
 }
 @starting-style {
-  .lq-navigation-stack-screen[data-position="current"] {
+  .lq-navigation-stack-screen[data-position="current"]:not([data-skip-entry]) {
     transform: translateX(100%);
     opacity: 0;
   }
-  .lq-navigation-stack:dir(rtl) > .lq-navigation-stack-screens > .lq-navigation-stack-screen[data-position="current"] {
+  .lq-navigation-stack:dir(rtl)
+    > .lq-navigation-stack-screens
+    > .lq-navigation-stack-screen[data-position="current"]:not([data-skip-entry]) {
     transform: translateX(-100%);
   }
 }
@@ -10855,8 +10858,8 @@ label.lq-list-control {
 .lq-adaptive-compact-close {
   padding: var(--lq-space-16);
 }
-
 .lq-adaptive-compact-overlay {
+  grid-template-rows: minmax(0, 1fr);
   padding: 0;
 }
 .lq-adaptive-compact-sidebar {
@@ -11077,6 +11080,32 @@ label.lq-list-control {
       var(--app-gap) +
       env(safe-area-inset-top)
     );
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lq-adaptive-compact-slide {
+    --sidebar-entry-offset: -100%;
+    overflow: clip;
+  }
+  .lq-adaptive-compact-slide:dir(rtl) {
+    --sidebar-entry-offset: 100%;
+  }
+  .lq-adaptive-compact-slide[data-state="open"] > .lq-overlay-panel {
+    animation: lq-compact-sidebar-in var(--lq-duration-standard) var(--lq-easing-decelerate);
+  }
+  .lq-adaptive-compact-slide[data-state="closed"] > .lq-overlay-panel {
+    animation: lq-compact-sidebar-out var(--lq-duration-standard) var(--lq-easing-accelerate) forwards;
+  }
+}
+@keyframes lq-compact-sidebar-in {
+  from {
+    transform: translateX(var(--sidebar-entry-offset));
+  }
+}
+@keyframes lq-compact-sidebar-out {
+  to {
+    transform: translateX(var(--sidebar-entry-offset));
   }
 }
 

@@ -1030,10 +1030,16 @@
       "name": "compactSidebar"
     },
     {
+      "name": "compactSidebarTransition"
+    },
+    {
       "name": "compactSidebarLabel"
     },
     {
       "name": "compactSidebarCloseLabel"
+    },
+    {
+      "name": "compactSidebarHeader"
     },
     {
       "name": "sidebarToggle"

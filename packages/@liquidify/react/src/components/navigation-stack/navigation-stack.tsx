@@ -30,6 +30,8 @@ interface NavigationStackBaseProps<T>
   readonly value?: readonly T[]
   /** Initial uncontrolled destination path. @defaultValue [] */
   readonly defaultValue?: readonly T[]
+  /** Animate the initial screen when the stack mounts. Later pushes follow the system motion preference. @defaultValue true */
+  readonly animateOnMount?: boolean
   /** Receives requested destination paths in either state mode. @defaultValue undefined */
   readonly onChange?: (path: readonly T[]) => void
   /** Stable identity for each destination value; duplicates at different depths are supported. */
@@ -60,6 +62,7 @@ export function NavigationStack<T>({
   children,
   value,
   defaultValue = [],
+  animateOnMount = true,
   onChange,
   getDestinationKey,
   renderDestination,
@@ -86,6 +89,7 @@ export function NavigationStack<T>({
   // Every pushed occurrence has its own identity, including duplicate values.
   // Keep only the common active prefix; a pop followed by a push never revives
   // a removed screen's component state, even during its exit transition.
+  const [initialDepth] = useState(path.length)
   const [history, setHistory] = useState(() => ({
     path,
     nextId: path.length + 1,
@@ -220,6 +224,7 @@ export function NavigationStack<T>({
           className="lq-navigation-stack-screen"
           tabIndex={-1}
           data-position={depth === 0 ? "current" : "previous"}
+          data-skip-entry={!animateOnMount || undefined}
           inert={depth !== 0}
           aria-hidden={depth !== 0}
         >
@@ -231,6 +236,7 @@ export function NavigationStack<T>({
             className="lq-navigation-stack-screen"
             tabIndex={-1}
             data-position={index + 1 === depth ? "current" : index + 1 < depth ? "previous" : "next"}
+            data-skip-entry={(!animateOnMount && id <= initialDepth) || undefined}
             inert={index + 1 !== depth}
             aria-hidden={index + 1 !== depth}
           >

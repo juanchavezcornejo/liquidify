@@ -1,7 +1,7 @@
 "use client"
 
 import { GlassPrimitive } from "@liquidify/glass"
-import { type ComponentPropsWithRef, type ReactNode, useEffect, useId, useLayoutEffect, useRef } from "react"
+import { type ComponentPropsWithRef, type ReactNode, useEffect, useId, useRef } from "react"
 import { Icon } from "../../icon"
 import type { ControlProps } from "../../liquid-component-props"
 import { AdaptiveLayoutProvider } from "../../shared/adaptive-layout-context"
@@ -20,13 +20,13 @@ import type {
 import { Overlay } from "../../shared/overlay"
 import { useNavigationSplitMeasurements } from "../../shared/use-navigation-split-measurements"
 import {
-  type NavigationSplitViewColumn,
   type UseNavigationSplitViewOptionsBase,
+  useNavigationSplitFocus,
   useNavigationSplitView,
 } from "../../shared/use-navigation-split-view"
 import { AppBar } from "../app-bar/app-bar"
 import type { LayoutSpacing } from "../bar-layout/bar-layout"
-import { Button } from "../button/button"
+import { Button, type ButtonProps } from "../button/button"
 import { MinimizableBarRegion } from "../minimizable-bar-region/minimizable-bar-region"
 import { Text } from "../text/text"
 
@@ -62,6 +62,8 @@ interface NavigationSplitViewBaseProps
    * - Stack presentation → unused
    */
   readonly compactSidebar?: NavigationSplitViewSlot
+  /** The compact modal can zoom or slide from the leading edge. Both respect reduced motion. @defaultValue "zoom" */
+  readonly compactSidebarTransition?: "zoom" | "slide"
   /** Compact column presentation. @defaultValue "stack" */
   readonly compactPresentation?: "stack" | "modal"
   /** Optional middle navigation column. @defaultValue undefined */
@@ -80,6 +82,10 @@ interface NavigationSplitViewBaseProps
   readonly compactSidebarLabel?: string
   /** Consumer-owned close name, required for compact modal navigation. */
   readonly compactSidebarCloseLabel?: string
+  /** Renders the compact modal header. Spread the supplied props onto its close Button to preserve labeling and dismissal.
+   * @defaultValue Built-in close button
+   */
+  readonly compactSidebarHeader?: (closeButtonProps: ButtonProps) => ReactNode
   /** Application identity in the default sidebar recipe. @defaultValue undefined */
   readonly appName?: string
   /** Title in the default top bar and detail landmark. @defaultValue undefined */
@@ -185,6 +191,7 @@ function appBarAttributes(props: ComponentPropsWithRef<"header">) {
 export function NavigationSplitView({
   background,
   compactSidebar,
+  compactSidebarTransition = "zoom",
   compactPresentation = "stack",
   content,
   contentColumnLabel,
@@ -200,6 +207,7 @@ export function NavigationSplitView({
   onPreferredCompactColumnChange,
   compactSidebarLabel,
   compactSidebarCloseLabel,
+  compactSidebarHeader = (closeButtonProps) => <Button {...closeButtonProps} />,
   appName,
   title,
   navigation,
@@ -275,26 +283,7 @@ export function NavigationSplitView({
         <div className="lq-adaptive-mobile-navigation">{nav}</div>
       </GlassPrimitive>
     )
-  const previousColumn = useRef<NavigationSplitViewColumn>(compactColumn)
-  const columnInvokers = useRef<Partial<Record<NavigationSplitViewColumn, HTMLElement>>>({})
-  useLayoutEffect(() => {
-    if (compactStack && previousColumn.current !== compactColumn) {
-      const target = columnInvokers.current[compactColumn]
-      const selector =
-        compactColumn === "sidebar"
-          ? ".lq-adaptive-primary"
-          : compactColumn === "content"
-            ? ".lq-navigation-split-content"
-            : ".lq-adaptive-content"
-      const column = root.current?.querySelector<HTMLElement>(selector)
-      if (target?.isConnected && column?.contains(target) && !target.closest("[inert]")) target.focus()
-      else {
-        const heading = column?.querySelector<HTMLElement>("h1[tabindex], h2[tabindex], h3[tabindex]")
-        ;(heading ?? column)?.focus()
-      }
-    }
-    previousColumn.current = compactColumn
-  }, [compactStack, compactColumn, root])
+  const rememberInvoker = useNavigationSplitFocus(root, compactStack, compactColumn)
   const defaultToggle = (
     <Button
       className="lq-adaptive-sidebar-toggle"
@@ -321,12 +310,7 @@ export function NavigationSplitView({
           ...rootProps,
           onClickCapture: (event) => {
             rootProps.onClickCapture?.(event as React.MouseEvent<HTMLDivElement>)
-            const target =
-              event.target instanceof Element
-                ? event.target.closest<HTMLElement>("button, a[href], input, [tabindex]")
-                : null
-            if (compactStack && target && !target.closest(".lq-navigation-split-back"))
-              columnInvokers.current[compactColumn] = target
+            rememberInvoker(event.target)
           },
         })}
         ref={rootRef}
@@ -521,7 +505,11 @@ export function NavigationSplitView({
           <Overlay
             open={layout.compactOpen && layout.compactLayout}
             onOpenChange={layout.setCompactOpen}
-            className="lq-adaptive-compact-overlay"
+            className={
+              compactSidebarTransition === "slide"
+                ? "lq-adaptive-compact-overlay lq-adaptive-compact-slide"
+                : "lq-adaptive-compact-overlay"
+            }
           >
             <div
               className="lq-adaptive-compact-sidebar"
@@ -530,12 +518,12 @@ export function NavigationSplitView({
               aria-label={requireText(compactSidebarLabel, "NavigationSplitView.compactSidebarLabel")}
             >
               <div className="lq-adaptive-compact-close">
-                <Button
-                  variant="glassProminent"
-                  aria-label={requireText(compactSidebarCloseLabel, "NavigationSplitView.compactSidebarCloseLabel")}
-                  leadingIcon={<Icon name="xmark" />}
-                  onClick={() => layout.setCompactOpen(false)}
-                />
+                {compactSidebarHeader({
+                  variant: "glassProminent",
+                  "aria-label": requireText(compactSidebarCloseLabel, "NavigationSplitView.compactSidebarCloseLabel"),
+                  leadingIcon: <Icon name="xmark" />,
+                  onClick: () => layout.setCompactOpen(false),
+                })}
               </div>
               <div className="lq-adaptive-compact-content">
                 {compactSidebar != null ? resolve(compactSidebar) : sidebarContent}
