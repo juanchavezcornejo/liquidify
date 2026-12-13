@@ -73,15 +73,21 @@
           "content": [
             {
               "kind": "text",
-              "text": "Search canonical names exported by the installed package in "
+              "text": "Browse "
             },
             {
-              "kind": "code",
-              "text": "ICON_CANONICAL_NAMES"
+              "kind": "link",
+              "href": "/docs/styling-and-theming/iconography",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Iconography"
+                }
+              ]
             },
             {
               "kind": "text",
-              "text": ". Each entry can go straight into the "
+              "text": " to preview built-in icons and copy a name for the "
             },
             {
               "kind": "code",
@@ -89,7 +95,15 @@
             },
             {
               "kind": "text",
-              "text": " prop. Use the "
+              "text": " prop. To build your own picker, use the names your installed package exports in "
+            },
+            {
+              "kind": "code",
+              "text": "ICON_CANONICAL_NAMES"
+            },
+            {
+              "kind": "text",
+              "text": ". Use the "
             },
             {
               "kind": "code",
@@ -598,7 +612,7 @@
   "tokens": [],
   "related": [
     {
-      "title": "Icons",
+      "title": "Using icons",
       "href": "/docs/building-blocks/foundations/icons",
       "description": [
         {
