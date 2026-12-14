@@ -1,6 +1,6 @@
 "use client"
 
-import type { ReactElement, ReactNode } from "react"
+import { Children, type ReactElement, type ReactNode, useLayoutEffect, useRef, useState } from "react"
 import { resolveCollection } from "./collection/collection"
 import { readItemChildren } from "./collection/item-children"
 import { type LabelProps, TextLabel } from "./text-label"
@@ -224,3 +224,42 @@ export const TabsCellContent = ({
     </span>
   </>
 )
+
+export function TabsPanel({
+  id,
+  labelledBy,
+  children,
+}: {
+  id: string
+  labelledBy: string
+  children: ReactNode
+}): ReactElement {
+  const ref = useRef<HTMLDivElement>(null)
+  const [hasContent, setHasContent] = useState(() =>
+    Children.toArray(children).some((child) => typeof child !== "string" || child.trim() !== ""),
+  )
+
+  useLayoutEffect(() => {
+    const panel = ref.current
+    if (panel === null) return
+    // React children can render nothing or add content after the panel mounts.
+    const sync = () => setHasContent(panel.childElementCount > 0 || Boolean(panel.textContent?.trim()))
+    sync()
+    const observer = new MutationObserver(sync)
+    observer.observe(panel, { childList: true, characterData: true, subtree: true })
+    return () => observer.disconnect()
+  }, [])
+
+  return (
+    <div
+      ref={ref}
+      id={id}
+      role="tabpanel"
+      aria-labelledby={labelledBy}
+      tabIndex={hasContent ? 0 : undefined}
+      className="lq-tabs-panel"
+    >
+      {children}
+    </div>
+  )
+}

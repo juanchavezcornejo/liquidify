@@ -5973,15 +5973,15 @@
 
 /* ======================================================================== */
 /* MenuRow (LQ-721) — shared menu-item row primitive.                        */
-/*                                                                           */
-/* One role=menuitem row: an optional leading icon slot + a Text label.      */
-/* Consumed by ContextMenu; ActionSheet keeps its own inline rows for now    */
-/* (migrating it onto this primitive is a deferred follow-up). Reuses        */
-/* ActionSheet's row tokens verbatim so the two menus read as one family.    */
+/* Shared menu items and listbox options with a leading slot and label.     */
 /* Tokens-only (ADR-0003/0025).                                              */
 /* ======================================================================== */
 
-/* This sibling paints the focused action's outline beyond the clipped glass. */
+/* The sibling focus ring draws the entire option outline above the glass. */
+.lq-popup-content[role="listbox"] .lq-menu-row[role="option"]:focus-visible {
+  outline: none;
+}
+/* Keep the ring outside the clipped panel and transparent to pointer input. */
 .lq-menu-focus-ring {
   position: fixed;
   pointer-events: none;
@@ -10711,8 +10711,25 @@ label.lq-list-control {
   flex-shrink: 0;
 }
 @container lq-code-block (max-width: 32rem) {
-  .lq-code-block pre {
+  .lq-code-block:not([data-copy-layout="inline"]) pre {
     flex-basis: 100%;
+  }
+}
+.lq-code-block[data-copy-layout="inline"] .lq-code-block-content {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+.lq-code-block[data-copy-layout="inline"] pre {
+  flex: 1 1 0;
+  padding-inline: var(--lq-space-12) 0;
+}
+@media (max-width: 48rem), (orientation: landscape) and (max-height: 32rem) {
+  .lq-code-block[data-copy-layout="inline"] .lq-code-block-copy-label {
+    display: none;
+  }
+  .lq-code-block[data-copy-layout="inline"] .lq-button {
+    padding-inline: var(--lq-space-8);
+    aspect-ratio: 1;
   }
 }
 .lq-code-block-status {

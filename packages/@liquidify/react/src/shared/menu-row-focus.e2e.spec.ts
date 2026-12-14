@@ -92,6 +92,24 @@ for (const forcedColors of ["none", "active"] as const) {
       await expect(page.locator(".lq-menu-focus-ring")).toHaveCount(0)
     })
 
+    test("Picker paints the full outline on the selected option and both listbox edges", async ({ page }) => {
+      await page.goto("/iframe.html?id=controls-picker--default&viewMode=story")
+      const trigger = page.getByRole("button", { name: "Choice", exact: true })
+      await trigger.press("ArrowDown")
+      const listbox = page.getByRole("listbox", { name: "Choice", exact: true })
+      const selected = listbox.getByRole("option", { name: "Two", exact: true })
+      await expectExternalRing(page, selected)
+      await expect(selected).toHaveCSS("outline-style", "none")
+      await page.keyboard.press("Home")
+      await expectExternalRing(page, listbox.getByRole("option", { name: "One", exact: true }))
+      await page.keyboard.press("End")
+      await expectExternalRing(page, listbox.getByRole("option", { name: "Three", exact: true }))
+      await expect(selected).toHaveAttribute("aria-selected", "true")
+      await page.keyboard.press("Escape")
+      await expect(trigger).toBeFocused()
+      await expect(page.locator(".lq-menu-focus-ring")).toHaveCount(0)
+    })
+
     test("ContextMenu follows focus and scrolling without changing row spacing", async ({ page }) => {
       await page.goto("/iframe.html?id=presentational-contextmenu--default&viewMode=story")
       const source = page.locator(".lq-context-menu-source").first()

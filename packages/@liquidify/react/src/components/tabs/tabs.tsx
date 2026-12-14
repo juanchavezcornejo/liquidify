@@ -37,7 +37,7 @@ import { resolveActiveId } from "../../shared/collection/collection"
 import { requireAccessibleName } from "../../shared/consumer-text"
 import { edgeIndex, indexForNavKey, indexOf } from "../../shared/list-navigation"
 import { clampDragX, indexAtX, measureStrip, offsetOf, type StripMetrics } from "../../shared/strip-geometry"
-import { resolveTabItems, TabsCellContent, TabsItem } from "../../shared/tabs-items"
+import { resolveTabItems, TabsCellContent, TabsItem, TabsPanel } from "../../shared/tabs-items"
 
 export type { TabsItemNavProps, TabsItemProps, TabsItemTabProps } from "../../shared/tabs-items"
 
@@ -323,17 +323,13 @@ export const TabsRoot = /* @__PURE__ */ (() => {
 
     // DOM order follows contentPlacement; each value owns a distinct panel.
     const panel = !navMode && selectedItem !== undefined && (
-      <div
+      <TabsPanel
         key={`panel-${selectedItem.value}`}
-        role="tabpanel"
         id={panelId(selectedItem.value)}
-        aria-labelledby={tabId(selectedItem.value)}
-        // biome-ignore lint/a11y/noNoninteractiveTabindex: the WAI-ARIA APG Tabs pattern requires the tabpanel to be a tabIndex=0 focus stop after the tablist (spec ## Accessibility) — a semantic, mandated tab-order entry, not a stray tabindex on decorative content.
-        tabIndex={0}
-        className="lq-tabs-panel"
+        labelledBy={tabId(selectedItem.value)}
       >
         {selectedItem.content}
-      </div>
+      </TabsPanel>
     )
 
     // Navigation-mode bar: a <nav> landmark of real anchors. No tablist/tab
