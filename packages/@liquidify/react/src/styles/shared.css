@@ -686,8 +686,8 @@
 /* Tokens-only (ADR-0003/0025).                                              */
 /* ======================================================================== */
 
-/* The sibling focus ring draws the entire option outline above the glass. */
-.lq-popup-content[role="listbox"] .lq-menu-row[role="option"]:focus-visible {
+/* The sibling focus ring draws each focused row once, above the clipped glass. */
+.lq-popup-content:is([role="menu"], [role="listbox"]) .lq-menu-row:focus-visible {
   outline: none;
 }
 /* Keep the ring outside the clipped panel and transparent to pointer input. */

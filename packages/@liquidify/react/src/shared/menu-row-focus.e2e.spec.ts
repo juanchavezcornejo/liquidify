@@ -3,6 +3,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test"
 /** Compare real pixels outside the clipped glass with and without the projected ring. */
 async function expectExternalRing(page: Page, row: Locator) {
   await expect(row).toBeFocused()
+  await expect(row).toHaveCSS("outline-style", "none")
   const ring = page.locator(".lq-menu-focus-ring:visible")
   await expect(ring).toBeVisible()
   const bounds = await row.boundingBox()
@@ -99,7 +100,6 @@ for (const forcedColors of ["none", "active"] as const) {
       const listbox = page.getByRole("listbox", { name: "Choice", exact: true })
       const selected = listbox.getByRole("option", { name: "Two", exact: true })
       await expectExternalRing(page, selected)
-      await expect(selected).toHaveCSS("outline-style", "none")
       await page.keyboard.press("Home")
       await expectExternalRing(page, listbox.getByRole("option", { name: "One", exact: true }))
       await page.keyboard.press("End")

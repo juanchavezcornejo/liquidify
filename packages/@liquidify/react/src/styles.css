@@ -4632,13 +4632,13 @@
   margin-inline: 0;
 }
 
-/* Focus ring on the trigger (menu style) */
-.lq-menu-trigger--menu:focus-visible {
-  outline: none;
-  border-radius: var(--lq-radius-4);
-  box-shadow:
-    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
-    0 0 0 calc(var(--lq-space-2) * 2) var(--lq-color-accent);
+/* Match the Picker trigger's shape before focus so the outline never
+   changes layout. The later touch rule can raise the minimum to 44pt. */
+.lq-menu-trigger--menu {
+  box-sizing: border-box;
+  min-height: var(--lq-space-32);
+  padding: var(--lq-space-4);
+  border-radius: var(--lq-radius-8);
 }
 
 /* Focus ring on the button-style pill trigger */
@@ -5977,8 +5977,8 @@
 /* Tokens-only (ADR-0003/0025).                                              */
 /* ======================================================================== */
 
-/* The sibling focus ring draws the entire option outline above the glass. */
-.lq-popup-content[role="listbox"] .lq-menu-row[role="option"]:focus-visible {
+/* The sibling focus ring draws each focused row once, above the clipped glass. */
+.lq-popup-content:is([role="menu"], [role="listbox"]) .lq-menu-row:focus-visible {
   outline: none;
 }
 /* Keep the ring outside the clipped panel and transparent to pointer input. */
