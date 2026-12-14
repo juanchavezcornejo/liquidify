@@ -1688,7 +1688,7 @@
     },
     "DialogAction": {
       "kind": "interface",
-      "signature": "export interface DialogAction { /** * Stable, consumer-supplied identity (charter \u00a78, \u00a716.6). The React key and * collection identity \u2014 never derived from `role`/`label`, so two actions * may share a visible `label` without colliding. A duplicate `id` is a dev * error. */ readonly id: string; /** The visible button label (also its accessible name). */ readonly label: string; /** Semantic role: `default` (plain), `cancel` (the Escape/scrim dismiss default), `destructive` (red). */ readonly role?: DialogActionRole; /** Runs once with the native click event. preventDefault() cancels automatic dismissal. */ readonly onClick?: (event: MouseEvent<HTMLButtonElement>) => void; /** Disable the action \u2014 dimmed, not focusable, not activatable (SwiftUI `.disabled`). */ readonly disabled?: boolean; }",
+      "signature": "export interface DialogAction { /** * Stable, consumer-supplied identity (charter \u00a78, \u00a716.6). The React key and * collection identity \u2014 never derived from `role`/`label`, so two actions * may share a visible `label` without colliding. A duplicate `id` is a dev * error. */ readonly id: string; /** The visible button label (also its accessible name). */ readonly label: string; /** Semantic role: `default` (plain), `cancel` (the Escape/scrim dismiss default), `destructive` (red). */ readonly role?: DialogActionRole; /** Emphasize the primary action with a filled button. Defaults to false. */ readonly prominent?: boolean; /** Runs once with the native click event. preventDefault() cancels automatic dismissal. */ readonly onClick?: (event: MouseEvent<HTMLButtonElement>) => void; /** Disable the action \u2014 dimmed, not focusable, not activatable (SwiftUI `.disabled`). */ readonly disabled?: boolean; }",
       "typeOnly": false
     },
     "DialogActionRole": {
@@ -2386,7 +2386,7 @@
   "./navigation-stack": {
     "NavigationStack": {
       "kind": "function",
-      "signature": "export declare function NavigationStack<T>({ children, value, defaultValue, onChange, getDestinationKey, renderDestination, backLabel, header, backButton, className, ref, onPointerDownCapture, onClickCapture, onKeyDownCapture, ...props }: NavigationStackProps<T>): import(\"react\").JSX.Element;",
+      "signature": "export declare function NavigationStack<T>({ children, value, defaultValue, animateOnMount, onChange, getDestinationKey, renderDestination, backLabel, header, backButton, className, ref, onPointerDownCapture, onClickCapture, onKeyDownCapture, ...props }: NavigationStackProps<T>): import(\"react\").JSX.Element;",
       "typeOnly": false
     },
     "NavigationStackController": {

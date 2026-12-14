@@ -117,6 +117,14 @@ class TestBiomeFormatLint:
         reports = checker.run([])
         assert len(reports) == 0
 
+    def test_generated_api_snapshot_does_not_invoke_biome(self):
+        snapshot = Path("packages/@liquidify/react/api-snapshot.json")
+        snapshot.parent.mkdir(parents=True)
+        snapshot.write_text("{}\n")
+        with patch("subprocess.run") as run:
+            assert _checker().run([snapshot]) == []
+        run.assert_not_called()
+
     def test_biome_success_returns_clean(self):
         checker = _checker()
         with patch("subprocess.run", return_value=_proc(0, stdout=CLEAN_OUTPUT)):
