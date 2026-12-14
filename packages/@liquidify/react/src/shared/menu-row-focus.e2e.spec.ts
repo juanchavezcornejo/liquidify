@@ -3,6 +3,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test"
 /** Compare real pixels outside the clipped glass with and without the projected ring. */
 async function expectExternalRing(page: Page, row: Locator) {
   await expect(row).toBeFocused()
+  await expect(row).toHaveCSS("outline-style", "none")
   const ring = page.locator(".lq-menu-focus-ring:visible")
   await expect(ring).toBeVisible()
   const bounds = await row.boundingBox()
@@ -87,6 +88,23 @@ for (const forcedColors of ["none", "active"] as const) {
       await expectExternalRing(page, page.getByRole("menuitem", { name: "Run nested command" }))
       await page.keyboard.press("ArrowLeft")
       await expectExternalRing(page, parent)
+      await page.keyboard.press("Escape")
+      await expect(trigger).toBeFocused()
+      await expect(page.locator(".lq-menu-focus-ring")).toHaveCount(0)
+    })
+
+    test("Picker paints the full outline on the selected option and both listbox edges", async ({ page }) => {
+      await page.goto("/iframe.html?id=controls-picker--default&viewMode=story")
+      const trigger = page.getByRole("button", { name: "Choice, Two", exact: true })
+      await trigger.press("ArrowDown")
+      const listbox = page.getByRole("listbox", { name: "Choice, Two", exact: true })
+      const selected = listbox.getByRole("option", { name: "Two", exact: true })
+      await expectExternalRing(page, selected)
+      await page.keyboard.press("Home")
+      await expectExternalRing(page, listbox.getByRole("option", { name: "One", exact: true }))
+      await page.keyboard.press("End")
+      await expectExternalRing(page, listbox.getByRole("option", { name: "Three", exact: true }))
+      await expect(selected).toHaveAttribute("aria-selected", "true")
       await page.keyboard.press("Escape")
       await expect(trigger).toBeFocused()
       await expect(page.locator(".lq-menu-focus-ring")).toHaveCount(0)

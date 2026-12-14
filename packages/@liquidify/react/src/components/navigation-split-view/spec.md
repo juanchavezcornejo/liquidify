@@ -47,6 +47,8 @@ The TwoColumns and ThreeColumns stories demonstrate this caller-owned recipe.
 | contentColumnLabel | Accessible name of the optional middle section. Its ID/focus/inert policy is shell-owned; it is not contentProps. |
 | topBar.props / bottomBar.props | Corresponding header/footer AppBar, with native controller event/ref composition. The shell retains its bar classes/state and explicit navigation ID; owned children/raw HTML are discarded before slot composition. |
 | sidebarToggle / compactSidebar / other node slots | Opaque caller-owned React content or controller render callbacks. Their controls retain native ref/event ownership; the shell does not clone an arbitrary inner control. |
+| compactSidebarHeader | Optional renderer for the modal header. Spread the supplied Button props onto the close control to keep its accessible name, icon and dismissal action. The default header renders the close button alone. |
+| compactSidebarTransition | Defaults to zoom. Slide moves the entire modal panel from the leading edge and back on dismissal. Both modes honor reduced motion. |
 
 `compactNavigation.label` remains visible compact text, while optional `compactNavigation.expandLabel` names its restore action verbatim. The default action remains `Expand navigation`. These are independent of backLabel, sidebarToggleLabels and compactSidebarCloseLabel. Caller translations are not lowercased or concatenated into a new action phrase.
 
@@ -70,7 +72,7 @@ pinned/minimize/hide policies; null omits a bar.
 | `navigationSplitViewStyle` | `variant` | automatic, balanced and prominentDetail are responsive web arrangements. |
 | `navigationSplitViewColumnWidth(_:)` / `(min:ideal:max:)` | `sidebarWidth / contentWidth` | Token-backed preferred compact/regular/wide presets (regular default). Fixed/flexible native numeric overloads are deliberately consolidated; no arbitrary point constraints or user-resize API. |
 | `navigationTitle / toolbar` | `title / topBar / bottomBar` | React content/configuration; browser bar mechanics are extensions. |
-| *(web-only)* | `compactPresentation / compactOpen / defaultCompactOpen / onCompactOpenChange / compactSidebar` | Optional modal navigation alternative; shared Overlay lifecycle. |
+| *(web-only)* | `compactPresentation / compactOpen / defaultCompactOpen / onCompactOpenChange / compactSidebar / compactSidebarHeader` | Optional modal navigation with a shared Overlay lifecycle. |
 | *(web-only)* | `background / contentInset / contentProps / skipLinkLabel / sidebarPresentation` | Decorative viewport background, measured scroll clearance and native integration. |
 | *(web-only)* | `navigation / appName / sidebarTitle / sidebarFooter / sidebarToggle / sidebarToggleLabels / sidebarProps / sidebarContentProps / showSidebar` | Composable sidebar content and optional legacy destination bar recipe. |
 | *(web-only)* | `leading / actions / gap / separation / scrollBehavior / onPresentationChange / showCompactNavigation / compactNavigation / visualDebug` | Shared adaptive bar engine extensions; not Apple API parity. |

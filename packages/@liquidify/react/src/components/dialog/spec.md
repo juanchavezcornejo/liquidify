@@ -65,9 +65,9 @@ top to bottom:
 - `Modal.Footer` (`.lq-dialog-actions`) — the button row. `data-layout="row"`
   when exactly two actions (a flex row that wraps under intrinsic label pressure), else
   `data-layout="stack"` (full-width, stacked, declaration order). Each action
-  composes a `<Button variant="plain">` (`.lq-dialog-action`) — a shadowless
-  tonal pill with a shared grey fill; `destructive` / `cancel` set `data-role`,
-  a role-less action stays neutral (no `data-role`). Rows key by the action's
+  composes a `Button` (`.lq-dialog-action`). The default is a flat tonal pill.
+  Set `prominent: true` to give the primary action a solid accent fill.
+  `destructive` and `cancel` set `data-role`. Rows key by the action's
   **stable, consumer-supplied `id`** (never `role+label`), so two actions may
   share a visible `label` without colliding; a duplicate `id`, or an empty
   `actions` collection, is a dev-time error (§16.6).
@@ -114,7 +114,7 @@ existing `components/alert/spec.md` map are called out.
 | `isPresented: Binding<Bool>` | `open` / `defaultOpen` / `onOpenChange` | presentation triad (ADR-0015), forwarded to `Overlay`; **open-state only**, not value-bearing. Controlled iff `open !== undefined` (§8); else `defaultOpen` (default `false`) seeds internal state. |
 | `titleKey: Text` (the title) | `title: string` | required; bold; the `aria-labelledby` target |
 | `message: () -> Text` | `description?: string` **or** body `children` | the `aria-describedby` target. Alert takes a single-string `message`; Dialog generalises the slot to arbitrary `children` (or a convenience `description` string). |
-| `actions: () -> View` (Buttons) | `actions: DialogAction[]` | `{ id, label, role?, onClick?, disabled? }`; each action carries a **stable, consumer-supplied `id`** — rows key by `id` (never `role+label`), duplicate labels are supported, a duplicate `id` or an empty collection is a dev-time error; activation runs `onClick` then closes unless the event is cancelled |
+| `actions: () -> View` (Buttons) | `actions: DialogAction[]` | Each action has a stable `id` and a `label`. Optional fields are `role`, `prominent`, `onClick`, and `disabled`. Labels may repeat. Duplicate IDs or an empty collection cause development errors. Activation runs `onClick` and then closes the dialog unless the handler prevents the default. |
 | `Button.id` (collection identity) | `DialogAction.id: string` | required; the React key + collection identity (§16.6) |
 | `Button(role: .destructive)` | `role: "destructive"` | red label (`--lq-color-action-destructive`), same hue in both schemes |
 | `Button(role: .cancel)` | `role: "cancel"` | the Escape / scrim-dismiss default; **neutral weight** (matches render — see States / open question, diverges from Alert's `bold`) |
@@ -275,14 +275,10 @@ carve-out is allowed inline).
 - **Description / body:** routed through `TextLabel`, `variant="body"` (default
   weight) `color="secondary"` → `--lq-color-label-secondary-*`; a consumer
   `descriptionProps` spreads **last**. Arbitrary `children` render verbatim.
-- **Action pill:** composes `<Button variant="plain">` as a shadowless tonal
-  pill — shared `--lq-dialog-control-fill` (a solid grey, darker in light /
-  clearer in dark via `light-dark()`), `--lq-radius-pill`, `--lq-space-12` inset
-  (symmetric), gap `--lq-space-8`; hover scales up (`--lq-motion-hover-scale`).
-  Label is default weight for every role (including `cancel` — see open
-  question 5); colour per `data-role`: neutral (role-less / `cancel`) →
-  `--lq-color-label-secondary-*`, `destructive` → `--lq-color-action-destructive`
-  (same red hue in both schemes).
+- **Action pill** uses Button’s plain variant with the shared
+  `--lq-dialog-control-fill` for a flat, neutral appearance. A prominent action
+  uses Button’s filled variant with the theme’s `--lq-color-accent` token or
+  Button’s destructive fill. Both variants share pill geometry and a hover lift.
 - **Accessory well:** a control in the accessory slot takes the same
   `--lq-dialog-control-fill` solid fill with `backdrop-filter` / `box-shadow`
   removed, so it reads flat (a nested well, not glass-on-glass).

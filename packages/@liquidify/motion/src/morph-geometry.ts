@@ -58,7 +58,10 @@ export function morphPath(rects: MorphRect[], spacing: number): string {
       const x1 = left.x + left.width - inset
       const x2 = right.x + inset
       if (x2 <= x1) continue // Contained surfaces need no extra connector.
-      const handle = (x2 - x1) / 2
+      // Shorten both tangent handles smoothly as the neck narrows. Keeping
+      // their length below |reach| prevents the two cubics from crossing.
+      const halfSpan = (x2 - x1) / 2
+      const handle = (halfSpan * Math.abs(reach)) / Math.hypot(halfSpan, reach)
       const hx = (handle * Math.abs(reach)) / radius
       const hy = ((handle * (radius - inset)) / radius) * (vertical ? -1 : 1)
       const point = (x: number, y: number) => (vertical ? `${y},${x}` : `${x},${y}`)

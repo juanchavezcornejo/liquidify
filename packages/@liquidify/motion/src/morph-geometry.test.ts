@@ -23,6 +23,23 @@ describe("morph geometry", () => {
       }
     }
   })
+  it.each(["x", "y"] as const)("keeps the curves ordered until separation along %s", (axis) => {
+    const cross = axis === "x" ? 1 : 0
+    const winding = axis === "x" ? 1 : -1
+    for (const gap of [0, 8, 12, 14, 15, 15.999]) {
+      const path = morphPath([a, { ...a, [axis]: 44 + gap }], 16)
+      const neck = path.split("Z")[2] ?? ""
+      const coords = neck.match(/-?\d*\.?\d+(?:e[-+]?\d+)?/gi) ?? []
+      // The two cubics run in opposite directions. Ordered control points
+      // keep their entire curves from crossing and forming a detached loop.
+      expect(coords).toHaveLength(16)
+      for (let i = 0; i < 4; i++) {
+        const thickness = winding * (Number(coords[2 * (7 - i) + cross]) - Number(coords[2 * i + cross]))
+        expect(thickness, `gap ${gap}, point ${i}`).toBeGreaterThanOrEqual(0)
+      }
+    }
+    expect(morphPath([a, { ...a, [axis]: 60 }], 16).match(/Z/g)).toHaveLength(2)
+  })
   it("omits empty geometry, contained bridges and diagonal bridges", () => {
     expect(morphPath([collapseRect(a)], 16)).toBe("")
     expect(morphPath([a, { ...a }], 16).match(/Z/g)).toHaveLength(2)

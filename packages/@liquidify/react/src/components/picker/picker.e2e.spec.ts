@@ -32,6 +32,12 @@ import { runAxeWithHigPolicy } from "../../test-utils/axe"
 import { expectForcedColorsFocusRing } from "../../test-utils/forced-colors"
 
 const STORY = "/iframe.html?id=controls-picker--default&viewMode=story"
+const fallbackStories = {
+  menu: "focus-fallback",
+  segmented: "focus-fallback-segmented",
+  radioGroup: "focus-fallback-radio-group",
+  wheel: "focus-fallback-wheel",
+} as const
 
 // Runs the behavioral matrix under WebKit + Firefox in addition to the
 // ungrepped Chromium `visual` project (playwright.config projects[].grep).
@@ -50,7 +56,7 @@ test.describe("Picker", () => {
     test(`${variant}: disabled selection keeps an enabled keyboard entry without changing the value (C-006)`, {
       tag: "@browser-matrix",
     }, async ({ page }) => {
-      await page.goto(`/iframe.html?id=controls-picker--focus-fallback&viewMode=story&args=variant:${variant}`)
+      await page.goto(`/iframe.html?id=controls-picker--${fallbackStories[variant]}&viewMode=story`)
       await expect(page.getByText("requests: none")).toBeVisible()
       await page.keyboard.press("Tab")
       if (variant === "menu") {

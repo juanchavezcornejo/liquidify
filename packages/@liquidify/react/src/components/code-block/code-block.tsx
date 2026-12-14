@@ -171,7 +171,7 @@ export function CodeBlock({
                 void copy()
               }}
             >
-              {label}
+              <span className="lq-code-block-copy-label">{label}</span>
             </Button>
             <Text className="lq-code-block-status" role="status" variant="footnote" color="inherit">
               {status === "idle" ? "" : label}

@@ -18,4 +18,7 @@ const recordings = Object.fromEntries(Object.entries(requests).map(([section, pa
     return {tool,input,result}
   })
 ]))
-process.stdout.write(JSON.stringify(recordings))
+// The walkthrough illustrates the first release while local builds use a placeholder.
+process.stdout.write(JSON.stringify(recordings, (key, value) =>
+  key === "version" && value === "0.0.0" ? "0.1.0" : value,
+))

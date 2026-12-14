@@ -23,7 +23,7 @@ test("Table selection, hierarchy, customization and accessible move @browser-mat
   const width = page.getByRole("slider", { name: "Width of Name" })
   await width.focus()
   await page.keyboard.press("ArrowRight")
-  await expect(width).toHaveAttribute("aria-valuetext", "wide")
+  await expect(width).toHaveAttribute("aria-valuetext", "Wide")
   await page.getByRole("button", { name: "Move Ada", exact: true }).click()
   await expect(page.getByRole("button", { name: "Drop on Draft" })).toBeDisabled()
   await page.getByRole("button", { name: "Drop after Bo" }).click()
@@ -110,7 +110,8 @@ for (const theme of ["light", "dark"] as const) {
       .locator("tbody tr")
       .first()
       .evaluate((element) => element.getBoundingClientRect().height)
-    expect(Math.abs(headerHeight - bodyHeight)).toBeLessThan(1)
+    // Native table cells and their sortable buttons may round font metrics differently.
+    expect(Math.abs(headerHeight - bodyHeight)).toBeLessThan(2)
     const barHeight = await page.locator(".lq-table-bar").evaluate((element) => element.getBoundingClientRect().height)
     expect(barHeight).toBeLessThanOrEqual(bodyHeight + 12)
     const row = table.locator('tbody tr[data-row-id="American Samoa"]')
@@ -143,13 +144,13 @@ for (const theme of ["light", "dark"] as const) {
     expect(Number(colors.nameWeight)).toBeGreaterThan(Number(colors.bodyWeight))
     expect(colors.bodyWeight).toBe("400")
     expect(
-      await table
-        .locator("thead .lq-text")
-        .evaluateAll((elements) => elements.map((element) => getComputedStyle(element).fontWeight)),
+      await table.evaluate((root) =>
+        Array.from(root.querySelectorAll("thead .lq-text"), (element) => getComputedStyle(element).fontWeight),
+      ),
     ).toEqual(Array(await table.locator("thead .lq-text").count()).fill("600"))
     await row.hover()
-    const fills = await cells.evaluateAll((elements) =>
-      elements.map((element) => getComputedStyle(element).backgroundColor),
+    const fills = await row.evaluate((element) =>
+      Array.from(element.querySelectorAll("td"), (cell) => getComputedStyle(cell).backgroundColor),
     )
     expect(new Set(fills).size).toBe(1)
     expect(fills[0]).not.toBe("rgba(0, 0, 0, 0)")
@@ -173,7 +174,7 @@ for (const theme of ["light", "dark"] as const) {
     await expect(row).not.toHaveAttribute("data-selected")
     await page.getByRole("button", { name: "Share countries" }).click()
     await expect(page.getByRole("status")).toHaveText("Share countries requested")
-    await page.getByRole("button", { name: "Name ↑" }).click()
+    await page.getByRole("button", { name: "Name", exact: true }).click()
     await expect(table.locator("th").first()).toHaveAttribute("aria-sort", "descending")
     await expect(table.locator(".lq-table-sort .lq-text").first()).toHaveCSS("font-weight", "600")
     await expect(table.locator("tbody tr").first()).toHaveAttribute("data-row-id", "Antarctica")
@@ -434,9 +435,10 @@ test("Table lift handles narrow RTL scrolling, dark mode and text zoom @browser-
   })
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
   await page.emulateMedia({ forcedColors: "active" })
-  await page.getByRole("button", { name: "Name ↑" }).focus()
-  await expect(page.getByRole("button", { name: "Name ↑" })).toBeFocused()
-  await expect(page.getByRole("button", { name: "Name ↑" })).not.toHaveCSS("outline-style", "none")
+  const sort = page.getByRole("button", { name: "Name", exact: true })
+  await sort.focus()
+  await expect(sort).toBeFocused()
+  await expect(sort).not.toHaveCSS("outline-style", "none")
 })
 
 test("row collapse retains ID selection and remounts caller cell state (L-008) @browser-matrix", async ({

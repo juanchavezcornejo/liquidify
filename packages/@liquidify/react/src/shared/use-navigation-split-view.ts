@@ -630,3 +630,37 @@ export function useNavigationSplitView({
   }
 }
 export type NavigationSplitViewController = ReturnType<typeof useNavigationSplitView>
+
+/** Restore focus to the control that opened a compact column, or to its heading. */
+export function useNavigationSplitFocus(
+  root: RefObject<HTMLElement | null>,
+  compactStack: boolean,
+  compactColumn: NavigationSplitViewColumn,
+) {
+  const previousColumn = useRef<NavigationSplitViewColumn>(compactColumn)
+  const columnInvokers = useRef<Partial<Record<NavigationSplitViewColumn, HTMLElement>>>({})
+  useLayoutEffect(() => {
+    if (compactStack && previousColumn.current !== compactColumn) {
+      const target = columnInvokers.current[compactColumn]
+      const selector =
+        compactColumn === "sidebar"
+          ? ".lq-adaptive-primary"
+          : compactColumn === "content"
+            ? ".lq-navigation-split-content"
+            : ".lq-adaptive-content"
+      const column = root.current?.querySelector<HTMLElement>(selector)
+      if (target?.isConnected && column?.contains(target) && !target.closest("[inert]")) target.focus()
+      else {
+        const heading = column?.querySelector<HTMLElement>("h1[tabindex], h2[tabindex], h3[tabindex]")
+        ;(heading ?? column)?.focus()
+      }
+    }
+    previousColumn.current = compactColumn
+  }, [compactStack, compactColumn, root])
+
+  return (target: EventTarget | null) => {
+    if (!compactStack || !(target instanceof Element)) return
+    const control = target.closest<HTMLElement>("button, a[href], input, [tabindex]")
+    if (control && !control.closest(".lq-navigation-split-back")) columnInvokers.current[compactColumn] = control
+  }
+}

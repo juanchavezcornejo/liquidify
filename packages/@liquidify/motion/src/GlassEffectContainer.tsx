@@ -96,6 +96,7 @@ export function GlassEffectContainerRoot({
       registry.invalidate,
     )
     materialNode.current.style.setProperty("clip-path", `url(#${id})`)
+    materialNode.current.style.setProperty("--lq-morph-mask", `url(#${id}-mask)`)
     measure.current = controller.measure
     controller.measure()
     return () => {
@@ -133,8 +134,11 @@ export function GlassEffectContainerRoot({
           <svg className="lq-glass-morph-defs" aria-hidden="true" width="0" height="0">
             <defs>
               <clipPath id={id} clipPathUnits="userSpaceOnUse">
-                <path ref={path} />
+                <path id={`${id}-path`} ref={path} />
               </clipPath>
+              <mask id={`${id}-mask`} x="0" y="0" width="1" height="1" maskUnits="objectBoundingBox">
+                <use href={`#${id}-path`} fill="white" />
+              </mask>
             </defs>
           </svg>
           <Material ref={materialNode} aria-hidden="true" className="lq-glass-morph-material" material={material} />

@@ -72,7 +72,8 @@ for (const scheme of ["light", "dark"] as const) {
                 '[data-testid="primary"],[data-testid="secondary"],[data-testid="control"]{color:transparent!important}',
             })
             .then((handle) => handle.evaluate((el) => ((el as HTMLStyleElement).id = "hide-text")))
-          const png = await page.screenshot({ path: info.outputPath(`${background}-background.png`) })
+          // The sample boxes above use CSS pixels, even on a high-DPI browser.
+          const png = await page.screenshot({ scale: "css", path: info.outputPath(`${background}-background.png`) })
           await page.locator("#hide-text").evaluate((el) => el.remove())
           const samples = await page.evaluate(
             async ({ png, fields, focus }) => {

@@ -74,6 +74,7 @@ import {
 import { createPortal, flushSync } from "react-dom"
 import { ownDescriptionToken } from "./description-token"
 import { focusableWithin } from "./focus-navigation"
+import type { MenuRowAriaRole } from "./menu-row"
 import { useMergedRefs } from "./merge-refs"
 import {
   type Alignment,
@@ -412,8 +413,14 @@ export interface PopupContentProps {
   readonly "aria-labelledby"?: string
 }
 
-/** Paint a focused action above the glass without changing its box or the scrollport. */
-function MenuRowFocusRing({ panelRef }: { panelRef: RefObject<HTMLDivElement | null> }): ReactElement {
+/** Paint a focused menu or listbox row above the glass without changing its layout. */
+function MenuRowFocusRing({
+  panelRef,
+  rowRole,
+}: {
+  panelRef: RefObject<HTMLDivElement | null>
+  rowRole: MenuRowAriaRole
+}): ReactElement {
   const ringRef = useRef<HTMLSpanElement>(null)
   useLayoutEffect(() => {
     const panel = panelRef.current
@@ -457,7 +464,7 @@ function MenuRowFocusRing({ panelRef }: { panelRef: RefObject<HTMLDivElement | n
       const next =
         active instanceof HTMLElement &&
         panel?.contains(active) &&
-        active.matches('.lq-menu-row[role="menuitem"]') &&
+        active.matches(`.lq-menu-row[role="${rowRole}"]`) &&
         (rovingWithKeyboard || active.matches(":focus-visible"))
           ? active
           : null
@@ -479,8 +486,8 @@ function MenuRowFocusRing({ panelRef }: { panelRef: RefObject<HTMLDivElement | n
       if (!frame) frame = requestAnimationFrame(sync)
     }
 
-    // Firefox keeps pointer modality when a right-clicked menu moves focus programmatically.
-    // Its roving keys still need a visible indicator for the newly focused action.
+    // Firefox can keep pointer modality when focus moves programmatically.
+    // Roving keys still need a visible indicator for the newly focused row.
     function onInteraction(event: Event) {
       if (event.type === "pointerdown") rovingWithKeyboard = false
       if (
@@ -501,7 +508,7 @@ function MenuRowFocusRing({ panelRef }: { panelRef: RefObject<HTMLDivElement | n
       unobserve?.()
       cancelAnimationFrame(frame)
     }
-  }, [panelRef])
+  }, [panelRef, rowRole])
   return <span ref={ringRef} className="lq-menu-focus-ring" aria-hidden="true" hidden />
 }
 
@@ -876,7 +883,9 @@ const PopupContent = ({
   const surface = (
     <>
       {panel}
-      {isOpen && role === "menu" && <MenuRowFocusRing panelRef={panelRef} />}
+      {isOpen && (role === "menu" || role === "listbox") && (
+        <MenuRowFocusRing panelRef={panelRef} rowRole={role === "menu" ? "menuitem" : "option"} />
+      )}
     </>
   )
   return typeof document !== "undefined" ? createPortal(surface, document.body) : surface

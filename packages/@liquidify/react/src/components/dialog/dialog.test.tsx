@@ -303,6 +303,21 @@ describe("Dialog — action layout", () => {
     expect(document.querySelector(".lq-dialog-actions")).toHaveAttribute("data-layout", "stack")
   })
 
+  it("emphasizes the chosen action while keeping the cancel button neutral", () => {
+    render(
+      <Dialog
+        title="Save changes?"
+        actions={[
+          { id: "cancel", label: "Cancel", role: "cancel" },
+          { id: "save", label: "Save", prominent: true },
+        ]}
+        defaultOpen
+      />,
+    )
+    expect(screen.getByRole("button", { name: "Cancel" })).toHaveAttribute("data-variant", "plain")
+    expect(screen.getByRole("button", { name: "Save" })).toHaveAttribute("data-variant", "borderedProminent")
+  })
+
   it("stacks three actions in declaration order (no reordering)", () => {
     render(
       <Dialog

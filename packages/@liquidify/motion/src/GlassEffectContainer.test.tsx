@@ -228,6 +228,25 @@ describe("GlassEffectContainer", () => {
     expect(html).toContain("One")
     expect(clock.callbacks.size).toBe(0)
   })
+  it("masks each backdrop with its own live clip geometry", () => {
+    const { container } = render(
+      <>
+        <Fixture />
+        <Fixture />
+      </>,
+    )
+    const masks = container.querySelectorAll("mask")
+    expect(masks).toHaveLength(2)
+    for (const mask of masks) {
+      const group = mask.closest("[data-glass-morph-group]")
+      const layer = group?.querySelector<HTMLElement>(".lq-glass-morph-material")
+      const path = group?.querySelector("clipPath path")
+      expect(layer?.style.getPropertyValue("--lq-morph-mask")).toBe(`url(#${mask.id})`)
+      expect(mask.querySelector("use")).toHaveAttribute("href", `#${path?.id}`)
+      expect(document.getElementById(mask.id)).toBe(mask)
+      expect(document.getElementById(path?.id ?? "")).toBe(path)
+    }
+  })
   it("starts at rest, animates CSS geometry, then unsubscribes", () => {
     const { container, rerender } = render(<Fixture />)
     const path = container.querySelector("clipPath path")

@@ -1,0 +1,24 @@
+name: Feature request
+description: Suggest a new capability or an improvement to a Liquidify package.
+body:
+  - type: textarea
+    id: task
+    attributes:
+      label: What are you trying to do?
+      description: Describe who would use the feature and when.
+    validations:
+      required: true
+  - type: textarea
+    id: limitation
+    attributes:
+      label: What prevents you from doing this today?
+      description: Mention any existing component or workaround you tried.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you change?
+      description: A short example of the proposed behavior or API helps.
+    validations:
+      required: true

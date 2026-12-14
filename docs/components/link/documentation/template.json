@@ -162,7 +162,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "Glass variants support small, regular and large sizes. Inline links inherit text size and ignore the size and icon-slot props. The examples use an indigo tint for inline links. Check each surface on the actual background. On the white comparison surface, the automatic and borderless labels fall below the 4.5:1 contrast target for normal text."
+              "text": "Glass variants support small, regular and large sizes. Inline links inherit text size and ignore the size and icon-slot props. Check each surface on the actual background."
             }
           ]
         }

@@ -32,7 +32,14 @@ class BiomeFormatLint(Checker):
         # The orchestrator already selected the changeset (staged, CI, or
         # explicit --paths). Re-selecting --staged here silently drops unstaged
         # and untracked source. Never fall back to a whole-project invocation.
-        paths = sorted({path.resolve() for path in files if path.is_file() and path.suffix in _SOURCE_SUFFIXES})
+        # API snapshots use the public API checker's canonical serialization.
+        paths = sorted({
+            path.resolve()
+            for path in files
+            if path.is_file()
+            and path.suffix in _SOURCE_SUFFIXES
+            and not path.match("packages/@liquidify/*/api-snapshot.json")
+        })
         if not paths:
             return []
         cmd = [

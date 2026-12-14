@@ -46,6 +46,15 @@ export async function expectForcedColorsFocusRing(
   await page.keyboard.press(keyboardKey)
   await focus.focus()
   await expect(focus).toBeFocused()
+  // Popup rows project their outline outside the clipped scrollport.
+  if (await focus.evaluate((el) => el.matches(".lq-popup-content .lq-menu-row"))) {
+    const projected = page.locator(".lq-menu-focus-ring:visible")
+    await expect(projected).toHaveCSS("outline-style", "solid")
+    await expect
+      .poll(() => projected.evaluate((el) => Number.parseFloat(getComputedStyle(el).outlineWidth)))
+      .toBeGreaterThan(0)
+    return
+  }
   const ring = await focus.evaluate((el, sel) => {
     const host = sel
       ? ((el.closest(sel) as HTMLElement | null) ?? (el.querySelector(sel) as HTMLElement | null) ?? el)

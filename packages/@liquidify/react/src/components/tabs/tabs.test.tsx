@@ -21,7 +21,7 @@
  */
 
 /// <reference types="@testing-library/jest-dom" />
-import { act, fireEvent, render, screen, within } from "@testing-library/react"
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import type { ReactNode } from "react"
 import { describe, expect, it, vi } from "vitest"
 import { describeControlledStateContract } from "../../shared/use-controllable-state.matrix"
@@ -29,6 +29,8 @@ import { runAxeUnit } from "../../test-utils/axe-unit"
 import { Tabs, type TabsItemTabProps, type TabsProps } from "./tabs"
 
 const LABEL = { name: "Main" }
+
+const PanelContent = ({ value }: { value: string | null }) => value
 
 /**
  * The fixture tabs as plain data — kept as a table so a test can tweak one tab
@@ -152,9 +154,27 @@ describe("Tabs — anatomy", () => {
     expect(panel).toHaveAttribute("aria-labelledby", selected.id)
   })
 
-  it("the panel is a tabIndex=0 focus stop", () => {
+  it("a populated panel is a tabIndex=0 focus stop", () => {
     render(labelled())
     expect(screen.getByRole("tabpanel")).toHaveAttribute("tabindex", "0")
+  })
+
+  it("skips panels without rendered content and updates when their content changes", async () => {
+    const tabs = (value: string | null) => (
+      <Tabs aria-label="Main">
+        <Tabs.Item value="first" label="First" icon={<svg />}>
+          <PanelContent value={value} />
+        </Tabs.Item>
+      </Tabs>
+    )
+    const { rerender } = render(tabs(null))
+    const panel = screen.getByRole("tabpanel", { name: "First" })
+    expect(panel).not.toHaveAttribute("tabindex")
+    expect(screen.getByRole("tab", { name: "First" })).toHaveAttribute("aria-controls", panel.id)
+    rerender(tabs("Panel content"))
+    await waitFor(() => expect(panel).toHaveAttribute("tabindex", "0"))
+    rerender(tabs(" "))
+    await waitFor(() => expect(panel).not.toHaveAttribute("tabindex"))
   })
 
   it("the outer root carries data-orientation and no ARIA role of its own", () => {

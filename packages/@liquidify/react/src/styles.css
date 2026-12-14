@@ -1341,7 +1341,7 @@
    * are pixel-identical at rest and at full lens. The track is a ~220pt rail at
    * the 44pt hit height; --lq-slider-rail-h is the rail/fill thickness.
    */
-  --lq-slider-track-w: calc(var(--lq-space-64) * 3 + var(--lq-space-24));
+  --lq-slider-track-w: var(--lq-slider-width, calc(var(--lq-space-64) * 3 + var(--lq-space-24)));
   --lq-slider-track-h: var(--lq-hit-target-touch);
   --lq-slider-rail-h: calc(var(--lq-space-4) + var(--lq-space-2));
   /*
@@ -4632,13 +4632,13 @@
   margin-inline: 0;
 }
 
-/* Focus ring on the trigger (menu style) */
-.lq-menu-trigger--menu:focus-visible {
-  outline: none;
-  border-radius: var(--lq-radius-4);
-  box-shadow:
-    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
-    0 0 0 calc(var(--lq-space-2) * 2) var(--lq-color-accent);
+/* Match the Picker trigger's shape before focus so the outline never
+   changes layout. The later touch rule can raise the minimum to 44pt. */
+.lq-menu-trigger--menu {
+  box-sizing: border-box;
+  min-height: var(--lq-space-32);
+  padding: var(--lq-space-4);
+  border-radius: var(--lq-radius-8);
 }
 
 /* Focus ring on the button-style pill trigger */
@@ -5745,27 +5745,30 @@
   flex-wrap: wrap;
 }
 
-/* The action buttons are `<Button variant="plain">` — no capsule glass, no
-   box-shadow, default label ink. Dialog re-skins them into opaque grey pills:
-   a solid grey fill (darker in light, subtler in dark). Selector
-   `.lq-button.lq-dialog-action` (0,2,0) so `--lq-button-fill` beats plain's own
-   transparent fill on source order; a role tint (destructive → red) still wins
-   via `--lq-button-label`. */
-.lq-button.lq-dialog-action {
+/* Plain actions share the accessory's solid tonal fill. */
+.lq-button.lq-dialog-action[data-variant="plain"] {
   --lq-button-fill: var(--lq-dialog-control-fill);
 }
 
-/* Restore the hover scale-up the plain variant suppresses. The plain-trio rule
-   `.lq-button[data-variant="plain"]:hover` (0,4,0) sets transform:none; this
-   matches its specificity and, coming later, wins — the grey pill lifts like a
-   default button. The same rule re-points `--lq-button-fill` at the hover tone:
-   this selector (0,4,0) out-specifies the resting `.lq-button.lq-dialog-action`
-   (0,2,0) declaration, so the reader `.lq-button[data-variant]` paints the
-   hover fill without Dialog touching `background-color` itself — the Alert
-   pill idiom, verbatim. */
-.lq-button.lq-dialog-action:hover:not(:disabled) {
+/* Restore the hover lift suppressed by the plain variant. */
+.lq-button.lq-dialog-action[data-variant="plain"]:hover:not(:disabled) {
   --lq-button-fill: var(--lq-dialog-control-fill-hover);
   transform: scale(var(--lq-motion-hover-scale));
+}
+
+/* Keep glass on the dialog card and use the theme accent for the primary action. */
+.lq-button.lq-dialog-action[data-variant="borderedProminent"] {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+
+.lq-button.lq-dialog-action[data-variant="borderedProminent"]::after {
+  display: none;
+}
+
+.lq-button.lq-dialog-action[data-variant="borderedProminent"]:not(:disabled, [data-role="destructive"]) {
+  --lq-button-fill: var(--lq-color-accent);
 }
 
 /* Retain flex sharing while intrinsic label minima determine row wrapping. */
@@ -5970,15 +5973,15 @@
 
 /* ======================================================================== */
 /* MenuRow (LQ-721) — shared menu-item row primitive.                        */
-/*                                                                           */
-/* One role=menuitem row: an optional leading icon slot + a Text label.      */
-/* Consumed by ContextMenu; ActionSheet keeps its own inline rows for now    */
-/* (migrating it onto this primitive is a deferred follow-up). Reuses        */
-/* ActionSheet's row tokens verbatim so the two menus read as one family.    */
+/* Shared menu items and listbox options with a leading slot and label.     */
 /* Tokens-only (ADR-0003/0025).                                              */
 /* ======================================================================== */
 
-/* This sibling paints the focused action's outline beyond the clipped glass. */
+/* The sibling focus ring draws each focused row once, above the clipped glass. */
+.lq-popup-content:is([role="menu"], [role="listbox"]) .lq-menu-row:focus-visible {
+  outline: none;
+}
+/* Keep the ring outside the clipped panel and transparent to pointer input. */
 .lq-menu-focus-ring {
   position: fixed;
   pointer-events: none;
@@ -6989,16 +6992,10 @@
   }
 }
 
-/* Content region carries no component-owned padding of its own (spec
-   ## Tokens); it sizes to `children`, matching SwiftUI's own content insets.
-   Show/hide is a height ROLL synced to the chevron rotation — same
-   --lq-duration-standard / --lq-easing-standard. The outer `.content` is a grid
-   whose single row animates 0fr↔1fr (height-agnostic, no measured max-height);
-   the inner clips (overflow:hidden, min-height:0) so children don't spill while
-   the row collapses. The exit lifecycle is driven by the shared Presence
-   primitive (audit §6.2): `data-state` is stamped on THIS element (not the
-   root), so the keyframes below key off it directly rather than the root's
-   [data-expanded]. */
+/* Children own their insets. The grid row rolls between 0fr and 1fr in
+   sync with the chevron. Presence sets data-state on this content region,
+   and the inner wrapper clips children while the row animates.
+   No measured height is needed. */
 .lq-disclosure-group-content {
   display: grid;
   grid-template-rows: 1fr;
@@ -7027,6 +7024,12 @@
 .lq-disclosure-group-content-inner {
   overflow: hidden;
   min-height: 0;
+}
+
+/* Allow controls to paint shadows and focus rings outside the content only
+   after the height animation completes. */
+.lq-disclosure-group-content[data-state="mounted"] > .lq-disclosure-group-content-inner {
+  overflow: var(--lq-disclosure-group-content-overflow, hidden);
 }
 
 @keyframes lq-disclosure-roll-in {
@@ -10454,11 +10457,12 @@ label.lq-list-control {
 }
 /* Let the sort control own the cell's block inset, avoiding double padding. */
 .lq-table > thead > tr > th:has(> .lq-table-sort) {
+  --lq-table-sort-label: var(--lq-color-accent);
   padding-block: 0;
 }
 /* Match Button's variant specificity without recoloring caller-owned controls. */
 .lq-table-sort[data-variant="plain"] {
-  --lq-button-label: var(--lq-color-accent);
+  --lq-button-label: var(--lq-table-sort-label);
   font-weight: var(--lq-font-weight-semibold);
   padding: var(--lq-table-pad) 0;
   justify-content: flex-start;
@@ -10708,8 +10712,25 @@ label.lq-list-control {
   flex-shrink: 0;
 }
 @container lq-code-block (max-width: 32rem) {
-  .lq-code-block pre {
+  .lq-code-block:not([data-copy-layout="inline"]) pre {
     flex-basis: 100%;
+  }
+}
+.lq-code-block[data-copy-layout="inline"] .lq-code-block-content {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+.lq-code-block[data-copy-layout="inline"] pre {
+  flex: 1 1 0;
+  padding-inline: var(--lq-space-12) 0;
+}
+@media (max-width: 48rem), (orientation: landscape) and (max-height: 32rem) {
+  .lq-code-block[data-copy-layout="inline"] .lq-code-block-copy-label {
+    display: none;
+  }
+  .lq-code-block[data-copy-layout="inline"] .lq-button {
+    padding-inline: var(--lq-space-8);
+    aspect-ratio: 1;
   }
 }
 .lq-code-block-status {
@@ -10761,7 +10782,8 @@ label.lq-list-control {
   min-block-size: 0;
   block-size: 100%;
 }
-.lq-navigation-stack[hidden]:not([hidden="until-found" i]) {
+.lq-navigation-stack[hidden]:not([hidden="until-found" i]),
+.lq-navigation-stack-header:empty {
   display: none;
 }
 .lq-navigation-stack:dir(rtl) > .lq-navigation-stack-header > .lq-navigation-stack-back .lq-icon {
@@ -10775,7 +10797,7 @@ label.lq-list-control {
 }
 .lq-navigation-stack-screens {
   display: grid;
-  overflow: hidden;
+  overflow: clip; /* Focusing an entering screen must not scroll the stack sideways. */
   flex: 1;
   min-block-size: 0;
 }
@@ -10811,11 +10833,13 @@ label.lq-list-control {
   transform: translateX(-100%);
 }
 @starting-style {
-  .lq-navigation-stack-screen[data-position="current"] {
+  .lq-navigation-stack-screen[data-position="current"]:not([data-skip-entry]) {
     transform: translateX(100%);
     opacity: 0;
   }
-  .lq-navigation-stack:dir(rtl) > .lq-navigation-stack-screens > .lq-navigation-stack-screen[data-position="current"] {
+  .lq-navigation-stack:dir(rtl)
+    > .lq-navigation-stack-screens
+    > .lq-navigation-stack-screen[data-position="current"]:not([data-skip-entry]) {
     transform: translateX(-100%);
   }
 }
@@ -10852,8 +10876,8 @@ label.lq-list-control {
 .lq-adaptive-compact-close {
   padding: var(--lq-space-16);
 }
-
 .lq-adaptive-compact-overlay {
+  grid-template-rows: minmax(0, 1fr);
   padding: 0;
 }
 .lq-adaptive-compact-sidebar {
@@ -11074,6 +11098,32 @@ label.lq-list-control {
       var(--app-gap) +
       env(safe-area-inset-top)
     );
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lq-adaptive-compact-slide {
+    --sidebar-entry-offset: -100%;
+    overflow: clip;
+  }
+  .lq-adaptive-compact-slide:dir(rtl) {
+    --sidebar-entry-offset: 100%;
+  }
+  .lq-adaptive-compact-slide[data-state="open"] > .lq-overlay-panel {
+    animation: lq-compact-sidebar-in var(--lq-duration-standard) var(--lq-easing-decelerate);
+  }
+  .lq-adaptive-compact-slide[data-state="closed"] > .lq-overlay-panel {
+    animation: lq-compact-sidebar-out var(--lq-duration-standard) var(--lq-easing-accelerate) forwards;
+  }
+}
+@keyframes lq-compact-sidebar-in {
+  from {
+    transform: translateX(var(--sidebar-entry-offset));
+  }
+}
+@keyframes lq-compact-sidebar-out {
+  to {
+    transform: translateX(var(--sidebar-entry-offset));
   }
 }
 

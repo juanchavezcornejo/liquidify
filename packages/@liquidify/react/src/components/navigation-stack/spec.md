@@ -35,6 +35,7 @@ the default control. Callers still own a way to navigate back in that case.
 | `NavigationPath.CodableRepresentation` / initializers | Application serialization and initial `defaultValue` or controlled `value` | No built-in Codable codec, persistence, URL history, or restoration storage. |
 | `navigationBarBackButtonHidden` | `backButton` | Undefined supplies default; null hides; node/controller function customizes. Caller supplies another back affordance when hidden. |
 | `navigationTitle` / `toolbar` | `header` | Optional caller content/controller function; native toolbar placement/title display modes are not reproduced. |
+| *(web-only)* | `animateOnMount` | Defaults to true. Set false to show the initial path immediately. Push and Back still follow the system motion preference. |
 | Legacy NavigationView link activation/tag/selection APIs; `isDetailLink` | No compatibility API | Deliberately outside this NavigationStack model; use explicit paths or NavigationSplitView columns. |
 | *(web-only)* | `backLabel`, native div attributes, `className`, `ref` | The built-in back control requires backLabel; root div integration and native event forwarding. |
 
@@ -92,7 +93,7 @@ history handling.
 
 ## Tokens
 
-Header/screen padding and gaps use --lq-space-16. Transition timing uses
+Empty headers collapse. Header/screen padding and gaps use --lq-space-16. Transition timing uses
 --lq-duration-standard. Back Button and Icon own their styling and contrast.
 
 ## Platforms

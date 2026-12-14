@@ -76,8 +76,8 @@ flipped visually, so reading and focus order always match what is on screen:
 
 1. **Tabpanel region** — a `<div role="tabpanel">` for the active tab. It
    carries `id={panelId(value)}`, `aria-labelledby={tabId(value)}` (points at
-   the active tab), and `tabIndex={0}` (the panel is a focus stop after the
-   tablist). It renders the active item's content node. **The component owns
+   the active tab). A populated panel has `tabIndex={0}`. Empty panels are
+   skipped in the tab order. It renders the active item's content node. **The component owns
    the panel** (recommended, Q7): each `Tabs.Item`'s `children` ARE its panel
    content, and Tabs renders exactly the active tab's children, wiring
    `id`/`aria-labelledby` automatically. Only the active panel is mounted; inactive panels are not in
@@ -290,8 +290,8 @@ forwarded `ref` to the concrete wrapper root.
   gesture model verbatim. The old panel unmounts, the new panel mounts. Tapping the already-selected tab is a no-op. Disabled tabs
   (whole-control or per-item) ignore the tap.
 - **Keyboard (APG Tabs, horizontal — automatic activation):**
-  - `Tab` moves focus into the tablist (onto the selected tab), then out to the
-    tabpanel; the tablist is a single tab stop (roving `tabindex`).
+  - `Tab` moves focus into the tablist (onto the selected tab), then continues
+    in DOM order. Empty panels do not add a tab stop.
   - `ArrowLeft` / `ArrowRight` move the roving focus between tabs; with
     **automatic activation** (recommended, matching the iOS tap-to-switch feel)
     selection follows focus and `onChange` fires. Disabled tabs are skipped; no
@@ -342,7 +342,7 @@ Required strings and callback results are checked for nonblank text in every bui
   `aria-selected` (`true` on the active tab, `false` otherwise),
   `aria-controls` pointing at its panel, and `id` referenced by the panel's
   `aria-labelledby`. Each associated panel is `role="tabpanel"` with
-  `aria-labelledby` → its tab and `tabIndex={0}`. Every tab is individually
+  `aria-labelledby` → its tab. Populated panels have `tabIndex={0}`. Every tab is individually
   labelled regardless of the native sim tree (which exposed only the selected
   tab) — a fidelity improvement mandated by ADR-0017, not a mirror of the opaque
   native tree.
@@ -358,7 +358,7 @@ Required strings and callback results are checked for nonblank text in every bui
   `tabIndex={-1}` on every anchor.
 - **Roving tabindex:** the tablist is one `Tab` stop — `tabIndex={0}` on the
   selected tab, `tabIndex={-1}` on the rest; arrows move the roving focus among
-  tabs, then `Tab` proceeds to the tabpanel.
+  tabs, then `Tab` continues in DOM order, skipping an empty panel.
 - **Keyboard map** (see Interaction): `ArrowLeft`/`ArrowRight` move + (automatic
   activation) select; `Home`/`End` first/last; `Enter`/`Space` activate;
   disabled tabs skipped; no wrap.

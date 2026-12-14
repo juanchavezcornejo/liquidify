@@ -581,6 +581,9 @@
       ]
     },
     {
+      "name": "animateOnMount"
+    },
+    {
       "name": "backLabel",
       "note": [
         {

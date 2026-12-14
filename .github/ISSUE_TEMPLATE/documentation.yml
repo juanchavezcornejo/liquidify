@@ -1,0 +1,22 @@
+name: Documentation or website issue
+description: Report a broken link, incorrect guidance, a failing example or a website improvement.
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page URL or source path
+      description: Include the section heading if it helps locate the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What needs to change?
+      description: Identify the link, passage or example. Include any error and relevant package version. Remove private data.
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: Suggested correction or improvement
+      description: Share a working URL, replacement text or the result you expected.
