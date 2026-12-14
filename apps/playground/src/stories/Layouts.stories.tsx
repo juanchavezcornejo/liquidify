@@ -98,8 +98,8 @@ export const BothBarsActionComparison: Story = {
         visualDebug={args.visualDebug}
         separation={args.separation}
         gap={args.gap}
-        topBar={{ start: null, center: <BarActionComparison />, end: null }}
-        bottomBar={{ start: null, center: <BarActionComparison />, end: null }}
+        topBar={{ props: { "aria-label": "Top bar" }, start: null, center: <BarActionComparison />, end: null }}
+        bottomBar={{ props: { "aria-label": "Bottom bar" }, start: null, center: <BarActionComparison />, end: null }}
       >
         <div className="lq-bar-action-reading">
           <h1>Actions in both bars.</h1>

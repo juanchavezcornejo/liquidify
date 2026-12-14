@@ -73,20 +73,24 @@ for (const mode of modes) {
   }
 }
 
-test("translated suffixes retain value and callback keyboard activation", { tag: "@browser-matrix" }, async ({
+test("translated action names retain value and callback keyboard activation", { tag: "@browser-matrix" }, async ({
   page,
 }) => {
   await page.goto("/iframe.html?id=controls-stepper--localized-labels&viewMode=story")
   const numeric = page.getByRole("spinbutton", { name: "Quantité", exact: true })
-  await numeric.getByRole("button", { name: "Quantité, Augmenter" }).click()
+  await numeric.getByRole("button", { name: "Augmenter", exact: true }).click()
   await expect(numeric).toHaveAttribute("aria-valuenow", "4")
-  await expect(page.getByRole("button", { name: "عدد النسخ زيادة" })).toBeVisible()
+  await expect(
+    page
+      .getByRole("spinbutton", { name: "عدد النسخ", exact: true })
+      .getByRole("button", { name: "زيادة", exact: true }),
+  ).toBeVisible()
   const group = page.getByRole("group", { name: "Actions", exact: true })
-  await group.getByRole("button", { name: "Actions, Diminuer" }).focus()
+  await group.getByRole("button", { name: "Diminuer", exact: true }).focus()
   await page.keyboard.press("Enter")
   await expect(group).toContainText("Actions: 2")
   await page.keyboard.press("Tab")
-  await expect(group.getByRole("button", { name: "Actions, Augmenter" })).toBeFocused()
+  await expect(group.getByRole("button", { name: "Augmenter", exact: true })).toBeFocused()
   await page.keyboard.press("Space")
   await expect(group).toContainText("Actions: 3")
 })

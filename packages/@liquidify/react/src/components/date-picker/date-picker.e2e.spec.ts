@@ -94,6 +94,8 @@ for (const theme of ["light", "dark"] as const) {
     }) => {
       await page.emulateMedia({ reducedMotion: "reduce" })
       await page.goto(story)
+      // Give axe the lab's solid backdrop on an ancestor it can inspect in each engine.
+      await page.addStyleTag({ content: "[data-lab-pane] { background-color: light-dark(white, black); }" })
       const expanded = page.getByRole("group", { name: "Expanded example" })
       await expect(expanded.getByRole("listbox", { name: "Month", exact: true })).toBeVisible()
       await expect(expanded.getByRole("listbox", { name: "Year", exact: true })).toBeVisible()

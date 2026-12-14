@@ -106,7 +106,7 @@ test.describe("PageControl", () => {
       await page.emulateMedia({ reducedMotion: "reduce" })
       await page.setViewportSize({ width: vp.width, height: vp.height })
       await page.goto(STORY)
-      const backed = page.getByRole("tablist", { name: "Dots with backing" })
+      const backed = page.getByRole("tablist", { name: "Dots with backing", exact: true })
       await backed.getByRole("tab").first().waitFor()
       await expect(backed).toHaveScreenshot(`page-control-backed-light-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
@@ -118,7 +118,7 @@ test.describe("PageControl", () => {
       await page.emulateMedia({ reducedMotion: "reduce" })
       await page.setViewportSize({ width: vp.width, height: vp.height })
       await page.goto(STORY_DARK)
-      const backed = page.getByRole("tablist", { name: "Dots with backing" })
+      const backed = page.getByRole("tablist", { name: "Dots with backing", exact: true })
       await backed.getByRole("tab").first().waitFor()
       await expect(backed).toHaveScreenshot(`page-control-backed-dark-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,

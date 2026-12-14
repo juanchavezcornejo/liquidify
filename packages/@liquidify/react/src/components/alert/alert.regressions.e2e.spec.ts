@@ -70,9 +70,9 @@ test.describe("Alert inherited RTL", { tag: "@browser-matrix" }, () => {
         await expect(dialog).toHaveCSS("direction", direction)
         await expect(dialog.locator(".lq-alert-header")).toHaveCSS("text-align", "start")
         await expect(dialog.locator(".lq-alert-message")).toHaveCSS("text-align", "start")
-        const positions = await dialog
-          .locator(".lq-alert-action")
-          .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().x))
+        const positions = await dialog.evaluate((root) =>
+          Array.from(root.querySelectorAll(".lq-alert-action"), (node) => node.getBoundingClientRect().x),
+        )
         const [first, second] = positions
         if (first === undefined || second === undefined) throw new Error("Expected two positioned actions")
         expect(direction === "rtl" ? first > second : first < second).toBe(true)

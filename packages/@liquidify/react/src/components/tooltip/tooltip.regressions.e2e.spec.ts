@@ -2,9 +2,9 @@ import { expect, type Locator, type Page, test } from "@playwright/test"
 
 const STORY = "/iframe.html?id=internal-tooltip-regressions--default&viewMode=story"
 
-const composingEscape = async (input: Locator, fallback: boolean): Promise<boolean> => {
-  await input.dispatchEvent("compositionstart", { data: "候補" })
-  return input.evaluate((node, useFallback) => {
+const composingEscape = (input: Locator, fallback: boolean): Promise<boolean> =>
+  input.evaluate((node, useFallback) => {
+    node.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true, data: "候補" }))
     const event = new KeyboardEvent("keydown", {
       key: "Escape",
       bubbles: true,
@@ -15,7 +15,11 @@ const composingEscape = async (input: Locator, fallback: boolean): Promise<boole
     node.dispatchEvent(event)
     return event.defaultPrevented
   }, fallback)
-}
+
+const endComposition = (input: Locator) =>
+  input.evaluate((node) => {
+    node.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true, data: "候補" }))
+  })
 
 const focusForHelp = async (page: Page, input: Locator, label: string): Promise<Locator> => {
   const panel = page.getByRole("tooltip", { name: label, exact: true })
@@ -42,7 +46,7 @@ test.describe("Tooltip composing Escape", { tag: "@browser-matrix" }, () => {
         const native = page.getByRole("textbox", { name: "Native composition control" })
         await native.fill("候補 draft")
         expect(await composingEscape(native, fallback)).toBe(false)
-        await native.dispatchEvent("compositionend", { data: "候補" })
+        await endComposition(native)
 
         const owner = page.getByTestId(`tooltip-ime-${ownership}`)
         const input = owner.getByRole("textbox")
@@ -63,7 +67,7 @@ test.describe("Tooltip composing Escape", { tag: "@browser-matrix" }, () => {
         await expect(input).toHaveAttribute("data-original-input", "true")
         await expect(input).toHaveAttribute("aria-describedby", description as string)
 
-        await input.dispatchEvent("compositionend", { data: "候補" })
+        await endComposition(input)
         await page.keyboard.press("Escape")
         await expect(owner.getByTestId("tooltip-close-count")).toHaveText("1")
         await expect(input).toBeFocused()
@@ -100,7 +104,7 @@ test.describe("Tooltip composing Escape", { tag: "@browser-matrix" }, () => {
       await expect(input).toBeFocused()
       await expect(input).toHaveValue("候補 draft")
 
-      await input.dispatchEvent("compositionend", { data: "候補" })
+      await endComposition(input)
       await page.keyboard.press("Escape")
       await expect(panel).toHaveCount(0)
       await expect(page.getByTestId("nested-tooltip-close-count")).toHaveText("1")

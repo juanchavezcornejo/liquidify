@@ -10457,11 +10457,12 @@ label.lq-list-control {
 }
 /* Let the sort control own the cell's block inset, avoiding double padding. */
 .lq-table > thead > tr > th:has(> .lq-table-sort) {
+  --lq-table-sort-label: var(--lq-color-accent);
   padding-block: 0;
 }
 /* Match Button's variant specificity without recoloring caller-owned controls. */
 .lq-table-sort[data-variant="plain"] {
-  --lq-button-label: var(--lq-color-accent);
+  --lq-button-label: var(--lq-table-sort-label);
   font-weight: var(--lq-font-weight-semibold);
   padding: var(--lq-table-pad) 0;
   justify-content: flex-start;

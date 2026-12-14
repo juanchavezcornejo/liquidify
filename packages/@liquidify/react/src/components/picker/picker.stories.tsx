@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from "@storybook/react"
 import { useState } from "react"
 import { Icon } from "../../icon"
 import { Block, Caption, Grid, Row, Stack, StoryBlock } from "../../story-kit"
-import { Picker, type PickerItem, type PickerVariant } from "./picker"
+import { Picker, type PickerItem, type PickerPlacement, type PickerVariant } from "./picker"
 
 /** Three-option fixture matching the iOS simulator reference screens. */
 const ITEMS: PickerItem[] = [
@@ -89,6 +89,28 @@ export default meta
 
 type Story = StoryObj<typeof meta>
 
+function MenuPicker({
+  label,
+  placement,
+  disabled,
+}: {
+  label: string
+  placement?: PickerPlacement
+  disabled?: boolean
+}) {
+  const [value, setValue] = useState("two")
+  return (
+    <Picker
+      aria-label={`${label}, ${ITEMS.find((item) => item.value === value)?.label}`}
+      items={ITEMS}
+      placement={placement}
+      disabled={disabled}
+      value={value}
+      onChange={setValue}
+    />
+  )
+}
+
 // A controlled, live example — owns its own selected-value state so `value` +
 // `onChange` drive the menu selection from a real gesture, not a fixed
 // defaultValue snapshot.
@@ -96,7 +118,12 @@ const LivePicker = () => {
   const [value, setValue] = useState("two")
   return (
     <Stack gap="var(--lq-space-8)" align="center">
-      <Picker aria-label="Controlled choice" items={ITEMS} value={value} onChange={setValue} />
+      <Picker
+        aria-label={`Controlled choice, ${ITEMS.find((item) => item.value === value)?.label}`}
+        items={ITEMS}
+        value={value}
+        onChange={setValue}
+      />
       <Caption>{value}</Caption>
     </Stack>
   )
@@ -120,11 +147,11 @@ export const Default: Story = {
       >
         <Row gap="var(--lq-space-16)">
           <Stack gap="var(--lq-space-8)" align="center">
-            <Picker aria-label="Choice" items={ITEMS} defaultValue="two" />
+            <MenuPicker label="Choice" />
             <Caption>menu</Caption>
           </Stack>
           <Stack gap="var(--lq-space-8)" align="center">
-            <Picker aria-label="Disabled choice" items={ITEMS} defaultValue="two" disabled />
+            <MenuPicker label="Disabled choice" disabled />
             <Caption>disabled</Caption>
           </Stack>
         </Row>
@@ -229,19 +256,19 @@ export const Default: Story = {
         <Block pad="calc(var(--lq-space-56) * 2)">
           <Grid cols={2} gap="calc(var(--lq-space-56) * 3)">
             <Stack gap="var(--lq-space-8)" align="center">
-              <Picker aria-label="Bottom-right anchor" items={ITEMS} defaultValue="two" placement="bottom-right" />
+              <MenuPicker label="Bottom-right anchor" placement="bottom-right" />
               <Caption>bottom-right</Caption>
             </Stack>
             <Stack gap="var(--lq-space-8)" align="center">
-              <Picker aria-label="Bottom-left anchor" items={ITEMS} defaultValue="two" placement="bottom-left" />
+              <MenuPicker label="Bottom-left anchor" placement="bottom-left" />
               <Caption>bottom-left</Caption>
             </Stack>
             <Stack gap="var(--lq-space-8)" align="center">
-              <Picker aria-label="Top-right anchor" items={ITEMS} defaultValue="two" placement="top-right" />
+              <MenuPicker label="Top-right anchor" placement="top-right" />
               <Caption>top-right</Caption>
             </Stack>
             <Stack gap="var(--lq-space-8)" align="center">
-              <Picker aria-label="Top-left anchor" items={ITEMS} defaultValue="two" placement="top-left" />
+              <MenuPicker label="Top-left anchor" placement="top-left" />
               <Caption>top-left</Caption>
             </Stack>
           </Grid>
@@ -263,7 +290,7 @@ const FocusFallbackPicker = ({ variant }: { variant: PickerVariant }) => {
   return (
     <Stack>
       <Picker
-        aria-label="Fallback choice"
+        aria-label={variant === "menu" ? "Fallback choice, Two" : "Fallback choice"}
         items={ITEMS.map((item) => ({ ...item, disabled: item.value === "two" }))}
         variant={variant}
         value="two"
@@ -276,6 +303,9 @@ const FocusFallbackPicker = ({ variant }: { variant: PickerVariant }) => {
 
 /** The controlled selection stays disabled while focus has an enabled entry. */
 export const FocusFallback: Story = {
-  args: { variant: "menu" },
-  render: (args) => <FocusFallbackPicker variant={args.variant ?? "menu"} />,
+  render: () => <FocusFallbackPicker variant="menu" />,
 }
+
+export const FocusFallbackSegmented: Story = { render: () => <FocusFallbackPicker variant="segmented" /> }
+export const FocusFallbackRadioGroup: Story = { render: () => <FocusFallbackPicker variant="radioGroup" /> }
+export const FocusFallbackWheel: Story = { render: () => <FocusFallbackPicker variant="wheel" /> }
