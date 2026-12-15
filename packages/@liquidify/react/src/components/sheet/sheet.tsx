@@ -136,9 +136,7 @@ interface SheetBaseProps extends ControlProps<HTMLDivElement>, Pick<AriaAttribut
   readonly onOpenChange?: (open: boolean) => void
 
   /**
-   * Whether Escape, a scrim tap, and a drag past the smallest detent dismiss the
-   * sheet (`interactiveDismissDisabled`, inverse polarity). Escape / scrim are
-   * forwarded to Overlay; drag-dismiss is gated here. Defaults to `true`.
+   * Allows Escape, a tap outside the sheet, or a drag past the smallest detent to dismiss it.
    * @defaultValue true
    */
   readonly dismissible?: boolean

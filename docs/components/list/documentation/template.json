@@ -1144,21 +1144,6 @@
       "role": "related",
       "blocks": [
         {
-          "kind": "disclosure",
-          "title": "SwiftUI comparison",
-          "blocks": [
-            {
-              "kind": "prose",
-              "content": [
-                {
-                  "kind": "text",
-                  "text": "SwiftUI List and Section provide useful concepts for grouped content and selection. Liquidify expresses the supported subset through compound React children, string selection values, and native browser controls. The host owns scrolling, navigation, editing workflows, and persistence; native SwiftUI gestures and platform adaptation are not implied."
-                }
-              ]
-            }
-          ]
-        },
-        {
           "kind": "reference",
           "reference": "related"
         },

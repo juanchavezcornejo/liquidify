@@ -545,37 +545,6 @@
       "role": "related",
       "blocks": [
         {
-          "kind": "disclosure",
-          "title": "Coming from SwiftUI",
-          "blocks": [
-            {
-              "kind": "prose",
-              "content": [
-                {
-                  "kind": "text",
-                  "text": "SwiftUI’s string binding corresponds to a React "
-                },
-                {
-                  "kind": "code",
-                  "text": "value"
-                },
-                {
-                  "kind": "text",
-                  "text": " paired with "
-                },
-                {
-                  "kind": "code",
-                  "text": "onChange"
-                },
-                {
-                  "kind": "text",
-                  "text": ". Use Liquidify’s textarea for plain text. Attributed text, selection bindings, and platform formatting toolbars belong to other editing APIs."
-                }
-              ]
-            }
-          ]
-        },
-        {
           "kind": "reference",
           "reference": "related"
         },
@@ -776,12 +745,12 @@
   ],
   "related": [
     {
-      "title": "Text input",
-      "href": "/docs/building-blocks/components/text-input",
+      "title": "TextField",
+      "href": "/docs/components/text-field",
       "description": [
         {
           "kind": "text",
-          "text": "for choosing between short fields and longer writing."
+          "text": "for short text that fits in a field."
         }
       ]
     },

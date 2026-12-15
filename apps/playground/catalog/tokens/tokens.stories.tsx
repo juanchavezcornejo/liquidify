@@ -7,7 +7,7 @@ import ReferenceExample from "./reference"
 export default { title: "Tokens/Design tokens", id: "tokens" }
 function tokenReference<Props extends object>(Example: ComponentType<Props>, prompt: string, props: Props) {
   return () => (
-    <CatalogExample guide="https://liquidify.dev/en/docs/getting-started/developing/packages/tokens" prompt={prompt}>
+    <CatalogExample guide="https://liquidify.dev/en/docs/developing-and-support/tokens" prompt={prompt}>
       <Example {...props} />
     </CatalogExample>
   )

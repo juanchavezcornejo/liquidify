@@ -97,7 +97,7 @@ export interface AlertProps extends PresentationalProps<HTMLDivElement> {
   /** Sets the visible title and names the alert dialog. */
   readonly title: string
 
-  /** Optional secondary message; Modal wires it as the `aria-describedby` target. */
+  /** Optional secondary message that supplies the alert’s accessible description. */
   readonly message?: string
 
   /** The action buttons. Exactly two short actions lay out side by side; otherwise stacked. */
@@ -131,7 +131,7 @@ export interface AlertProps extends PresentationalProps<HTMLDivElement> {
   readonly onOpenChange?: (open: boolean) => void
 
   /**
-   * Whether Escape / a scrim tap dismiss the alert (forwarded to Overlay). Defaults to `true`.
+   * Allows Escape or a tap outside the alert to dismiss it.
    * @defaultValue true
    */
   readonly dismissible?: boolean

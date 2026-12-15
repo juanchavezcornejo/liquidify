@@ -88,11 +88,11 @@ a `data-variant`.
 
 | SwiftUI `.popover` | React `<Popover>` | Notes |
 |--------------------|-------------------|-------|
-| `isPresented: Binding<Bool>` | `open` / `defaultOpen` / `onOpenChange` | presentation triad (ADR-0015); controlled iff `open !== undefined` (audit §8); forwarded to `Popup` as controlled |
-| (the modified view) | `trigger: ReactElement` | the anchor element, merged via `Popup.Trigger asChild` (ADR-0016) |
-| `content: () -> View` | `children: ReactNode` | free-form body rendered inside `Popup.Content` (contrast ActionSheet, which takes structured `actions[]`, not `children`); `color="inherit"` (ADR-0028) |
-| `arrowEdge: Edge` (default `.top`) | `placement?: "top" \| "bottom" \| "left" \| "right"` | forwarded to `Popup`. The arrow/caret nub itself is **not rendered on web** (intentional — Popup has no caret), so `arrowEdge`'s only surviving meaning is which trigger side the panel sits on, expressed via `placement`. **Inversion (load-bearing):** SwiftUI `arrowEdge` names the *bubble* edge that faces the anchor; Popup `placement` names the *trigger* side the panel sits on, so SwiftUI `arrowEdge: .top` (bubble's top edge against the anchor, i.e. bubble below it) → React `placement: "bottom"`. `placement` stays Popup-native, not a copy of SwiftUI's edge naming. Default `"bottom"` with Popup collision auto-flip (see open questions). |
-| `attachmentAnchor: .point(.center)` | `align?: "start" \| "center" \| "end"` (`"center"` default) | Popup's cross-axis alignment; `.point(.center)` maps to centred alignment and `.rect(.bounds)` (SwiftUI default) ≈ Popup's default rect anchoring. A distinct point-vs-bounds `attachmentAnchor` prop is **not** introduced for v1 (open question). |
+| `isPresented: Binding<Bool>` | `open` / `defaultOpen` / `onOpenChange` | Use open for controlled visibility, or defaultOpen to set the initial visibility. onOpenChange reports visibility changes. |
+| (the modified view) | `trigger: ReactElement` | The element that opens and anchors the popover. |
+| `content: () -> View` | `children: ReactNode` | Content displayed inside the popover. |
+| `arrowEdge: Edge` (default `.top`) | `placement?: "top" \| "bottom" \| "left" \| "right"` | Chooses the trigger side where the popover appears. SwiftUI names the facing edge of the popover, so SwiftUI `arrowEdge: .top` corresponds to `placement: "bottom"`. Defaults to `"bottom"` and can flip if there is insufficient room. |
+| `attachmentAnchor: .point(.center)` | `align?: "start" \| "center" \| "end"` (`"center"` default) | Aligns the popover along the chosen side of its trigger. Defaults to `"center"`. |
 | `presentationCompactAdaptation(.popover)` | (no prop — always anchored on web) | v1 renders Popover as an always-anchored popover; there is no compact/regular size-class swap on the web, so the "adapts to sheet" default is dropped. A responsive `<Sheet>` swap is deferred (Out of scope; open question). |
 | (presentation chrome) | `material?` / `perf?` | `PresentationalProps` (ADR-0023) — the bubble's glass surface (inherits `Material.default`, falling back to `regular`); the base is tint-free (no `tint` axis). |
 | `label` on the modified view | `aria-label` / `aria-labelledby` | accessible name of the dialog panel; the demo body has no heading, so a name must be supplied (consumer-supplied name). |
@@ -171,7 +171,7 @@ all React libraries enable it by default.
 - **Trigger** click / tap opens (and, when already open, toggles closed) the
   popover (Popup).
 - **Pointer:** a tap outside the bubble dismisses; a tap inside does not.
-- **Keyboard** (via Popup): `Escape` dismisses and returns focus to the
+- **Keyboard**: `Escape` dismisses and returns focus to the
   trigger after composition has ended. During IME composition, Escape (including
   the `keyCode=229` fallback) is left to the input method without cancellation or
   dismissal. `Tab` moves through focusable children within the panel; focus

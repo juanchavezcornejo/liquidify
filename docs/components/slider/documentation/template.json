@@ -642,12 +642,12 @@
   ],
   "related": [
     {
-      "title": "Number input",
-      "href": "/docs/building-blocks/components/number-input",
+      "title": "TextField",
+      "href": "/docs/components/text-field",
       "description": [
         {
           "kind": "text",
-          "text": "for entering a known numeric value"
+          "text": "for typing a precise value with application-owned numeric validation"
         }
       ]
     },

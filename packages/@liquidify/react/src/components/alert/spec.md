@@ -24,13 +24,13 @@ scrim + a centered focus host. Inside it Alert renders a `<Modal>` (the shared
 dialog card, `role="dialog"` + aria auto-wiring, a `GlassPrimitive` under
 `.lq-alert`, the frosted glass surface) whose slots hold, top to bottom:
 
-- `Modal.Header` (`.lq-alert-header`) — the title, routed through the shared
+- Header (`.lq-alert-header`) — the title, routed through the shared
   `TextLabel` guard (ADR-0028): `title3` bold primary when a message is present,
   else the body role (body size, default weight, secondary colour) for a
   title-only alert. `labelProps` spreads **last** so a consumer typography
   override wins over that computed default. Modal wires it as the dialog's
   `aria-labelledby` target.
-- `Modal.Body` (`.lq-alert-message`) — when a message is present, a secondary
+- Body (`.lq-alert-message`) — when a message is present, a secondary
   `Text` routed through `TextLabel`; `messageProps` spreads **last** over the
   `body`/`secondary` default. Modal wires it as the `aria-describedby` target.
 - `.lq-alert-accessory` — an optional slot (`children`, **children role:
@@ -38,7 +38,7 @@ dialog card, `role="dialog"` + aria auto-wiring, a `GlassPrimitive` under
   (the "Rename" reference). Accessory controls take the same solid tonal fill as
   the action pills (no glass, no shadow) so they read as flat controls inside the
   glass card.
-- `Modal.Footer` (`.lq-alert-actions`) — the button row. `data-layout="row"`
+- Footer (`.lq-alert-actions`) — the button row. `data-layout="row"`
   when exactly two actions (side by side), else `data-layout="stack"`
   (full-width, stacked). Each action composes a `<Button variant="plain">`
   (`.lq-alert-action`) — a shadowless tonal pill with a shared grey fill;
@@ -66,7 +66,7 @@ inherited glass `material`.
 
 | SwiftUI `.alert` | React `<Alert>` | Notes |
 |------------------|-----------------|-------|
-| `isPresented: Binding<Bool>` | `open` / `defaultOpen` / `onOpenChange` | presentation triad (ADR-0015), forwarded to `Overlay` |
+| `isPresented: Binding<Bool>` | `open` / `defaultOpen` / `onOpenChange` | Use open for controlled visibility, or defaultOpen to set the initial visibility. onOpenChange reports visibility changes. |
 | `titleKey: Text` (the title) | `title: string` | required; bold; the `aria-labelledby` target |
 | `message: () -> Text` | `message?: string` | secondary; the `aria-describedby` target |
 | `actions: () -> View` (Buttons) | `actions: AlertAction[]` | `{ id, label, role?, onClick?, disabled? }`; each action carries a stable, consumer-supplied `id` — rows key by `id` (never `role+label`), duplicate labels are supported, a duplicate `id` or an empty collection is a dev-time error; activation runs `onClick` then closes unless the event is cancelled |
@@ -78,7 +78,7 @@ inherited glass `material`.
 | `.font(_:)` / `.foregroundStyle(_:)` on the title | `labelProps?: LabelProps` | shared `Pick<TextProps,…>`; spread **last** into the title `TextLabel`, so a consumer override wins over the computed `title3`/`bold`/`primary` (message present) vs `body`/`secondary` (title-only) default |
 | `.font(_:)` / `.foregroundStyle(_:)` on the message | `messageProps?: LabelProps` | spread **last** into the message `TextLabel` over its `body`/`secondary` default |
 | (presentation chrome) | `material?` / `perf?` | `PresentationalProps` — the card's glass surface; the base is tint-free (P0.B6 — no `tint` axis; actions take the role palette) |
-| (no SwiftUI analogue) | `ref?: Ref<HTMLDivElement>` | forwarded to the semantic root — the dialog card (Modal's glass element, the `<div>` carrying `role="dialog"`); attached while the alert is open, `null` while closed |
+| (no SwiftUI analogue) | `ref?: Ref<HTMLDivElement>` | References the alert card while it is open and is `null` while closed. |
 
 ## States
 
@@ -127,7 +127,7 @@ are not awaited. Disabled actions invoke no callback.
   escape — empty `actions`, or `dismissible={false}` with no enabled action — are
   invalid and dev-warn (see the `no-dismiss-path` state); the guaranteed contract
   is that a well-formed Alert always retains at least one dismiss path.
-- **Keyboard** (via Overlay): `Escape` dismisses (when `dismissible`); `Tab` /
+- **Keyboard**: `Escape` dismisses (when `dismissible`); `Tab` /
   `Shift+Tab` are trapped, cycling the focusable actions + accessory; focus
   returns to the invoking element on close.
 - **Pointer:** a tap on the scrim dismisses; a tap inside the card does not.

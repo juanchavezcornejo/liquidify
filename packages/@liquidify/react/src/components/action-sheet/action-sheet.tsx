@@ -110,8 +110,8 @@ export interface ActionSheetProps extends PresentationalProps<HTMLDivElement> {
   readonly "aria-label": string
 
   /**
-   * One interactive/focusable React element, merged via `Popup.Trigger asChild`.
-   * Custom components must forward injected props and the DOM ref. Fragments,
+   * A single interactive or focusable element that opens the action sheet.
+   * Custom components must pass the supplied props and ref to their focusable DOM element. Fragments,
    * text, arrays, and null are not supported.
    */
   readonly trigger: ReactElement

@@ -13,6 +13,21 @@ async function file(path) {
     return undefined
   }
 }
+export async function declarationSource(root, path, read = (filePath) => readFile(filePath, "utf8")) {
+  const mapPath = await file(`${path}.map`)
+  const map = mapPath ? JSON.parse(await read(mapPath)) : undefined
+  const origin = map?.sources?.length === 1 ? map.sources[0] : undefined
+  const target = typeof origin === "string" ? resolve(dirname(path), map.sourceRoot ?? "", origin) : undefined
+  if (
+    !target?.startsWith(`${resolve(root)}/`) ||
+    !/\.tsx?$/.test(target) ||
+    target.endsWith(".d.ts") ||
+    !(await file(target))
+  )
+    return undefined
+  return target
+}
+
 async function moduleFile(path) {
   for (const candidate of [path, ...[".ts", ".tsx", ".js", "/index.ts", "/index.tsx"].map((s) => path + s)])
     if (extname(candidate) && (await file(candidate))) return candidate
@@ -117,16 +132,8 @@ export async function componentTokens(root, component, tokens) {
     // Their declaration maps identify the implementation whose classes and
     // shared dependencies actually determine styling. Keep both in evidence.
     if (path.endsWith(".d.ts")) {
-      const mapPath = await file(`${path}.map`)
-      const map = mapPath ? JSON.parse(await read(mapPath)) : undefined
-      const origin = map?.sources?.length === 1 ? map.sources[0] : undefined
-      const target = typeof origin === "string" ? resolve(dirname(path), map.sourceRoot ?? "", origin) : undefined
-      if (
-        !target?.startsWith(`${resolve(root)}/`) ||
-        !/\.tsx?$/.test(target) ||
-        target.endsWith(".d.ts") ||
-        !(await file(target))
-      ) {
+      const target = await declarationSource(root, path, read)
+      if (!target) {
         diagnostics.add(`Token usage: unresolved declaration source for ${relative(root, path)}`)
         return
       }

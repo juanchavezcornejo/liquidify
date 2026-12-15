@@ -134,9 +134,9 @@ signatures are the documented SwiftUI declarations, none invented):
 | SwiftUI / UIKit | React `<Tooltip>` | Notes |
 |-----------------|-------------------|-------|
 | `.help(_ textKey: LocalizedStringKey)` / `.help(_ text: Text)` / `.help<S>(_ string: S)` / `UIToolTipConfiguration.title` | `label: ReactNode` | The tooltip's text body — mirrors `.help`'s single text argument. **Text / inline only, no focusable descendants** (APG); enforcement is a runtime dev warning (Open questions §8). `label` vs `content` naming is Open questions §8. |
-| (the modified view) | `trigger: ReactElement` | The anchored element, merged via `Popup.Trigger asChild` (ADR-0016); receives **`aria-describedby`** (only while shown), **not** the disclosure triad. |
-| (system-owned placement) | `placement?: "top" \| "bottom" \| "left" \| "right"` | Forwarded to `Popup`. `placement` names the *trigger* side the panel sits on (Popup-native), with collision auto-flip. Apple exposes no placement API → default `"top"` is an inference (Open questions §4). |
-| `attachmentAnchor` (no `.help` analogue) | `align?: "start" \| "center" \| "end"` (`"center"` default) | Popup's cross-axis alignment. |
+| (the modified view) | `trigger: ReactElement` | The element that shows the tooltip on focus or hover. The tooltip describes the trigger while it is visible. |
+| (system-owned placement) | `placement?: "top" \| "bottom" \| "left" \| "right"` | Chooses the trigger side where the tooltip appears. Defaults to `"top"` and can flip if there is insufficient room. |
+| `attachmentAnchor` (no `.help` analogue) | `align?: "start" \| "center" \| "end"` (`"center"` default) | Aligns the tooltip along the chosen side of its trigger. |
 | (system-owned show delay) | `delay?: number` (ms) | Hover-open delay; keyboard-focus opens immediately (APG). Apple exposes no public value → a token-backed default (`--lq-tooltip-delay`, value TBD) is proposed (Open questions §7). *Inference.* |
 | `UIToolTipInteraction` open/close (system) | `open?` / `defaultOpen?` / `onOpenChange?` | Presentation triad (ADR-0015 / ADR-0017) — **optional**; the primary driver is hover/focus, not a controlled click. `open` is controlled iff `open !== undefined` (audit §8). Whether to expose the triad at all is Open questions §5. |
 | (presentation chrome) | `material?` / `perf?` | `PresentationalProps` (ADR-0023) — the label's glass surface (inherits `Material.default`, falling back to `regular`). Materials: `frosted` · `regular` · `clear`. The base is tint-free (no `tint` axis). |
@@ -216,7 +216,7 @@ long help text wraps rather than forming a wide strip. The scale
   coarse pointers** (`(pointer: coarse) and (hover: none)`) and rely on the
   **focus path** only (a tooltip still shows when its trigger is focused). Whether
   to instead map to long-press is Open questions §3 — no precedent to copy.
-- **Keyboard** (via Popup, APG Tooltip): the label shows on trigger focus-in and
+- **Keyboard** (APG Tooltip): the label shows on trigger focus-in and
   hides on trigger blur; **`Escape` dismisses** it while the trigger **keeps
   focus** (WCAG dismissable). The panel itself is never focusable and never in
   the tab order — `Tab` moves between triggers, never into the label.

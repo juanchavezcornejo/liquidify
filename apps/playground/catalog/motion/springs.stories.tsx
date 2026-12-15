@@ -8,7 +8,7 @@ export const Default = {
   render: packageExample(
     SpringExample,
     SpringExampleSource,
-    "https://liquidify.dev/en/docs/getting-started/developing/packages/motion",
+    "https://liquidify.dev/en/docs/developing-and-support/motion",
     "Replay the spring. The marker travels down the track and settles.",
     {},
   ),
@@ -18,7 +18,7 @@ export const Tuning = {
   render: packageExample(
     SpringExample,
     SpringExampleSource,
-    "https://liquidify.dev/en/docs/getting-started/developing/packages/motion",
+    "https://liquidify.dev/en/docs/developing-and-support/motion",
     "Adjust damping in Controls, then replay. Lower damping produces more overshoot.",
     { damping: 10 },
   ),
@@ -33,7 +33,7 @@ export const ReducedMotion = {
   render: packageExample(
     SpringExample,
     SpringExampleSource,
-    "https://liquidify.dev/en/docs/getting-started/developing/packages/motion",
+    "https://liquidify.dev/en/docs/developing-and-support/motion",
     "Enable reduced motion on your device and replay. The marker settles immediately.",
     {},
   ),

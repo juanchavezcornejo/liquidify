@@ -79,17 +79,17 @@ inherited glass `material`.
 
 | SwiftUI `.contextMenu` | React `<ContextMenu>` | Notes |
 |-------------------------|------------------------|-------|
-| (the modified view) | `children: ReactNode` | the source, wrapped invisibly via `Popup.Trigger asChild` |
+| (the modified view) | `children: ReactNode` | The content that opens the menu on context click or long press. |
 | `menuItems: () -> View` (Buttons) | `items: ContextMenuItem[]` | `{ id, label, icon?, role?, onClick?, disabled? }`; each row carries a required stable `id` (§16.6 — rows key on `id`, duplicate `id` is a dev error); activation runs `onClick` then closes unless the event is cancelled |
 | `.tag(_:)` / `id` (collection identity) | `id: string` (required, per item) | consumer-supplied stable identity; the roving cursor + reconciliation key on it |
 | `Button`'s `Label(_:systemImage:)` | `icon?: ReactNode` | leading icon slot per item |
 | `Button(role: .destructive)` | `role: "destructive"` | red label + icon (`--lq-color-action-destructive`) |
 | `preview: () -> Preview` | `preview?: () => ReactNode` | render-prop; when present, replaces the lifted source while open |
 | (long-press gesture, implicit) | (built in — long-press / right-click / keyboard) | no gesture prop; `useLongPress` wires all three trigger paths |
-| `isPresented`-equivalent (implicit) | `open` / `defaultOpen` / `onOpenChange` | presentation triad (ADR-0015), forwarded to `Popup` |
-| (menu anchor side) | `placement?: PopupPlacement` | default `"bottom"`; forwarded to `Popup` — the panel sits on that source edge |
+| `isPresented`-equivalent (implicit) | `open` / `defaultOpen` / `onOpenChange` | Use open for controlled visibility, or defaultOpen to set the initial visibility. onOpenChange reports visibility changes. |
+| (menu anchor side) | `placement?: ContextMenuPlacement` | Selects the side of the source where the menu appears. Defaults to `"bottom"`. |
 | (presentation chrome) | `material?` / `perf?` / `className?` | `PresentationalProps` (ADR-0023) — the panel's glass surface (inherits `Material.default`, falling back to `regular`); the base is tint-free (P0.B6 — **no `tint` prop**; `tint=` type-rejects; items take the role palette) |
-| (menu accessible name) | `aria-label?: string` | the panel's `role="menu"` accessible name; consumer-supplied name, forwarded to `Popup.Content` |
+| (menu accessible name) | `aria-label?: string` | Supplies the accessible name of the menu. |
 | (per-instance typography) | `labelProps?: LabelProps` | charter §2 seam — `Pick<TextProps, "variant"\|"weight"\|"color"\|"tint"\|"tracking"\|"transform"\|"italic"\|"lineHeight"\|"wrap">` spread last into every item's `TextLabel` (ADR-0028), applied uniformly over all rows (rule 4) |
 | (no SwiftUI analogue) | `ref?` | forwarded to the **source host** `.lq-context-menu-source` (the invisible wrapper), typed `Ref<HTMLDivElement>`, always attached (open or closed) — charter §4 (concrete element, semantic-root policy) |
 

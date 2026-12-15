@@ -14,7 +14,7 @@ function walkthrough(section: keyof McpRecordings, prompt: string) {
   return (_args: unknown, { loaded }: StoryContext) => {
     const { recordings } = loaded as { recordings: McpRecordings }
     return (
-      <CatalogExample guide="https://liquidify.dev/en/docs/getting-started/liquidify-mcp/overview" prompt={prompt}>
+      <CatalogExample guide="https://liquidify.dev/en/docs/developing-and-support/liquidify-mcp" prompt={prompt}>
         <Walkthrough records={recordings[section]} />
       </CatalogExample>
     )

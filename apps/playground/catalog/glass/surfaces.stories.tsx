@@ -8,7 +8,7 @@ export const Default = {
   render: packageExample(
     SurfaceExample,
     SurfaceExampleSource,
-    "https://liquidify.dev/en/docs/getting-started/developing/packages/glass",
+    "https://liquidify.dev/en/docs/developing-and-support/glass",
     "Change the backdrop. The material stays regular while the colors beneath it change.",
     {},
   ),
@@ -20,7 +20,7 @@ export const Materials = {
   render: packageExample(
     SurfaceExample,
     SurfaceExampleSource,
-    "https://liquidify.dev/en/docs/getting-started/developing/packages/glass",
+    "https://liquidify.dev/en/docs/developing-and-support/glass",
     "Compare the three materials over the same striped backdrop.",
     { compare: "materials" },
   ),
@@ -30,7 +30,7 @@ export const Shapes = {
   render: packageExample(
     SurfaceExample,
     SurfaceExampleSource,
-    "https://liquidify.dev/en/docs/getting-started/developing/packages/glass",
+    "https://liquidify.dev/en/docs/developing-and-support/glass",
     "Compare the edges of the rectangular, pill, circular, and squircle surfaces.",
     { compare: "shapes" },
   ),
@@ -40,7 +40,7 @@ export const Backdrops = {
   render: packageExample(
     SurfaceExample,
     SurfaceExampleSource,
-    "https://liquidify.dev/en/docs/getting-started/developing/packages/glass",
+    "https://liquidify.dev/en/docs/developing-and-support/glass",
     "Change the backdrop twice and compare how its colors show through the surface.",
     { compare: "backdrops" },
   ),

@@ -67,15 +67,15 @@ inherited glass `material`.
 
 | SwiftUI `.confirmationDialog` | React `<ActionSheet>` | Notes |
 |-------------------------------|-----------------------|-------|
-| `isPresented: Binding<Bool>` | `open` / `defaultOpen` / `onOpenChange` | presentation triad (ADR-0015), forwarded to `Popup` |
-| (the modified view) | `trigger: ReactElement` | the anchor element, merged via `Popup.Trigger asChild` |
+| `isPresented: Binding<Bool>` | `open` / `defaultOpen` / `onOpenChange` | Use open for controlled visibility, or defaultOpen to set the initial visibility. onOpenChange reports visibility changes. |
+| (the modified view) | `trigger: ReactElement` | The element that opens and anchors the action sheet. |
 | `titleKey` | `title?: string` | shown only when `titleVisibility="visible"` |
 | `titleVisibility: Visibility` | `titleVisibility?: "automatic" \| "visible" \| "hidden"` | `visible` shows the header; `automatic`/`hidden` omit it |
 | `message: () -> Text` | `message?: string` | secondary header line (with `title`) |
 | `actions: () -> View` (Buttons) | `actions: ActionSheetAction[]` | `{ id, label, role?, onClick?, disabled? }`; rows are keyed and roving/active-item reconciled by the stable `id` (§16.6, never `role + label`); a duplicate `id` is a dev-mode error; activation runs `onClick` then closes unless the event is cancelled (mirrors `AlertAction`) |
 | `Button(role: .destructive)` | `role: "destructive"` | red label (`--lq-color-action-destructive`) |
 | `Button(role: .cancel)` | `role: "cancel"` | the dismiss action — rendered like `default` (`weight="regular"`, primary ink); distinguished by its label + `data-role="cancel"`, not by weight |
-| (popover anchor side) | `placement?: "top" \| "bottom" \| "left" \| "right"` | forwarded to `Popup`; the panel sits on that trigger edge |
+| (popover anchor side) | `placement?: "top" \| "bottom" \| "left" \| "right"` | Selects the trigger edge where the panel appears. |
 | (presentation chrome) | `material?` / `perf?` | `PresentationalProps` — the panel's glass surface (inherits `Material.default`, falling back to `regular`); the base is tint-free (P0.B6 — no `tint` axis; rows take the role palette) |
 | (header typography) | `labelProps?: LabelProps` | per-instance typography seam (charter §2, the shared `LabelProps` `Pick`) spread last into the header `title` `Text` |
 | (message typography) | `messageProps?: LabelProps` | per-instance typography seam spread last into the header `message` `Text` |
@@ -122,7 +122,7 @@ are not awaited. Disabled actions invoke no callback.
 - **Trigger** click opens / toggles the sheet (Popup).
 - **Action press** (pointer or keyboard) → runs the action's `onClick`, then
   closes.
-- **Keyboard** (via Popup): `Escape` dismisses and returns focus to the trigger.
+- **Keyboard**: `Escape` dismisses and returns focus to the trigger.
 - **Pointer:** a tap outside the panel dismisses; a tap inside does not.
 - **Focus-loss** — tabbing out of the menu or any focus move to a node outside
   the panel closes it while preserving the reached outside target. This is the fourth dismissal path alongside outside-tap / `Escape` /

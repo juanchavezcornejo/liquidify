@@ -33,13 +33,10 @@
  */
 import { useGlass } from "@liquidify/glass"
 import type { ReactElement, ReactNode } from "react"
-import type { TextElement } from "../../components/text/text"
+import type { TextElement, TextProps } from "../../components/text/text"
 import type { ControlProps } from "../../liquid-component-props"
 import { useForwardedRef } from "../../shared/merge-refs"
-// Local import alias — the shared seam type is itself named `LabelProps`,
-// which would collide with this module's own `LabelProps` (Label's public
-// props interface). Not re-exported (charter §2.2, no public alias).
-import { type LabelProps as SharedLabelProps, TextLabel } from "../../shared/text-label"
+import { TextLabel } from "../../shared/text-label"
 
 export type { ControlProps } from "../../liquid-component-props"
 
@@ -101,13 +98,14 @@ export interface LabelProps extends ControlProps<HTMLSpanElement> {
   readonly as?: TextElement
 
   /**
-   * Per-instance typography override for the title `Text` (ADR-0028, charter
-   * §2 — the catalog-wide typography seam name), spread last so an explicit
-   * consumer value wins over the component default.
+   * Overrides the title’s default typography and color.
    *
    * @defaultValue `undefined`
    */
-  readonly labelProps?: SharedLabelProps
+  readonly labelProps?: Pick<
+    TextProps,
+    "variant" | "weight" | "color" | "tint" | "tracking" | "transform" | "italic" | "lineHeight" | "wrap"
+  >
 }
 
 /**

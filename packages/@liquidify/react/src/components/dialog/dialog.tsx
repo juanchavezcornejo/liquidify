@@ -151,7 +151,7 @@ export interface DialogProps extends SizedPresentationalProps<HTMLDivElement> {
   readonly onOpenChange?: (open: boolean) => void
 
   /**
-   * Whether Escape / a scrim tap dismiss the dialog (forwarded to Overlay). Defaults to `true`.
+   * Allows Escape or a tap outside the dialog to dismiss it.
    * @defaultValue true
    */
   readonly dismissible?: boolean

@@ -43,14 +43,14 @@ dialog card, `role="dialog"` + `aria-modal` + aria auto-wiring, a
 `GlassPrimitive` under `.lq-dialog`, the frosted glass surface) whose slots hold,
 top to bottom:
 
-- `Modal.Header` (`.lq-dialog-header`) — the **title**, routed through the shared
+- Header (`.lq-dialog-header`) — the **title**, routed through the shared
   `TextLabel` guard (ADR-0028): `title3` bold primary when a description/body is
   present, else the body role (body size, default weight, secondary colour) for a
   title-only dialog. `labelProps` spreads **last** so a consumer typography
   override wins over that computed default. Modal wires it as the dialog's
   `aria-labelledby` target. A title is **always** present (HIG — every alert/
   dialog carries a title).
-- `Modal.Body` (`.lq-dialog-body`) — the description / body. When `description`
+- Body (`.lq-dialog-body`) — the description / body. When `description`
   is supplied it renders a secondary `Text` routed through `TextLabel`
   (`descriptionProps` spreads **last**); when `children` is supplied it renders
   the arbitrary body content verbatim (the generic-Dialog superset over Alert's
@@ -62,7 +62,7 @@ top to bottom:
   an inset, flatter, more-opaque "well" — the same solid tonal fill as the action
   pills, `backdrop-filter`/`box-shadow` removed, so it reads flat (a nested well,
   not glass-on-glass).
-- `Modal.Footer` (`.lq-dialog-actions`) — the button row. `data-layout="row"`
+- Footer (`.lq-dialog-actions`) — the button row. `data-layout="row"`
   when exactly two actions (a flex row that wraps under intrinsic label pressure), else
   `data-layout="stack"` (full-width, stacked, declaration order). Each action
   composes a `Button` (`.lq-dialog-action`). The default is a flat tonal pill.
@@ -111,7 +111,7 @@ existing `components/alert/spec.md` map are called out.
 
 | SwiftUI `.alert` | React `<Dialog>` | Notes |
 |------------------|------------------|-------|
-| `isPresented: Binding<Bool>` | `open` / `defaultOpen` / `onOpenChange` | presentation triad (ADR-0015), forwarded to `Overlay`; **open-state only**, not value-bearing. Controlled iff `open !== undefined` (§8); else `defaultOpen` (default `false`) seeds internal state. |
+| `isPresented: Binding<Bool>` | `open` / `defaultOpen` / `onOpenChange` | Use open for controlled visibility, or defaultOpen to set the initial visibility. onOpenChange reports visibility changes. |
 | `titleKey: Text` (the title) | `title: string` | required; bold; the `aria-labelledby` target |
 | `message: () -> Text` | `description?: string` **or** body `children` | the `aria-describedby` target. Alert takes a single-string `message`; Dialog generalises the slot to arbitrary `children` (or a convenience `description` string). |
 | `actions: () -> View` (Buttons) | `actions: DialogAction[]` | Each action has a stable `id` and a `label`. Optional fields are `role`, `prominent`, `onClick`, and `disabled`. Labels may repeat. Duplicate IDs or an empty collection cause development errors. Activation runs `onClick` and then closes the dialog unless the handler prevents the default. |
@@ -122,10 +122,10 @@ existing `components/alert/spec.md` map are called out.
 | `actions: { TextField(…) }` | `children` (accessory slot) | one small nested control above the footer (**children role: accessory**) |
 | `.font(_:)` / `.foregroundStyle(_:)` on the title | `labelProps?: LabelProps` | shared `Pick<TextProps,…>`; spread **last** over the computed title default (ADR-0028) |
 | `.font(_:)` / `.foregroundStyle(_:)` on the message | `descriptionProps?: LabelProps` | spread **last** over the `body`/`secondary` description default |
-| (no SwiftUI analogue) | `size?: DialogSize` | **Dialog-only** — maps the internal Modal width axis onto `SIZE_SCALE` (Alert pins `small`); default `regular`. See Sizes. |
+| (no SwiftUI analogue) | `size?: DialogSize` | Sets the dialog width. Defaults to `"regular"`. |
 | (presentation chrome) | `material?` / `perf?` | `PresentationalProps` — the card's glass surface; the base is tint-free (actions take the role palette) |
-| (no SwiftUI analogue) | `dismissible?: boolean` | gates the Escape / scrim-tap dismissal (Overlay), default `true` |
-| (no SwiftUI analogue) | `ref?: Ref<HTMLDivElement>` | forwarded to the documented semantic root — the dialog card (Modal's glass `<div role="dialog">`); attached while open, `null` while closed |
+| (no SwiftUI analogue) | `dismissible?: boolean` | Allows Escape or an outside tap to dismiss the dialog. Defaults to `true`. |
+| (no SwiftUI analogue) | `ref?: Ref<HTMLDivElement>` | References the dialog card while it is open and is `null` while closed. |
 
 No inherited prop is silently discarded (§8): `className` / `style` reach the
 card, `material` / `perf` reach the `GlassPrimitive`, and unrecognised DOM props
@@ -212,7 +212,7 @@ are not awaited. Disabled actions invoke no callback.
   `actions`, or `dismissible={false}` with no enabled action — are invalid and
   dev-warn (the `no-dismiss-path` state); a well-formed Dialog always retains at
   least one dismiss path.
-- **Keyboard** (via Overlay): `Escape` dismisses (when `dismissible`); `Tab` /
+- **Keyboard**: `Escape` dismisses (when `dismissible`); `Tab` /
   `Shift+Tab` are trapped, cycling the focusable accessory + actions in DOM
   order, wrapping at the ring edges; `Enter`/`Space` on a focused action
   activates it (native `<Button>`); focus returns to the invoking element on

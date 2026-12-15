@@ -46,7 +46,7 @@ SegmentedControl's single canonical size, not a public axis. The root carries no
 ARIA role of its own for the `menu` style — the ARIA root depends on the active
 `variant`:
 
-- **`menu`** — root renders the shared **`Popup`** compound primitive
+- **`menu`** — the trigger opens a list of options
   (`src/shared/popup.tsx` — do NOT invent a per-component overlay). `Popup.Trigger`
   (used `asChild` onto a `PressableSurface` `<button>`) carries
   `aria-haspopup="listbox"`, `aria-expanded`, and `aria-controls`, all wired
@@ -130,7 +130,7 @@ indicator each use a token fill.
 | `.font(_:)` / `.foregroundStyle(_:)` on labels | `labelProps` (`Pick<TextProps, …>`) | Per-instance typography override forwarded to the internal `Text` of the trigger value **and** every option label (token-backed axes only; ADR-0028). Spread last, so an explicit value wins. Applies only to string/number labels. |
 | `.pickerStyle(.menu)` / `.wheel` / `.segmented` / `.radioGroup` | `variant?: PickerVariant` (`"menu" \| "wheel" \| "segmented" \| "radioGroup"`) | The whole variant axis. Default `"menu"`. `radioGroup` is the SwiftUI macOS/visionOS `.radioGroup` style, rendered web-side with the iOS checkmark-row idiom (resolved ADR-0014/0027) — a vertical native-radio group with a trailing flat token-filled checkmark indicator. |
 | `.radioGroup` selection idiom (`Picker(selection:)` single `Binding<Hashable>`) | reuses `value` / `defaultValue` / `onChange` (value-bearing **string** triad, NOT the boolean `checked` triad) | `radioGroup` maps its single-select `Binding` to the **same string `value` triad** as `menu`/`wheel`/`segmented` and to Segmented — never Toggle's `checked`. The resolved `value` maps to the checked radio row; a controlled `value` absent from `items` renders no checked row (no raw-key echo). |
-| menu presentation state (no SwiftUI counterpart — UIKit/AppKit own the menu presentation) | `open?: boolean` + `defaultOpen?: boolean` (default `false`) + `onOpenChange?(open: boolean)` | The `menu` panel's presentation triad (ADR-0015): `open` switches to controlled mode, `defaultOpen` seeds the uncontrolled state, `onOpenChange` fires on every open/close path (trigger click, selection, `Escape`, outside pointer-down). Delegated to the shared `Popup` primitive. Ignored by `segmented`/`wheel`. |
+| menu presentation state (no SwiftUI counterpart — UIKit/AppKit own the menu presentation) | `open?: boolean` + `defaultOpen?: boolean` (default `false`) + `onOpenChange?(open: boolean)` | The `menu` panel's presentation triad (ADR-0015): `open` switches to controlled mode, `defaultOpen` seeds the uncontrolled state, `onOpenChange` fires on every open/close path (trigger click, selection, `Escape`, outside pointer-down). Ignored by `segmented`/`wheel`. |
 | `.disabled(true)` | `disabled?: boolean` | Whole-control disable: `data-disabled` + `aria-disabled` + `pointer-events: none` + removed from tab order. Per-item via `PickerItem.disabled`. |
 | `.controlSize(_:)` | — (deferred; see Sizes) | No size axis in v1. |
 | `.tint(_:)` | — (deferred; see Out of scope) | No tint axis in v1; accent is always `--lq-color-accent`. |

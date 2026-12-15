@@ -69,9 +69,9 @@ follows the theme and has no material or performance axis.
 
 | SwiftUI `.sheet` | React `<Sheet>` | Notes |
 |------------------|-----------------|-------|
-| `isPresented: Binding<Bool>` | `open` / `defaultOpen` / `onOpenChange` | presentation triad (ADR-0015), forwarded to `Overlay` via the shared `useControllableState` machine (§6.1) |
+| `isPresented: Binding<Bool>` | `open` / `defaultOpen` / `onOpenChange` | Use open for controlled visibility, or defaultOpen to set the initial visibility. onOpenChange reports visibility changes. |
 | `content: () -> View` | `children` | the sheet body (charter §8 slot role: content) |
-| `.interactiveDismissDisabled(_)` | `dismissible` | inverse polarity (consistent with Overlay/Alert/ActionSheet) — gates Escape, scrim, **and** drag-dismiss |
+| `.interactiveDismissDisabled(_)` | `dismissible` | Set to `false` to disable dismissal by Escape, outside tap or drag. |
 | `.presentationDetents([.medium, .large])` | `detents: SheetDetent[]` | resting heights; opens at the first detent |
 | `.fraction(0.6)` | `{ fraction: 0.6 }` detent | a fraction (0–1) of the viewport height |
 | `.large` / a full sheet | `"full"` detent | 100 % of the viewport height |
@@ -132,7 +132,7 @@ not the control `size` axis: named detents (`medium` ≈ 50 %, `large` and `full
 - **Drag indicator:** `dragIndicator="hidden"` drops the grabber pill; `"visible"`
   (default) renders it. Either way the handle strip (pan region) is present, so
   the surrounding container is always draggable.
-- **Keyboard** (via Overlay): `Escape` dismisses (when `dismissible`); `Tab` /
+- **Keyboard**: `Escape` dismisses (when `dismissible`); `Tab` /
   `Shift+Tab` are trapped within the card; focus returns to the invoking element
   on close.
 - **Pointer:** a tap on the scrim dismisses; a tap inside the card does not.

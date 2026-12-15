@@ -151,9 +151,9 @@ on the shared `Popup` primitive (ADR-0015/0016).
 | `.menuStyle(.button)` | `style?: "button"` | Button-shaped, `size`-scaled trigger + compact popover. |
 | `.controlSize(.small / .regular)` | `size?: MenuSize` (extends `SizedControlProps`) | `MenuSize = Extract<Size, "small" \| "regular">`, default `regular` — the v1 subset with reference frames. |
 | `.disabled(true)` | `disabled?: boolean` | Whole-control disable: `aria-disabled` + `data-disabled` on the trigger, removed from tab order, no popover (`…/disabled--rest.png`). |
-| `isPresented`-equivalent (implicit) | `open?` / `defaultOpen?` / `onOpenChange?` | Presentation triad (ADR-0015); controlled iff `open !== undefined`; `defaultOpen` default `false`; forwarded to `Popup`. |
-| (menu anchor side) | `placement?: PopupPlacement` | Forwarded to `Popup`; default the sim's below-anchor placement. |
-| (menu accessible name) | `aria-label?: string` | `role="menu"` accessible name; defaults to the trigger's accessible name, forwarded to `Popup.Content`. |
+| `isPresented`-equivalent (implicit) | `open?` / `defaultOpen?` / `onOpenChange?` | Use open for controlled visibility, or defaultOpen to set the initial visibility. onOpenChange reports visibility changes. |
+| (menu anchor side) | `placement?: MenuPlacement` | Selects the side of the trigger where the menu appears. Defaults to `"bottom"`. |
+| (menu accessible name) | `aria-label?: string` | Supplies the accessible name of the menu. Defaults to the trigger’s accessible name. |
 | (per-instance typography) | `labelProps?: LabelProps` | ADR-0028 seam — spread last into every row's `TextLabel` (as ContextMenu). |
 | (no SwiftUI analogue) | `ref?` | Forwarded to the **trigger `<button>`** (the documented semantic root, §16.4), typed `Ref<HTMLButtonElement>`, always attached (open or closed). |
 | `.tint(_:)` — **not exercised** | — (declined, no `tint` prop) | Accent-only, mirroring the sim + ContextMenu (P0.B6). See Out of scope. |
@@ -249,7 +249,7 @@ clamp up to `--lq-hit-target-touch` (44pt).
 - **Dismiss** — Popup owns outside-click + `Escape` dismiss + focus restore
   (ADR-0016); Menu forwards, never re-implements. No scrim (mirror
   ContextMenu/ActionSheet — the page stays visible).
-- **Keyboard** (APG Menu / menu-button, via Popup + the shared roving attrs):
+- **Keyboard** (APG menu button):
   - On the trigger (closed): `Enter` / `Space` / `ArrowDown` open + focus the
     first enabled item; `ArrowUp` opens + focuses the last.
   - Once open: `Enter` / `Space` activate an item (`onClick` + dismiss) or

@@ -333,8 +333,8 @@
   "tokens": [],
   "related": [
     {
-      "title": "Text input guidance",
-      "href": "/docs/building-blocks/components/text-input"
+      "title": "TextEditor",
+      "href": "/docs/components/text-editor"
     },
     {
       "title": "Button",

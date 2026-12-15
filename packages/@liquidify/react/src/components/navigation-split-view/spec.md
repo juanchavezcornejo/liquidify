@@ -72,7 +72,7 @@ pinned/minimize/hide policies; null omits a bar.
 | `navigationSplitViewStyle` | `variant` | automatic, balanced and prominentDetail are responsive web arrangements. |
 | `navigationSplitViewColumnWidth(_:)` / `(min:ideal:max:)` | `sidebarWidth / contentWidth` | Token-backed preferred compact/regular/wide presets (regular default). Fixed/flexible native numeric overloads are deliberately consolidated; no arbitrary point constraints or user-resize API. |
 | `navigationTitle / toolbar` | `title / topBar / bottomBar` | React content/configuration; browser bar mechanics are extensions. |
-| *(web-only)* | `compactPresentation / compactOpen / defaultCompactOpen / onCompactOpenChange / compactSidebar / compactSidebarHeader` | Optional modal navigation with a shared Overlay lifecycle. |
+| *(web-only)* | `compactPresentation / compactOpen / defaultCompactOpen / onCompactOpenChange / compactSidebar / compactSidebarHeader` | Shows the compact sidebar in a dismissible modal presentation. |
 | *(web-only)* | `background / contentInset / contentProps / skipLinkLabel / sidebarPresentation` | Decorative viewport background, measured scroll clearance and native integration. |
 | *(web-only)* | `navigation / appName / sidebarTitle / sidebarFooter / sidebarToggle / sidebarToggleLabels / sidebarProps / sidebarContentProps / showSidebar` | Composable sidebar content and optional legacy destination bar recipe. |
 | *(web-only)* | `leading / actions / gap / separation / scrollBehavior / onPresentationChange / showCompactNavigation / compactNavigation / visualDebug` | Shared adaptive bar engine extensions; not Apple API parity. |

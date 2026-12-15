@@ -18,7 +18,7 @@ import {
   templateSchemas,
 } from "./model.mjs"
 import { resolveResearch } from "./sources.mjs"
-import { componentTokens } from "./tokens.mjs"
+import { componentTokens, declarationSource } from "./tokens.mjs"
 
 export const templateOutput = (root) => resolve(root, "packages/@liquidify/react/dist/documentation/templates")
 export async function templateContext(root, payload) {
@@ -129,12 +129,18 @@ export async function prepareTemplate(ctx, component, page) {
   const declared = [...page.resources]
   if (primaryId && !declared.some((resource) => resource.kind === "storybook")) declared.push({ kind: "storybook" })
   for (const resource of declared) {
-    if (resource.kind === "source")
+    if (resource.kind === "source") {
+      let sourcePath = component.sourcePath
+      if (sourcePath.endsWith(".d.ts")) {
+        const source = await declarationSource(root, resolve(root, sourcePath))
+        if (!source) throw new Error(`Cannot resolve repository source for ${component.slug} from ${sourcePath}`)
+        sourcePath = relative(root, source).replaceAll("\\", "/")
+      }
       resources.push({
         title: "Source",
-        href: `https://github.com/juanchavezcornejo/liquidify/blob/main/${component.sourcePath}`,
+        href: `https://github.com/juanchavezcornejo/liquidify/blob/main/${sourcePath}`,
       })
-    else if (resource.kind === "storybook") {
+    } else if (resource.kind === "storybook") {
       if (!primaryId) throw new Error(`Missing canonical Storybook destination for ${component.slug}`)
       resources.push({ title: "Storybook", href: storyHref(primaryId) })
     } else resources.push({ title: resource.title, href: resource.href })
