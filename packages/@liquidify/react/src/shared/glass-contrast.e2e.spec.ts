@@ -101,12 +101,22 @@ for (const os of [false, true]) {
         .getByTestId(name)
         .evaluate((el) => getComputedStyle(el).getPropertyValue("--lq-color-label-secondary-light").trim())
     const normal = await color("ambient")
+    const buttons = ["Glass action", "Bordered action"].map((name) => page.getByRole("button", { name }))
+    const opaque = await page.getByTestId("outer").evaluate((el) => getComputedStyle(el).backgroundColor)
+    for (const button of buttons) {
+      await expect(button).toHaveAttribute("data-glass-material", "clear")
+      await expect(button).toHaveCSS("background-color", opaque)
+    }
     await expect.poll(() => color("custom-off")).toBe("rgb(10, 20, 30)")
     await expect.poll(() => color("inner-off")).toBe(normal)
     await expect.poll(() => color("inner-auto")).toBe(normal)
     if (!os) expect(await color("outer")).not.toBe(normal)
     await page.getByRole("button", { name: "Toggle contrast" }).click()
     await expect.poll(() => color("outer")).toBe(normal)
+    for (const button of buttons) {
+      if (os) await expect(button).toHaveCSS("background-color", opaque)
+      else await expect(button).not.toHaveCSS("background-color", opaque)
+    }
     await page.getByRole("button", { name: "Toggle contrast" }).click()
     await expect.poll(() => color("inner-off")).toBe(normal)
   })

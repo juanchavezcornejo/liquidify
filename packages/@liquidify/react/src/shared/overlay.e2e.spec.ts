@@ -89,6 +89,17 @@ test.describe("nested_overlay_isolation", { tag: "@browser-matrix" }, () => {
     await injectSiblings(page)
   })
 
+  test("a scrim click keeps focus on the original invoker", async ({ page }) => {
+    await page.getByRole("button", { name: "Open A" }).press("Enter")
+    const trigger = page.getByRole("button", { name: "Open B" })
+    await trigger.press("Enter")
+    const overlay = page.locator(OVERLAY_B)
+    await expect(overlay).toBeVisible()
+    await page.mouse.click(8, 8)
+    await expect(overlay).toBeHidden()
+    await expect(trigger).toBeFocused()
+  })
+
   test("pre-existing inert/aria-hidden body children restore exactly after close", async ({ page }) => {
     // Keyboard activation gives every engine an actual focus-restoration target.
     await page.getByRole("button", { name: "Open A" }).focus()

@@ -480,26 +480,26 @@
 /* cancel — no visual treatment; the sim renders it identical to a neutral
    button. data-role="cancel" is still emitted as a semantic/styling hook. */
 
-/*
- * glass variant — live Liquid-Glass capsule. The glass engine's backdrop-filter
- * (applied via .lq-glass) already refracts the backdrop through the frosted fill
- * (--lq-glass-fill-0). Setting the background explicitly to the engine fill-0 so
- * the capsule reads as translucent in browsers without backdrop-filter support.
- * Label colour: systemBlue tinted text — iOS glass/bordered buttons carry the
- * accent-blue label (ref: light/styles--top.png row "glass/bordered" + Roles
- * row "Default" — blue text on frosted capsule). Uses system-blue pair for
- * scheme adaptation; falls back to --lq-color-accent.
- */
+/* The glass capsule uses the engine rim, material fill and system blue label.
+   The material and backdrop filter still follow the nearest glass providers. */
 .lq-button[data-variant="glass"] {
   --lq-button-fill: var(--lq-glass-fill-0);
   --lq-button-label: light-dark(
     var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
     var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
   );
-  /* No box-shadow override — the rim comes from the engine's .lq-glass (the same
-     subtle edge + corner glint every other variant gets), so glass no longer
-     carries an extra-bright white specular that the bordered/prominent styles
-     lack. The rim now reads identically across all variants. */
+}
+
+/* The variant reader paints over the engine background. Restore its opaque
+   contrast fill only on variants that normally use the material fill. */
+.lq-button:is([data-variant="glass"], [data-variant="bordered"])[data-glass-contrast="on"] {
+  --lq-button-fill: light-dark(var(--lq-color-bg-primary), var(--lq-color-fg-primary));
+}
+
+@media (prefers-contrast: more) {
+  .lq-button:is([data-variant="glass"], [data-variant="bordered"]) {
+    --lq-button-fill: light-dark(var(--lq-color-bg-primary), var(--lq-color-fg-primary));
+  }
 }
 
 /*

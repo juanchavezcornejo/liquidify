@@ -264,6 +264,9 @@ export const Overlay = ({
       const panel = panelRef.current
       if (panel?.contains(e.target as Node) || ownedLayerRoots(layer).some((root) => root.contains(e.target as Node)))
         return
+      // Closing on pointerdown restores focus before the browser's default
+      // mouse action. A press on the scrim must not blur that invoker again.
+      if (rootRef.current?.contains(e.target as Node)) e.preventDefault()
       setOpen(false)
     }
     document.addEventListener("pointerdown", onPointerDown)

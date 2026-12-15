@@ -16,6 +16,14 @@ function GlassContrastScopes() {
       </button>
       <GlassPrimitive data-testid="ambient">Ambient</GlassPrimitive>
       <IncreaseContrast level={level}>
+        <Material default="clear">
+          <Button variant="glass" aria-label="Glass action">
+            Glass action
+          </Button>
+          <Button variant="bordered" aria-label="Bordered action">
+            Bordered action
+          </Button>
+        </Material>
         <GlassPrimitive data-testid="outer">
           Outer
           <LiquidTokenProvider tokens={{ "--lq-color-label-secondary-light": "rgb(10, 20, 30)" }}>
