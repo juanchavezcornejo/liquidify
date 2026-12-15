@@ -4,7 +4,7 @@ import { CatalogExample } from "../CatalogExample"
 import DefaultExample from "./reading-desk"
 import DefaultSource from "./reading-desk.tsx?raw"
 
-const guide = "https://liquidify.dev/en/docs/building-blocks/components/adaptive-layout-provider"
+const guide = "https://liquidify.dev/en/docs/components/adaptive-layout-provider"
 const meta = {
   id: "layout-adaptivelayoutprovider",
   title: "Components/Layout & bars/AdaptiveLayoutProvider",

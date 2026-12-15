@@ -8,7 +8,7 @@ import EditADraftExample from "./edit-a-draft"
 import editADraftSource from "./edit-a-draft?raw"
 
 type Args = { align: "start" | "center" | "end" }
-const guide = "https://liquidify.dev/en/docs/building-blocks/components/popover"
+const guide = "https://liquidify.dev/en/docs/components/popover"
 const meta = { title: "Components/Overlays/Popover", id: "presentational-popover" } satisfies Meta<Args>
 export default meta
 type Story = StoryObj<Args>

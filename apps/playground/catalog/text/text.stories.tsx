@@ -12,7 +12,7 @@ import ComposedTypographySource from "./responsive-type.tsx?raw"
 import SemanticHeadingExample from "./section-title"
 import SemanticHeadingSource from "./section-title.tsx?raw"
 
-const guide = "https://liquidify.dev/en/docs/building-blocks/components/text"
+const guide = "https://liquidify.dev/en/docs/components/text"
 const meta = {
   id: "presentational-text",
   title: "Components/Content & data/Text",

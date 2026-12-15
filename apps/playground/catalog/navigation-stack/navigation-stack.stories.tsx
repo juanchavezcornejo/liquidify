@@ -8,7 +8,7 @@ import DefaultExample from "./default"
 import defaultSource from "./default?raw"
 
 type Args = { backLabel: string }
-const guide = "https://liquidify.dev/en/docs/building-blocks/components/navigation-stack"
+const guide = "https://liquidify.dev/en/docs/components/navigation-stack"
 const meta = { title: "Components/Navigation/NavigationStack", id: "controls-navigationstack" } satisfies Meta<Args>
 export default meta
 type Story = StoryObj<Args>

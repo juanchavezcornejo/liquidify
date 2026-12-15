@@ -6,7 +6,7 @@ import DefaultSource from "./basic.tsx?raw"
 import FieldLabelExample from "./field-label"
 import FieldLabelSource from "./field-label.tsx?raw"
 
-const guide = "https://liquidify.dev/en/docs/building-blocks/components/label"
+const guide = "https://liquidify.dev/en/docs/components/label"
 const meta = {
   id: "presentational-label",
   title: "Components/Content & data/Label",

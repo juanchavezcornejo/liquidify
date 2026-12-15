@@ -13,7 +13,7 @@ import RestoreFocusExample from "./restore-focus"
 import restoreFocusSource from "./restore-focus?raw"
 
 type Args = Pick<DialogProps, "size">
-const guide = "https://liquidify.dev/en/docs/building-blocks/components/dialog"
+const guide = "https://liquidify.dev/en/docs/components/dialog"
 
 const meta = { id: "presentational-dialog", title: "Components/Overlays/Dialog" } satisfies Meta<Args>
 export default meta

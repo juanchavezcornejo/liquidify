@@ -20,7 +20,7 @@ export const Default: Story = {
   render: (args) => (
     <CatalogExample
       source={DefaultExampleSource}
-      guide="https://liquidify.dev/en/docs/building-blocks/components/share-link"
+      guide="https://liquidify.dev/en/docs/components/share-link"
       prompt="Choose Share guide. A supported browser opens its share sheet. Otherwise, the address appears below."
     >
       <DefaultExample {...args} />
@@ -34,7 +34,7 @@ export const ClipboardFallback: Story = {
   render: () => (
     <CatalogExample
       source={ClipboardFallbackExampleSource}
-      guide="https://liquidify.dev/en/docs/building-blocks/components/share-link"
+      guide="https://liquidify.dev/en/docs/components/share-link"
       prompt="Share the directions. If system sharing is unavailable, choose Copy directions and check the confirmation."
     >
       <ClipboardFallbackExample />

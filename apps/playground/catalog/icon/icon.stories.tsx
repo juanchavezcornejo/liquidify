@@ -10,7 +10,7 @@ import DirectionalitySource from "./reading-direction.tsx?raw"
 import SizesExample from "./sizes"
 import SizesSource from "./sizes.tsx?raw"
 
-const guide = "https://liquidify.dev/en/docs/building-blocks/components/icon"
+const guide = "https://liquidify.dev/en/docs/components/icon"
 const meta = {
   id: "presentational-icon",
   title: "Components/Content & data/Icon",

@@ -20,7 +20,7 @@ export const Default: Story = {
   render: (args) => (
     <CatalogExample
       source={DefaultExampleSource}
-      guide="https://liquidify.dev/en/docs/building-blocks/components/context-menu"
+      guide="https://liquidify.dev/en/docs/components/context-menu"
       prompt="Open Weekend itinerary with a secondary click. Choose Pin itinerary to see the confirmation."
     >
       <DefaultExample {...args} />
@@ -34,7 +34,7 @@ export const ControlledOpening: Story = {
   render: () => (
     <CatalogExample
       source={ControlledOpeningExampleSource}
-      guide="https://liquidify.dev/en/docs/building-blocks/components/context-menu"
+      guide="https://liquidify.dev/en/docs/components/context-menu"
       prompt="Choose Show document actions, then Archive document. The card changes to Archived and the menu closes."
     >
       <ControlledOpeningExample />

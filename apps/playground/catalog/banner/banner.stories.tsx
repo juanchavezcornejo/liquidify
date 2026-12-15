@@ -9,7 +9,7 @@ import DefaultSource from "./notice.tsx?raw"
 import SeveritiesExample from "./severities"
 import SeveritiesSource from "./severities.tsx?raw"
 
-const guide = "https://liquidify.dev/en/docs/building-blocks/components/banner"
+const guide = "https://liquidify.dev/en/docs/components/banner"
 
 const meta = {
   id: "presentational-banner",

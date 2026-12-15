@@ -8,7 +8,7 @@ import KeepAnActionSheetOpenExample from "./keep-an-action-sheet-open"
 import keepAnActionSheetOpenSource from "./keep-an-action-sheet-open?raw"
 
 type Args = { titleVisibility: "visible" | "hidden" | "automatic" }
-const guide = "https://liquidify.dev/en/docs/building-blocks/components/action-sheet"
+const guide = "https://liquidify.dev/en/docs/components/action-sheet"
 const meta = { title: "Components/Overlays/ActionSheet", id: "presentational-actionsheet" } satisfies Meta<Args>
 export default meta
 type Story = StoryObj<Args>

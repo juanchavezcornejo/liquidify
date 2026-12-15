@@ -20,7 +20,7 @@ export const Default: Story = {
   render: (args) => (
     <CatalogExample
       source={DefaultExampleSource}
-      guide="https://liquidify.dev/en/docs/building-blocks/components/color-picker"
+      guide="https://liquidify.dev/en/docs/components/color-picker"
       prompt="Choose Use opaque blue and compare the ink on both papers. Use translucent blue restores the see-through swatches."
     >
       <DefaultExample {...args} />
@@ -34,7 +34,7 @@ export const NativeForm: Story = {
   render: () => (
     <CatalogExample
       source={NativeFormExampleSource}
-      guide="https://liquidify.dev/en/docs/building-blocks/components/color-picker"
+      guide="https://liquidify.dev/en/docs/components/color-picker"
       prompt="Choose a folder color and save it. The submitted color appears below the actions."
     >
       <NativeFormExample />

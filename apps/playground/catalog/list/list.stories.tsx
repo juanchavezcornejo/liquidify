@@ -8,7 +8,7 @@ import NavigationLinksSource from "./links.tsx?raw"
 import DefaultExample from "./uncontrolled"
 import DefaultSource from "./uncontrolled.tsx?raw"
 
-const guide = "https://liquidify.dev/en/docs/building-blocks/components/list"
+const guide = "https://liquidify.dev/en/docs/components/list"
 const meta = {
   id: "controls-list",
   title: "Components/Content & data/List",

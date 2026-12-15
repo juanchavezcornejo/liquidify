@@ -6,7 +6,7 @@ import LocalizedPathSource from "./localized-path.tsx?raw"
 import DefaultExample from "./port"
 import DefaultSource from "./port.tsx?raw"
 
-const guide = "https://liquidify.dev/en/docs/building-blocks/components/code"
+const guide = "https://liquidify.dev/en/docs/components/code"
 const meta = {
   id: "composed-code",
   title: "Components/Content & data/Code",

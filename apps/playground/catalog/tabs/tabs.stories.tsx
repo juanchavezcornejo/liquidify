@@ -17,7 +17,7 @@ import WithBadgesExample from "./with-badges"
 import withBadgesSource from "./with-badges?raw"
 
 type Args = Pick<TabsProps, "tint" | "disabled" | "contentPlacement">
-const guide = "https://liquidify.dev/en/docs/building-blocks/components/tabs"
+const guide = "https://liquidify.dev/en/docs/components/tabs"
 
 const meta = { id: "controls-tabs", title: "Components/Navigation/Tabs" } satisfies Meta<Args>
 export default meta

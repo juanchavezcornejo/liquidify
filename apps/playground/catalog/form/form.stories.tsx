@@ -20,7 +20,7 @@ export const Default: Story = {
   render: (args) => (
     <CatalogExample
       source={DefaultExampleSource}
-      guide="https://liquidify.dev/en/docs/building-blocks/components/form"
+      guide="https://liquidify.dev/en/docs/components/form"
       prompt="Turn on Send digest. A Frequency row appears below the switch."
     >
       <DefaultExample {...args} />
@@ -34,7 +34,7 @@ export const Section: Story = {
   render: () => (
     <CatalogExample
       source={SectionExampleSource}
-      guide="https://liquidify.dev/en/docs/building-blocks/components/section"
+      guide="https://liquidify.dev/en/docs/components/section"
       prompt="Find the Profile section. Name and Role share its card, with a visibility note underneath."
     >
       <SectionExample />

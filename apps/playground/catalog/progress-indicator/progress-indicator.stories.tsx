@@ -10,7 +10,7 @@ import IndeterminateSearchExample from "./indeterminate-search"
 import indeterminateSearchSource from "./indeterminate-search?raw"
 
 type Args = { variant: "linear" | "circular" }
-const guide = "https://liquidify.dev/en/docs/building-blocks/components/progress-indicator"
+const guide = "https://liquidify.dev/en/docs/components/progress-indicator"
 const meta = {
   title: "Components/Feedback & status/ProgressIndicator",
   id: "controls-progressindicator",

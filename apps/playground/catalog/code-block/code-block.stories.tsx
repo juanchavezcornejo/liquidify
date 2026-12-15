@@ -8,7 +8,7 @@ import ResponsiveSource from "./long-lines.tsx?raw"
 import SyntaxHighlightingExample from "./shell-tokens"
 import SyntaxHighlightingSource from "./shell-tokens.tsx?raw"
 
-const guide = "https://liquidify.dev/en/docs/building-blocks/components/code-block"
+const guide = "https://liquidify.dev/en/docs/components/code-block"
 const meta = {
   id: "composed-codeblock",
   title: "Components/Content & data/CodeBlock",

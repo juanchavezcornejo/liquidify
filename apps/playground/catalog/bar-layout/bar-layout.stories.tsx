@@ -8,7 +8,7 @@ import SidebarSlotSource from "./notes.tsx?raw"
 import DefaultExample from "./proofs"
 import DefaultSource from "./proofs.tsx?raw"
 
-const guide = "https://liquidify.dev/en/docs/building-blocks/components/bar-layout"
+const guide = "https://liquidify.dev/en/docs/components/bar-layout"
 const meta = {
   id: "presentational-barlayout",
   title: "Components/Layout & bars/BarLayout",

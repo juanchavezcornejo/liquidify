@@ -20,7 +20,7 @@ export const Default: Story = {
   render: (args) => (
     <CatalogExample
       source={DefaultExampleSource}
-      guide="https://liquidify.dev/en/docs/building-blocks/components/link"
+      guide="https://liquidify.dev/en/docs/components/link"
       prompt="Follow reading details. The browser navigates to the corresponding fragment in this preview."
     >
       <DefaultExample {...args} />
@@ -34,7 +34,7 @@ export const InlineAction: Story = {
   render: () => (
     <CatalogExample
       source={InlineActionExampleSource}
-      guide="https://liquidify.dev/en/docs/building-blocks/components/link"
+      guide="https://liquidify.dev/en/docs/components/link"
       prompt="Activate Save to reading list. Its label changes while Read chapter stays a navigation link."
     >
       <InlineActionExample />

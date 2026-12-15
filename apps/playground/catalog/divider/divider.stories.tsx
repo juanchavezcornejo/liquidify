@@ -4,7 +4,7 @@ import { CatalogExample } from "../CatalogExample"
 import DefaultExample from "./stops"
 import DefaultSource from "./stops.tsx?raw"
 
-const guide = "https://liquidify.dev/en/docs/building-blocks/components/divider"
+const guide = "https://liquidify.dev/en/docs/components/divider"
 const meta = {
   id: "presentational-divider",
   title: "Components/Layout & bars/Divider",

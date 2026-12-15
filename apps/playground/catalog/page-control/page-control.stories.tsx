@@ -10,7 +10,7 @@ import WindowedIndicatorsExample from "./windowed-indicators"
 import windowedIndicatorsSource from "./windowed-indicators?raw"
 
 type Args = { size: "regular" | "large" }
-const guide = "https://liquidify.dev/en/docs/building-blocks/components/page-control"
+const guide = "https://liquidify.dev/en/docs/components/page-control"
 const meta = { title: "Components/Navigation/PageControl", id: "controls-pagecontrol" } satisfies Meta<Args>
 export default meta
 type Story = StoryObj<Args>

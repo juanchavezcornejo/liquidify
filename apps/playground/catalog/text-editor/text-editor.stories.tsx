@@ -20,7 +20,7 @@ export const Default: Story = {
   render: (args) => (
     <CatalogExample
       source={DefaultExampleSource}
-      guide="https://liquidify.dev/en/docs/building-blocks/components/text-editor"
+      guide="https://liquidify.dev/en/docs/components/text-editor"
       prompt="Edit the review notes and check the draft preview. Restore review notes returns both to the original text."
     >
       <DefaultExample {...args} />
@@ -34,7 +34,7 @@ export const SizingModes: Story = {
   render: () => (
     <CatalogExample
       source={SizingModesExampleSource}
-      guide="https://liquidify.dev/en/docs/building-blocks/components/text-editor"
+      guide="https://liquidify.dev/en/docs/components/text-editor"
       prompt="Compare the same notes in all three editors. Scroll fixed or relative to reach the final line. Content shows all eight lines."
     >
       <SizingModesExample />

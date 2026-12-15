@@ -9,7 +9,7 @@ import ControlledEditingSource from "./delivery.tsx?raw"
 import DirectionalityExample from "./directions"
 import DirectionalitySource from "./directions.tsx?raw"
 
-const guide = "https://liquidify.dev/en/docs/building-blocks/components/disclosure-group"
+const guide = "https://liquidify.dev/en/docs/components/disclosure-group"
 const meta = {
   id: "controls-disclosuregroup",
   title: "Components/Content & data/DisclosureGroup",

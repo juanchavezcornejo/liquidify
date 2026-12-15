@@ -8,7 +8,7 @@ import ValidateARenameExample from "./validate-a-rename"
 import validateARenameSource from "./validate-a-rename?raw"
 
 type Args = { message: string }
-const guide = "https://liquidify.dev/en/docs/building-blocks/components/alert"
+const guide = "https://liquidify.dev/en/docs/components/alert"
 const meta = { title: "Components/Overlays/Alert", id: "presentational-alert" } satisfies Meta<Args>
 export default meta
 type Story = StoryObj<Args>

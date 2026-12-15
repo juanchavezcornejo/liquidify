@@ -13,7 +13,7 @@ import SemanticsSource from "./semantic.tsx?raw"
 import SortingExample from "./sorted"
 import SortingSource from "./sorted.tsx?raw"
 
-const guide = "https://liquidify.dev/en/docs/building-blocks/components/table"
+const guide = "https://liquidify.dev/en/docs/components/table"
 
 const meta = {
   id: "controls-table",
