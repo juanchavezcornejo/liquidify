@@ -309,6 +309,7 @@ jobs:
           --fixture vite --budgets scripts/performance/packed-budgets.json
 
   api:
+    timeout-minutes: 15
     needs: [plan, build]
     if: ${{ fromJSON(needs.plan.outputs.jobs).api != '' }}
     runs-on: ubuntu-latest
@@ -316,6 +317,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/library
       - run: pnpm check:consumer-text && pnpm check:callbacks
+      - run: pnpm exec playwright install --with-deps chromium
       - run: node --test scripts/metadata/*.test.mjs scripts/documentation/*.test.mjs scripts/ci/pack-contract.test.mjs scripts/ci/ai-release-evidence.test.mjs
       - run: pnpm docs:check:exports --all && pnpm docs:check:api --all
       # ai_metadata in verify checks freshness from both package and root.

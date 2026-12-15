@@ -341,15 +341,19 @@ test("examples preserve explicit tokens, glass and component CSS order", async (
       }
     })
     await new Promise((done) => server.listen(0, "127.0.0.1", done))
-    const browser = await chromium.launch()
+    let browser
     try {
+      browser = await chromium.launch()
       const view = await browser.newPage({ reducedMotion: "reduce" })
       await view.goto(`http://127.0.0.1:${server.address().port}/`)
       await view.getByRole("menuitem", { name: "Copy" }).waitFor()
       assert.equal(await view.getByRole("menu").evaluate((el) => getComputedStyle(el).position), "fixed")
     } finally {
-      await browser.close()
-      await new Promise((done) => server.close(done))
+      try {
+        await browser?.close()
+      } finally {
+        await new Promise((done) => server.close(done))
+      }
     }
   }))
 
