@@ -10,7 +10,7 @@ import ProtectUnsavedEditsExample from "./protect-unsaved-edits"
 import protectUnsavedEditsSource from "./protect-unsaved-edits?raw"
 
 type Args = { title: string }
-const guide = "https://liquidify.dev/en/docs/components/sheet"
+const guide = "https://liquidify.dev/docs/components/sheet"
 const meta = { title: "Components/Overlays/Sheet", id: "presentational-sheet" } satisfies Meta<Args>
 export default meta
 type Story = StoryObj<Args>

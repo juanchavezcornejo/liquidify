@@ -22,7 +22,7 @@ export const Default: Story = {
   render: (args) => (
     <CatalogExample
       source={DefaultExampleSource}
-      guide="https://liquidify.dev/en/docs/components/menu"
+      guide="https://liquidify.dev/docs/components/menu"
       prompt="Open Project actions and choose Duplicate project. The count increases by one."
     >
       <DefaultExample {...args} />
@@ -36,7 +36,7 @@ export const Recursive: Story = {
   render: () => (
     <CatalogExample
       source={RecursiveExampleSource}
-      guide="https://liquidify.dev/en/docs/components/menu"
+      guide="https://liquidify.dev/docs/components/menu"
       prompt="Open Project actions, then Export. Choose Export PDF and check the result."
     >
       <RecursiveExample />
@@ -50,7 +50,7 @@ export const ControlledOpening: Story = {
   render: () => (
     <CatalogExample
       source={ControlledOpeningExampleSource}
-      guide="https://liquidify.dev/en/docs/components/menu"
+      guide="https://liquidify.dev/docs/components/menu"
       prompt="Choose Show commands, then Done. The status changes from open to closed."
     >
       <ControlledOpeningExample />

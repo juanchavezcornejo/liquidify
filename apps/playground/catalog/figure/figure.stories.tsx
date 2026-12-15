@@ -6,7 +6,7 @@ import DefaultSource from "./basic.tsx?raw"
 import RichCaptionExample from "./rich-caption"
 import RichCaptionSource from "./rich-caption.tsx?raw"
 
-const guide = "https://liquidify.dev/en/docs/components/figure"
+const guide = "https://liquidify.dev/docs/components/figure"
 const meta = {
   id: "composed-figure",
   title: "Components/Content & data/Figure",

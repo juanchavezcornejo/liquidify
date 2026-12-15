@@ -22,7 +22,7 @@ export const Default: Story = {
   render: (args) => (
     <CatalogExample
       source={DefaultExampleSource}
-      guide="https://liquidify.dev/en/docs/components/control-group"
+      guide="https://liquidify.dev/docs/components/control-group"
       prompt="Choose Next. The readout changes to River walk and Next becomes unavailable."
     >
       <DefaultExample {...args} />
@@ -36,7 +36,7 @@ export const NarrowPlacement: Story = {
   render: () => (
     <CatalogExample
       source={NarrowPlacementExampleSource}
-      guide="https://liquidify.dev/en/docs/components/control-group"
+      guide="https://liquidify.dev/docs/components/control-group"
       prompt="Choose Zoom in and Turn right. Check the zoom and rotation values, then narrow the preview to see the groups wrap."
     >
       <NarrowPlacementExample />
@@ -50,7 +50,7 @@ export const GroupLocking: Story = {
   render: () => (
     <CatalogExample
       source={GroupLockingExampleSource}
-      guide="https://liquidify.dev/en/docs/components/control-group"
+      guide="https://liquidify.dev/docs/components/control-group"
       prompt="Choose Lock layer. Both ordering actions become unavailable until you unlock the layer."
     >
       <GroupLockingExample />

@@ -8,7 +8,7 @@ import NestedAppearancesExample from "./nested-appearances"
 import nestedAppearancesSource from "./nested-appearances?raw"
 
 type Args = { type: "system" | "light" | "dark" }
-const guide = "https://liquidify.dev/en/docs/components/theme"
+const guide = "https://liquidify.dev/docs/components/theme"
 const meta = { title: "Components/Appearance/Theme", id: "foundations-theme" } satisfies Meta<Args>
 export default meta
 type Story = StoryObj<Args>

@@ -13,7 +13,7 @@ import MultilineSource from "./multiline.tsx?raw"
 import SubmitSearchExample from "./search"
 import SubmitSearchSource from "./search.tsx?raw"
 
-const guide = "https://liquidify.dev/en/docs/components/text-field"
+const guide = "https://liquidify.dev/docs/components/text-field"
 
 const meta = {
   id: "controls-textfield",

@@ -20,7 +20,7 @@ export const Default: Story = {
   render: (args) => (
     <CatalogExample
       source={DefaultExampleSource}
-      guide="https://liquidify.dev/en/docs/components/picker"
+      guide="https://liquidify.dev/docs/components/picker"
       prompt="Open Pickup desk and choose Bindery. The closing time changes to 4 pm."
     >
       <DefaultExample {...args} />
@@ -34,7 +34,7 @@ export const DisabledChoices: Story = {
   render: () => (
     <CatalogExample
       source={DisabledChoicesExampleSource}
-      guide="https://liquidify.dev/en/docs/components/picker"
+      guide="https://liquidify.dev/docs/components/picker"
       prompt="Select Express, then lock the shipment. The service stays Express while the picker is locked."
     >
       <DisabledChoicesExample />

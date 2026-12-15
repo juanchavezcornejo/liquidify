@@ -6,7 +6,7 @@ import DefaultSource from "./basic.tsx?raw"
 import GroupedPreferencesExample from "./delivery-updates"
 import GroupedPreferencesSource from "./delivery-updates.tsx?raw"
 
-const guide = "https://liquidify.dev/en/docs/components/group-box"
+const guide = "https://liquidify.dev/docs/components/group-box"
 const meta = {
   id: "presentational-groupbox",
   title: "Components/Layout & bars/GroupBox",

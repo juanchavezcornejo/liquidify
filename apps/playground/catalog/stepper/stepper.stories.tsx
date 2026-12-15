@@ -20,7 +20,7 @@ export const Default: Story = {
   render: (args) => (
     <CatalogExample
       source={DefaultExampleSource}
-      guide="https://liquidify.dev/en/docs/components/stepper"
+      guide="https://liquidify.dev/docs/components/stepper"
       prompt="Add one print. The quantity increases to three and the total becomes $9.00."
     >
       <DefaultExample {...args} />
@@ -34,7 +34,7 @@ export const KeyboardActions: Story = {
   render: () => (
     <CatalogExample
       source={KeyboardActionsExampleSource}
-      guide="https://liquidify.dev/en/docs/components/stepper"
+      guide="https://liquidify.dev/docs/components/stepper"
       prompt="Activate Choose a larger print. The size becomes Large poster and further increases become unavailable."
     >
       <KeyboardActionsExample />

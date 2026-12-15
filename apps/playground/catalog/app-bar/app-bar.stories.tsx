@@ -11,7 +11,7 @@ import MinimizableBarRegionSource from "./minimizable.tsx?raw"
 import DefaultExample from "./recording"
 import DefaultSource from "./recording.tsx?raw"
 
-const guide = "https://liquidify.dev/en/docs/components/app-bar"
+const guide = "https://liquidify.dev/docs/components/app-bar"
 
 const meta = {
   id: "presentational-appbar",

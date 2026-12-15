@@ -10,7 +10,7 @@ import ThreeColumnsExample from "./three-columns"
 import threeColumnsSource from "./three-columns?raw"
 
 type Args = { variant: "automatic" | "balanced" | "prominentDetail" }
-const guide = "https://liquidify.dev/en/docs/components/navigation-split-view"
+const guide = "https://liquidify.dev/docs/components/navigation-split-view"
 const meta = {
   title: "Components/Navigation/NavigationSplitView",
   id: "controls-navigationsplitview",

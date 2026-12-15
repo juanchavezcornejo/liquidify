@@ -8,7 +8,7 @@ export const ExpandableActions = {
   render: packageExample(
     MorphExample,
     MorphExampleSource,
-    "https://liquidify.dev/en/docs/developing-and-support/motion",
+    "https://liquidify.dev/docs/developing-and-support/motion",
     "Expand the draft actions, then choose Approve. The draft status changes.",
     {},
   ),
@@ -18,7 +18,7 @@ export const Surfaces = {
   render: packageExample(
     MorphExample,
     MorphExampleSource,
-    "https://liquidify.dev/en/docs/developing-and-support/motion",
+    "https://liquidify.dev/docs/developing-and-support/motion",
     "Expand to reveal the Outline and Notes surfaces, then collapse them.",
     { panels: true },
   ),

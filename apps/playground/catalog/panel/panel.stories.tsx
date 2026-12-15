@@ -6,7 +6,7 @@ import DefaultSource from "./basic.tsx?raw"
 import MaterialInheritanceExample from "./materials"
 import MaterialInheritanceSource from "./materials.tsx?raw"
 
-const guide = "https://liquidify.dev/en/docs/components/panel"
+const guide = "https://liquidify.dev/docs/components/panel"
 const meta = {
   id: "presentational-panel",
   title: "Components/Layout & bars/Panel",

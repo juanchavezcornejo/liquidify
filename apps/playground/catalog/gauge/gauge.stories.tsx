@@ -8,7 +8,7 @@ import GaugeStylesExample from "./gauge-styles"
 import gaugeStylesSource from "./gauge-styles?raw"
 
 type Args = { variant: "linearCapacity" | "accessoryCircularCapacity" | "accessoryLinear" | "accessoryCircular" }
-const guide = "https://liquidify.dev/en/docs/components/gauge"
+const guide = "https://liquidify.dev/docs/components/gauge"
 const meta = { title: "Components/Feedback & status/Gauge", id: "presentational-gauge" } satisfies Meta<Args>
 export default meta
 type Story = StoryObj<Args>

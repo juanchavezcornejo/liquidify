@@ -20,7 +20,7 @@ export const Default: Story = {
   render: (args) => (
     <CatalogExample
       source={DefaultExampleSource}
-      guide="https://liquidify.dev/en/docs/components/date-picker"
+      guide="https://liquidify.dev/docs/components/date-picker"
       prompt="Choose November 28 in the calendar. The appointment readout changes to Saturday, November 28, 2026."
     >
       <DefaultExample {...args} />
@@ -34,7 +34,7 @@ export const BookingWindow: Story = {
   render: () => (
     <CatalogExample
       source={BookingWindowExampleSource}
-      guide="https://liquidify.dev/en/docs/components/date-picker"
+      guide="https://liquidify.dev/docs/components/date-picker"
       prompt="Choose November 29. The visit readout changes and dates outside the booking window remain unavailable."
     >
       <BookingWindowExample />

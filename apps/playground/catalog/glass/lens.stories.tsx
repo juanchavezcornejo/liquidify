@@ -8,7 +8,7 @@ export const Default = {
   render: packageExample(
     LensExample,
     LensExampleSource,
-    "https://liquidify.dev/en/docs/developing-and-support/glass",
+    "https://liquidify.dev/docs/developing-and-support/glass",
     "Choose Move lens. The glass thumb travels to the opposite end of the track.",
     {},
   ),

@@ -11,7 +11,7 @@ import MapLayersSource from "./mixed-selection.tsx?raw"
 import MapPreferences from "./presentations"
 import MapPreferencesSource from "./presentations.tsx?raw"
 
-const guide = "https://liquidify.dev/en/docs/components/toggle"
+const guide = "https://liquidify.dev/docs/components/toggle"
 
 const meta = {
   id: "controls-toggle",

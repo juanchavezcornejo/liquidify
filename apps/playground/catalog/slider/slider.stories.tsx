@@ -11,7 +11,7 @@ import MapDetailSource from "./labeled-bounds.tsx?raw"
 import TextScale from "./stepped-values"
 import TextScaleSource from "./stepped-values.tsx?raw"
 
-const guide = "https://liquidify.dev/en/docs/components/slider"
+const guide = "https://liquidify.dev/docs/components/slider"
 
 const meta = {
   id: "controls-slider",

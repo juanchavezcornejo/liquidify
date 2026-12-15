@@ -8,7 +8,7 @@ import ExplainAFieldExample from "./explain-a-field"
 import explainAFieldSource from "./explain-a-field?raw"
 
 type Args = { placement: "bottom" | "top" | "left" | "right" }
-const guide = "https://liquidify.dev/en/docs/components/tooltip"
+const guide = "https://liquidify.dev/docs/components/tooltip"
 const meta = { title: "Components/Overlays/Tooltip", id: "presentational-tooltip" } satisfies Meta<Args>
 export default meta
 type Story = StoryObj<Args>

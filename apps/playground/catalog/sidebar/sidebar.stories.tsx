@@ -21,7 +21,7 @@ import SidebarSectionExample from "./sidebar-section"
 import sidebarSectionSource from "./sidebar-section?raw"
 
 type Args = Pick<SidebarProps, "tint">
-const guide = "https://liquidify.dev/en/docs/components/sidebar"
+const guide = "https://liquidify.dev/docs/components/sidebar"
 
 const meta = { id: "controls-sidebar", title: "Components/Navigation/Sidebar" } satisfies Meta<Args>
 export default meta

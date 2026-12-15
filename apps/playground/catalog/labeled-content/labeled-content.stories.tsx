@@ -6,7 +6,7 @@ import InteractiveValueSource from "./automatic-backups.tsx?raw"
 import DefaultExample from "./basic"
 import DefaultSource from "./basic.tsx?raw"
 
-const guide = "https://liquidify.dev/en/docs/components/labeled-content"
+const guide = "https://liquidify.dev/docs/components/labeled-content"
 const meta = {
   id: "presentational-labeledcontent",
   title: "Components/Content & data/LabeledContent",

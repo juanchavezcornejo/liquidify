@@ -17,7 +17,7 @@ import SaveTitleExampleSource from "./save-title.tsx?raw"
 import ButtonSizes from "./sizes"
 import ButtonSizesSource from "./sizes.tsx?raw"
 
-const guide = "https://liquidify.dev/en/docs/components/button"
+const guide = "https://liquidify.dev/docs/components/button"
 
 const meta = {
   id: "controls-button",

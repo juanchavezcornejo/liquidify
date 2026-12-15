@@ -12,7 +12,7 @@ export default function GuideLibrary() {
       <Sidebar.Item key="drafts" value="drafts" disabled aria-label="Private drafts">
         Private drafts
       </Sidebar.Item>
-      <Sidebar.Item key="guide" value="guide" href="https://liquidify.dev/en/docs/components/sidebar" target="_blank">
+      <Sidebar.Item key="guide" value="guide" href="https://liquidify.dev/docs/components/sidebar" target="_blank">
         Sidebar guide (opens in a new tab)
       </Sidebar.Item>
     </Sidebar>

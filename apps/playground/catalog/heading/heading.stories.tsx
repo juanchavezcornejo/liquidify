@@ -9,7 +9,7 @@ import DocumentOutlineSource from "./field-guide.tsx?raw"
 import VariantsExample from "./variants"
 import VariantsSource from "./variants.tsx?raw"
 
-const guide = "https://liquidify.dev/en/docs/components/heading"
+const guide = "https://liquidify.dev/docs/components/heading"
 const meta = {
   id: "composed-heading",
   title: "Components/Content & data/Heading",

@@ -20,7 +20,7 @@ export const Default: Story = {
   render: (args) => (
     <CatalogExample
       source={DefaultExampleSource}
-      guide="https://liquidify.dev/en/docs/components/segmented-control"
+      guide="https://liquidify.dev/docs/components/segmented-control"
       prompt="Select Resolved. The queue shows the resolved page-numbering review."
     >
       <DefaultExample {...args} />
@@ -34,7 +34,7 @@ export const FormReset: Story = {
   render: () => (
     <CatalogExample
       source={FormResetExampleSource}
-      guide="https://liquidify.dev/en/docs/components/segmented-control"
+      guide="https://liquidify.dev/docs/components/segmented-control"
       prompt="Select Hourly, then Restore weekly digest. Weekly becomes selected again and Daily stays unavailable."
     >
       <FormResetExample />
