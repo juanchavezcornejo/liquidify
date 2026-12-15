@@ -1,4 +1,5 @@
 // Mutation-Probe: case-sensitive target checks or a missing children role break packed browser/metadata assertions.
+
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
 import { once } from "node:events"
@@ -11,6 +12,7 @@ import { fileURLToPath } from "node:url"
 import { chromium } from "@playwright/test"
 import { build } from "esbuild"
 import ts from "typescript-classic"
+import { copyCiPack, packDirectory } from "./ci-packs.mjs"
 
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), "../..")
 // biome-ignore lint/suspicious/noUndeclaredEnvVars: retain a caller-owned fixture for production browser verification.
@@ -29,19 +31,21 @@ const command = (args, cwd) => {
 before(() => {
   // Build only the repository running this test. Audit/remediation runs invoke
   // it from their disposable snapshot, never from the original checkout.
-  command(["exec", "turbo", "run", "build", "--filter=@liquidify/react..."], repository)
+  if (!packDirectory) command(["exec", "turbo", "run", "build", "--filter=@liquidify/react..."], repository)
   mkdirSync(join(fixture, "vendor"), { recursive: true })
   const dependencies = { react: "19.2.8", "react-dom": "19.2.8" }
   const overrides = {}
   for (const name of ["tokens", "motion", "glass", "react"]) {
     const directory = join(repository, "packages/@liquidify", name)
-    execFileSync("corepack", ["pnpm", "pack", "--pack-destination", join(fixture, "vendor")], {
-      cwd: directory,
-      encoding: "utf8",
-      maxBuffer: 32 * 1024 * 1024,
-      // The matching dependency-ordered build above already ran.
-      env: { ...process.env, npm_config_ignore_scripts: "true" },
-    })
+    if (packDirectory) copyCiPack(directory, join(fixture, "vendor"))
+    else
+      execFileSync("corepack", ["pnpm", "pack", "--pack-destination", join(fixture, "vendor")], {
+        cwd: directory,
+        encoding: "utf8",
+        maxBuffer: 32 * 1024 * 1024,
+        // The matching dependency-ordered build above already ran.
+        env: { ...process.env, npm_config_ignore_scripts: "true" },
+      })
     const manifest = JSON.parse(readFileSync(join(directory, "package.json"), "utf8"))
     const tarball = `file:./vendor/liquidify-${name}-${manifest.version}.tgz`
     dependencies[`@liquidify/${name}`] = tarball

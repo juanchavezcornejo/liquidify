@@ -169,3 +169,58 @@ class TestMetadata:
     def test_name_and_stage(self):
         assert FreshCoverage.name == "fresh_coverage"
         assert FreshCoverage.stage == "pre-push"
+
+
+def test_same_tree_retry_cannot_reuse_previous_attempt(tmp_path, monkeypatch, patch_run):
+    monkeypatch.setattr(mod, "COVERAGE_RUNS_ROOT", tmp_path)
+    monkeypatch.setattr(mod, "current_tree_hash", lambda: "same-tree")
+    monkeypatch.setenv("LQ_CI_PACKAGES", "react")
+    run_dir = tmp_path / "same-tree"
+    (run_dir / "react").mkdir(parents=True)
+    (run_dir / "react.json").write_text('{"success":true,"testResults":[{}]}')
+    (run_dir / "react" / "coverage-summary.json").write_text(
+        '{"total":{"lines":{"pct":100},"branches":{"pct":100}}}'
+    )
+    patch_run(_fake_proc())
+    report = _run()
+    assert not report.passed
+    assert any("no fresh coverage" in f.message for f in report.findings)
+    assert any("invalid fresh Vitest" in f.message for f in report.findings)
+
+
+@pytest.mark.parametrize("exit_code,status,title,passes", [
+    (0, "passed", "example", True),
+    (1, "passed", "example", False),
+    (0, "failed", "example", False),
+    (0, "pending", "example", False),
+    (0, "pending", "LQ-993: documented", True),
+])
+def test_one_run_checks_exit_assertions_and_skips(
+    tmp_path, monkeypatch, exit_code, status, title, passes,
+):
+    import json
+
+    monkeypatch.setattr(mod, "COVERAGE_RUNS_ROOT", tmp_path)
+    monkeypatch.setattr(mod, "current_tree_hash", lambda: "sha")
+    monkeypatch.setenv("LQ_CI_PACKAGES", "react,playground")
+    calls = []
+
+    def run(cmd, **kwargs):
+        calls.append(cmd)
+        assert cmd[-1].count("vitest run") == 1
+        assert "--filter @liquidify/react" in cmd[-1]
+        assert "--reporter=json" in cmd[-1]
+        run_dir = tmp_path / "sha"
+        (run_dir / "react").mkdir()
+        (run_dir / "react" / "coverage-summary.json").write_text(
+            '{"total":{"lines":{"pct":100},"branches":{"pct":100}}}'
+        )
+        (run_dir / "react.json").write_text(json.dumps({
+            "success": True, "numTotalTests": 1,
+            "testResults": [{"assertionResults": [{"title": title, "status": status}]}],
+        }))
+        return _fake_proc(returncode=exit_code)
+
+    monkeypatch.setattr(mod.subprocess, "run", run)
+    assert _run().passed is passes
+    assert len(calls) == 1

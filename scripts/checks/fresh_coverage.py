@@ -1,39 +1,22 @@
-"""fresh_coverage.py — P0.B3 / §12 gate table (LQ-audit).
+"""Run Vitest once per selected package and check both results and coverage.
 
-Audit finding: ``unit_tests.py`` runs the suite WITHOUT ``--coverage``, and
-``coverage_floor.py`` reads whatever ``coverage-summary.json`` already
-happens to sit on disk — no freshness/run-ID/tree-hash check. A previous
-green report can approve a changed tree.
-
-Closes that hole: ONE authoritative coverage command, writing to a
-run-specific output directory keyed by the current tree's content hash,
-executed immediately before floors are read; stale run directories from
-earlier trees are purged first; the floors it enforces are imported from
-the same source ``coverage_floor.FLOORS`` reads (no drifted duplicate floor
-table — see ADR-0002).
-
-No package declares a ``test:coverage`` script and ``turbo.json`` has no
-matching pipeline entry (a workspace-infra gap outside this checker's
-footprint), so ``pnpm -w turbo run test:coverage`` fails closed with
-"Missing tasks in project" for every package rather than ever producing a
-summary. Instead the ONE subprocess invocation is a shell script that
-chains a direct ``pnpm --filter <pkg> exec vitest run --coverage`` per
-package (each pointed at its own subdirectory of the run-specific root) —
-no reliance on a ``turbo.json`` task or a per-package ``package.json``
-script that doesn't exist. Chained with ``;`` rather than ``&&`` so one
-package's test failure doesn't starve the rest of a coverage attempt; the
-per-package existence/floor checks below still catch and report the
-failure precisely.
+In CI this replaces the separate unit_tests and coverage_floor executions.
+Local hooks retain their standalone checks. Clear the current tree's output
+as well as older trees so a retry cannot read a previous attempt's reports.
 """
 
 import hashlib
 import json
+import shlex
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 from scripts.checks._base import Checker
 from scripts.checks.coverage_floor import FLOORS
+from scripts.checks.unit_tests import UnitTests
+from scripts.ci.select_packages import selected_packages
 from scripts.lib.git import repo_root
 from scripts.lib.report import CheckReport
 
@@ -44,17 +27,17 @@ COVERAGE_RUNS_ROOT = Path("coverage/runs")
 COVERAGE_PACKAGE_NAMES = {name: f"@liquidify/{name}" for name in FLOORS}
 
 
-def _build_coverage_command(run_dir: Path) -> list[str]:
-    """The ONE authoritative subprocess invocation (§B3): a shell script
-    chaining a direct per-package ``vitest run --coverage`` — see module
-    docstring for why this bypasses ``turbo run test:coverage``.
-    """
-    steps = [
-        f"pnpm --filter {COVERAGE_PACKAGE_NAMES[pkg]} exec vitest run "
-        f"--coverage --coverage.reportsDirectory={run_dir / pkg}"
-        for pkg in FLOORS
-    ]
-    return ["sh", "-c", " ; ".join(steps)]
+def _build_coverage_command(run_dir: Path, packages: list[str]) -> list[str]:
+    # Keep running after a failure without losing any non-zero exit.
+    steps = ["status=0"]
+    for pkg in packages:
+        command = shlex.join([
+            "pnpm", "--filter", COVERAGE_PACKAGE_NAMES[pkg], "exec", "vitest", "run",
+            "--coverage", f"--coverage.reportsDirectory={run_dir / pkg}",
+            "--reporter=json", f"--outputFile={run_dir / (pkg + '.json')}",
+        ])
+        steps.append(f"{command} || status=1")
+    return ["sh", "-c", "; ".join([*steps, 'exit "$status"'])]
 
 
 def current_tree_hash(root: Path | None = None) -> str:
@@ -103,7 +86,9 @@ class FreshCoverage(Checker):
         _purge_stale_runs(runs_root, keep=tree_hash)
 
         run_dir = runs_root / tree_hash
-        run_dir.mkdir(parents=True, exist_ok=True)
+        if run_dir.exists():
+            shutil.rmtree(run_dir)
+        run_dir.mkdir(parents=True)
 
         # The coverage command runs each package's `vitest` via `pnpm
         # --filter <pkg> exec`, which changes the subprocess cwd to that
@@ -115,9 +100,12 @@ class FreshCoverage(Checker):
         # regardless of the subprocess's cwd.
         run_dir = run_dir.resolve()
 
-        cmd = _build_coverage_command(run_dir)
+        selected = selected_packages()
+        packages = [pkg for pkg in FLOORS if pkg in selected]
+        print(f"Vitest + coverage ({tree_hash}): {', '.join(packages)}", file=sys.stderr)
+        cmd = _build_coverage_command(run_dir, packages)
         try:
-            subprocess.run(cmd, capture_output=True, text=True)
+            proc = subprocess.run(cmd, capture_output=True, text=True)
         except FileNotFoundError:
             report.add(
                 self.name,
@@ -126,7 +114,27 @@ class FreshCoverage(Checker):
             )
             return report
 
-        for pkg, floors in FLOORS.items():
+        if proc.returncode:
+            report.add(
+                self.name,
+                f"Vitest exited with status {proc.returncode}:\n{(proc.stdout + proc.stderr)[-4000:]}",
+                severity="error",
+            )
+        unit_tests = UnitTests(stage=self._stage)
+        for pkg in packages:
+            floors = FLOORS[pkg]
+            try:
+                results = json.loads((run_dir / f"{pkg}.json").read_text())
+                if (
+                    not results.get("testResults")
+                    or results.get("numTotalTests", 0) < 1
+                    or results.get("success") is not True
+                ):
+                    report.add(self.name, f"{pkg}: missing or unsuccessful Vitest results", severity="error")
+                unit_tests.process_results(results, report)
+            except (OSError, ValueError, AttributeError, TypeError) as exc:
+                report.add(self.name, f"{pkg}: invalid fresh Vitest results: {exc}", severity="error")
+
             summary_path = run_dir / pkg / "coverage-summary.json"
             if not summary_path.exists():
                 report.add(
@@ -152,6 +160,10 @@ class FreshCoverage(Checker):
             total = data.get("total", {})
             line_pct = (total.get("lines") or {}).get("pct", 0)
             branch_pct = (total.get("branches") or {}).get("pct", 0)
+
+            if any(type(pct) not in (int, float) or not 0 <= pct <= 100 for pct in (line_pct, branch_pct)):
+                report.add(self.name, f"{pkg}: invalid coverage percentages", severity="error")
+                continue
 
             if line_pct < floors["lines"]:
                 gap = floors["lines"] - line_pct

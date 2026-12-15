@@ -1,0 +1,26 @@
+name: Install library dependencies and restore current-run build
+description: Restore the dependency-ordered library build and optional packs.
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v4
+      with:
+        version: 9.15.9
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 22
+        cache: pnpm
+    - run: pnpm install --frozen-lockfile --ignore-scripts
+      shell: bash
+    - uses: actions/download-artifact@v4
+      with:
+        name: library-${{ github.sha }}
+        path: ${{ runner.temp }}
+    - shell: bash
+      run: |
+        tar xf "$RUNNER_TEMP/library.tar"
+        test -d packages/@liquidify/tokens/build/web
+        if test -d .ci-packs; then
+          mv .ci-packs "$RUNNER_TEMP/packs"
+          echo "LQ_CI_PACKS=$RUNNER_TEMP/packs" >> "$GITHUB_ENV"
+        fi

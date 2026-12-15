@@ -47,7 +47,7 @@ class UnitTests(Checker):
                 continue
 
             found_json = True
-            self._process_results(data, report)
+            self.process_results(data, report)
 
         if not found_json and proc.returncode != 0:
             stderr = proc.stderr.strip()
@@ -82,7 +82,7 @@ class UnitTests(Checker):
 
         return report
 
-    def _process_results(self, data: dict, report: CheckReport):
+    def process_results(self, data: dict, report: CheckReport):
         for test_file in data.get("testResults", []):
             file_name = test_file.get("name", "?")
             file_display = Path(file_name).name

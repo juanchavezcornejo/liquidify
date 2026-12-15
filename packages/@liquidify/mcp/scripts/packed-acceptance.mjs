@@ -1,3 +1,4 @@
+import { copyCiPack, packDirectory } from "../../../../scripts/ci/ci-packs.mjs"
 import { execFileSync } from "node:child_process"
 import { mkdtemp, readFile, writeFile, mkdir, readdir, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
@@ -9,12 +10,13 @@ await mkdir(temp, { recursive: true })
 const run = (command, args, cwd, env = {}) =>
   execFileSync(command, args, { cwd, stdio: "pipe", env: { ...process.env, CI: "true", ...env }, timeout: 240000 })
 try {
-  run("pnpm", ["exec", "turbo", "run", "build", "--filter=@liquidify/mcp..."], root)
+  if (!packDirectory) run("pnpm", ["exec", "turbo", "run", "build", "--filter=@liquidify/mcp..."], root)
   const tarballs = {}
   for (const name of ["tokens", "motion", "glass", "react", "mcp"]) {
     const out = join(temp, "packs", name)
     await mkdir(out, { recursive: true })
-    run("pnpm", ["pack", "--pack-destination", out], join(root, "packages/@liquidify", name), { npm_config_ignore_scripts: "true" })
+    if (packDirectory) copyCiPack(join(root, "packages/@liquidify", name), out)
+    else run("pnpm", ["pack", "--pack-destination", out], join(root, "packages/@liquidify", name), { npm_config_ignore_scripts: "true" })
     tarballs[`@liquidify/${name}`] = `file:${join(
       out,
       (await readdir(out)).find((n) => n.endsWith(".tgz")),

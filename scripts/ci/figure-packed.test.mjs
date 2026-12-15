@@ -1,4 +1,5 @@
 // Mutation-Probe: catches retained root-only registries/components and broken mixed-entry contexts/static members.
+
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
@@ -8,6 +9,7 @@ import { after, before, test } from "node:test"
 import { fileURLToPath } from "node:url"
 import { gzipSync } from "node:zlib"
 import { build } from "esbuild"
+import { copyCiPack, packDirectory } from "./ci-packs.mjs"
 
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), "../..")
 // biome-ignore lint/suspicious/noUndeclaredEnvVars: optional caller-owned directory retains packed evidence for browser probes.
@@ -27,7 +29,8 @@ before(() => {
   const dependencies = { react: "19.2.8", "react-dom": "19.2.8" }
   const overrides = {}
   for (const name of packages) {
-    command(["pack", "--pack-destination", join(fixture, "vendor")], join(repository, "packages/@liquidify", name))
+    if (packDirectory) copyCiPack(join(repository, "packages/@liquidify", name), join(fixture, "vendor"))
+    else command(["pack", "--pack-destination", join(fixture, "vendor")], join(repository, "packages/@liquidify", name))
     const manifest = JSON.parse(readFileSync(join(repository, "packages/@liquidify", name, "package.json")))
     const tarball = `file:./vendor/liquidify-${name}-${manifest.version}.tgz`
     dependencies[`@liquidify/${name}`] = tarball

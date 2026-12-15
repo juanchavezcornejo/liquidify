@@ -15,6 +15,7 @@ package is picked up automatically.
 
 import atexit
 import json
+import os
 import shutil
 import subprocess
 import tempfile
@@ -66,6 +67,13 @@ def pack_all(cwd: Path) -> tuple[dict[str, Path], dict[str, str]]:
     for pkg_dir in publishable_packages(cwd):
         manifest = json.loads((pkg_dir / "package.json").read_text(encoding="utf-8"))
         name = manifest.get("name", pkg_dir.name)
+        if source := os.environ.get("LQ_CI_PACKS"):
+            archive = Path(source) / f"{name.lstrip('@').replace('/', '-')}-{manifest['version']}.tgz"
+            if archive.is_file():
+                _tarballs[name] = archive
+            else:
+                _pack_errors[name] = f"Missing CI artifact: {archive}"
+            continue
         try:
             result = subprocess.run(
                 ["pnpm", "pack", "--pack-destination", str(dest)],

@@ -43,6 +43,10 @@
     }
   },
   "globalDependencies": [
-    "scripts/metadata/**"
+    "scripts/metadata/**",
+    "pnpm-lock.yaml",
+    ".nvmrc",
+    "scripts/codegen/**",
+    "scripts/postbuild/**"
   ]
 }

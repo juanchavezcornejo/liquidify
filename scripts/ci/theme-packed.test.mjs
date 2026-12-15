@@ -1,4 +1,5 @@
 // Mutation-Probe: replacing Theme's scheme expression with "light" must fail system, dark, portal and nested-color assertions.
+
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
@@ -10,6 +11,7 @@ import { after, before, test } from "node:test"
 import { fileURLToPath } from "node:url"
 import { chromium, firefox, webkit } from "@playwright/test"
 import { build } from "esbuild"
+import { copyCiPack, packDirectory } from "./ci-packs.mjs"
 
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), "../..")
 const AxeBuilder = createRequire(join(repository, "packages/@liquidify/react/package.json"))(
@@ -31,7 +33,8 @@ before(async () => {
   const dependencies = { react: "19.2.8", "react-dom": "19.2.8" },
     overrides = {}
   for (const name of ["tokens", "motion", "glass", "react"]) {
-    command(["pack", "--pack-destination", join(fixture, "vendor")], join(repository, "packages/@liquidify", name))
+    if (packDirectory) copyCiPack(join(repository, "packages/@liquidify", name), join(fixture, "vendor"))
+    else command(["pack", "--pack-destination", join(fixture, "vendor")], join(repository, "packages/@liquidify", name))
     const { version } = JSON.parse(readFileSync(join(repository, "packages/@liquidify", name, "package.json")))
     dependencies[`@liquidify/${name}`] = `file:./vendor/liquidify-${name}-${version}.tgz`
     if (name !== "react") overrides[`@liquidify/${name}`] = dependencies[`@liquidify/${name}`]

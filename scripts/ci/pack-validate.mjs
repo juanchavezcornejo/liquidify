@@ -4,7 +4,7 @@
  *
  * The static `publishable_artifact` checker asserts the manifest shape; this is
  * the dynamic confirmation CI runs (L162): `pnpm pack` each publishable package
- * (triggering its `prepack` build), extract the tarball, and assert
+ * locally or consume matching CI packs. Extract the tarball, and assert
  *
  *   1. every `exports` target actually exists inside the tarball (no 404-on-
  *      resolve in the published package — L133), and
@@ -20,6 +20,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { validateCatalog } from "../../packages/@liquidify/mcp/dist/catalog.js"
 import { checkDocumentationExports } from "../documentation/check-exports.mjs"
+import { copyCiPack, packDirectory } from "./ci-packs.mjs"
 import { validatePackedTargets } from "./pack-contract.mjs"
 
 const PACKAGES = readdirSync("packages/@liquidify")
@@ -37,7 +38,8 @@ for (const pkg of PACKAGES) {
     // `pnpm pack` is not a recursive command, so `--filter` (which injects
     // --recursive) is rejected — run it from the package directory instead.
     const pkgDir = join("packages/@liquidify", pkg.split("/")[1])
-    execFileSync("pnpm", ["pack", "--pack-destination", dir], { cwd: pkgDir, stdio: "inherit" })
+    if (packDirectory) copyCiPack(pkgDir, dir)
+    else execFileSync("pnpm", ["pack", "--pack-destination", dir], { cwd: pkgDir, stdio: "inherit" })
     const tgz = readdirSync(dir).find((f) => f.endsWith(".tgz"))
     if (!tgz) {
       console.error(`✗ ${pkg}: no tarball produced`)
