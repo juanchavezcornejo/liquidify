@@ -9,6 +9,8 @@ Both repositories start in shadow mode. Each summary reports a build ID, the pro
 
 ## Compare runs
 
+[Hosted benchmark results](./hosted-benchmarks.md)
+
 For the same change class, record the repository, base and head SHAs, event, tier, run ID, attempt, cache state, selected jobs, billed minutes from GitHub, time from submission to the stable result and retry count. Separate PRs from main pushes. Include failed attempts. Compare equivalent patch and minor changes with full runs. Report job duration separately from billed usage.
 
 ## Cache experiment
