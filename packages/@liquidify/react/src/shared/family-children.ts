@@ -1,4 +1,4 @@
-import { createElement, type ElementType, Fragment, isValidElement, type ReactNode } from "react"
+import { Children, createElement, type ElementType, Fragment, isValidElement, type ReactNode } from "react"
 
 interface MemberNode {
   readonly format: "liquidify-family-child-v1"
@@ -11,10 +11,17 @@ type Members = Readonly<Record<string, ElementType>>
 
 /** Encode only members recognized before the RSC boundary obscures their types. */
 export function encodeFamilyChildren(children: ReactNode, members: Members): FamilyChildren {
-  if (Array.isArray(children)) return children.map((child) => encodeFamilyChildren(child, members))
+  if (Array.isArray(children)) {
+    // Assign React's positional keys before rebuilding unkeyed JSX siblings.
+    // React keeps these distinct from explicit keys, including "0" and "null".
+    const siblings = children.some((child) => isValidElement(child) && child.key === null)
+      ? Children.toArray(children)
+      : children
+    return siblings.map((child) => encodeFamilyChildren(child, members))
+  }
   if (!isValidElement<Record<string, unknown>>(children)) {
     if (children && typeof children === "object" && Symbol.iterator in children)
-      return Array.from(children as Iterable<ReactNode>, (child) => encodeFamilyChildren(child, members))
+      return encodeFamilyChildren(Array.from(children as Iterable<ReactNode>), members)
     return children
   }
   const member =
@@ -48,7 +55,8 @@ export function decodeFamilyChildren(children: FamilyChildren, members: Members)
   if (!type) throw new Error(`Unknown transported family member: ${node.member}`)
   return createElement(type, {
     ...node.props,
-    key: node.key,
+    // Passing null explicitly to createElement creates the literal key "null".
+    key: node.key ?? undefined,
     ...(Object.hasOwn(node.props, "children")
       ? { children: decodeFamilyChildren(node.props.children as FamilyChildren, members) }
       : {}),

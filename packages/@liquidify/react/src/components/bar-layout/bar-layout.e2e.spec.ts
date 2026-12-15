@@ -96,6 +96,17 @@ test("shrinkable center reserves side controls across responsive permutations @b
   }
 })
 
+test("fitting side controls stay out of scroll mode after focus leaves @browser-matrix", async ({ page }) => {
+  await page.goto("/iframe.html?id=presentational-barlayout--default&viewMode=story")
+  const side = page.locator(".lq-bar-layout-end")
+  await expect(side).toHaveAttribute("data-overflow", "false")
+  await page.getByRole("button", { name: "Done", exact: true }).click()
+  await page.mouse.move(0, 0)
+  await page.getByRole("textbox").or(page.getByRole("searchbox")).focus()
+  await expect(side).toHaveCSS("overflow-x", "visible")
+  await expect(side).toHaveCSS("overflow-y", "visible")
+})
+
 test("oversized side controls scroll without covering the center @browser-matrix", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 })
   await page.goto("/iframe.html?id=internal-barlayout-regressions--layout-regression&viewMode=story")

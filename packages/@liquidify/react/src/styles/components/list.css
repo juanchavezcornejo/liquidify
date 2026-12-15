@@ -34,8 +34,19 @@
 .lq-list-item {
   position: relative;
   min-inline-size: 0;
+  border-radius: inherit;
   margin: 0;
   padding: 0;
+}
+/* Carry the group radius through the list item so the inset focus ring
+   follows the clipped outer corners, including both ends of a single row. */
+.lq-list-item:first-child > .lq-list-control {
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+}
+.lq-list-item:last-child > .lq-list-control {
+  border-end-start-radius: inherit;
+  border-end-end-radius: inherit;
 }
 .lq-list-item + .lq-list-item::before {
   content: "";
@@ -103,6 +114,7 @@ label.lq-list-control {
 .lq-list-disclosure:dir(rtl) {
   transform: scaleX(-1);
 }
+/* WebKit can drop :focus-visible on arrow navigation. Mirror the hidden radio’s focus on its row. */
 .lq-list-radio {
   position: absolute;
   inset: 0;
@@ -113,7 +125,7 @@ label.lq-list-control {
   cursor: inherit;
 }
 .lq-list-control:focus-visible,
-.lq-list-control:has(.lq-list-radio:focus-visible) {
+.lq-list-control:has(.lq-list-radio:focus) {
   outline: var(--lq-space-2) solid var(--lq-color-accent);
   outline-offset: calc(-1 * var(--lq-space-2));
 }
@@ -140,7 +152,7 @@ label.lq-list-control {
     border: var(--lq-space-1) solid CanvasText;
   }
   .lq-list-control:focus-visible,
-  .lq-list-control:has(.lq-list-radio:focus-visible) {
+  .lq-list-control:has(.lq-list-radio:focus) {
     outline-color: Highlight;
   }
   .lq-list-checkmark,

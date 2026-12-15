@@ -108,7 +108,7 @@
           "content": [
             {
               "kind": "text",
-              "text": "For content someone may want more room to read, pass "
+              "text": "Use "
             },
             {
               "kind": "code",
@@ -116,7 +116,15 @@
             },
             {
               "kind": "text",
-              "text": " in the order you want to present them. The first entry sets the opening height on every presentation. In the ticket example, medium leaves the booking page visible behind the scrim. The next two stops give the details more room. The background stays inactive at every height."
+              "text": " to offer several resting heights. The first entry sets the opening height each time the sheet appears. The ticket example opens at "
+            },
+            {
+              "kind": "code",
+              "text": "\"medium\""
+            },
+            {
+              "kind": "text",
+              "text": ", which normally fills half the viewport. The page behind the sheet stays inactive at every height."
             }
           ]
         },
@@ -129,7 +137,81 @@
           "content": [
             {
               "kind": "text",
-              "text": "A fraction is a share of the dynamic viewport height. Finite values clamp to the range from zero to one. Use positive stops tall enough to reach the controls. An empty list or a nonfinite fraction resolves to the large height. The large and full names resolve to the same height. Equal heights count as one stop."
+              "text": "In landscape viewports up to 31.25rem tall, "
+            },
+            {
+              "kind": "code",
+              "text": "\"medium\""
+            },
+            {
+              "kind": "text",
+              "text": " fills 85% of the height. The ticket example’s 75% stop is then below the opening height. Use "
+            },
+            {
+              "kind": "code",
+              "text": "{ fraction: 0.5 }"
+            },
+            {
+              "kind": "text",
+              "text": " if you always want half height."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The sheet stays at the bottom. At viewport widths of 40rem or more, it centers horizontally and caps its width at 35rem. Choose "
+            },
+            {
+              "kind": "code",
+              "text": "\"large\""
+            },
+            {
+              "kind": "text",
+              "text": " for the full height at that width or "
+            },
+            {
+              "kind": "code",
+              "text": "\"full\""
+            },
+            {
+              "kind": "text",
+              "text": " to fill the entire viewport. Both resolve to the same height, so only the first of the two takes effect."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "If you omit "
+            },
+            {
+              "kind": "code",
+              "text": "detents"
+            },
+            {
+              "kind": "text",
+              "text": " or pass an empty list, the sheet opens at "
+            },
+            {
+              "kind": "code",
+              "text": "\"medium\""
+            },
+            {
+              "kind": "text",
+              "text": " in short landscape viewports and "
+            },
+            {
+              "kind": "code",
+              "text": "\"large\""
+            },
+            {
+              "kind": "text",
+              "text": " elsewhere. Fractions use the dynamic viewport height. Finite values clamp to the range from zero to one. Nonfinite values resolve to full height. Choose stops tall enough to reach the controls."
             }
           ]
         },
@@ -151,7 +233,7 @@
               "content": [
                 {
                   "kind": "text",
-                  "text": "SwiftUI offers system, fractional, fixed and calculated presentation detents. Its medium detent can become inactive in compact height. Sheet uses viewport-relative stops at every width and height. The surface spans the width and stays at the bottom on a phone or desktop. Scrolling the body reads more content within the current stop."
+                  "text": "SwiftUI offers system, fractional, fixed and calculated presentation detents. Its medium detent can become inactive in compact height. Sheet keeps the medium stop available and adjusts its height in short landscape viewports."
                 }
               ]
             }
@@ -438,7 +520,7 @@
       "caption": [
         {
           "kind": "text",
-          "text": "Ticket details open at half height. Resizing raises the top edge to three quarters or the full height of the same viewport. The bottom edge stays fixed."
+          "text": "In a viewport 800px tall, ticket details open at half height. The next two stops raise the top edge to three quarters and then full height. The bottom edge stays fixed."
         }
       ],
       "alt": "Equal viewports show sheets rising from the same bottom edge to one half, three quarters and full height.",
@@ -611,7 +693,7 @@
         "iOS, iPadOS"
       ],
       "rationale": "Supports a short task, a visible completion or cancellation path, and a grabber when resizing reveals more content.",
-      "adaptation": "The React surface stays modal, spans the viewport and resizes from the surround. The scrollable content and application-supplied Cancel and Save actions work independently."
+      "adaptation": "The React surface stays modal, centers along the bottom on wide screens and resizes from the surround. The scrollable content and application-supplied Cancel and Save actions work independently."
     },
     {
       "sourceId": "apple-swiftui-presentation-detent",
@@ -621,7 +703,7 @@
         "Creating custom detents"
       ],
       "rationale": "Explains resting heights and the use of fractional stops between the named heights.",
-      "adaptation": "Liquidify exposes named and fractional viewport heights or content fitting. Native calculated and fixed point detents and compact-height adaptation are outside this web API."
+      "adaptation": "Liquidify exposes named and fractional viewport heights or content fitting. The medium stop adapts to short landscape viewports. Native calculated and fixed point detents are outside this web API."
     }
   ],
   "resources": [

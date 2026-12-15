@@ -54,13 +54,16 @@
   --bar-last-size: var(--bar-start-size);
 }
 .lq-bar-layout-side {
+  grid-row: 1;
   min-width: 0;
   overflow-x: auto;
   pointer-events: auto;
 }
+.lq-bar-layout-side[data-overflow="false"] {
+  overflow: visible; /* A press animation can outlast hover and focus. */
+}
 .lq-bar-layout-side:not([data-overflow="true"]):hover,
 .lq-bar-layout-side:not([data-overflow="true"]):focus-within {
-  overflow: visible;
   position: relative;
   z-index: 1;
 }
@@ -101,9 +104,6 @@
 }
 .lq-bar-layout[data-grow="true"][data-end="true"] > .lq-bar-layout-center {
   margin-right: var(--bar-gap);
-}
-.lq-bar-layout-side {
-  grid-row: 1;
 }
 .lq-bar-layout-center > * {
   max-width: 100%;

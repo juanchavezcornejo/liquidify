@@ -4,6 +4,8 @@ import type { Meta, StoryObj } from "@storybook/react"
 import { CatalogExample } from "../CatalogExample"
 import DefaultExample from "./default"
 import defaultSource from "./default?raw"
+import LargeAndFullExample from "./large-and-full"
+import largeAndFullSource from "./large-and-full?raw"
 import ProtectUnsavedEditsExample from "./protect-unsaved-edits"
 import protectUnsavedEditsSource from "./protect-unsaved-edits?raw"
 
@@ -21,9 +23,22 @@ export const Default: Story = {
     <CatalogExample
       source={defaultSource}
       guide={guide}
-      prompt="Choose Show details. Focus Resize details and press ArrowUp to expand the sheet, then choose Close."
+      prompt="Choose Show details. Switch from portrait to landscape at 31.25rem tall or less. The sheet grows from 50% to 85% of the viewport height. Press ArrowUp on Resize details to expand it."
     >
       <DefaultExample {...args} />
+    </CatalogExample>
+  ),
+}
+
+export const LargeAndFull: Story = {
+  name: "Large and full",
+  render: () => (
+    <CatalogExample
+      source={largeAndFullSource}
+      guide={guide}
+      prompt="On a wide screen, open Large, close it, then open Full. Both fill the height. Large stays centered with space on either side. Full spans the screen."
+    >
+      <LargeAndFullExample />
     </CatalogExample>
   ),
 }

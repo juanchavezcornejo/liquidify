@@ -5,22 +5,9 @@
    selectors (enforced by scripts/checks/css_selector_leakage.py). */
 @import "../shared.css";
 
-/* Sheet (LQ-721) — bottom sheet: full-width glass pinned to the bottom edge.  */
-/*                                                                           */
-/* Keeps Overlay's scrim + focus trap, drops Modal. Sheet passes the          */
-/* `lq-overlay-sheet` class to Overlay's root. The PANEL is positioned `fixed`  */
-/* to the viewport's bottom edge, full width — NOT via the base grid centering, */
-/* so there is no alignment variable and rest is always the bottom edge. The    */
-/* card is the glass surface (role=dialog, set in sheet.tsx): full viewport      */
-/* width, `50dvh` tall so its top edge lands at vertical center, filling the     */
-/* bottom half. Top corners round, bottom corners meet the edge square.         */
-/*                                                                             */
-/* Motion lives on the PANEL (fixed, bottom): it slides up from fully below     */
-/* (translateY 100%) and its animationend is what Overlay awaits to unmount on  */
-/* close (overlay.tsx) — so the sheet must NOT suppress it. `backwards` fill on  */
-/* the enter holds the offscreen from-frame on first paint (no rest flash).      */
-/* Glass on the moving surface only (ADR-0012); geometry via --lq-* (ADR-0003). */
-/* ======================================================================== */
+/* Sheet (LQ-721) — bottom sheet. Overlay owns the scrim and focus trap.
+   The card sets its height from the current detent or intrinsic content.
+   The fixed panel owns the slide animation that Overlay awaits on exit. */
 
 .lq-overlay-sheet {
   /* No centering — the panel positions ITSELF (fixed, below), so the base grid's
@@ -28,17 +15,21 @@
   padding: 0;
 }
 
-/* The panel is the moving element: fixed to the viewport's bottom edge, full
-   width. Pinning it directly (not via the grid) removes every alignment
-   variable — its rest position is the bottom edge, and translateY(100%) parks
-   it exactly one panel-height (50dvh) below the fold. Height is content-driven
-   (the card's 50dvh). z-index keeps it above the scrim. */
 .lq-overlay-sheet .lq-overlay-panel {
   position: fixed;
   inset-inline: 0;
   inset-block-end: 0;
   z-index: 1;
   max-inline-size: 100%;
+}
+
+/* Constrain the panel itself so the scrim still receives outside clicks.
+   Only an explicit full stop expands across a wide viewport. */
+@media (min-width: 40rem) {
+  .lq-overlay-sheet .lq-overlay-panel:not(:has(> .lq-sheet[data-full])) {
+    max-inline-size: 35rem;
+    margin-inline: auto;
+  }
 }
 
 .lq-sheet {
@@ -69,6 +60,15 @@
   background-color: Canvas;
   color: CanvasText;
   box-shadow: var(--lq-shadow-presentational);
+}
+
+/* Match compactLandscapeQuery in sheet.tsx. Leave room for the home
+   indicator without reducing the handle's top inset. */
+@media (orientation: landscape) and (max-height: 31.25rem) {
+  .lq-sheet {
+    gap: var(--lq-space-12);
+    padding-block-end: max(var(--lq-space-16), env(safe-area-inset-bottom));
+  }
 }
 
 .lq-sheet[data-height="content"] {
@@ -201,7 +201,7 @@
 /* Enter — pure slide: the panel rises from fully below the fold to its bottom
    rest. `backwards` fill applies the from-frame (offscreen) on the very first
    paint, so the sheet is NEVER shown at rest before the slide (the "pops in at
-   center" flash). translateY(100%) = the panel's 50dvh height → it starts one
+   center" flash). translateY(100%) = the current panel height → it starts one
    full panel below the viewport bottom. `smooth` (400ms) + decelerate = a clean
    ease-out settle, transform only — no scale, no fade. Double class beats the
    base `.lq-overlay[data-state] .lq-overlay-panel` (equal element count). */

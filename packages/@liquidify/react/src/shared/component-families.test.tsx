@@ -52,6 +52,29 @@ describe("public component families", () => {
     expect(screen.getByRole("tabpanel", { name: "Details" })).toHaveTextContent("Selected view")
   })
 
+  it("keeps unkeyed List siblings distinct from an explicit null string key across renders", () => {
+    const errors = vi.spyOn(console, "error")
+    const rows = (label: string) => (
+      <api.List aria-label="Settings">
+        <api.List.Section>
+          <api.List.Item label="Appearance" />
+          <api.List.Item label={label} />
+          <api.List.Item key="null" label="Language" />
+        </api.List.Section>
+      </api.List>
+    )
+    try {
+      const { rerender } = render(rows("Glass"))
+      const language = screen.getByText("Language")
+      rerender(rows("Material"))
+      expect(screen.getByText("Language")).toBe(language)
+      expect(screen.getAllByRole("listitem")).toHaveLength(3)
+      expect(errors).not.toHaveBeenCalled()
+    } finally {
+      errors.mockRestore()
+    }
+  })
+
   it("preserves selection context and native refs through the facade", () => {
     const ref = createRef<HTMLButtonElement>()
     render(

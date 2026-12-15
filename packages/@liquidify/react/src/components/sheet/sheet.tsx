@@ -12,6 +12,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react"
 import type { ControlProps } from "../../liquid-component-props"
 import { requireAccessibleName, requireText, requireTextCallback } from "../../shared/consumer-text"
@@ -30,8 +31,7 @@ export type { ControlProps } from "../../liquid-component-props"
 
 /**
  * A resting height for a {@link Sheet} — the web analogue of SwiftUI
- * `PresentationDetent`. Named stops (`medium` ≈ half height, `large` and `full` = the whole
- * viewport) or a `{ fraction }` of the viewport height
+ * `PresentationDetent`. Named stops or a `{ fraction }` of the viewport height
  * (`.fraction(_:)`, `0`–`1`). Finite fractions clamp to that range;
  * nonfinite fractions use the existing `large` stop (100dvh).
  */
@@ -51,6 +51,16 @@ const DETENT_VH: Record<"medium" | "large" | "full", number> = {
   medium: 50,
   large: 100,
   full: 100,
+}
+
+const compactLandscapeQuery = "(orientation: landscape) and (max-height: 31.25rem)"
+const isCompactLandscape = (): boolean => window.matchMedia?.(compactLandscapeQuery).matches ?? false
+const serverLandscape = (): boolean => false
+
+function subscribeLandscape(onChange: () => void): () => void {
+  const query = window.matchMedia?.(compactLandscapeQuery)
+  query?.addEventListener?.("change", onChange)
+  return () => query?.removeEventListener?.("change", onChange)
 }
 
 /** Clamp `n` to the inclusive `[lo, hi]` range. */
@@ -87,8 +97,9 @@ interface SheetBaseProps extends ControlProps<HTMLDivElement>, Pick<AriaAttribut
   readonly height?: "content" | "detents"
 
   /**
-   * Specifies the available sheet heights in detent mode. Content height ignores this prop.
-   * @defaultValue - Detent height → ["large"]
+   * Sets the resting heights. The first entry sets the opening height. Content height ignores this prop.
+   * @defaultValue - Landscape up to 31.25rem tall → ["medium"]
+   * - Other viewports → ["large"]
    * - Content height → unused
    */
   readonly detents?: readonly SheetDetent[]
@@ -143,8 +154,9 @@ interface SheetSingleDetentProps extends SheetBaseProps {
    */
   readonly height?: "detents"
   /**
-   * Specifies the available sheet heights in detent mode. Content height ignores this prop.
-   * @defaultValue - Detent height → ["large"]
+   * Sets the resting heights. The first entry sets the opening height. Content height ignores this prop.
+   * @defaultValue - Landscape up to 31.25rem tall → ["medium"]
+   * - Other viewports → ["large"]
    * - Content height → unused
    */
   readonly detents?: readonly [] | readonly [SheetDetent]
@@ -191,7 +203,7 @@ export type SheetProps =
 export const Sheet = ({
   children,
   height = "detents",
-  detents = ["large"],
+  detents,
   dragIndicator = "visible",
   resizeLabel,
   getResizeValueText,
@@ -213,10 +225,11 @@ export const Sheet = ({
     propName: "open",
   })
 
-  // Preserve the caller's first stop on presentation, but navigate and retain
-  // selection by normalized height so reordering/removing stops cannot leave
-  // an index pointing outside the current list.
-  const stops = (detents.length > 0 ? detents : (["large"] as const)).map(detentVh)
+  const compact = useSyncExternalStore(subscribeLandscape, isCompactLandscape, serverLandscape)
+  const defaultStop: SheetDetent = compact ? "medium" : "large"
+  const choices = detents?.length ? detents : [defaultStop]
+  const resolveStop = (stop: SheetDetent): number => (compact && stop === "medium" ? 85 : detentVh(stop))
+  const stops = choices.map(resolveStop)
   requireAccessibleName(ariaLabel, ariaLabelledby, "Sheet")
   const orderedStops = [...new Set(stops)].sort((a, b) => a - b)
   const resizable = height === "detents" && orderedStops.length > 1
@@ -224,7 +237,10 @@ export const Sheet = ({
   const resizeValueText = resizable ? requireTextCallback(getResizeValueText, "Sheet.getResizeValueText") : undefined
   const firstVh = stops[0] ?? DETENT_VH.large
   const stopsKey = stops.join(",")
-  const [activeVh, setActiveVh] = useState(firstVh)
+  // Retain the logical stop across rotation. If a caller removes it, keep
+  // the nearest remaining height, independent of the order of the stops.
+  const [active, setActive] = useState<SheetDetent>(choices[0] ?? defaultStop)
+  const activeVh = resolveStop(active)
   const prevOpen = useRef(resolvedOpen)
   const reopening = resolvedOpen && !prevOpen.current
   const nearestVh = orderedStops.reduce(
@@ -232,7 +248,11 @@ export const Sheet = ({
     orderedStops[0] ?? DETENT_VH.large,
   )
   const restingVh = !resolvedOpen ? activeVh : reopening ? firstVh : nearestVh
-  if (resolvedOpen && restingVh !== activeVh) setActiveVh(restingVh)
+  const stopAt = (vh: number): SheetDetent => choices[stops.indexOf(vh)] ?? defaultStop
+  const restingStop = stopAt(restingVh)
+  const sameStop =
+    typeof active === "object" && typeof restingStop === "object" ? activeVh === restingVh : active === restingStop
+  if (resolvedOpen && !sameStop) setActive(restingStop)
   const resizeStatusId = useId()
 
   // The live card node, for imperative height writes during a drag. Height lives
@@ -320,7 +340,7 @@ export const Sheet = ({
     pendingSettlement.current++
     dismissVh.current = null
     if (cardRef.current !== null) settleHeight(cardRef.current, next)
-    setActiveVh(next)
+    setActive(stopAt(next))
   }
 
   const onResizeKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>): void => {
@@ -411,7 +431,7 @@ export const Sheet = ({
         return
       }
       settleHeight(card, nearest) // animate the snap
-      setActiveVh(nearest)
+      setActive(stopAt(nearest))
     }
 
     // Interrupted gesture (pointercancel / lost capture / window blur): abort with
@@ -451,6 +471,7 @@ export const Sheet = ({
         className={["lq-sheet", className].filter(Boolean).join(" ")}
         data-corner={cornerRadius}
         data-height={height}
+        data-full={height === "detents" && restingStop === "full" ? "" : undefined}
         role="dialog"
         aria-modal="true"
         aria-label={ariaLabel}

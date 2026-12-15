@@ -43,6 +43,31 @@ const VIEWPORTS = [
 ] as const
 
 test.describe("Sheet", () => {
+  test("adapts the selected stop across rotation and respects full width", { tag: ["@safari", "@firefox"] }, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto(STORY)
+    await page.getByRole("button", { name: "Medium / Large detents" }).click()
+    const dialog = page.getByRole("dialog")
+    await expect.poll(() => dialog.boundingBox()).toEqual({ x: 0, y: 422, width: 390, height: 422 })
+    await page.setViewportSize({ width: 844, height: 400 })
+    await expect.poll(() => dialog.boundingBox()).toEqual({ x: 142, y: 60, width: 560, height: 340 })
+    const resize = page.getByRole("button", { name: "Resize sheet" })
+    await expect(resize).toHaveAccessibleDescription("85%")
+    await resize.press("ArrowUp")
+    await expect(dialog).toHaveCSS("height", "400px")
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await expect.poll(() => dialog.boundingBox()).toEqual({ x: 440, y: 0, width: 560, height: 900 })
+    await resize.press("ArrowDown")
+    await expect(dialog).toHaveCSS("height", "450px")
+    await page.mouse.click(100, 700)
+    await expect(dialog).toHaveCount(0)
+    await page.getByRole("button", { name: "Plain full sheet" }).click()
+    await expect.poll(() => dialog.boundingBox()).toEqual({ x: 0, y: 0, width: 1440, height: 900 })
+  })
+
   test("a trigger presents the modal bottom sheet", { tag: ["@safari", "@firefox"] }, async ({ page }) => {
     await page.goto(STORY)
     await expect(page.getByRole("dialog")).toHaveCount(0)

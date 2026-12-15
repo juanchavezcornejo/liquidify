@@ -38,6 +38,9 @@ export default function PickupNote() {
             alignContent: "start",
             gap: "var(--lq-space-12)",
             maxInlineSize: "36ch",
+            gridTemplateColumns: "minmax(0, 1fr)",
+            padding: "var(--lq-space-8) var(--lq-space-16)",
+            textAlign: "start",
           }}
           onSubmit={(event) => {
             event.preventDefault()

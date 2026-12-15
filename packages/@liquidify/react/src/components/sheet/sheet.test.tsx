@@ -176,6 +176,22 @@ describe("Sheet — detents", () => {
     expect(heightVar()).toBe("100dvh")
   })
 
+  it("adapts the landscape default while preserving explicit heights", () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("orientation: landscape") }))
+    try {
+      const { rerender } = render(<Sheet aria-label="Details" defaultOpen />)
+      expect(heightVar()).toBe("85dvh")
+      rerender(<Sheet aria-label="Details" defaultOpen detents={[{ fraction: 0.5 }]} />)
+      expect(heightVar()).toBe("50dvh")
+      rerender(<Sheet aria-label="Details" defaultOpen detents={["large"]} />)
+      expect(heightVar()).toBe("100dvh")
+      rerender(<Sheet aria-label="Details" defaultOpen height="content" />)
+      expect(heightVar()).toBe("auto")
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it("resolves the medium detent to 50dvh", () => {
     render(
       <Sheet

@@ -10,6 +10,34 @@ test("forced-colors preserves action and selection focus", { tag: "@browser-matr
   await expectForcedColorsFocusRing(page, page.getByRole("radio", { name: "System", exact: true }), ".lq-list-control")
 })
 
+test("focus follows the outer corners of grouped rows", { tag: "@browser-matrix" }, async ({ page }) => {
+  await page.goto(story)
+  const system = page.getByRole("radio", { name: "System", exact: true })
+  await system.focus()
+  for (const name of ["System", "Light", "Dark"]) {
+    if (name !== "System") await page.keyboard.press("ArrowDown")
+    const radio = page.getByRole("radio", { name, exact: true })
+    await expect(radio).toBeFocused()
+    const corners = await radio.evaluate((input) => {
+      const surface = input.closest(".lq-list-rows")
+      const control = input.closest(".lq-list-control")
+      if (!surface || !control) throw new Error("Missing list surface or row")
+      const group = getComputedStyle(surface)
+      const row = getComputedStyle(control)
+      return {
+        outline: row.outlineStyle,
+        group: group.borderTopLeftRadius,
+        top: [row.borderTopLeftRadius, row.borderTopRightRadius],
+        bottom: [row.borderBottomLeftRadius, row.borderBottomRightRadius],
+      }
+    })
+    expect(corners.outline).toBe("solid")
+    if (name === "System") expect(corners.top).toEqual([corners.group, corners.group])
+    if (name === "Dark") expect(corners.bottom).toEqual([corners.group, corners.group])
+    if (name === "Light") expect(corners.top).toEqual(corners.bottom)
+  }
+})
+
 for (const state of ["disabled", "focused"] as const) {
   test(`list ${state} rows @visual`, async ({ page }) => {
     await page.setViewportSize({ width: 640, height: 900 })
