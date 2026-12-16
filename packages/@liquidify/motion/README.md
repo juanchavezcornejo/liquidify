@@ -18,3 +18,7 @@ The React entry is a server-safe facade with explicit client implementations. Co
 See [usage and integration examples](./USAGE.md).
 
 Validate independent consumption with `pnpm --filter @liquidify/motion test:package`.
+
+## License
+
+Liquidify is distributed under the Apache License 2.0 with the Commons Clause v1.0. Read the [full terms](./LICENSE), including the restriction on selling the software.

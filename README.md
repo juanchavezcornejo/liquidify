@@ -132,3 +132,7 @@ props, variants, and states. See `CLAUDE.md` for the per-component pipeline and
 - `pnpm run setup` — install git hooks
 - `pnpm run check --stage pre-commit` — fast checks
 - `pnpm run check --stage pre-push` — full verification
+
+## License
+
+Liquidify is distributed under the Apache License 2.0 with the Commons Clause v1.0. Read the [full terms](./LICENSE), including the restriction on selling the software.

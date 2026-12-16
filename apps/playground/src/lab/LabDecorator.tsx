@@ -212,7 +212,7 @@ export const labGlobalTypes = {
         { value: "checker", title: "Checker" },
         { value: "stripes", title: "Stripes" },
         { value: "diagonal", title: "Diagonal" },
-        { value: "photo", title: "Photo" },
+        { value: "photo", title: "Mountains" },
         { value: "gradient", title: "Gradient" },
         { value: "text", title: "Text" },
       ],

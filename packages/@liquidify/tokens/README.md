@@ -28,3 +28,7 @@ raw value in component source is rejected by `no_raw_css_units`.
 
 iOS baseline values: body 17pt, hit-target 44pt (2.75rem). Colour is
 light-only in v0.1 (dark layer: LQ-326).
+
+## License
+
+Liquidify is distributed under the Apache License 2.0 with the Commons Clause v1.0. Read the [full terms](./LICENSE), including the restriction on selling the software.

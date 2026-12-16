@@ -19,3 +19,7 @@ Safari/Firefox no-op the `url()` lens inside `backdrop-filter`: they render fros
 ```bash
 pnpm add @liquidify/glass
 ```
+
+## License
+
+Liquidify is distributed under the Apache License 2.0 with the Commons Clause v1.0. Read the [full terms](./LICENSE), including the restriction on selling the software.
