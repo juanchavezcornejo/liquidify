@@ -761,6 +761,20 @@
   transition: background-color var(--lq-duration-standard) var(--lq-easing-standard);
 }
 
+/* Keep switch edges and the resting thumb distinguishable on their surfaces. */
+.lq-toggle:not([data-variant]) {
+  box-shadow:
+    inset 0 0 0 var(--lq-space-2)
+    light-dark(var(--lq-color-system-gray-1-ic-light), var(--lq-color-system-gray-1-ic-dark)),
+    var(--lq-glass-elevation, 0 0 transparent);
+}
+.lq-toggle:not([data-variant]) .lq-toggle-coat {
+  box-shadow:
+    inset 0 0 0 var(--lq-space-2) var(--lq-color-system-gray-2-ic-dark),
+    var(--lq-shadow-glass-edge),
+    var(--lq-shadow-interactive-idle);
+}
+
 /* Track wrapper for Toggle's indicator — display: contents makes the span
    transparent to layout so the absolutely-positioned Thumb still positions
    relative to .lq-toggle (its nearest positioned ancestor, position: relative),
