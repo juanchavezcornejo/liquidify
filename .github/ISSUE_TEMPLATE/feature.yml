@@ -1,6 +1,9 @@
 name: Feature request
 description: Suggest a new capability or an improvement to a Liquidify package.
 body:
+  - type: markdown
+    attributes:
+      value: "For suspected vulnerabilities, [contact the maintainer privately](mailto:juanchavezcornejodev@gmail.com). Keep sensitive details out of this form."
   - type: textarea
     id: task
     attributes:

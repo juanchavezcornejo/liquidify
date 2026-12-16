@@ -3,6 +3,9 @@ description: Report a problem with a Liquidify package.
 body:
   - type: markdown
     attributes:
+      value: "For suspected vulnerabilities, [contact the maintainer privately](mailto:juanchavezcornejodev@gmail.com). Keep sensitive details out of this form."
+  - type: markdown
+    attributes:
       value: Search existing issues first. Remove secrets and personal data from examples and screenshots.
   - type: textarea
     id: reproduction
