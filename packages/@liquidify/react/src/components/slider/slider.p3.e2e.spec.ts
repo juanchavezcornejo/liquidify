@@ -110,7 +110,12 @@ test.describe("Approved P3 controls browser contracts", { tag: "@browser-matrix"
           await parentClick(page, "Toggle controls disabled")
           await expect(root).not.toHaveAttribute("aria-disabled", "true")
         } else {
-          await root.evaluate((element) => {
+          await root.evaluate((element: HTMLDivElement) => {
+            element.addEventListener(
+              "gotpointercapture",
+              (event) => element.setAttribute("data-probe-pointer-id", String(event.pointerId)),
+              { once: true },
+            )
             element.addEventListener(
               "lostpointercapture",
               () => element.setAttribute("data-probe-capture-lost", "true"),
@@ -120,7 +125,10 @@ test.describe("Approved P3 controls browser contracts", { tag: "@browser-matrix"
           // Native capture overrides are processed by the next pointer event.
           await page.mouse.move(start.x + 12, start.y)
           await root.evaluate((element) => {
-            for (let id = 1; id < 10; id++) if (element.hasPointerCapture(id)) element.releasePointerCapture(id)
+            const id = element.getAttribute("data-probe-pointer-id")
+            if (id === null || !element.hasPointerCapture(Number(id)))
+              throw new Error("Control did not capture the mouse")
+            element.releasePointerCapture(Number(id))
           })
           await page.mouse.move(start.x + 13, start.y)
           await expect(root).toHaveAttribute("data-probe-capture-lost", "true")

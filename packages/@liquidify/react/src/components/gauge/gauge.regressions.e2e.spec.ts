@@ -11,7 +11,8 @@ test.describe("Gauge audit fixes", { tag: "@browser-matrix" }, () => {
         const meter = page.locator(`[data-case="${variant}"] .lq-gauge`)
         await expect(meter.locator(".lq-gauge-forced-value")).toBeVisible()
         await expect(meter.locator(".lq-gauge-forced-value")).toContainText("68%")
-        await expect(meter.locator(".lq-gauge-forced-value")).toContainText("0–1")
+        await expect(meter).toHaveAttribute("aria-valuemin", "0")
+        await expect(meter).toHaveAttribute("aria-valuemax", "1")
       }
       await page.getByRole("button", { name: "Update gauge", exact: true }).click()
       await expect(page.locator('[data-case="linearCapacity"] .lq-gauge-forced-value')).toContainText("20%")

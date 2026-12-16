@@ -37,8 +37,8 @@ test.describe("ControlGroup", { tag: "@browser-matrix" }, () => {
     const before = await surface.boundingBox()
     await buttons.first().hover()
     expect(await surface.boundingBox()).toEqual(before)
-    const geometry = await buttons.evaluateAll((nodes) =>
-      nodes.map((node) => {
+    const geometry = await group.evaluate((root) =>
+      Array.from(root.querySelectorAll("button"), (node) => {
         const r = node.getBoundingClientRect()
         const s = getComputedStyle(node)
         return { x: r.x, right: r.right, height: r.height, transform: s.transform, backdrop: s.backdropFilter }

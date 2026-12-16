@@ -95,9 +95,9 @@ for (const forcedColors of ["none", "active"] as const) {
 
     test("Picker paints the full outline on the selected option and both listbox edges", async ({ page }) => {
       await page.goto("/iframe.html?id=controls-picker--default&viewMode=story")
-      const trigger = page.getByRole("button", { name: "Choice", exact: true })
+      const trigger = page.getByRole("button", { name: "Choice, Two", exact: true })
       await trigger.press("ArrowDown")
-      const listbox = page.getByRole("listbox", { name: "Choice", exact: true })
+      const listbox = page.getByRole("listbox", { name: "Choice, Two", exact: true })
       const selected = listbox.getByRole("option", { name: "Two", exact: true })
       await expectExternalRing(page, selected)
       await page.keyboard.press("Home")

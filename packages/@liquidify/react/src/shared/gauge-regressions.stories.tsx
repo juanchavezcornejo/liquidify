@@ -22,7 +22,7 @@ const Fixture = (): React.ReactElement => {
             <section key={variant} data-case={variant}>
               <h2>{variant}</h2>
               <Gauge
-                aria-valuetext={String(value)}
+                aria-valuetext={`${Math.round(value * 100)}%`}
                 variant={variant}
                 label="Battery"
                 value={value}

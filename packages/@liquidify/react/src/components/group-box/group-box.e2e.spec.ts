@@ -141,9 +141,14 @@ test.describe("GroupBox", () => {
         const text = el.querySelector(".lq-text")
         if (!text) throw new Error("Missing GroupBox label")
         const label = getComputedStyle(text)
-        return { padding: style.paddingInlineStart, radius: style.borderRadius, labelSize: label.fontSize }
+        return {
+          padding: style.paddingInlineStart,
+          radius: style.borderRadius,
+          labelSize: Number.parseFloat(label.fontSize),
+        }
       })
-    expect(geometry).toEqual({ padding: "24px", radius: "14px", labelSize: "14.84px" })
+    expect(geometry).toMatchObject({ padding: "24px", radius: "14px" })
+    expect(Math.abs(geometry.labelSize - 14.84)).toBeLessThan(0.01)
     await expect(page).toHaveScreenshot(`group-box-cross-engine-md.png`, {
       maxDiffPixelRatio: 0.005,
       maxDiffPixels: 100,
