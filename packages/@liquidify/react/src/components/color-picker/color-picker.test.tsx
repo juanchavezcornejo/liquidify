@@ -523,6 +523,18 @@ describeControlledStateContract<string>({
 })
 
 describe("P2 ColorPicker native contract", () => {
+  it("only references the visible label when it supplies the accessible name", () => {
+    const { rerender } = render(<ColorPicker label="Stroke" />)
+    const input = screen.getByLabelText("Stroke")
+    expect(input).toHaveAttribute("aria-labelledby", screen.getByText("Stroke").closest("label")?.id)
+    rerender(<ColorPicker label="Stroke" aria-label="Outline" />)
+    expect(input).not.toHaveAttribute("aria-labelledby")
+    expect(input).toHaveAccessibleName("Outline")
+    rerender(<ColorPicker label="Stroke" labelsHidden />)
+    expect(input).not.toHaveAttribute("aria-labelledby")
+    expect(input).toHaveAccessibleName("Stroke")
+  })
+
   it("forwards explicit naming to the input, taking precedence over the visible label", () => {
     render(
       <>

@@ -650,12 +650,28 @@ describe("DatePicker — month/year disclosure", { timeout: 15_000 }, () => {
 // 9. Keyboard grid navigation (W3C APG date-picker grid pattern)
 // ---------------------------------------------------------------------------
 describe("DatePicker — keyboard grid navigation", () => {
+  it.each(["previousMonth", "nextMonth", "monthAndYear", "month", "year"])("identifies a blank %s label", (key) => {
+    const labels = {
+      previousMonth: "Previous month",
+      nextMonth: "Next month",
+      monthAndYear: "Month and year",
+      month: "Month",
+      year: "Year",
+      [key]: " ",
+    }
+    expect(() => render(labelled({ labels }))).toThrow(
+      `DatePicker.labels.${key}: supply a nonblank consumer-owned string.`,
+    )
+  })
+
   it("ArrowRight moves the roving stop one day forward without selecting", () => {
     const onChange = vi.fn()
     render(labelled({ defaultValue: SEP_1_2021, onChange }))
     const day1 = dayCell("1 September 2021")
     day1.focus()
-    fireEvent.keyDown(day1, { key: "ArrowRight" })
+    expect(screen.getByRole("group", NAME)).not.toHaveAttribute("aria-disabled")
+    expect(fireEvent.keyDown(screen.getByRole("grid"), { key: "ArrowRight" })).toBe(true)
+    expect(fireEvent.keyDown(day1, { key: "ArrowRight" })).toBe(false)
     expect(dayCell("2 September 2021")).toHaveAttribute("tabindex", "0")
     expect(day1).toHaveAttribute("tabindex", "-1")
     expect(onChange).not.toHaveBeenCalled()

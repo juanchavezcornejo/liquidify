@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 import { runAxeUnit } from "../../test-utils/axe-unit"
 import { CodeBlock } from "./code-block"
@@ -63,6 +63,39 @@ describe("source fidelity and clipboard", () => {
     )
     expect(container.querySelector("pre")?.textContent).toBe(source)
   })
+  it.each(["success", "failure"])("ignores a late %s after the source changes", async (result) => {
+    const original = Object.getOwnPropertyDescriptor(navigator, "clipboard")
+    let finish = () => {}
+    const pending = new Promise<void>((resolve, reject) => {
+      finish = () => (result === "success" ? resolve() : reject(new Error("denied")))
+    })
+    const writeText = vi.fn().mockReturnValueOnce(pending).mockResolvedValue(undefined)
+    const labels = { copy: "Copy", copied: "Copied", copyFailed: "Copy failed", code: "Code" }
+    vi.useFakeTimers()
+    try {
+      Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } })
+      const { rerender } = render(<CodeBlock source="first" labels={labels} />)
+      fireEvent.click(screen.getByRole("button", { name: "Copy" }))
+      rerender(<CodeBlock source="second" labels={labels} />)
+      await act(async () => finish())
+      expect(screen.getByRole("status")).toBeEmptyDOMElement()
+      await act(async () => {
+        fireEvent.click(screen.getByRole("button", { name: "Copy" }))
+      })
+      expect(writeText).toHaveBeenLastCalledWith("second")
+      expect(screen.getByRole("status")).toHaveTextContent("Copied")
+      act(() => {
+        vi.advanceTimersByTime(2000)
+      })
+      expect(screen.getByRole("status")).toBeEmptyDOMElement()
+      expect(screen.getByRole("button", { name: "Copy" })).toBeEnabled()
+    } finally {
+      vi.useRealTimers()
+      if (original) Object.defineProperty(navigator, "clipboard", original)
+      else Reflect.deleteProperty(navigator, "clipboard")
+    }
+  })
+
   it("copies exact source and reports localized success", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } })

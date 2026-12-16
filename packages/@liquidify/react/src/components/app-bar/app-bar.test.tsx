@@ -34,3 +34,26 @@ it("provides accessible semantics for composed content", async () => {
   const { container } = render(<AppBar placement="top" slots={{ start: <button type="button">Back</button> }} />)
   expect(await runAxeUnit(container)).toEqual([])
 })
+
+it("forwards landmark attributes and lets slot settings override layout defaults", () => {
+  const { rerender } = render(<AppBar placement="top" aria-label="Editor" slots={{ start: "File" }} />)
+  const header = screen.getByRole("banner", { name: "Editor" })
+  expect(header).toHaveClass("lq-adaptive-bar", { exact: true })
+  const top = header.querySelector(".lq-bar-layout")
+  expect(top).toHaveAttribute("data-gap", "compact")
+  expect(top).toHaveAttribute("data-grow", "true")
+  expect(top).not.toHaveClass("lq-adaptive-bottom-bar")
+
+  rerender(
+    <AppBar
+      placement="bottom"
+      aria-label="Tools"
+      gap="regular"
+      slots={{ start: "Edit", gap: "spacious", shouldGrow: false }}
+    />,
+  )
+  const bottom = screen.getByRole("contentinfo", { name: "Tools" }).querySelector(".lq-bar-layout")
+  expect(bottom).toHaveClass("lq-adaptive-bottom-bar")
+  expect(bottom).toHaveAttribute("data-gap", "spacious")
+  expect(bottom).toHaveAttribute("data-grow", "false")
+})

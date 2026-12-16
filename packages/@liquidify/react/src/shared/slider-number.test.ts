@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { quantiseSliderValue, roundContinuousSliderValue } from "./slider-number"
+import { quantiseSliderValue, roundContinuousSliderValue, sliderFraction, sliderKeyValue } from "./slider-number"
 
 describe("continuous Slider range precision", () => {
   it.each([
@@ -29,5 +29,32 @@ describe("continuous Slider range precision", () => {
   })
   it("retains finite values when scientific rounding itself reaches infinity", () => {
     expect(roundContinuousSliderValue(Number.MAX_VALUE, Number.MIN_VALUE)).toBe(Number.MAX_VALUE)
+  })
+})
+
+describe("Slider boundaries and keyboard requests", () => {
+  it("preserves exact endpoints even when ordinary rounding would move them inward", () => {
+    const lo = 0.1234568
+    const hi = 0.8765432
+    expect(quantiseSliderValue(lo, lo, hi, 0)).toBe(lo)
+    expect(quantiseSliderValue(hi, lo, hi, 0)).toBe(hi)
+    expect(quantiseSliderValue(0.00000123456, -1, 1, 0)).toBe(0.000001)
+  })
+
+  it("leaves the value unchanged without a usable precision span", () => {
+    for (const span of [0, -1, Number.POSITIVE_INFINITY, Number.NaN]) {
+      expect(roundContinuousSliderValue(0.12345678912345678, span)).toBe(0.12345678912345678)
+    }
+  })
+
+  it("normalizes offset, collapsed, and overflowing ranges", () => {
+    expect(sliderFraction(15, 10, 30)).toBe(0.25)
+    expect(sliderFraction(4, 4, 4)).toBe(0)
+    expect(sliderFraction(Number.MAX_VALUE / 2, -Number.MAX_VALUE, Number.MAX_VALUE)).toBe(0.75)
+  })
+
+  it("derives continuous keyboard deltas from the range length, independent of its origin", () => {
+    expect(sliderKeyValue("ArrowRight", 75, 50, 150, 0)).toBe(76)
+    expect(sliderKeyValue("PageDown", 75, 50, 150, 0)).toBe(65)
   })
 })

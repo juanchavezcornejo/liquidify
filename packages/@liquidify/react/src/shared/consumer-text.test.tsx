@@ -21,6 +21,15 @@ describe("consumer-owned text", () => {
     expect(requireText("  Acción  ", "action")).toBe("  Acción  ")
   })
 
+  it("identifies a blank naming attribute even when the other attribute is valid", () => {
+    expect(() => requireAccessibleName(" ", "title", "List")).toThrow(
+      "List.aria-label: supply a nonblank consumer-owned string.",
+    )
+    expect(() => requireAccessibleName("Items", " ", "List")).toThrow(
+      "List.aria-labelledby: supply a nonblank consumer-owned string.",
+    )
+  })
+
   it("rejects blank existing required Button and Link names", () => {
     expect(() => render(<Button aria-label=" " />)).toThrow(/Button.aria-label/)
     expect(() =>

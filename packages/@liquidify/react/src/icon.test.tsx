@@ -50,6 +50,10 @@ describe("Icon", () => {
     expect(fallback).toContain('<rect class="lq-icon-glyph"')
     for (const icon of icons.slice(0, ICON_NAMES.length)) {
       expect(icon.querySelector("path, rect, circle, ellipse, line, polygon, polyline"), icon.dataset.icon).toBeTruthy()
+      // A path with empty geometry still satisfies the element selector but draws nothing.
+      for (const path of icon.querySelectorAll("path")) {
+        expect(path.getAttribute("d")?.trim(), icon.dataset.icon).toMatch(/^[Mm]\s*[-+.\d]/)
+      }
       expect(icon.innerHTML, icon.dataset.icon).not.toBe(fallback)
     }
     for (const icon of icons.slice(ICON_NAMES.length)) expect(icon.innerHTML).toBe(fallback)

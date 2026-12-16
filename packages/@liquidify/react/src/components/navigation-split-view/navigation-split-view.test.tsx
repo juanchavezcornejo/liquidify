@@ -617,6 +617,9 @@ it("reserves sidebar control space only for an actual toggle or visible title", 
     </NavigationSplitView>,
   )
   expect(container.querySelector(".lq-adaptive-app")).toHaveAttribute("data-sidebar-controls", "true")
+  expect(screen.getByText("Workspace")).toBeVisible()
+  expect(container.querySelector(".lq-adaptive-app")).toHaveAttribute("data-sidebar-title", "true")
+  expect(container.querySelector(".lq-adaptive-navigation-surface")).toHaveAttribute("data-custom-sidebar", "true")
   rerender(
     <NavigationSplitView
       skipLinkLabel={"Skip to content"}
@@ -633,6 +636,8 @@ it("reserves sidebar control space only for an actual toggle or visible title", 
       Content
     </NavigationSplitView>,
   )
+  expect(screen.queryByText("Workspace")).not.toBeInTheDocument()
+  expect(container.querySelector(".lq-adaptive-app")).not.toHaveAttribute("data-sidebar-title")
   expect(container.querySelector(".lq-adaptive-app")).toHaveAttribute("data-sidebar-controls", "false")
 })
 
@@ -1103,4 +1108,40 @@ it("localizes the minimized navigation action independently of its visible compa
   expect(trigger).toHaveTextContent("Menú")
   fireEvent.click(trigger)
   expect(document.querySelector(".lq-adaptive-app")).toHaveAttribute("data-bottom-state", "expanded")
+})
+
+it("falls back to the first available compact column without offering a back route to a missing sidebar", () => {
+  const view = (content?: string) => (
+    <NavigationSplitView
+      skipLinkLabel="Skip to content"
+      compactPresentation="stack"
+      showSidebar={false}
+      preferredCompactColumn="sidebar"
+      content={content}
+    >
+      Document
+    </NavigationSplitView>
+  )
+  const { container, rerender } = render(view("Files"))
+  const app = container.querySelector(".lq-adaptive-app")
+  expect(app).toHaveAttribute("data-compact-column", "content")
+  expect(app).toHaveAttribute("data-compact-back", "false")
+  rerender(view())
+  expect(app).toHaveAttribute("data-compact-column", "detail")
+  expect(app).toHaveAttribute("data-compact-back", "false")
+})
+
+it("keeps navigation-only styling off a bottom bar with custom content in any slot", () => {
+  const view = (bottomBar: NavigationSplitViewProps["bottomBar"]) => (
+    <NavigationSplitView skipLinkLabel="Skip to content" bottomBar={bottomBar}>
+      Document
+    </NavigationSplitView>
+  )
+  const { container, rerender } = render(view({}))
+  const bar = () => container.querySelector(".lq-adaptive-navigation")
+  expect(bar()).toHaveAttribute("data-navigation-only", "true")
+  for (const slot of ["start", "center", "end", "sidebar"]) {
+    rerender(view({ [slot]: "Tools" }))
+    expect(bar()).not.toHaveAttribute("data-navigation-only")
+  }
 })
