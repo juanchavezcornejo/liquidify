@@ -103,6 +103,7 @@ export async function prepareTemplate(ctx, component, page) {
       ),
     ),
   )
+  // Shared CSS is part of every example build. A stylesheet change invalidates all template receipts.
   const artifacts = Object.fromEntries(
     Object.entries(payload.artifacts).filter(([path]) => !path.startsWith("dist/documentation/")),
   )
