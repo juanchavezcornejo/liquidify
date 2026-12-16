@@ -1,5 +1,8 @@
 import { createHash } from "node:crypto"
 import { z } from "zod"
+import { createDocumentation, type Documentation, documentSchema, localeSchema } from "./documents.js"
+
+export { createDocumentation, type Documentation } from "./documents.js"
 
 const text = z.string()
 const fingerprint = text.regex(/^[a-f0-9]{64}$/)
@@ -10,9 +13,18 @@ const propBranch = z.object({
   description: text,
   defaultValue: text.optional(),
 })
-const prop = propBranch
-  .omit({ name: true })
-  .extend({ name: text, declaredIn: text, branches: z.array(propBranch).optional() })
+const namedTypeReference = z.object({
+  name: text,
+  description: text,
+  definition: text.optional(),
+  nullable: z.boolean().optional(),
+  fields: z.array(z.object({ name: text, type: text, optional: z.boolean(), description: text })),
+})
+const prop = propBranch.extend({
+  declaredIn: text,
+  typeReference: namedTypeReference.optional(),
+  branches: z.array(propBranch).optional(),
+})
 const linkedComponent = z.object({
   member: text,
   usageName: text,
@@ -35,6 +47,7 @@ const component = z.object({
   importPath: text,
   sourcePath: text,
   specPath: text.optional(),
+  docsPath: text.optional(),
   documentationStatus: z.enum(["stable", "beta", "draft", "missing"]),
   storyIds: z.array(text),
   additionalExports: z.array(text),
@@ -116,8 +129,8 @@ export const toolSchemas = {
   get_package: z.object({ name: text.min(1).max(120), ...page }).strict(),
   get_example: z.object({ id: text.min(1).max(120) }).strict(),
   get_tokens: z.object({ ...page, query: text.max(200).optional() }).strict(),
-  search_docs: z.object({ ...page, query: text.max(200).default("") }).strict(),
-  get_doc: z.object({ id: text.min(1).max(120) }).strict(),
+  search_docs: z.object({ ...page, query: text.max(200).default(""), locale: localeSchema.default("en") }).strict(),
+  get_doc: z.object({ id: text.min(1).max(512), locale: localeSchema.default("en") }).strict(),
 }
 export type ToolName = keyof typeof toolSchemas
 const paginated = <T extends z.ZodType>(item: T) =>
@@ -137,7 +150,11 @@ export const resultSchemas = {
         .extend({ docsUrl: text.optional() }),
     ),
   ),
-  get_component: result(component),
+  get_component: result(
+    component.extend({
+      documentationStatus: z.enum(["stable", "beta", "draft", "missing", "available"]),
+    }),
+  ),
   get_package: result(
     metadataSchema.shape.package.extend({
       symbols: paginated(metadataSchema.shape.symbols.element),
@@ -147,10 +164,8 @@ export const resultSchemas = {
   ),
   get_example: result(metadataSchema.shape.examples.element),
   get_tokens: result(paginated(z.object({ name: text, value: z.unknown() }))),
-  search_docs: result(
-    paginated(metadataSchema.shape.guidance.element.omit({ content: true }).extend({ excerpt: text })),
-  ),
-  get_doc: result(metadataSchema.shape.guidance.element),
+  search_docs: result(paginated(documentSchema.omit({ content: true }).extend({ excerpt: text }))),
+  get_doc: result(documentSchema),
 }
 function paginate<T>(items: T[], args: { offset: number; limit: number }) {
   return {
@@ -168,13 +183,25 @@ function flatten(value: unknown, prefix = ""): { name: string; value: unknown }[
     return Object.entries(value).flatMap(([key, v]) => flatten(v, prefix ? `${prefix}.${key}` : key))
   return [{ name: prefix, value }]
 }
-export function queryCatalog(catalog: Catalog, name: ToolName, input: unknown) {
+export function queryCatalog(catalog: Catalog, name: ToolName, input: unknown, documentation?: Documentation) {
   const provenance = catalog.map((m) => ({
     name: m.package.name,
     version: m.package.version,
     fingerprint: m.fingerprint,
   }))
-  const components = catalog.flatMap((m) => m.components)
+  const components = catalog
+    .flatMap((m) => m.components)
+    .map((component) => {
+      const documentationUrl = documentation?.componentUrl(component.slug)
+      return documentationUrl
+        ? {
+            ...component,
+            documentationUrl,
+            documentationStatus:
+              component.documentationStatus === "missing" ? ("available" as const) : component.documentationStatus,
+          }
+        : component
+    })
   const identifiers = (component: (typeof components)[number]) => [
     component.slug,
     component.name,
@@ -187,19 +214,34 @@ export function queryCatalog(catalog: Catalog, name: ToolName, input: unknown) {
     ]),
   ]
   const documentationLink = (component: (typeof components)[number], query?: string) => {
-    const member = component.linkedComponents?.find(
-      (part) =>
-        query &&
-        [part.usageName, ...part.retiredNames, ...part.retiredSlugs].some((value) =>
-          value.toLowerCase().includes(query.toLowerCase()),
-        ),
-    )
+    const matchesParent = [
+      component.slug,
+      component.name,
+      ...(component.retiredNames ?? []),
+      ...(component.retiredSlugs ?? []),
+    ].some((value) => value.toLowerCase() === query?.toLowerCase())
+    const member =
+      !matchesParent &&
+      component.linkedComponents?.find(
+        (part) =>
+          query &&
+          [part.usageName, ...part.retiredNames, ...part.retiredSlugs].some((value) =>
+            value.toLowerCase().includes(query.toLowerCase()),
+          ),
+      )
     const destination =
       component.documentationUrl ??
       (component.importPath === "@liquidify/react" ? undefined : `/components/${component.slug}`)
     return destination
       ? { docsUrl: `https://liquidify.dev${member ? `${destination.split("#")[0]}#${member.anchor}` : destination}` }
       : {}
+  }
+  const available = provenance.map((p) => p.name).join(", ")
+  function requirePackage(packageName: string) {
+    if (!provenance.some((p) => p.name === packageName))
+      throw new Error(
+        `${packageName} is unavailable. Installed packages: ${available}. Install the matching package to use this query.`,
+      )
   }
   let data: unknown
   switch (name) {
@@ -226,17 +268,18 @@ export function queryCatalog(catalog: Catalog, name: ToolName, input: unknown) {
     }
     case "get_component": {
       const a = toolSchemas[name].parse(input)
-      const aliases: Record<string, string> = { "picker-radio-group": "picker", "toggle-checkbox": "toggle" }
+      if (!components.some((c) => identifiers(c).some((id) => id.toLowerCase() === a.slug.toLowerCase())))
+        requirePackage("@liquidify/react")
+      const slug = a.slug === "picker-radio-group" ? "picker" : a.slug === "toggle-checkbox" ? "toggle" : a.slug
       data = required(
-        components.find((c) =>
-          identifiers(c).some((value) => value.toLowerCase() === (aliases[a.slug] ?? a.slug).toLowerCase()),
-        ),
+        components.find((c) => identifiers(c).some((value) => value.toLowerCase() === slug.toLowerCase())),
         `component: ${a.slug}`,
       )
       break
     }
     case "get_package": {
       const a = toolSchemas[name].parse(input)
+      requirePackage(a.name)
       const m = required(
         catalog.find((m) => m.package.name === a.name),
         `package: ${a.name}`,
@@ -251,6 +294,7 @@ export function queryCatalog(catalog: Catalog, name: ToolName, input: unknown) {
     }
     case "get_example": {
       const a = toolSchemas[name].parse(input)
+      if (!catalog.some((m) => m.examples.length)) requirePackage("@liquidify/react")
       data = required(
         catalog.flatMap((m) => m.examples).find((e) => e.id === a.id),
         `example: ${a.id}`,
@@ -258,6 +302,7 @@ export function queryCatalog(catalog: Catalog, name: ToolName, input: unknown) {
       break
     }
     case "get_tokens": {
+      requirePackage("@liquidify/tokens")
       const a = toolSchemas[name].parse(input)
       data = paginate(
         catalog
@@ -270,21 +315,12 @@ export function queryCatalog(catalog: Catalog, name: ToolName, input: unknown) {
     }
     case "search_docs": {
       const a = toolSchemas[name].parse(input)
-      data = paginate(
-        catalog
-          .flatMap((m) => m.guidance)
-          .filter((d) => `${d.title} ${d.content}`.toLowerCase().includes(a.query.toLowerCase()))
-          .map(({ content, ...d }) => ({ ...d, excerpt: content.slice(0, 240) })),
-        a,
-      )
+      data = paginate((documentation ?? createDocumentation(catalog)).search(a.query, a.locale), a)
       break
     }
     case "get_doc": {
       const a = toolSchemas[name].parse(input)
-      data = required(
-        catalog.flatMap((m) => m.guidance).find((d) => d.id === a.id),
-        `document: ${a.id}`,
-      )
+      data = required((documentation ?? createDocumentation(catalog)).get(a.id, a.locale), `document: ${a.id}`)
       break
     }
     default:

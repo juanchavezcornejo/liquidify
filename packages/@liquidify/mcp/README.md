@@ -1,15 +1,44 @@
 # Liquidify MCP
 
-Read-only developer tooling for Liquidify. Requires Node 22 or later.
+Use a local stdio server to inspect installed Liquidify packages, or explore the offline catalog bundled with this package. Node.js 22 or later is required. The server reads data without importing application modules, installing packages, contacting a model or changing your project.
 
-After installing a metadata-enabled Liquidify package set and this package, run `liquidify-mcp --project /absolute/path/to/app`. Use `liquidify-mcp --bundled` only to explore the snapshot shipped with this MCP package. Neither mode installs dependencies, executes consumer modules, calls a model, or modifies the project.
+## Install
 
-Configure MCP clients to launch that command over stdio. Install the packaged `skills/liquidify-builder` directory using the client's skill installation mechanism. The skill is provider-neutral; it does not modify client configuration automatically.
+Once the release is available in your registry, run one command in the folder containing your app’s `package.json`.
 
-## Contract
+| Manager | Development dependency | Verify |
+| --- | --- | --- |
+| pnpm | `pnpm add -D @liquidify/mcp` | `pnpm exec liquidify-mcp --help` |
+| npm | `npm install -D @liquidify/mcp` | `npm exec -- liquidify-mcp --help` |
+| Yarn Classic | `yarn add -D @liquidify/mcp` | `yarn run liquidify-mcp --help` |
+| Bun | `bun add -d @liquidify/mcp` | `bun run liquidify-mcp --help` |
 
-Seven tools: list_components, get_component, get_package, get_example, get_tokens, search_docs, get_doc. List/search tools use offset and limit (default 10, maximum 50). Read liquidify://catalog to discover document and example identifiers. Results have schemaVersion 2, provenance, and data; old tool names/arguments remain supported, but consumers of the former website response shape must read the data field. Component maturity is independent of editorial documentation status.
+Use Bun for installation and Node for execution. Local setup assumes a `node_modules` installation.
 
-`@liquidify/mcp/catalog` exports schema validation and queries without transport dependencies. `@liquidify/mcp/server` exports createLiquidifyMcpServer, createLiquidifyHttpHandler, and loadCatalog. HTTP hosts and origins must be supplied explicitly. The SDK supports modern 2026-07-28 and legacy 2025 requests; client-version claims require the recorded release evaluations.
+## Connect a client
 
-Publication and hosted deployment are separate release actions. See the repository AI integration release checklist for acceptance evidence.
+From a POSIX shell in your project, register [Codex](https://developers.openai.com/codex/mcp/) with `codex mcp add liquidify -- "$PWD/node_modules/.bin/liquidify-mcp" --project "$PWD"` and verify with `codex mcp get liquidify`. For [Claude Code](https://code.claude.com/docs/en/mcp), use `claude mcp add --transport stdio liquidify -- "$PWD/node_modules/.bin/liquidify-mcp" --project "$PWD"`.
+
+In [Cursor](https://cursor.com/docs/context/mcp), merge the following entry into `.cursor/mcp.json`. In Windsurf versions with a Cascade MCP configuration editor, use the same entry in `mcp_config.json`. Replace both paths in `{"mcpServers":{"liquidify":{"command":"/absolute/path/to/app/node_modules/.bin/liquidify-mcp","args":["--project","/absolute/path/to/app"]}}}`.
+
+For [VS Code with GitHub Copilot](https://code.visualstudio.com/docs/agents/reference/mcp-configuration), merge the following into `~/.copilot/mcp-config.json` or `$COPILOT_HOME/mcp-config.json` if customized. For a trusted workspace, use the same format in `.mcp.json`. Replace both paths in `{"mcpServers":{"liquidify":{"type":"stdio","command":"/absolute/path/to/app/node_modules/.bin/liquidify-mcp","args":["--project","/absolute/path/to/app"],"tools":["*"]}}}`.
+
+Restart the connection and list tools. Read `liquidify://catalog` to check package identities, capabilities and guidance availability. In a React app, request `get_component` with `{"slug":"button"}`; in a tokens-only project, request `get_tokens` with `{"query":"color.accent"}`.
+
+`--project /absolute/path/to/app` loads installed runtime packages and their dependencies. Optional dependencies and peers can be absent; installed packages must have valid metadata and matching artifacts. Correct missing required packages, stale files or incompatible versions in the project. An empty project needs at least one runtime package. `--bundled` loads the release snapshot instead; replace the entire argument list when switching modes, since bundled APIs can differ. For remote exploration, use `https://liquidify.dev/api/mcp` in an HTTP-capable client once hosting is confirmed, and check catalog fingerprints.
+
+## Documentation and tools
+
+Seven tools return `schemaVersion` 3, `provenance` and `data`; list and search accept `offset` and `limit` (default 10, maximum 50). Follow `nextOffset` until null. Discover with `list_components` and use `get_component`, `get_package`, `get_example` and `get_tokens` for exact contracts, exports, examples and values.
+
+Call `search_docs` with `{"query":"安装","locale":"zh"}` and send the result ID and locale to `get_doc`. Section IDs such as `/docs/components/button#accessibility` work across `en` (default), `es`, `fr`, `pt`, `zh` and `ja`. Responses report requested and returned languages, English fallback, version and revision. If the documentation snapshot is incompatible, only installed guidance is available. Component maturity and documentation status are independent: `available` means a matching snapshot contains a guide without asserting editorial maturity. `missing` means the installed metadata has no documented status and does not prove that an external guide is absent. A guide does not establish that a component is installed.
+
+The `@liquidify/mcp/catalog` export provides transport-free validation and queries. Pass `createDocumentation(catalog, snapshot)` as the fourth argument to `queryCatalog` for localized search; import the snapshot from `@liquidify/mcp/documentation.json`. The `@liquidify/mcp/server` export provides `loadCatalog`, `createLiquidifyMcpServer` and `createLiquidifyHttpHandler`. HTTP requires explicit host and origin lists and accepts an optional documentation index and per-instance `requestsPerMinute` limit.
+
+## Install the builder skill
+
+Copy the entire `node_modules/@liquidify/mcp/skills/liquidify-builder` directory into your client’s skill directory. For Codex, use `.agents/skills/liquidify-builder` in your project. Keep `SKILL.md` and `references/composition.md` together, and review local changes before refreshing after an upgrade. Server registration is separate.
+
+Ask the agent to build a settings form. Verify that it checks package capabilities, reads contracts before using props and tests keyboard behavior; an unrelated writing request should leave the skill inactive. If discovery fails, check the skill directory and server registration separately. Client examples describe configuration; see the repository’s AI integration checklist for tested versions and release evidence.
+
+**License** — Liquidify is distributed under the Apache License 2.0 with the Commons Clause v1.0. Read the [full terms](./LICENSE), including the restriction on selling the software.

@@ -1,73 +1,118 @@
 import { createHash } from "node:crypto"
-import { readFile, realpath } from "node:fs/promises"
-import { createRequire } from "node:module"
-import { dirname, isAbsolute, relative, resolve } from "node:path"
-import { type Catalog, validateCatalog, verifyFingerprint } from "./catalog.js"
+import { lstat, readFile, realpath } from "node:fs/promises"
+import { dirname, isAbsolute, relative, resolve, sep } from "node:path"
+import { type Catalog, metadataSchema, type PackageMetadata, validateCatalog, verifyFingerprint } from "./catalog.js"
 
 const names = ["tokens", "motion", "glass", "react"] as const
 
 export { verifyFingerprint } from "./catalog.js"
+
+// Start at the actual project or dependency. Never use NODE_PATH or the CLI's
+// own dependencies. Only declared packages may be hoisted above the project.
+async function findPackage(from: string, name: string, hoisted: boolean) {
+  for (let dir = from; ; dir = dirname(dir)) {
+    const path = resolve(dir, "node_modules", "@liquidify", name)
+    try {
+      await lstat(path)
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error
+      if (!hoisted || dirname(dir) === dir) return
+      continue
+    }
+    return realpath(path)
+  }
+}
+
+async function readPackageFile(root: string, path: string) {
+  const file = await realpath(resolve(root, path))
+  const rel = relative(root, file)
+  if (rel === ".." || rel.startsWith(`..${sep}`) || isAbsolute(rel))
+    throw new Error("Metadata or artifact escapes package directory")
+  return readFile(file)
+}
+
+async function readMetadata(root: string, name: string): Promise<PackageMetadata> {
+  const manifest = JSON.parse((await readPackageFile(root, "package.json")).toString())
+  const file = manifest.exports?.["./metadata.json"]
+  if (typeof file !== "string" || !file.startsWith("./"))
+    throw new Error(`@liquidify/${name}/metadata.json is unavailable. Install a metadata-enabled version.`)
+  const value = JSON.parse((await readPackageFile(root, file)).toString())
+  verifyFingerprint(value)
+  const checked = metadataSchema.parse(value)
+  if (
+    manifest.name !== `@liquidify/${name}` ||
+    manifest.name !== checked.package.name ||
+    manifest.version !== checked.package.version
+  )
+    throw new Error(`Package identity mismatch: ${name}`)
+  for (const [path, expected] of Object.entries(checked.artifacts)) {
+    if (
+      createHash("sha256")
+        .update(await readPackageFile(root, path))
+        .digest("hex") !== expected
+    )
+      throw new Error(`Stale installed artifact: ${name}/${path}`)
+  }
+  return value
+}
+
 export async function loadCatalog(options: { project?: string; bundled?: boolean }): Promise<Catalog> {
   if (Boolean(options.project) === Boolean(options.bundled))
     throw new Error("Choose exactly one of --project <directory> or --bundled")
-  if (options.bundled) {
-    const input = JSON.parse(await readFile(new URL("../dist/catalog.json", import.meta.url), "utf8"))
-    for (const value of input) verifyFingerprint(value)
-    return validateCatalog(input)
-  }
-  let projectManifest: {
-    dependencies?: Record<string, string>
-    devDependencies?: Record<string, string>
-    peerDependencies?: Record<string, string>
-  }
+  if (options.bundled)
+    return validateCatalog(JSON.parse(await readFile(new URL("../dist/catalog.json", import.meta.url), "utf8")))
+
+  let project: string
+  const declared = new Map<string, "required" | "optional">()
   try {
-    projectManifest = JSON.parse(await readFile(resolve(options.project ?? "", "package.json"), "utf8"))
+    project = await realpath(options.project ?? "")
+    const manifest = JSON.parse(await readFile(resolve(project, "package.json"), "utf8"))
+    for (const name of names) {
+      const key = `@liquidify/${name}`
+      const optional = Object.hasOwn(manifest.optionalDependencies ?? {}, key)
+      const peer = Object.hasOwn(manifest.peerDependencies ?? {}, key)
+      // optionalDependencies overrides a duplicate dependencies entry. An
+      // optional peer alone cannot weaken a separate required dependency.
+      const required =
+        (Object.hasOwn(manifest.dependencies ?? {}, key) && !optional) ||
+        Object.hasOwn(manifest.devDependencies ?? {}, key) ||
+        (peer && manifest.peerDependenciesMeta?.[key]?.optional !== true)
+      if (required) declared.set(name, "required")
+      else if (optional || peer) declared.set(name, "optional")
+    }
   } catch {
     throw new Error("Project package.json is unavailable; choose an installed project or --bundled")
   }
-  const require = createRequire(resolve(options.project ?? "", "package.json"))
-  const metadata = []
-  for (const name of names) {
-    let file: string
-    try {
-      file = require.resolve(`@liquidify/${name}/metadata.json`)
-    } catch {
-      try {
-        const packageName = `@liquidify/${name}`
-        if (
-          packageName in
-          { ...projectManifest.dependencies, ...projectManifest.devDependencies, ...projectManifest.peerDependencies }
-        )
-          throw new Error("Declared package metadata is unavailable")
-        // pnpm keeps React's transitive dependencies beside its physical package.
-        // Resolve from that installed package only; never use bundled fallbacks.
-        const fromReact = createRequire(require.resolve("@liquidify/react/metadata.json"))
-        file = fromReact.resolve(`${packageName}/metadata.json`)
-      } catch {
-        throw new Error(
-          `@liquidify/${name}/metadata.json is unavailable in ${options.project}; install a metadata-enabled package set, or use --bundled explicitly`,
-        )
-      }
+  const visited = new Set<string>()
+  const packages = new Map<string, PackageMetadata>()
+  async function visit(from: string, name: string, mode: "required" | "optional" | "local") {
+    const root = await findPackage(from, name, mode !== "local")
+    if (!root) {
+      if (mode === "required")
+        throw new Error(`@liquidify/${name}/metadata.json is unavailable in ${from}. Install the matching package.`)
+      return
     }
-    const actual = await realpath(file)
-    const root = dirname(dirname(actual))
-    const manifest = JSON.parse(await readFile(resolve(root, "package.json"), "utf8"))
-    const value = JSON.parse(await readFile(actual, "utf8"))
-    verifyFingerprint(value)
-    if (manifest.name !== `@liquidify/${name}` || manifest.version !== value.package.version)
-      throw new Error(`Package identity mismatch: ${name}`)
-    for (const [path, expected] of Object.entries(value.artifacts as Record<string, string>)) {
-      const target = await realpath(resolve(root, path))
-      const rel = relative(root, target)
-      if (rel.startsWith("..") || isAbsolute(rel)) throw new Error("Metadata artifact escapes package directory")
-      if (
-        createHash("sha256")
-          .update(await readFile(target))
-          .digest("hex") !== expected
-      )
-        throw new Error(`Stale installed artifact: ${name}/${path}`)
+    const key = `${name}:${root}`
+    if (visited.has(key)) return
+    visited.add(key)
+    const item = await readMetadata(root, name)
+    const existing = packages.get(name)
+    if (existing) {
+      if (existing.fingerprint !== item.fingerprint) throw new Error(`Incompatible @liquidify/${name} installations`)
+      return
     }
-    metadata.push(value)
+    packages.set(name, item)
+    for (const dependency of names) {
+      if (dependency === name) continue
+      const needed = Object.hasOwn(item.dependencies, `@liquidify/${dependency}`)
+      if (needed) await visit(root, dependency, "required")
+      else if (name === "react" && !packages.has(dependency)) await visit(root, dependency, "local")
+    }
   }
-  return validateCatalog(metadata)
+  for (const name of names) await visit(project, name, declared.get(name) ?? "local")
+  if (!packages.size)
+    throw new Error(
+      "No Liquidify runtime packages found. Install @liquidify/react or @liquidify/tokens, or choose --bundled explicitly.",
+    )
+  return validateCatalog(names.flatMap((name) => packages.get(name) ?? []))
 }

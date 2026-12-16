@@ -30,7 +30,12 @@ export function propsForSymbol(
   )
   const properties = new Map<string, { declaredIn: string; branches: CatalogPropBranch[]; typeReference?: NamedTypeReference }>()
   for (const arm of arms) {
-    const armName = checker.typeToString(arm, declaration, typeFlags)
+    // TypeScript can qualify local aliases with an absolute build path.
+    // Branch labels are descriptive and should be stable across checkouts.
+    const armName = checker.typeToString(arm, declaration, typeFlags).replace(
+      /import\("([^"]+)"\)\./gu,
+      (qualifier, file: string) => repositoryPath(file).startsWith("packages/@liquidify/") ? "" : qualifier,
+    )
     const discriminants = checker
       .getPropertiesOfType(arm)
       .flatMap((member) => {

@@ -21,13 +21,19 @@ describe("catalog contract", () => {
     expect((queryCatalog(catalog, "get_component", { slug: "toggle-checkbox" }).data as any).slug).toBe("toggle")
   })
   it("resolves owned and retired member identifiers to parent contracts and anchors", () => {
-    const sidebar = queryCatalog(catalog, "get_component", {slug: "sidebar-item"}).data as any
+    const sidebar = queryCatalog(catalog, "get_component", { slug: "sidebar-item" }).data as any
     expect(sidebar.slug).toBe("sidebar")
-    expect(sidebar.linkedComponents.find((member: any) => member.member === "Item").props.some((prop: any) => prop.name === "value")).toBe(true)
-    const result = queryCatalog(catalog, "list_components", {query: "SidebarItem"}).data as any
+    expect(
+      sidebar.linkedComponents
+        .find((member: any) => member.member === "Item")
+        .props.some((prop: any) => prop.name === "value"),
+    ).toBe(true)
+    const result = queryCatalog(catalog, "list_components", { query: "SidebarItem" }).data as any
     expect(result.items[0].docsUrl).toMatch(/sidebar#api-sidebar-item$/)
-    expect((queryCatalog(catalog, "get_component", {slug: "GlassMorphItem"}).data as any).name).toBe("GlassEffectContainer")
-    expect(queryCatalog(catalog, "get_component", {slug: "Form.Section"}).schemaVersion).toBe(3)
+    expect((queryCatalog(catalog, "get_component", { slug: "GlassMorphItem" }).data as any).name).toBe(
+      "GlassEffectContainer",
+    )
+    expect(queryCatalog(catalog, "get_component", { slug: "Form.Section" }).schemaVersion).toBe(3)
   })
   it("retrieves every tool with provenance", () => {
     for (const [name, args] of Object.entries({
@@ -63,4 +69,20 @@ describe("catalog contract", () => {
     await expect(loadCatalog({ project: "/tmp/liquidify-does-not-exist" })).rejects.toThrow(/unavailable/)
     await expect(loadCatalog({})).rejects.toThrow(/exactly one/)
   })
+})
+
+it("only exposes the installed subset and explains missing APIs", () => {
+  const subset = validateCatalog([raw[0]])
+  expect(queryCatalog(subset, "get_tokens", { query: "color.accent" }).data).toMatchObject({
+    items: expect.arrayContaining([expect.objectContaining({ name: "color.accent" })]),
+  })
+  expect(queryCatalog(subset, "list_components", {}).data).toMatchObject({ total: 0 })
+  for (const [tool, input] of [
+    ["get_component", { slug: "button" }],
+    ["get_package", { name: "@liquidify/react" }],
+    ["get_example", { id: "button" }],
+  ] as const) {
+    expect(() => queryCatalog(subset, tool, input)).toThrow(/@liquidify\/react is unavailable.*@liquidify\/tokens/)
+  }
+  expect(() => queryCatalog(catalog, "get_component", { slug: "constructor" })).toThrow(/Unknown component/)
 })
