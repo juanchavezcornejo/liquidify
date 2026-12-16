@@ -2,7 +2,7 @@
   "$schema": "../../../component-documentation/template.schema.json",
   "schemaVersion": 4,
   "slug": "sheet",
-  "status": "draft",
+  "status": "ready",
   "header": {
     "description": "Present a short task in a modal surface that rises from the bottom of the viewport.",
     "introduction": [
@@ -64,10 +64,6 @@
               "text": "Present one sheet at a time. A brief, focused task works well here. For a multistep booking flow, give the task a page of its own. When someone needs to interact with the underlying page while details are visible, use an anchored Popover. For a short list of commands, use ActionSheet."
             }
           ]
-        },
-        {
-          "kind": "figure",
-          "id": "anatomy-reference"
         }
       ],
       "aliases": [
@@ -79,7 +75,12 @@
       "id": "anatomy",
       "title": "Anatomy of a sheet",
       "role": "topic",
-      "blocks": []
+      "blocks": [
+        {
+          "kind": "figure",
+          "id": "anatomy-reference"
+        }
+      ]
     },
     {
       "id": "height",
@@ -713,5 +714,12 @@
     {
       "kind": "storybook"
     }
-  ]
+  ],
+  "review": {
+    "reviewer": "Codex editorial review C · LQ-916",
+    "reviewedAt": "2026-12-16T04:39:43.248Z",
+    "evidence": "be6c69fa96b35fd184560237446a40e564d88c2822971c51e0deb7155baf3b2a",
+    "content": "7dba9dd99705d721683e8a29f16d407ab8bf77e9067e5f49baffb826101647ca",
+    "figures": "b3a9ac264a8685cd18c58d090b047592641df45f230b4edc70552810370adf48"
+  }
 }

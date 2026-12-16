@@ -46,14 +46,30 @@ async function changeBundle(pkg, change) {
   for (const path of Object.keys(m.artifacts)) m.artifacts[path] = hash(await readFile(resolve(pkg, path)))
   await put(resolve(pkg, "dist/metadata.json"), seal(m))
 }
-test("current source and package-only exports pass, with explicit pending review", async () => {
+test("current source and package-only exports agree on reviewed Button", async () => {
   const a = await checkDocumentationExports({ packageRoot: pkg, sourceRoot: root, slugs: ["button"] })
   assert(a.valid, JSON.stringify(a))
-  assert(a.diagnostics.some((d) => d.code === "pending"))
+  assert.deepEqual(a.diagnostics, [])
   assert.equal(a.pages[0].format, "liquidify-component-template")
   const b = await checkDocumentationExports({ packageRoot: pkg, slugs: ["button"], requireReady: true })
-  assert.equal(b.valid, false)
+  assert(b.valid, JSON.stringify(b))
+  assert.deepEqual(a.pages, b.pages)
 })
+test("a draft can be inspected but cannot pass the release gate", () =>
+  fixture(async (pkg) => {
+    await changeBundle(pkg, (bundle) => {
+      bundle.page.status = "draft"
+      delete bundle.page.review
+      bundle.diagnostics = ["Editorial review required"]
+    })
+    const options = { packageRoot: pkg, slugs: ["button"] }
+    const draft = await checkDocumentationExports(options)
+    assert(draft.valid, JSON.stringify(draft))
+    assert(draft.diagnostics.some((d) => d.code === "pending"))
+    const release = await checkDocumentationExports({ ...options, requireReady: true })
+    assert.equal(release.valid, false)
+    assert(release.diagnostics.some((d) => d.code === "not-ready"))
+  }))
 test("package without authoring checkout validates mixed formats deterministically", () =>
   fixture(async (pkg) => {
     const { checkDocumentationExports: checkPackedExports } = await import(

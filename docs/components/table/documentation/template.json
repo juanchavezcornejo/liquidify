@@ -2,7 +2,7 @@
   "$schema": "../../../component-documentation/template.schema.json",
   "schemaVersion": 4,
   "slug": "table",
-  "status": "draft",
+  "status": "ready",
   "header": {
     "description": "Compare the same attributes across records in a native HTML table.",
     "introduction": [
@@ -626,7 +626,7 @@
     {
       "id": "selection",
       "title": "Choose and sort projects",
-      "description": "Sort the first table by project or page count. Use the second table to select several records.",
+      "description": "Select several projects, then sort by Project or Pages. The same projects stay selected.",
       "source": "template-examples/selection.tsx"
     },
     {
@@ -1031,5 +1031,12 @@
     {
       "kind": "storybook"
     }
-  ]
+  ],
+  "review": {
+    "reviewer": "Codex editorial review C · LQ-916",
+    "reviewedAt": "2026-12-16T04:39:44.158Z",
+    "evidence": "27ec331a59e0e48ea3415a7587cc2e6a8c5bd14aa59e6aaab502c1c92fa694ed",
+    "content": "410ccee53734f57dfa7b1f83460a4f9ac4148722b0458410e95ff5025a02c1a6",
+    "figures": "4303b298740287f4faec6f3b44b930425c5fbef30e7bf16c24aba0ae7c5fcc25"
+  }
 }

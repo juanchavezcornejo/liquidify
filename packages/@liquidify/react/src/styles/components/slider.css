@@ -58,7 +58,7 @@
    * padding_symmetry contract holds: top/bottom gap = pad). The press magnifier
    * grows to 56×40pt, matching Toggle's bloom exactly so the two controls' knobs
    * are pixel-identical at rest and at full lens. The track is a ~220pt rail at
-   * the 44pt hit height; --lq-slider-rail-h is the rail/fill thickness.
+   * the 44pt hit height. @internal-css-var --lq-slider-width overrides the rail length.
    */
   --lq-slider-track-w: var(--lq-slider-width, calc(var(--lq-space-64) * 3 + var(--lq-space-24)));
   --lq-slider-track-h: var(--lq-hit-target-touch);

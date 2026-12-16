@@ -2,7 +2,7 @@
   "$schema": "../../../component-documentation/template.schema.json",
   "schemaVersion": 4,
   "slug": "segmented-control",
-  "status": "draft",
+  "status": "ready",
   "header": {
     "description": "Let people choose one of a few related options on a horizontal track.",
     "introduction": [
@@ -578,5 +578,12 @@
     {
       "kind": "storybook"
     }
-  ]
+  ],
+  "review": {
+    "reviewer": "Codex editorial review C · LQ-916",
+    "reviewedAt": "2026-12-16T04:39:42.821Z",
+    "evidence": "2f8fb8109d1c75987c65ef00024c0af054b4e91e2419ada94a72c6b7b00d8029",
+    "content": "bd935a269067ca3218e1bbd4783ba80dc35b833215a14e00b9c6e64ad77a70c3",
+    "figures": "72d749d0ca10e08cb774a3be7e2807189a4a9bb8a84d1b80ffb28f136e695c29"
+  }
 }

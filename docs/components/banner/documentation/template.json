@@ -2,7 +2,7 @@
   "$schema": "../../../component-documentation/template.schema.json",
   "schemaVersion": 4,
   "slug": "banner",
-  "status": "draft",
+  "status": "ready",
   "header": {
     "description": "Show a status update beside the content it affects and keep the surrounding task available.",
     "introduction": [
@@ -576,5 +576,12 @@
     {
       "kind": "storybook"
     }
-  ]
+  ],
+  "review": {
+    "reviewer": "Codex editorial review A · LQ-916",
+    "reviewedAt": "2026-12-16T04:39:30.338Z",
+    "evidence": "ced2a6439d49ae90558a12de001fa51b968fa07456dce772616b58da3c78b439",
+    "content": "11610d52e0a91132dece34eb085afd903fbf4e63fcb2d4cd370ebcac2146df81",
+    "figures": "8f8dd2495011c8216d03b7038946abde24d53de6ddd0786c796d7d06a5c82f64"
+  }
 }

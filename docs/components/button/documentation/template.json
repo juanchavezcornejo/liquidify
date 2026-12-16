@@ -2,7 +2,7 @@
   "$schema": "../../../component-documentation/template.schema.json",
   "schemaVersion": 4,
   "slug": "button",
-  "status": "draft",
+  "status": "ready",
   "header": {
     "description": "Use buttons to initiate actions and communicate their importance through labels, roles, and visual treatments.",
     "introduction": [
@@ -1183,8 +1183,8 @@
     },
     {
       "id": "states-content",
-      "title": "Availability and icon placement",
-      "description": "Compare an enabled prominent button, a disabled one, and a leading bookmark icon with a label. The save form in Usage demonstrates loading.",
+      "title": "Button states",
+      "description": "Compare Enabled and Disabled. Save changes shows a loading indicator and ignores activation while loading.",
       "source": "template-examples/states-content.jsx"
     },
     {
@@ -1222,6 +1222,12 @@
       "title": "Navigate to reading notes",
       "description": "Follow an explicit anchor, then add a note to enable a slotted anchor. Both destinations are in this example.",
       "source": "template-examples/reading-notes.tsx"
+    },
+    {
+      "id": "state-comparison",
+      "title": "Button states",
+      "description": "The same prominent Save changes Button in default, keyboard focus, disabled, and loading states. Only the focus example has a keyboard ring; loading shows a spinner.",
+      "source": "template-examples/state-comparison.jsx"
     }
   ],
   "figures": [
@@ -1235,33 +1241,34 @@
         }
       ],
       "alt": "The same prominent Save changes Button in default, keyboard focus, disabled, and loading states. Only the focus example has a keyboard ring; loading shows a spinner.",
-      "kind": "retained",
+      "kind": "capture",
       "required": true,
       "assets": {
         "light": {
-          "source": "template-assets/approved/button-state-comparison-light.png",
-          "width": 1280,
-          "height": 720
+          "source": "template-assets/button-state-comparison-light.png",
+          "width": 872,
+          "height": 184
         },
         "dark": {
-          "source": "template-assets/approved/button-state-comparison-dark.png",
-          "width": 1280,
-          "height": 720
+          "source": "template-assets/button-state-comparison-dark.png",
+          "width": 872,
+          "height": 184
         }
       },
       "mobile": {
         "light": {
-          "source": "template-assets/approved/button-state-comparison-light-mobile.png",
-          "width": 720,
-          "height": 1312
+          "source": "template-assets/button-state-comparison-light-mobile.png",
+          "width": 400,
+          "height": 300
         },
         "dark": {
-          "source": "template-assets/approved/button-state-comparison-dark-mobile.png",
-          "width": 720,
-          "height": 1312
+          "source": "template-assets/button-state-comparison-dark-mobile.png",
+          "width": 400,
+          "height": 300
         }
       },
-      "provenance": "template-assets/approved/provenance.json"
+      "provenance": "template-assets/button-state-comparison.receipt.json",
+      "example": "state-comparison"
     },
     {
       "id": "heading-artwork",
@@ -1563,5 +1570,12 @@
     {
       "kind": "storybook"
     }
-  ]
+  ],
+  "review": {
+    "reviewer": "Codex editorial review A · LQ-916",
+    "reviewedAt": "2026-12-16T04:39:31.042Z",
+    "evidence": "98ab6e137fd8190ddf2fe543711c70f86c3c80b18d8daa3f625b8353249ac727",
+    "content": "640a27e8ef509230ab0dc7daecaa96be6bc6657567249e406a0c6dcccad67d89",
+    "figures": "ad697b80893b514ec0455a2df8cda541941bcd8845f6c84ea7cd7a671acde47b"
+  }
 }

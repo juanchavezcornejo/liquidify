@@ -2,7 +2,7 @@
   "$schema": "../../../component-documentation/template.schema.json",
   "schemaVersion": 4,
   "slug": "toggle",
-  "status": "draft",
+  "status": "ready",
   "header": {
     "description": "Let people change a Boolean setting with a switch, a button-style switch, or a checkbox.",
     "introduction": [
@@ -701,5 +701,12 @@
     {
       "kind": "source"
     }
-  ]
+  ],
+  "review": {
+    "reviewer": "Codex editorial review C · LQ-916",
+    "reviewedAt": "2026-12-16T04:39:45.601Z",
+    "evidence": "d34bd15c84e52d87a384d87c861626b84c50a175a2f3462e88e6171706684d6a",
+    "content": "5fd5b8992353869e2a369524dd9ff54190295ac2f9c3ff71ee82e7b2eb2065bd",
+    "figures": "63b8eca95dfa3334839b043f2def25b603c35b60a9da7a794f1975cd7558ac4a"
+  }
 }

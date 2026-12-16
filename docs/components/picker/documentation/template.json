@@ -2,7 +2,7 @@
   "$schema": "../../../component-documentation/template.schema.json",
   "schemaVersion": 4,
   "slug": "picker",
-  "status": "draft",
+  "status": "ready",
   "header": {
     "description": "Choose one value from an ordered set of options.",
     "introduction": [
@@ -832,5 +832,12 @@
       "kind": "storybook"
     }
   ],
-  "figureBriefs": []
+  "figureBriefs": [],
+  "review": {
+    "reviewer": "Codex editorial review B · LQ-916",
+    "reviewedAt": "2026-12-16T04:39:41.853Z",
+    "evidence": "0b80dd96a29fd83465e07a987bf48d5782ec938d88a7a0e86183cca7aa39e2ac",
+    "content": "7ef661bcd6527e2c2498bf2b487b1dc5f048452109d0da7128921b853e00880c",
+    "figures": "d67047e4d3b046a01d6232f71ca4af1a9114f02cecf6d466655e6f0c7601ff2b"
+  }
 }

@@ -2,7 +2,7 @@
   "$schema": "../../../component-documentation/template.schema.json",
   "schemaVersion": 4,
   "slug": "heading",
-  "status": "draft",
+  "status": "ready",
   "header": {
     "description": "Give a page or section a title that readers can find in the document outline.",
     "introduction": [
@@ -566,5 +566,12 @@
       "kind": "storybook"
     }
   ],
-  "figureBriefs": []
+  "figureBriefs": [],
+  "review": {
+    "reviewer": "Codex editorial review B · LQ-916",
+    "reviewedAt": "2026-12-16T04:39:38.904Z",
+    "evidence": "e7cf0b3a52d5e7cdad36d979338945114c5cec99670b6b736d72771bafe3346b",
+    "content": "789c7f37ca846dc3b124a25ace087d9dc2db9109d31c8afba471f9c8e106359a",
+    "figures": "458a09a1f96501d3642e74ab98e58ff1c192d7b426d844e7f32185c1f135c92a"
+  }
 }

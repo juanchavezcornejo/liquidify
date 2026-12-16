@@ -13,9 +13,10 @@ const guards = new Set(["scripts/check-action-callbacks.mjs", "scripts/check-act
 const excluded =
   /^(?:node_modules|\.git|\.cache|\.turbo|coverage|test-results|playwright-report)(?:\/|$)|(?:^|\/)(?:node_modules|\.vitest|\.tsbuild|\.next[^/]*)(?:\/|$)/
 // Storybook's manager is copied third-party tooling, like installed dependencies.
-const foreignTooling = /^(?:apps\/playground\/storybook-static|public\/playground)\/sb-manager\//
+const foreignTooling =
+  /^(?:apps\/playground\/storybook-static|public\/(?:releases\/\d+\.\d+\.\d+\/)?playground)\/sb-manager\//
 const executable =
-  /(?:^|\/)(?:dist|build|vendor|component-documentation|storybook-static)(?:\/|$)|^public\/playground\//
+  /(?:^|\/)(?:dist|build|vendor|component-documentation|storybook-static)(?:\/|$)|^public\/(?:releases\/\d+\.\d+\.\d+\/)?playground\//
 
 function runtimeProblems(text, location) {
   // Source maps must attribute every retained identifier to Button's implementation.
@@ -135,7 +136,10 @@ export function inspectReferenceText(file, text) {
           const isProp = prop || state || evidenceProp
           // Sandpack's virtual runtime files are executable dependency copies.
           if (
-            ["lib/generated/sandpack-react.json", ".generated/component-templates/runtime.json"].includes(file) &&
+            (["lib/generated/sandpack-react.json", ".generated/component-templates/runtime.json"].includes(file) ||
+              (/^content\/releases\/\d+\.\d+\.\d+\/data\.json$/.test(file) &&
+                ["/examples/files", "/templateRuntime/files"].includes(at)) ||
+              (/^public\/releases\/\d+\.\d+\.\d+\/examples\.json$/.test(file) && at === "/files")) &&
             key.endsWith(".js") &&
             typeof child === "string"
           ) {
@@ -211,7 +215,9 @@ export function inspectReferenceText(file, text) {
   return text.split("\n").flatMap((line, i) => {
     if (!/\b(?:onPress|closesOnPress)\b/.test(line)) return []
     const buttonPage =
-      /(?:^|\/)button(?:\.mdx?|\/)/.test(file) || file === "packages/@liquidify/react/src/components/button/spec.md"
+      /(?:^|\/)button(?:\.mdx?|\/)/.test(file) ||
+      /(?:^|\/)docs\/components\/button\.(?:es|fr|pt|zh|ja)\.mdx$/.test(file) ||
+      file === "packages/@liquidify/react/src/components/button/spec.md"
     if (buttonPage && (/^\|\s*`onPress`\s*\|/.test(line) || /^\| Pressed-state observation \| `onPress` \|/.test(line)))
       return []
     return [`${file}:${i + 1}: reference outside the actual Button property documentation`]

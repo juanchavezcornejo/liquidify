@@ -2,7 +2,7 @@
   "$schema": "../../../component-documentation/template.schema.json",
   "schemaVersion": 4,
   "slug": "progress-indicator",
-  "status": "draft",
+  "status": "ready",
   "header": {
     "description": "Show how much work is complete, or indicate that a task with an unknown total is still running.",
     "introduction": [
@@ -483,5 +483,12 @@
     {
       "kind": "storybook"
     }
-  ]
+  ],
+  "review": {
+    "reviewer": "Codex editorial review C · LQ-916",
+    "reviewedAt": "2026-12-16T04:39:42.383Z",
+    "evidence": "e5920a891972358e6beed8ffaad0ba4df70141fa8b36cd6aff447b9e5015ac81",
+    "content": "ecdaad5f7d6f2de901a3970b336f3ba4e371c4c0964dcacb58e1894e2b01ba1c",
+    "figures": "fb90948371821d479817edf6112959d41fc60afc1db727c78feef715ed471cfd"
+  }
 }

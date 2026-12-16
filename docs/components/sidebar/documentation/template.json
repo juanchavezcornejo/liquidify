@@ -2,7 +2,7 @@
   "$schema": "../../../component-documentation/template.schema.json",
   "schemaVersion": 4,
   "slug": "sidebar",
-  "status": "draft",
+  "status": "ready",
   "header": {
     "description": "Give people a persistent place to switch between destinations or collections.",
     "introduction": [
@@ -88,10 +88,6 @@
               "text": ". Activating the current item again leaves the value alone and skips the change callback."
             }
           ]
-        },
-        {
-          "kind": "figure",
-          "id": "anatomy-reference"
         }
       ],
       "aliases": [
@@ -103,7 +99,12 @@
       "id": "anatomy",
       "title": "Anatomy of a sidebar",
       "role": "topic",
-      "blocks": []
+      "blocks": [
+        {
+          "kind": "figure",
+          "id": "anatomy-reference"
+        }
+      ]
     },
     {
       "id": "destinations",
@@ -874,5 +875,12 @@
     {
       "kind": "storybook"
     }
-  ]
+  ],
+  "review": {
+    "reviewer": "Codex editorial review C · LQ-916",
+    "reviewedAt": "2026-12-16T04:39:43.440Z",
+    "evidence": "e52afe4847a09a7aa8b21c5963bff6e3939f016e0c45867247722f2888eef39f",
+    "content": "34635442cd0ebc607e3d0f969b32f3d738e95120fbb7f8045d9e0a74e5ec5324",
+    "figures": "c38331d71e5fce189a544431ce224f961a4a9fe1f8261aa5aef5ca3fc8ecac06"
+  }
 }

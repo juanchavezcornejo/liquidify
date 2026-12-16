@@ -1,8 +1,8 @@
 # Author the approved presentation with JSON
 
-The template system renders the approved Button presentation from JSON. Button is official at `/en/docs/building-blocks/components/button`; its old authored sources and comparison routes are removed. Other components retain their existing official sources until explicitly migrated. Template authoring and official route registration are separate actions.
+The website registers the 50 official component guides at `/docs/components/<slug>`, including [Button](https://liquidify.dev/docs/components/button). The React package index identifies the canonical source for each guide. Template authoring and official route registration are separate actions.
 
-The single primary source is `docs/components/<slug>/documentation/template.json`. Start with the maintained [schema](template.schema.json), [TypeScript model](template.types.d.ts), and [small authoring example](template-example/template.json). The official Button demonstrates the larger format. Its retained figures intentionally leave it draft: their current capture provenance has not been established.
+The single primary source is `docs/components/<slug>/documentation/template.json`. Start with the maintained [schema](template.schema.json), [TypeScript model](template.types.d.ts), and [small authoring example](template-example/template.json). The official Button demonstrates the larger format. Its state comparison uses a dedicated capture example. Capture examples produce figures and appear as code listings only if an article block references them.
 
 ## Commands
 
@@ -36,7 +36,7 @@ pnpm exec fumadocs-mdx
 pnpm check:component-template
 ```
 
-Unregistered templates preview at `/en/design-preview/component-template/<slug>` (English-only, noindex). Registered templates use their canonical docs URL; their preview returns HTTP 404. The sync reads only built packages, never the sibling authoring checkout. It also creates a separate Sandpack runtime from those same verified artifacts, including local example CSS and required package dependencies; other example runtimes stay unchanged. Do not run broad content synchronization to preview a template.
+Unregistered templates preview at `/design-preview/component-template/<slug>` (English-only, noindex). Registered templates use their canonical docs URL; their preview returns HTTP 404. The sync reads only built packages, never the sibling authoring checkout. It also creates a separate Sandpack runtime from those same verified artifacts, including local example CSS and required package dependencies; other example runtimes stay unchanged. Do not run broad content synchronization to preview a template.
 
 ## Content structure
 
@@ -93,7 +93,7 @@ pnpm docs:check:exports --package /path/to/react --all
 
 Checks are read-only and return nonzero for malformed JSON, unsupported formats, unknown fields, protected overrides, mismatched facts, bad references, broken exports, unsafe paths, missing assets or stale fingerprints. Draft diagnostics are sorted and reported without claiming review; `--require-ready` makes incomplete coverage fail. Package-only checks use shipped standalone schema validators and matching sibling dependencies, without the authoring repository. Library CI and website consumer sync run the same validator.
 
-The website generates its article MDX and portable discovery/download Markdown from the same bundle. Authors never maintain both. Sync removes obsolete owned outputs. The route registry contains Button, TextField, and Dialog; adding a template does not register it. Retained approved figure assets and editorial review remain pending until a separate evidence-producing review is performed.
+The website generates its article MDX and portable discovery/download Markdown from the same bundle. Authors never maintain both. Sync removes obsolete owned outputs. Register new routes explicitly. Rebuild captures after changing their inputs and review the rendered figures, examples and prose before recording approval. Run `pnpm docs:readiness --all` for the canonical inventory and `pnpm docs:check:exports --all --require-ready` to verify the packaged result.
 
 ## Research before authoring
 

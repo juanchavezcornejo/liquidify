@@ -2,7 +2,7 @@
   "$schema": "../../../component-documentation/template.schema.json",
   "schemaVersion": 4,
   "slug": "dialog",
-  "status": "draft",
+  "status": "ready",
   "header": {
     "description": "Present a focused decision or short task without leaving the current page.",
     "introduction": [
@@ -1216,5 +1216,12 @@
     {
       "kind": "storybook"
     }
-  ]
+  ],
+  "review": {
+    "reviewer": "Codex editorial review A · LQ-916",
+    "reviewedAt": "2026-12-16T04:39:35.137Z",
+    "evidence": "e17ccaf5cb7525af57af4663301a962398de4e35b14dff20b2ce4aea1f3b071c",
+    "content": "f0028c5b592a1e831a47e62d8180a336e5fa8f501388d6f127d4167f95571d16",
+    "figures": "a6bf670d4236c8c581a418f91fcea43ff32e0d46b8bae34fec7205f19ef5aa1c"
+  }
 }

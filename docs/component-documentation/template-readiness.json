@@ -1,20 +1,259 @@
 {
-  "inventory": 57,
-  "scope": 1,
-  "ready": 0,
-  "draft": 1,
+  "inventory": 50,
+  "scope": 50,
+  "ready": 50,
+  "draft": 0,
   "notAuthored": 0,
   "components": [
     {
+      "slug": "action-sheet",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "adaptive-layout-provider",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "alert",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "app-bar",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "banner",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "bar-layout",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "button",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "code",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "code-block",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "color-picker",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "context-menu",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "control-group",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "date-picker",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "dialog",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "disclosure-group",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "divider",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "empty-state",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "figure",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "form",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "gauge",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "group-box",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "heading",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "icon",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "label",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "labeled-content",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "link",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "list",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "menu",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "navigation-split-view",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "navigation-stack",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "page-control",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "panel",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "picker",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "popover",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "progress-indicator",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "section",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "segmented-control",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "share-link",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "sheet",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "sidebar",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "slider",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "stepper",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "table",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "tabs",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "text",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "text-editor",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
       "slug": "text-field",
-      "status": "draft",
-      "diagnostics": [
-        "Token usage: unresolved variable --lq-space-36; verify its public or internal definition",
-        "Token usage: unresolved variable --lq-text-field-rows-max; verify its public or internal definition",
-        "Token usage: unresolved variable --lq-text-field-rows-min; verify its public or internal definition",
-        "Figure field-anatomy: stale figure evidence",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "theme",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "toggle",
+      "status": "ready",
+      "diagnostics": []
+    },
+    {
+      "slug": "tooltip",
+      "status": "ready",
+      "diagnostics": []
     }
   ]
 }

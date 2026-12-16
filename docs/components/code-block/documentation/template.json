@@ -2,7 +2,7 @@
   "$schema": "../../../component-documentation/template.schema.json",
   "schemaVersion": 4,
   "slug": "code-block",
-  "status": "draft",
+  "status": "ready",
   "header": {
     "description": "Display a source listing with its indentation, optional highlighting and a copy action.",
     "introduction": [
@@ -489,5 +489,12 @@
     {
       "kind": "storybook"
     }
-  ]
+  ],
+  "review": {
+    "reviewer": "Codex editorial review A · LQ-916",
+    "reviewedAt": "2026-12-16T04:39:31.593Z",
+    "evidence": "11a452dc491e0b2ab1f4804cf057031bfa62b07d46fed17bdbbb551b731d81ff",
+    "content": "5d0f73b680fc9371f59117b098fc0152280afb6c97c0bb0aa1ec3252b3ee57cb",
+    "figures": "a007a6a266116120746034519d7c1149b7d1e4634523a523ffe7791805758cd6"
+  }
 }

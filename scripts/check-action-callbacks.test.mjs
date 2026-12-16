@@ -37,6 +37,16 @@ test("only the actual Button property entry can retain documentation references"
   )
   assert.equal(inspect("content/docs/building-blocks/components/button.mdx", "Use onPress for actions.").length, 1)
 })
+test("localized Button guides may document the state observer only in its property row", () => {
+  const row = "| `onPress` | `function` | Pressed state |"
+  for (const locale of ["es", "fr", "pt", "zh", "ja"]) {
+    const file = `content/docs/components/button.${locale}.mdx`
+    assert.deepEqual(inspect(file, row), [])
+    assert.equal(inspect(file, "Use onPress for actions.").length, 1)
+    assert.equal(inspect(file.replace("button.", "link."), row).length, 1)
+  }
+  assert.equal(inspect("content/translations/drafts/button.es.mdx", row).length, 1)
+})
 test("executable output permits state observers and rejects obsolete action signatures", () => {
   assert.deepEqual(inspect("dist/button.js", "latest.current.onPress?.(value)"), [])
   assert.equal(inspect("dist/dialog.js", "action.onPress?.()").length, 1)
@@ -122,6 +132,7 @@ test("directory scans inspect generated JavaScript instead of silently skipping 
   const stale = [
     "public/component-documentation/dialog/examples/basic/app.js",
     "dist/legacy.cjs",
+    "public/releases/0.1.0/playground/assets/dialog.js",
     "components/legacy.jsx",
   ]
   try {
@@ -129,9 +140,11 @@ test("directory scans inspect generated JavaScript instead of silently skipping 
       await mkdir(dirname(join(root, file)), { recursive: true })
       await writeFile(join(root, file), "action.onPress?.()")
     }
-    const manager = "public/playground/sb-manager/runtime.js"
-    await mkdir(dirname(join(root, manager)), { recursive: true })
-    await writeFile(join(root, manager), "thirdParty.onPress()")
+    for (const prefix of ["public", "public/releases/0.1.0"]) {
+      const manager = `${prefix}/playground/sb-manager/runtime.js`
+      await mkdir(dirname(join(root, manager)), { recursive: true })
+      await writeFile(join(root, manager), "thirdParty.onPress()")
+    }
     const report = await auditReferences(root)
     assert.equal(report.issues.length, stale.length)
     assert.deepEqual(report.inventory.map((item) => item.file).sort(), stale.sort())
@@ -196,4 +209,18 @@ test("runner caches are excluded while adjacent authored files remain checked", 
   } finally {
     await rm(root, { recursive: true, force: true })
   }
+})
+
+test("archived example runtimes enforce the same state operation rules as current bundles", () => {
+  const state = "latest.current.onPress?.(value)"
+  const files = { "/node_modules/@liquidify/react/dist/shared/use-button-interactions.js": state }
+  for (const [file, data] of [
+    ["public/releases/0.1.0/examples.json", { files }],
+    ["content/releases/0.1.0/data.json", { templateRuntime: { files } }],
+    ["content/releases/0.1.0/data.json", { examples: { files } }],
+  ]) {
+    assert.deepEqual(inspect(file, JSON.stringify(data)), [])
+    assert.equal(inspect(file, JSON.stringify(data).replace(state, "action.onPress?.()")).length, 1)
+  }
+  assert.equal(inspect("content/releases/0.1.0/data.json", JSON.stringify({ prose: { files } })).length, 1)
 })

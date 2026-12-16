@@ -2,7 +2,7 @@
   "$schema": "../../../component-documentation/template.schema.json",
   "schemaVersion": 4,
   "slug": "form",
-  "status": "draft",
+  "status": "ready",
   "header": {
     "description": "Group related settings and fields into labeled sections.",
     "introduction": [
@@ -809,5 +809,12 @@
     {
       "kind": "storybook"
     }
-  ]
+  ],
+  "review": {
+    "reviewer": "Codex editorial review B · LQ-916",
+    "reviewedAt": "2026-12-16T04:39:38.142Z",
+    "evidence": "930c1c86174b7aed070496f62fbb037f139f4a763d553596bdb9e8b8a279c209",
+    "content": "d501136a5c419d3fcc01ec7f5be3a5e5529322117997e40f5935882e3e3d1a65",
+    "figures": "8f7bb0f8d3a94eeddf540ffa7f3d41a81886e6c6940289c1c773376548246e9f"
+  }
 }

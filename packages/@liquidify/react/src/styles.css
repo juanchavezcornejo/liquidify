@@ -1339,7 +1339,7 @@
    * padding_symmetry contract holds: top/bottom gap = pad). The press magnifier
    * grows to 56×40pt, matching Toggle's bloom exactly so the two controls' knobs
    * are pixel-identical at rest and at full lens. The track is a ~220pt rail at
-   * the 44pt hit height; --lq-slider-rail-h is the rail/fill thickness.
+   * the 44pt hit height. @internal-css-var --lq-slider-width overrides the rail length.
    */
   --lq-slider-track-w: var(--lq-slider-width, calc(var(--lq-space-64) * 3 + var(--lq-space-24)));
   --lq-slider-track-h: var(--lq-hit-target-touch);
@@ -3300,7 +3300,7 @@
   inset-inline-start: 0;
   width: var(--lq-sb-fill-w, 0%);
   /*
-   * --lq-progress-fill-min-width: zero so value=0 renders only the faint
+   * @internal-css-var --lq-progress-fill-min-width: zero so value=0 renders only the faint
    * neutral groove with no fill stub (sim shows a clean empty groove at value=0).
    */
   min-width: var(--lq-progress-fill-min-width, 0px);
@@ -3649,8 +3649,8 @@
      title3 (see .lq-picker-wheel-option--selected). */
   --lq-picker-wheel-font-size: var(--lq-font-size-body);
   --lq-picker-indicator-alpha: 78%;
-  /* Disabled treatment: grey both icon and text (no opacity dim), matching the
-     iOS disabled control colour (secondaryLabel). */
+  /* @internal-css-var --lq-picker-disabled-color applies to both text and icon.
+     Shared menu rows fall back to secondaryLabel outside a Picker. */
   --lq-picker-disabled-color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
   /* Local icon-size token (mirrors --lq-segmented-control-icon-size, no shared token) */
   --lq-picker-icon-size: var(--lq-space-20);
@@ -7026,8 +7026,8 @@
   min-height: 0;
 }
 
-/* Allow controls to paint shadows and focus rings outside the content only
-   after the height animation completes. */
+/* @internal-css-var --lq-disclosure-group-content-overflow defaults to hidden.
+   Allow shadows and focus rings outside only after the height animation completes. */
 .lq-disclosure-group-content[data-state="mounted"] > .lq-disclosure-group-content-inner {
   overflow: var(--lq-disclosure-group-content-overflow, hidden);
 }

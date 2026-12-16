@@ -2,7 +2,7 @@
   "$schema": "../../../component-documentation/template.schema.json",
   "schemaVersion": 4,
   "slug": "section",
-  "status": "draft",
+  "status": "ready",
   "header": {
     "description": "Group related rows with an optional title and supporting note.",
     "introduction": [
@@ -711,5 +711,12 @@
       "kind": "source"
     }
   ],
-  "figureBriefs": []
+  "figureBriefs": [],
+  "review": {
+    "reviewer": "Codex editorial review C · LQ-916",
+    "reviewedAt": "2026-12-16T04:39:42.598Z",
+    "evidence": "fbcfd1804e6f2b016998db0af25f2cc95c3192cac1644bb3222299cb0cec502e",
+    "content": "96864c1eeb5213e6b7f9c226da4c6f1857a59b7306a6e28086edd48aca3ecf3e",
+    "figures": "4a9a327378d3c9de69a89530286c0343071ab4a646efcab3c363e665aabd10c5"
+  }
 }

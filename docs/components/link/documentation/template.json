@@ -2,7 +2,7 @@
   "$schema": "../../../component-documentation/template.schema.json",
   "schemaVersion": 4,
   "slug": "link",
-  "status": "draft",
+  "status": "ready",
   "header": {
     "description": "Link to a destination or run an action with a native browser control.",
     "introduction": [
@@ -868,5 +868,12 @@
     {
       "kind": "storybook"
     }
-  ]
+  ],
+  "review": {
+    "reviewer": "Codex editorial review B · LQ-916",
+    "reviewedAt": "2026-12-16T04:39:40.006Z",
+    "evidence": "ede470ed9f6aef25244318c6805a2f5c73cb53dda8baa762e30014c794186929",
+    "content": "97143f8f5924129d4fdeb7c68ce56501e7f5d5804fca6426e69112d8db4b0cb3",
+    "figures": "e4de3170cb81697a7546bb1145f60672d58200ee1d2e007482a836b9f3913075"
+  }
 }

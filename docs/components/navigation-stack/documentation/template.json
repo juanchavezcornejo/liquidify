@@ -2,7 +2,7 @@
   "$schema": "../../../component-documentation/template.schema.json",
   "schemaVersion": 4,
   "slug": "navigation-stack",
-  "status": "draft",
+  "status": "ready",
   "header": {
     "description": "Move through related screens with a typed destination path and a persistent root.",
     "introduction": [
@@ -31,10 +31,6 @@
         {
           "kind": "example",
           "id": "basic"
-        },
-        {
-          "kind": "figure",
-          "id": "anatomy-reference"
         }
       ]
     },
@@ -42,7 +38,12 @@
       "id": "anatomy",
       "title": "Anatomy of a navigation stack",
       "role": "topic",
-      "blocks": []
+      "blocks": [
+        {
+          "kind": "figure",
+          "id": "anatomy-reference"
+        }
+      ]
     },
     {
       "id": "path-and-ownership",
@@ -704,5 +705,12 @@
     {
       "kind": "storybook"
     }
-  ]
+  ],
+  "review": {
+    "reviewer": "Codex editorial review B · LQ-916",
+    "reviewedAt": "2026-12-16T04:39:41.135Z",
+    "evidence": "a15cdcad869497c5fb5175a2be495ca1977b7cde206e38811b671031b17ce6b0",
+    "content": "1ab017a5f7378394871c57b08e9b7368ca7c0645f6061d849bbe9634f7f9c2f7",
+    "figures": "d33ff2054959ac347609250b04f4e6d0cd15d3399f0aa41648f4d2a555f83a47"
+  }
 }

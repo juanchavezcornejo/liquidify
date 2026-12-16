@@ -2,7 +2,7 @@
   "$schema": "../../../component-documentation/template.schema.json",
   "schemaVersion": 4,
   "slug": "disclosure-group",
-  "status": "draft",
+  "status": "ready",
   "header": {
     "description": "Reveal optional details in place under a named header.",
     "introduction": [
@@ -547,5 +547,12 @@
     {
       "kind": "storybook"
     }
-  ]
+  ],
+  "review": {
+    "reviewer": "Codex editorial review A · LQ-916",
+    "reviewedAt": "2026-12-16T04:39:36.784Z",
+    "evidence": "2ac77197e5354145b416e77ca6143edefd6053829bc762c8f92992af1f585659",
+    "content": "b0114e384da9cd44137b0d2af64a8e076b913accacedc8d728ef79fbdb37bde7",
+    "figures": "b8eeb3504298825d31a2971b96a8eabfd068a362e641c216965646eeb5947f7e"
+  }
 }

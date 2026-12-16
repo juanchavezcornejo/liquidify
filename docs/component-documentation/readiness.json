@@ -1,172 +1,72 @@
 {
-  "inventory": 57,
-  "ready": 2,
-  "draft": 55,
+  "inventory": 50,
+  "ready": 50,
+  "draft": 0,
   "components": [
     {
       "slug": "action-sheet",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "adaptive-layout-provider",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "alert",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "app-bar",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "banner",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "bar-layout",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "button",
-      "status": "draft",
-      "diagnostics": [
-        "Figure button-anatomy: retained approved asset; current capture provenance is pending. No new capture or review is claimed.",
-        "Figure button-state-comparison: retained approved asset; current capture provenance is pending. No new capture or review is claimed.",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "code",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "code-block",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "color-picker",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "context-menu",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "control-group",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "date-picker",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "dialog",
@@ -175,552 +75,163 @@
     },
     {
       "slug": "disclosure-group",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "divider",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "empty-state",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
-    },
-    {
-      "slug": "expandable-bar-region",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "figure",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "form",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "gauge",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "group-box",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "heading",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "icon",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "label",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "labeled-content",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "link",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Missing API branch in selected references: as: \"a\" (optional)",
-        "Missing API branch in selected references: as: \"button\" (optional)",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "list",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Missing API branch in selected references: selectionMode: \"single\"",
-        "Missing API branch in selected references: selectionMode: \"none\" (optional)",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "menu",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
-    },
-    {
-      "slug": "minimizable-bar-region",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "navigation-split-view",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Missing API branch in selected references: NavigationSplitViewBaseProps (without defaultCompactOpen)",
-        "Missing API branch in selected references: NavigationSplitViewBaseProps (without compactOpen)",
-        "Missing API branch in selected references: NavigationSplitViewBaseProps (without preferredCompactColumn)",
-        "Missing API branch in selected references: NavigationSplitViewBaseProps (without value)",
-        "Missing API branch in selected references: NavigationSplitViewBaseProps (without defaultPreferredCompactColumn)",
-        "Missing API branch in selected references: NavigationSplitViewBaseProps (without defaultValue)",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "navigation-stack",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Missing API branch in selected references: NavigationStackBaseProps<T> (without value)",
-        "Missing API branch in selected references: NavigationStackBaseProps<T> (without defaultValue)",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "page-control",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "panel",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "picker",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "popover",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "progress-indicator",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "section",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "segmented-control",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "share-link",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "sheet",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "sidebar",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
-    },
-    {
-      "slug": "sidebar-footer",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
-    },
-    {
-      "slug": "sidebar-group",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
-    },
-    {
-      "slug": "sidebar-header",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
-    },
-    {
-      "slug": "sidebar-item",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Missing API branch in selected references: SidebarLinkItemProps",
-        "Missing API branch in selected references: SidebarSelectionItemProps",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
-    },
-    {
-      "slug": "sidebar-section",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "slider",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "stepper",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Missing API branch in selected references: StepperValueProps",
-        "Missing API branch in selected references: StepperCallbackProps",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "table",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Missing API branch in selected references: TableSemanticProps",
-        "Missing API branch in selected references: selectionMode: \"none\" (optional) (without defaultColumnCustomization)",
-        "Missing API branch in selected references: selectionMode: \"single\" (without defaultColumnCustomization)",
-        "Missing API branch in selected references: selectionMode: \"multiple\" (without defaultColumnCustomization)",
-        "Missing API branch in selected references: selectionMode: \"none\" (optional)",
-        "Missing API branch in selected references: selectionMode: \"single\"",
-        "Missing API branch in selected references: selectionMode: \"multiple\"",
-        "Missing API branch in selected references: selectionMode: \"none\" (optional) (without columnCustomization)",
-        "Missing API branch in selected references: selectionMode: \"single\" (without columnCustomization)",
-        "Missing API branch in selected references: selectionMode: \"multiple\" (without columnCustomization)",
-        "Missing API branch in selected references: selectionMode: \"none\" (optional) (without expandedRows)",
-        "Missing API branch in selected references: selectionMode: \"single\" (without expandedRows)",
-        "Missing API branch in selected references: selectionMode: \"multiple\" (without expandedRows)",
-        "Missing API branch in selected references: selectionMode: \"none\" (optional) (without sortOrder)",
-        "Missing API branch in selected references: selectionMode: \"single\" (without sortOrder)",
-        "Missing API branch in selected references: selectionMode: \"multiple\" (without sortOrder)",
-        "Missing API branch in selected references: selectionMode: \"single\" (without value)",
-        "Missing API branch in selected references: selectionMode: \"multiple\" (without value)",
-        "Missing API branch in selected references: selectionMode: \"none\" (optional) (without defaultExpandedRows)",
-        "Missing API branch in selected references: selectionMode: \"single\" (without defaultExpandedRows)",
-        "Missing API branch in selected references: selectionMode: \"multiple\" (without defaultExpandedRows)",
-        "Missing API branch in selected references: selectionMode: \"none\" (optional) (without defaultSortOrder)",
-        "Missing API branch in selected references: selectionMode: \"single\" (without defaultSortOrder)",
-        "Missing API branch in selected references: selectionMode: \"multiple\" (without defaultSortOrder)",
-        "Missing API branch in selected references: selectionMode: \"single\" (without defaultValue)",
-        "Missing API branch in selected references: selectionMode: \"multiple\" (without defaultValue)",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "tabs",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "text",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "text-editor",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "text-field",
@@ -729,42 +240,18 @@
     },
     {
       "slug": "theme",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "toggle",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     },
     {
       "slug": "tooltip",
-      "status": "draft",
-      "diagnostics": [
-        "Add a runnable usage example",
-        "Add the usage section",
-        "Add the accessibility section",
-        "Add the api section",
-        "Add the related section",
-        "Select the props to explain in the API reference",
-        "Editorial review required: review prose, examples and figures against current evidence"
-      ]
+      "status": "ready",
+      "diagnostics": []
     }
   ]
 }

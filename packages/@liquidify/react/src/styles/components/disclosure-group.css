@@ -160,8 +160,8 @@
   min-height: 0;
 }
 
-/* Allow controls to paint shadows and focus rings outside the content only
-   after the height animation completes. */
+/* @internal-css-var --lq-disclosure-group-content-overflow defaults to hidden.
+   Allow shadows and focus rings outside only after the height animation completes. */
 .lq-disclosure-group-content[data-state="mounted"] > .lq-disclosure-group-content-inner {
   overflow: var(--lq-disclosure-group-content-overflow, hidden);
 }

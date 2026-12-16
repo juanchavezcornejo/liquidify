@@ -132,7 +132,7 @@
   inset-inline-start: 0;
   width: var(--lq-sb-fill-w, 0%);
   /*
-   * --lq-progress-fill-min-width: zero so value=0 renders only the faint
+   * @internal-css-var --lq-progress-fill-min-width: zero so value=0 renders only the faint
    * neutral groove with no fill stub (sim shows a clean empty groove at value=0).
    */
   min-width: var(--lq-progress-fill-min-width, 0px);

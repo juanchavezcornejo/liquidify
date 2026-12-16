@@ -1,0 +1,26 @@
+@import "./base.css";
+
+body {
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+  background: light-dark(var(--lq-color-system-gray-6-default-light), var(--lq-color-system-gray-6-default-dark));
+}
+main {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  min-height: 100vh;
+  align-content: center;
+  padding-inline: 24px;
+  gap: 32px 16px;
+}
+section {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+}
+@media (max-width: 700px) {
+  main {
+    grid-template-columns: 1fr 1fr;
+    padding-inline: 12px;
+    gap: 36px 8px;
+  }
+}

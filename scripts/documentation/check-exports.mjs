@@ -164,7 +164,7 @@ function templateReferences(bundle, component, tokens, catalog, apiEvidence) {
             r.field === "type"
               ? prop.type
               : r.field === "default"
-                ? (prop.defaultValue ?? "Unspecified")
+                ? (prop.defaultValue ?? "Unspecified").replace(/^`([^`]+)`$/, "$1")
                 : prop.requirement[0].toUpperCase() + prop.requirement.slice(1)
         }
       }
@@ -204,6 +204,7 @@ function templateReferences(bundle, component, tokens, catalog, apiEvidence) {
       if (!bundle.assets[`/component-documentation/templates/${p.slug}/examples/${e.id}/${file}`])
         pending.push(`Example ${e.id}: missing compiled ${file}`)
   for (const f of p.figures) {
+    if (f.kind === "capture" && !bundle.examples[f.example]) throw new Error(`Unknown capture source: ${f.id}`)
     const resolved = bundle.figures[f.id]
     if (!resolved) {
       if (f.required) pending.push(`Figure ${f.id}: assets are required`)
@@ -240,7 +241,13 @@ function templateReferences(bundle, component, tokens, catalog, apiEvidence) {
   if (p.status === "ready" && pending.length) throw new Error(pending.join("; "))
   return [
     ...pending,
-    ...p.examples.filter((e) => !usedExamples.includes(e.id)).map((e) => `Unused example: ${e.id}`),
+    ...p.examples
+      .filter(
+        (e) =>
+          !usedExamples.includes(e.id) &&
+          !p.figures.some((f) => f.kind === "capture" && f.example === e.id && usedFigures.includes(f.id)),
+      )
+      .map((e) => `Unused example: ${e.id}`),
     ...p.figures.filter((f) => !usedFigures.includes(f.id)).map((f) => `Unused figure: ${f.id}`),
   ]
 }

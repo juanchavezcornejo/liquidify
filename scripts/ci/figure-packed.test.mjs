@@ -133,7 +133,7 @@ function RootReader({expand}){const layout=root.useAdaptiveLayoutContext();asser
 function SubReader({expand}){const layout=useAdaptiveLayoutContext();assert.equal(layout.topBarState,"minimized");assert.equal(layout.expand,expand);return h("span",null,"Subpath context")}
 renderToString(h(MixedProvider,{Provider:root.AdaptiveLayoutProvider,Reader:SubReader}));renderToString(h(MixedProvider,{Provider:AdaptiveLayoutProvider,Reader:RootReader}));
 for(const Component of [root.Figure,Figure]) {const html=renderToString(h(Component,{caption:"Caption"},"Media"));assert.match(html,/data-color="primary"/);assert.match(html,/data-wrap="breakWord"/);assert.match(html,/<figcaption/)}
-const template=JSON.parse(readFileSync(new URL(import.meta.resolve("@liquidify/react/documentation/figure.json"))));assert.equal(template.schemaVersion,5);assert.equal(template.page.slug,"figure");assert.equal(template.page.status,"draft");
+const template=JSON.parse(readFileSync(new URL(import.meta.resolve("@liquidify/react/documentation/figure.json"))));assert.equal(template.schemaVersion,5);assert.equal(template.page.slug,"figure");assert.equal(template.page.status,"ready");assert.deepEqual(template.diagnostics,[]);
 console.log("Packed static, context, Figure and documentation contracts passed");
 `,
   )

@@ -2,7 +2,7 @@
   "$schema": "../../../component-documentation/template.schema.json",
   "schemaVersion": 4,
   "slug": "control-group",
-  "status": "draft",
+  "status": "ready",
   "header": {
     "description": "Place related, independent actions in one glass capsule.",
     "introduction": [
@@ -537,5 +537,12 @@
     {
       "kind": "storybook"
     }
-  ]
+  ],
+  "review": {
+    "reviewer": "Codex editorial review A · LQ-916",
+    "reviewedAt": "2026-12-16T04:39:32.405Z",
+    "evidence": "1aa00730066da4adf23a0c9dfc22f9659cb43a9cfc26f19b29122941ef598412",
+    "content": "b619f4ef74766254ac412b74efc391c77ded902d435570de22ded7a5654ad316",
+    "figures": "5763713bcb1318155a4bd60bb12c46909bae62e2b69ccbe23a8e88afc156f6cb"
+  }
 }

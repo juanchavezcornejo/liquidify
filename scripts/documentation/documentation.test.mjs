@@ -186,14 +186,14 @@ test("the declared v1 inventory includes root-only components and keeps drafts e
   const inventory = await readJson(resolve(root, "docs/component-documentation/inventory.json"))
   assert.equal(index.components.length, payload.components.length)
   assert.deepEqual(index.components.map((c) => c.slug).sort(), inventory.components)
-  assert.deepEqual(
-    index.components
-      .filter((c) => c.status === "ready")
-      .map((c) => c.slug)
-      .sort(),
-    [],
-  )
-  assert.equal(index.components.filter((c) => c.status === "draft").length, payload.components.length)
+  for (const entry of index.components) {
+    const bundle = await readJson(resolve(root, "packages/@liquidify/react/dist/documentation", entry.path))
+    assert.equal(entry.status, bundle.page.status)
+    if (entry.status === "ready") {
+      assert.ok(bundle.page.review)
+      assert.deepEqual(entry.diagnostics, [])
+    } else assert.equal(entry.status, "draft")
+  }
   assert.ok(payload.components.some((c) => c.importPath === "@liquidify/react"))
 })
 

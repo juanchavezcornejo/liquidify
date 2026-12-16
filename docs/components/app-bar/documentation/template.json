@@ -2,7 +2,7 @@
   "$schema": "../../../component-documentation/template.schema.json",
   "schemaVersion": 4,
   "slug": "app-bar",
-  "status": "draft",
+  "status": "ready",
   "header": {
     "description": "Arrange a header or footer and keep secondary controls within reach as the bar changes size.",
     "introduction": [
@@ -1226,5 +1226,12 @@
         }
       ]
     }
-  ]
+  ],
+  "review": {
+    "reviewer": "Codex editorial review A · LQ-916",
+    "reviewedAt": "2026-12-16T04:39:30.022Z",
+    "evidence": "77c215fc790d982310fb331383e54d24954dd60592844f10a842cfc74f626753",
+    "content": "ca62aca1705407ea7c61f0d627ed836fb0f28a00f1e0c0b4d66bed34a2f35d9b",
+    "figures": "70fe6e8786be87fc7d6439f176fd4ab671a9f484978f95809ace65c7be4dba31"
+  }
 }

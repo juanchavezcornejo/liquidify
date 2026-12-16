@@ -2,7 +2,7 @@
   "$schema": "../../../component-documentation/template.schema.json",
   "schemaVersion": 4,
   "slug": "figure",
-  "status": "draft",
+  "status": "ready",
   "header": {
     "description": "Keep a diagram, photograph, or other self-contained illustration with the caption that explains it.",
     "introduction": [
@@ -599,5 +599,12 @@
       "kind": "storybook"
     }
   ],
-  "figureBriefs": []
+  "figureBriefs": [],
+  "review": {
+    "reviewer": "Codex editorial review B · LQ-916",
+    "reviewedAt": "2026-12-16T04:39:37.883Z",
+    "evidence": "d749c11c06ee06976612d864d51c43dcd23306ce14c228f779cbc40765aecc84",
+    "content": "240455ad19de9cd88e2d4e4bf6a764fc5328489638a98b57d25282c1a07bc2f9",
+    "figures": "ecf8f4b674a9644a5f9d6ba5a254e178ed107b7f562980f84c9bc5dbbae79f7c"
+  }
 }

@@ -2,7 +2,7 @@
   "$schema": "../../../component-documentation/template.schema.json",
   "schemaVersion": 4,
   "slug": "action-sheet",
-  "status": "draft",
+  "status": "ready",
   "header": {
     "description": "Offer a short list of ways to complete an action from the control that started it.",
     "introduction": [
@@ -645,5 +645,12 @@
     {
       "kind": "storybook"
     }
-  ]
+  ],
+  "review": {
+    "reviewer": "Codex editorial review A · LQ-916",
+    "reviewedAt": "2026-12-16T04:39:29.193Z",
+    "evidence": "f6945469c3cacbc8fe4346753253d8af2978d1982495f6bcc12af567a63d06d2",
+    "content": "1332fcd47a8462eb6aa64aaf2e2ea62052d8fe1e676824ca2c1ee989063f79fd",
+    "figures": "52a0e5a4fd796ae807f6cd6d21176271308a65ee7bdc60683f2e89a04cbfabc4"
+  }
 }

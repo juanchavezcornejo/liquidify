@@ -2,7 +2,7 @@
   "$schema": "../../../component-documentation/template.schema.json",
   "schemaVersion": 4,
   "slug": "group-box",
-  "status": "draft",
+  "status": "ready",
   "header": {
     "description": "Give related content a shared surface and an optional title.",
     "introduction": [
@@ -514,5 +514,12 @@
       "kind": "storybook"
     }
   ],
-  "figureBriefs": []
+  "figureBriefs": [],
+  "review": {
+    "reviewer": "Codex editorial review B · LQ-916",
+    "reviewedAt": "2026-12-16T04:39:38.659Z",
+    "evidence": "717ce6011c3ae18cf0cec441456d7bfd2d01f4f5652ad86b33fd3ff136f5257d",
+    "content": "e8ba16a6c947659995d3c04d7df2563ae0ef6965a087b02c3b303067c98106e2",
+    "figures": "3c10307063f7a0ed9ff6acab4a03fcc0204a13641f338b26d2a07ebd9e95f1df"
+  }
 }

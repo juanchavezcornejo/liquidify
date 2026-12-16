@@ -2,7 +2,7 @@
   "$schema": "../../../component-documentation/template.schema.json",
   "schemaVersion": 4,
   "slug": "popover",
-  "status": "draft",
+  "status": "ready",
   "header": {
     "description": "Show details or a short editing task beside the control that opens it.",
     "introduction": [
@@ -603,5 +603,12 @@
     {
       "kind": "storybook"
     }
-  ]
+  ],
+  "review": {
+    "reviewer": "Codex editorial review B · LQ-916",
+    "reviewedAt": "2026-12-16T04:39:42.151Z",
+    "evidence": "1d6bcf91777d1013b00bd4458dafe48fe94e0d2bc8c8263c1493732f9cb70c5c",
+    "content": "c91ea95019312f1f72508479428baa29e5dd8dbe01e034651d4ab1f5b549c38f",
+    "figures": "74efcc7f857425539f641a0444fe15e31f9a4e8064009a5673e1d90676e87e93"
+  }
 }

@@ -2,7 +2,7 @@
   "$schema": "../../../component-documentation/template.schema.json",
   "schemaVersion": 4,
   "slug": "navigation-split-view",
-  "status": "draft",
+  "status": "ready",
   "header": {
     "description": "Keep a collection, its contents and the selected detail within reach as the available width changes.",
     "introduction": [
@@ -64,10 +64,6 @@
               "text": "The shell measures its own width. At 48rem and above, it can display multiple columns side by side. Below that width, the default compact stack displays one column at a time. An example embedded in a wide page can therefore show the stack."
             }
           ]
-        },
-        {
-          "kind": "figure",
-          "id": "anatomy-reference"
         }
       ],
       "aliases": [
@@ -78,7 +74,12 @@
       "id": "anatomy",
       "title": "Anatomy of a split view",
       "role": "topic",
-      "blocks": []
+      "blocks": [
+        {
+          "kind": "figure",
+          "id": "anatomy-reference"
+        }
+      ]
     },
     {
       "id": "three-columns",
@@ -1188,5 +1189,12 @@
     {
       "kind": "storybook"
     }
-  ]
+  ],
+  "review": {
+    "reviewer": "Codex editorial review B · LQ-916",
+    "reviewedAt": "2026-12-16T04:39:40.858Z",
+    "evidence": "00c0045b3e475bf082d70d4e9b7e17f5101fec66766598c10ae92697d39659ae",
+    "content": "43ab6d75fc0c27b107a91a1b16cf2db72d3d73c070f18b6c97c6b4129e9a4669",
+    "figures": "67dba576b0e48eba92523b70318b0f189ba25305c0d03a98de5df4386eff7883"
+  }
 }

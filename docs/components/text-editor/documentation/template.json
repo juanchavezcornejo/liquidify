@@ -2,7 +2,7 @@
   "$schema": "../../../component-documentation/template.schema.json",
   "schemaVersion": 4,
   "slug": "text-editor",
-  "status": "draft",
+  "status": "ready",
   "header": {
     "description": "Give people room to write and revise longer plain text.",
     "introduction": [
@@ -800,5 +800,12 @@
     {
       "kind": "storybook"
     }
-  ]
+  ],
+  "review": {
+    "reviewer": "Codex editorial review C · LQ-916",
+    "reviewedAt": "2026-12-16T04:39:44.902Z",
+    "evidence": "ab26d25cbbd4ffe3967a10a6a4fb742993d308f4e7043734b4a29659fd50c20a",
+    "content": "077b2937e48a8ea382030d23add97adf7fc1edbbc4b0441390f67302645475eb",
+    "figures": "72716492ff9cc5fa821891bd6fc1df7b941ad3e6745f2399ef3df3a77ca41738"
+  }
 }

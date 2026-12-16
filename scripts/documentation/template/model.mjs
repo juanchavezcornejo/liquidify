@@ -185,7 +185,7 @@ export function resolveFacts(page, component, tokens, importCode, anchors) {
           ref.field === "type"
             ? summary.type
             : ref.field === "default"
-              ? (summary.defaultValue ?? "Unspecified")
+              ? (summary.defaultValue ?? "Unspecified").replace(/^`([^`]+)`$/, "$1")
               : summary.requirement[0].toUpperCase() + summary.requirement.slice(1)
       }
       facts[factKey(ref)] = result

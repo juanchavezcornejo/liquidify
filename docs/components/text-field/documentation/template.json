@@ -2,7 +2,7 @@
   "$schema": "../../../component-documentation/template.schema.json",
   "schemaVersion": 4,
   "slug": "text-field",
-  "status": "draft",
+  "status": "ready",
   "header": {
     "description": "Collect and edit a name, search, or other short text value.",
     "introduction": [
@@ -1587,5 +1587,12 @@
     {
       "kind": "storybook"
     }
-  ]
+  ],
+  "review": {
+    "reviewer": "Codex editorial review C · LQ-916",
+    "reviewedAt": "2026-12-16T04:39:45.176Z",
+    "evidence": "ff6a8f436103d4f6467748f314abe6da8f07862542083cdcf7ab11a140f4cc9e",
+    "content": "791c8e38c830fc31740791ced5ea74b39c0e1263506b688a7be552dfc96f609f",
+    "figures": "0fdfbd3019466c52693366a30fc9d12de0de5eac7123c47b1da9eca7eb85d630"
+  }
 }

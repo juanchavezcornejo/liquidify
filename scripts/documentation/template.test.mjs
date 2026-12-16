@@ -18,7 +18,10 @@ const fixtureRoot = await mkdtemp(resolve(tmpdir(), "liquidify-template-examples
 const ctx = { ...(await templateContext(root)), root: fixtureRoot },
   component = ctx.payload.components.find((c) => c.slug === "button")
 const original = JSON.parse(await readFile(resolve(root, "docs/components/button/documentation/template.json"), "utf8"))
-const clone = () => structuredClone(original)
+const clone = () => {
+  const { review, ...draft } = structuredClone(original)
+  return { ...draft, status: "draft" }
+}
 
 before(async () => {
   for (const path of ["packages", "node_modules", "docs"])
@@ -42,7 +45,8 @@ test("template preserves accepted accessible examples and generated API selectio
   assert.equal(bundle.contract.props.find((p) => p.name === "href").requirement, "conditional")
   assert.ok(!JSON.stringify(bundle.contract).includes("branches"))
   assert.ok(bundle.contract.props.find((p) => p.name === "ref").type.includes("HTMLAnchorElement"))
-  assert.equal(bundle.page.status, "draft")
+  assert.equal(bundle.page.status, original.status)
+  if (original.status === "ready") assert.deepEqual(bundle.diagnostics, [])
   assert.ok(bundle.diagnostics.every((d) => d.startsWith("Figure ") || d.startsWith("Editorial review")))
 })
 test("core frame accepts arbitrary ordered middle topics, but rejects misplaced topics and duplicate core sections", () => {
@@ -201,6 +205,7 @@ test("missing required figures, altered dimensions and retained evidence cannot 
   const ready = clone()
   ready.status = "ready"
   ready.figures[0].kind = "retained"
+  delete ready.figures[0].example
   delete ready.figures[0].source
   await assert.rejects(() => resolveTemplate(ctx, component, ready), /retained approved asset/)
   const wrong = clone()
@@ -275,13 +280,12 @@ test("template adoption covers the complete inventory with current canonical for
     index.components.filter((c) => c.status === "not authored").length,
     ctx.payload.components.length - authored.length,
   )
-  assert.deepEqual(
-    legacy.components
-      .filter((c) => c.status === "ready")
-      .map((c) => c.slug)
-      .sort(),
-    [],
-  )
+  for (const canonical of legacy.components.filter((entry) => entry.format === "liquidify-component-template")) {
+    const template = index.components.find((entry) => entry.slug === canonical.slug)
+    assert.equal(canonical.status, template.status)
+    assert.equal(canonical.fingerprint, template.fingerprint)
+    assert.deepEqual(canonical.diagnostics, template.diagnostics)
+  }
 })
 
 test("exported subpath TSX and root-only imports compile against matching declarations", async () =>

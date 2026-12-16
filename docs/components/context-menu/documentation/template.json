@@ -2,7 +2,7 @@
   "$schema": "../../../component-documentation/template.schema.json",
   "schemaVersion": 4,
   "slug": "context-menu",
-  "status": "draft",
+  "status": "ready",
   "header": {
     "description": "Offer a short set of actions for a specific item.",
     "introduction": [
@@ -727,5 +727,12 @@
     {
       "kind": "source"
     }
-  ]
+  ],
+  "review": {
+    "reviewer": "Codex editorial review A · LQ-916",
+    "reviewedAt": "2026-12-16T04:39:32.115Z",
+    "evidence": "6bd7dcdc064e9c88e85902c9633bac825f64fc37f9e84be6a54cf5591eff8170",
+    "content": "be7d52bc8662b869081e9ea8ef09651e953fd9d5735f0573427f5973ca3f9337",
+    "figures": "38f9cfd4d8470a80667195fb82d16281a918320654e69767b3ab058b0c8f1ac9"
+  }
 }

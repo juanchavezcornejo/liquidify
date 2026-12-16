@@ -12,7 +12,12 @@ const root = process.cwd(),
   ctx = await templateContext(root),
   component = ctx.payload.components.find((c) => c.slug === "button")
 const original = JSON.parse(await readFile(resolve(root, "docs/components/button/documentation/template.json"), "utf8"))
-const clone = () => structuredClone(original),
+const clone = () => {
+    const page = structuredClone(original)
+    page.status = "draft"
+    delete page.review
+    return page
+  },
   catalog = () => structuredClone(ctx.catalog)
 test("public component resolution is case-insensitive and does not invent Modal", async () => {
   for (const name of ["TextField", "TEXTFIELD", "text-field"])
@@ -24,7 +29,7 @@ test("public component resolution is case-insensitive and does not invent Modal"
   )
   const site = await mkdtemp(resolve(tmpdir(), "liquidify-inspect-site-"))
   try {
-    assert.equal((await inspectComponent("Button", root, site)).mode, "resume")
+    assert.equal((await inspectComponent("Button", root, site)).mode, "audit")
     await mkdir(resolve(site, "content"))
     await writeFile(
       resolve(site, "content/component-documentation-routes.json"),

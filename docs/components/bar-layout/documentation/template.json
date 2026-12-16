@@ -2,7 +2,7 @@
   "$schema": "../../../component-documentation/template.schema.json",
   "schemaVersion": 4,
   "slug": "bar-layout",
-  "status": "draft",
+  "status": "ready",
   "header": {
     "description": "Arrange related controls at the left, center, and right of a bar, with an optional second row.",
     "introduction": [
@@ -547,5 +547,12 @@
     {
       "kind": "storybook"
     }
-  ]
+  ],
+  "review": {
+    "reviewer": "Codex editorial review A · LQ-916",
+    "reviewedAt": "2026-12-16T04:39:30.610Z",
+    "evidence": "541794b0a81b2e29e319761cc97fbf1fb3c92e32653b1db5ad39c0124f5e0cc3",
+    "content": "5e33b00f1c50a4188f6b2dd58df2f76bebb9967d0b884df73a8315df6affe4a9",
+    "figures": "1c12a7f55d8af169ad1acf5cca339f26fb8023b56c3429c6114b9c78f386fa1a"
+  }
 }

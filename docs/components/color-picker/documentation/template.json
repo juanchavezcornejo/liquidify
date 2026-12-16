@@ -2,7 +2,7 @@
   "$schema": "../../../component-documentation/template.schema.json",
   "schemaVersion": 4,
   "slug": "color-picker",
-  "status": "draft",
+  "status": "ready",
   "header": {
     "description": "Choose a color with the browser’s native color picker.",
     "introduction": [
@@ -693,5 +693,12 @@
     {
       "kind": "storybook"
     }
-  ]
+  ],
+  "review": {
+    "reviewer": "Codex editorial review A · LQ-916",
+    "reviewedAt": "2026-12-16T04:39:31.834Z",
+    "evidence": "0f80eb84eebeea6d9b4cb3502c17a0072b178df66ec684ba144018846ccdca9e",
+    "content": "ee069657074966adc24a191fe823f72c12483ea097cbee87265ae96f62b84db7",
+    "figures": "cee052adf0dea305467eb0e1826dc8bfccebc466d8d71cd60382d0ab79940199"
+  }
 }
