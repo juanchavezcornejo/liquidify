@@ -56,7 +56,7 @@ export function createDocumentation(catalog: Catalog, snapshot?: { revision: str
   let status: "packaged" | "matched" | "incompatible" = "packaged"
   let componentUrls: Record<string, string> = {}
   if (snapshot) {
-    // The site exports this snapshot. Its revision covers the uncompressed documentation bytes.
+    // The site hashes the uncompressed snapshot, including package fingerprints even when the prose is unchanged.
     const bytes = brotliDecompressSync(Buffer.from(snapshot.data, "base64"), { maxOutputLength: 32 * 1024 * 1024 })
     if (createHash("sha256").update(bytes).digest("hex") !== snapshot.revision)
       throw new Error("Documentation digest mismatch")
