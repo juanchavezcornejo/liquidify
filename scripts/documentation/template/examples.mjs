@@ -109,8 +109,10 @@ export async function compileTemplateExamples(ctx, component, page) {
     const files = {}
     for (const output of result.outputFiles) {
       const name = output.path.split("/").at(-1)
-      await writeFile(resolve(out, name), output.contents)
-      files[name] = hash(output.contents)
+      // esbuild can leave indentation on empty lines in multiline CSS values.
+      const contents = name.endsWith(".css") ? output.text.replace(/^[ \t]+(?=\r?$)/gm, "") : output.contents
+      await writeFile(resolve(out, name), contents)
+      files[name] = hash(contents)
     }
     const title = `${component.name}: ${example.title}`
       .replaceAll("&", "&amp;")
