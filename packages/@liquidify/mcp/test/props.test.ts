@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest"
 import ts from "typescript-classic"
+import { describe, expect, it } from "vitest"
 import { propsForSymbol } from "../../../../scripts/metadata/catalog-props.mjs"
 
 function extract(source: string, name = "Props") {
@@ -10,7 +10,9 @@ function extract(source: string, name = "Props") {
   host.writeFile = () => {}
   const program = ts.createProgram([path], { strict: true, noLib: true }, host)
   const checker = program.getTypeChecker()
-  const symbol = checker.getExportsOfModule(checker.getSymbolAtLocation(file)!).find((item) => item.name === name)
+  const moduleSymbol = checker.getSymbolAtLocation(file)
+  if (!moduleSymbol) throw new Error("Missing fixture module")
+  const symbol = checker.getExportsOfModule(moduleSymbol).find((item) => item.name === name)
   return propsForSymbol(checker, symbol, (path) => path.replace("/fixture/", ""))
 }
 
@@ -31,7 +33,10 @@ describe("catalog prop extraction", () => {
       type: "string",
       branches: [{ name: "Data", required: true }],
     })
-    expect(props.find((prop) => prop.name === "sort")).toMatchObject({ description: "Sort seed.", branches: [{name: "Data", defaultValue: "[]"}] })
+    expect(props.find((prop) => prop.name === "sort")).toMatchObject({
+      description: "Sort seed.",
+      branches: [{ name: "Data", defaultValue: "[]" }],
+    })
   })
 
   it("retains callback types, defaults, and descriptions independently across branches", () => {
@@ -42,7 +47,8 @@ describe("catalog prop extraction", () => {
       /** Many IDs. @defaultValue [] */ value?: number; onChange?: (next: number) => void }
       export type Props = Single | Many
     `)
-    const value = props.find((prop) => prop.name === "value")!
+    const value = props.find((prop) => prop.name === "value")
+    if (!value) throw new Error("Missing value prop")
     expect(value.defaultValue).toBeUndefined()
     expect(value.branches?.map((branch) => [branch.type, branch.defaultValue, branch.description])).toEqual([
       ["string | null | undefined", "null", "One ID."],
@@ -79,7 +85,8 @@ describe("catalog prop extraction", () => {
     `)
     expect(props.find((prop) => prop.name === "common")).toMatchObject({ required: true })
     expect(props.find((prop) => prop.name === "common")?.branches).toBeUndefined()
-    const value = props.find((prop) => prop.name === "value")!
+    const value = props.find((prop) => prop.name === "value")
+    if (!value) throw new Error("Missing value prop")
     expect(value.branches).toHaveLength(2)
     expect(value.branches?.every((branch) => !branch.name.includes("Omit<") && branch.type !== "undefined")).toBe(true)
     expect(value.branches?.map((branch) => branch.name)).toEqual([
@@ -89,23 +96,31 @@ describe("catalog prop extraction", () => {
   })
 })
 
-
 describe("exported callable contracts", () => {
   it("reads every overload instead of an incomplete Props alias", () => {
-    const props = extract(`
+    const props = extract(
+      `
       export interface Props { nativeOnly?: string }
       export declare function Component(props: { mode: "native"; onClick?: () => void }): unknown
       export declare function Component(props: { mode: "anchor"; href: string }): unknown
-    `, "Component")
-    expect(props.find(p => p.name === "href")).toMatchObject({ required: false, branches: [{name:'mode: "anchor"',required:true}] })
-    expect(props.some(p => p.name === "nativeOnly")).toBe(false)
+    `,
+      "Component",
+    )
+    expect(props.find((p) => p.name === "href")).toMatchObject({
+      required: false,
+      branches: [{ name: 'mode: "anchor"', required: true }],
+    })
+    expect(props.some((p) => p.name === "nativeOnly")).toBe(false)
   })
   it("preserves refs on forward-ref-like callable interfaces", () => {
-    const props = extract(`
+    const props = extract(
+      `
       interface Forwarded<P> { (props: P & { ref?: (node: {tag: "input"}) => void }): unknown }
       export declare const Component: Forwarded<{label: string}>
-    `, "Component")
-    expect(props.find(p => p.name === "label")).toMatchObject({required:true,type:"string"})
-    expect(props.find(p => p.name === "ref")?.type).toContain('tag: "input"')
+    `,
+      "Component",
+    )
+    expect(props.find((p) => p.name === "label")).toMatchObject({ required: true, type: "string" })
+    expect(props.find((p) => p.name === "ref")?.type).toContain('tag: "input"')
   })
 })

@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs"
 import { expect, it } from "vitest"
 import { createDocumentation, queryCatalog, validateCatalog } from "../src/catalog.js"
+
 const catalog = validateCatalog(JSON.parse(readFileSync(new URL("../dist/catalog.json", import.meta.url), "utf8")))
 const snapshot = JSON.parse(readFileSync(new URL("../dist/documentation.json", import.meta.url), "utf8"))
 const docs = createDocumentation(catalog, snapshot)
@@ -19,9 +20,9 @@ it("round-trips every section across languages with explicit fallback", () => {
     expect(items.length).toBeGreaterThan(100)
     expect(new Set(items.map((item) => item.id)).size).toBe(items.length)
     for (const summary of items) {
-      const page = docs.get(summary.id, locale)!
+      const page = docs.get(summary.id, locale)
       if (
-        !page.content ||
+        !page?.content ||
         page.title !== summary.title ||
         page.requestedLocale !== locale ||
         page.fallback !== (page.locale !== locale)
@@ -29,13 +30,14 @@ it("round-trips every section across languages with explicit fallback", () => {
         throw new Error(summary.id)
       if (
         page.id.startsWith("/docs/") &&
-        page.url !== "https://liquidify.dev" + (page.locale === "en" ? "" : "/" + page.locale) + page.id
+        page.url !== `https://liquidify.dev${page.locale === "en" ? "" : `/${page.locale}`}${page.id}`
       )
         throw new Error(page.id)
     }
     const match = docs.search(terms[locale], locale).find((item) => item.id.includes("/quickstart/installation"))
+    if (!match) throw new Error(`Missing installation guide for ${locale}`)
     expect(match).toMatchObject({ locale, fallback: false, revision: snapshot.revision })
-    expect(queryCatalog(catalog, "get_doc", { locale, id: match!.id }, docs).data).toEqual(docs.get(match!.id, locale))
+    expect(queryCatalog(catalog, "get_doc", { locale, id: match.id }, docs).data).toEqual(docs.get(match.id, locale))
   }
 }, 30000)
 it("supports multilingual pagination, exact identifiers, accents, empty results and English defaults", () => {
@@ -55,7 +57,8 @@ it("supports multilingual pagination, exact identifiers, accents, empty results 
 })
 it("keeps a mismatched release's editorial content out of project results", () => {
   expect(() => createDocumentation(catalog, { ...snapshot, revision: "0".repeat(64) })).toThrow(/digest/)
-  const other = createDocumentation([{ ...catalog[0]!, fingerprint: "a".repeat(64) }], snapshot)
+  if (!catalog[0]) throw new Error("Missing test metadata")
+  const other = createDocumentation([{ ...catalog[0], fingerprint: "a".repeat(64) }], snapshot)
   expect(other.status).toBe("incompatible")
   expect(other.search("", "es")).toHaveLength(0)
   expect(() => other.get("/docs/components/button", "es")).toThrow(/does not match/)
@@ -94,7 +97,8 @@ it("returns the public indexes and the matching site's canonical component guide
 
 it("distinguishes a missing guide in earlier metadata from an available site guide", () => {
   const earlier = structuredClone(catalog)
-  const button = earlier.flatMap((item) => item.components).find((component) => component.slug === "button")!
+  const button = earlier.flatMap((item) => item.components).find((component) => component.slug === "button")
+  if (!button) throw new Error("Missing Button contract")
   delete button.documentationUrl
   button.documentationStatus = "missing"
   expect(queryCatalog(earlier, "get_component", { slug: "button" }).data).toMatchObject({
@@ -112,10 +116,10 @@ it("round-trips every packaged example to its authoritative TSX source", () => {
   const examples = catalog.flatMap((item) => item.examples)
   expect(new Set(examples.map((example) => example.id)).size).toBe(examples.length)
   expect(examples.map((example) => example.source).sort()).toEqual(
-    files.map((file) => "scripts/metadata/examples/" + file).sort(),
+    files.map((file) => `scripts/metadata/examples/${file}`).sort(),
   )
   for (const example of examples) {
-    const code = readFileSync(new URL("../../../../" + example.source, import.meta.url), "utf8")
+    const code = readFileSync(new URL(`../../../../${example.source}`, import.meta.url), "utf8")
     const result = queryCatalog(catalog, "get_example", { id: example.id }, docs)
     expect(result.data).toEqual({ ...example, code })
   }
@@ -136,11 +140,12 @@ it("matches every paginated component and its canonical link to the package cont
       const component = remaining.get(item.slug)
       expect(remaining.delete(item.slug)).toBe(true)
       const documentationUrl = docs.componentUrl(item.slug)
-      expect(item.docsUrl).toBe("https://liquidify.dev" + documentationUrl)
+      expect(item.docsUrl).toBe(`https://liquidify.dev${documentationUrl}`)
       expect(queryCatalog(catalog, "get_component", { slug: item.slug }, docs).data).toEqual({
         ...component,
         documentationUrl,
-        documentationStatus: component?.documentationStatus === "missing" ? "available" : component?.documentationStatus,
+        documentationStatus:
+          component?.documentationStatus === "missing" ? "available" : component?.documentationStatus,
       })
     }
   }

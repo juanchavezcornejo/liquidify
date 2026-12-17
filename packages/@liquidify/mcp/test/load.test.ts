@@ -1,15 +1,16 @@
-import { it, expect, afterEach } from "vitest"
-import { mkdtemp, mkdir, readFile, writeFile, rm, rename } from "node:fs/promises"
+import { createHash } from "node:crypto"
+import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { createHash } from "node:crypto"
+import { afterEach, expect, it } from "vitest"
 import { loadCatalog } from "../src/load.js"
+
 const temporary: string[] = []
 afterEach(async () => {
   await Promise.all(temporary.splice(0).map((p) => rm(p, { recursive: true, force: true })))
 })
 const hash = (s: string) => createHash("sha256").update(s).digest("hex")
-async function fixture(change?: (m: any) => void) {
+async function fixture(change?: (m: { package: { version: string }; artifacts: Record<string, string> }) => void) {
   const project = await mkdtemp(join(tmpdir(), "lq-load-"))
   temporary.push(project)
   await writeFile(join(project, "package.json"), '{"private":true}')
@@ -81,7 +82,10 @@ it("does not substitute a transitive package for an explicitly declared broken p
   await mkdir(broken)
   const manifest = JSON.parse(await readFile(join(nested, "tokens/package.json"), "utf8"))
   await writeFile(join(broken, "package.json"), JSON.stringify({ ...manifest, exports: {} }))
-  await writeFile(join(project, "package.json"), JSON.stringify({ dependencies: { "@liquidify/tokens": manifest.version } }))
+  await writeFile(
+    join(project, "package.json"),
+    JSON.stringify({ dependencies: { "@liquidify/tokens": manifest.version } }),
+  )
   await expect(loadCatalog({ project })).rejects.toThrow(/unavailable/)
 })
 
@@ -93,7 +97,7 @@ it.each([["tokens"], ["motion"], ["tokens", "motion", "glass"]])(
       if (!names.includes(name)) await rm(join(project, "node_modules/@liquidify", name), { recursive: true })
     }
     const catalog = await loadCatalog({ project })
-    expect(catalog.map((m) => m.package.name)).toEqual(names.map((n) => "@liquidify/" + n))
+    expect(catalog.map((m) => m.package.name)).toEqual(names.map((n) => `@liquidify/${n}`))
   },
 )
 it("explains how to start an empty project", async () => {

@@ -1,9 +1,10 @@
-import { describe, it, expect, vi } from "vitest"
+import { readFileSync } from "node:fs"
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client"
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio"
-import { readFileSync } from "node:fs"
-import { createLiquidifyHttpHandler, createLiquidifyMcpServer } from "../src/server.js"
+import { describe, expect, it, vi } from "vitest"
 import { createDocumentation, queryCatalog, type ToolName, validateCatalog } from "../src/catalog.js"
+import { createLiquidifyHttpHandler, createLiquidifyMcpServer } from "../src/server.js"
+
 const catalog = validateCatalog(
   ["tokens", "motion", "glass", "react"].map((n) =>
     JSON.parse(readFileSync(new URL(`../../${n}/dist/metadata.json`, import.meta.url), "utf8")),
@@ -19,8 +20,8 @@ const handler = createLiquidifyHttpHandler(catalog, {
   allowedOriginHostnames: ["localhost"],
 })
 async function verifyTools(client: Client) {
-  const resource = (await client.readResource({ uri: "liquidify://catalog" })).contents[0]!
-  if (!("text" in resource)) throw new Error("Catalog must be JSON")
+  const resource = (await client.readResource({ uri: "liquidify://catalog" })).contents[0]
+  if (!resource || !("text" in resource)) throw new Error("Catalog must be JSON")
   const inventory = JSON.parse(resource.text)
   const react = inventory.find((m: { name: string }) => m.name === "@liquidify/react")
   expect(react.guidance.status).toBe("matched")
