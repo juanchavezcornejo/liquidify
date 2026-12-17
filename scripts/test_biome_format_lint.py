@@ -117,8 +117,14 @@ class TestBiomeFormatLint:
         reports = checker.run([])
         assert len(reports) == 0
 
-    def test_generated_api_snapshot_does_not_invoke_biome(self):
-        snapshot = Path("packages/@liquidify/react/api-snapshot.json")
+    @pytest.mark.parametrize("filename", [
+        "packages/@liquidify/react/api-snapshot.json",
+        "packages/@liquidify/mcp/documentation.json",
+        "docs/components/button/documentation/template.json",
+        "docs/components/button/documentation/template-assets/example.receipt.json",
+    ])
+    def test_generated_snapshot_does_not_invoke_biome(self, filename):
+        snapshot = Path(filename)
         snapshot.parent.mkdir(parents=True)
         snapshot.write_text("{}\n")
         with patch("subprocess.run") as run:

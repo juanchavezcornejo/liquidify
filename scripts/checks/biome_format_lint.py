@@ -32,13 +32,16 @@ class BiomeFormatLint(Checker):
         # The orchestrator already selected the changeset (staged, CI, or
         # explicit --paths). Re-selecting --staged here silently drops unstaged
         # and untracked source. Never fall back to a whole-project invocation.
-        # API snapshots use the public API checker's canonical serialization.
+        # Generated snapshots and receipts have their own canonical serialization.
         paths = sorted({
             path.resolve()
             for path in files
             if path.is_file()
             and path.suffix in _SOURCE_SUFFIXES
             and not path.match("packages/@liquidify/*/api-snapshot.json")
+            and not path.match("packages/@liquidify/mcp/documentation.json")
+            and not path.match("docs/components/*/documentation/template.json")
+            and not path.match("docs/components/*/documentation/template-assets/*.receipt.json")
         })
         if not paths:
             return []
