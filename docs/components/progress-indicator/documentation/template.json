@@ -427,7 +427,7 @@
   "related": [
     {
       "title": "Gauge",
-      "href": "/docs/building-blocks/components/gauge",
+      "href": "/docs/components/gauge",
       "description": [
         {
           "kind": "text",
@@ -437,7 +437,7 @@
     },
     {
       "title": "Button",
-      "href": "/docs/building-blocks/components/button",
+      "href": "/docs/components/button",
       "description": [
         {
           "kind": "text",
@@ -447,7 +447,7 @@
     },
     {
       "title": "Browser support",
-      "href": "/docs/getting-started/developing/browser-support",
+      "href": "/docs/quickstart/browser-support",
       "description": [
         {
           "kind": "text",
@@ -487,8 +487,8 @@
   "review": {
     "reviewer": "Codex editorial review C · LQ-916",
     "reviewedAt": "2026-12-16T04:39:42.383Z",
-    "evidence": "2f1a0134e3ef2796743dcdac2d5b0a1a10eb12d673f3233882dbfcba4b20381a",
-    "content": "ecdaad5f7d6f2de901a3970b336f3ba4e371c4c0964dcacb58e1894e2b01ba1c",
-    "figures": "16a7145ce0c71bef4a2427c6b4735d316189deaee8c1ed255ffad0df6210474d"
+    "evidence": "83f01b5f2239f9dc64ff8edc5f4860647d5d09003306b3a3a5754674e980d432",
+    "content": "297a258be88d5f1146a3938adb93b086f0db52f0c508a7a79ca2e5890f3c986e",
+    "figures": "1828e7af15e7708dae7d01064b7535b239c7aafc1922018a69c61218d6493b04"
   }
 }

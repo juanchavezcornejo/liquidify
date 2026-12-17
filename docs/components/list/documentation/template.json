@@ -1378,7 +1378,7 @@
   "related": [
     {
       "title": "GroupBox",
-      "href": "/docs/building-blocks/components/group-box",
+      "href": "/docs/components/group-box",
       "description": [
         {
           "kind": "text",
@@ -1388,7 +1388,7 @@
     },
     {
       "title": "Table",
-      "href": "/docs/building-blocks/components/table",
+      "href": "/docs/components/table",
       "description": [
         {
           "kind": "text",
@@ -1398,7 +1398,7 @@
     },
     {
       "title": "Text",
-      "href": "/docs/building-blocks/components/text",
+      "href": "/docs/components/text",
       "description": [
         {
           "kind": "text",
@@ -1562,8 +1562,8 @@
   "review": {
     "reviewer": "Codex editorial review B · LQ-916",
     "reviewedAt": "2026-12-16T04:39:40.266Z",
-    "evidence": "01db8613c83f254a87d2e67ba67235caf266b6b5ed9686f155e8655593527b5b",
-    "content": "1c033914868ddd83b74529db5395cb9f47ac8cecd74ddb2c78610d0068a3b5f5",
-    "figures": "5b21def069494296e8c72930bce90242ef8fa3bf7c0c551949c2a80bff385370"
+    "evidence": "510a56613d40137b342ba4851b15105732561fa9d6831f44d7215a339281b497",
+    "content": "4c3d9db294e733b4e3abcbf7d28106fe42b4772709c77f9339a81f4b8cf23e8f",
+    "figures": "e4762d076b75238ba5cb23b60d311abb0918a81074fb718acc6a32a8b56d384e"
   }
 }

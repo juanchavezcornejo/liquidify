@@ -70,7 +70,7 @@
                 },
                 {
                   "kind": "link",
-                  "href": "/docs/building-blocks/components/alert",
+                  "href": "/docs/components/alert",
                   "content": [
                     {
                       "kind": "text",
@@ -93,7 +93,7 @@
                 },
                 {
                   "kind": "link",
-                  "href": "/docs/building-blocks/components/action-sheet",
+                  "href": "/docs/components/action-sheet",
                   "content": [
                     {
                       "kind": "text",
@@ -1151,7 +1151,7 @@
   "related": [
     {
       "title": "Dialogs",
-      "href": "/docs/building-blocks/patterns/dialogs",
+      "href": "/docs/patterns/dialogs",
       "description": [
         {
           "kind": "text",
@@ -1161,7 +1161,7 @@
     },
     {
       "title": "Button",
-      "href": "/docs/building-blocks/components/button",
+      "href": "/docs/components/button",
       "description": [
         {
           "kind": "text",
@@ -1171,7 +1171,7 @@
     },
     {
       "title": "TextField",
-      "href": "/docs/building-blocks/components/text-field",
+      "href": "/docs/components/text-field",
       "description": [
         {
           "kind": "text",
@@ -1220,8 +1220,8 @@
   "review": {
     "reviewer": "Codex editorial review A · LQ-916",
     "reviewedAt": "2026-12-16T04:39:35.137Z",
-    "evidence": "00d3b9ede97bc4c18e40e0609ac29791114877e8fe40f7d1fb9aa55c86fcfb06",
-    "content": "f0028c5b592a1e831a47e62d8180a336e5fa8f501388d6f127d4167f95571d16",
-    "figures": "8174b2458638c36cc9a81d412cec671820ddb7cdda2671f8563756f7b2c51c0d"
+    "evidence": "7066f760708d02de66376d1b3ebd156175fd922b8920ad62033b4bfdfc5e1ad9",
+    "content": "d38a513da3953bca41d1a0b02246192922bea068d117c8e51939d358e9c8d46e",
+    "figures": "c479d03b7656a67772dfb28846eb4b8de09b5220c4bb0f599382b2a70bc92f51"
   }
 }

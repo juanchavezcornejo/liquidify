@@ -1530,7 +1530,7 @@
   "related": [
     {
       "title": "Forms",
-      "href": "/docs/building-blocks/patterns/forms",
+      "href": "/docs/patterns/forms",
       "description": [
         {
           "kind": "text",
@@ -1540,7 +1540,7 @@
     },
     {
       "title": "TextEditor",
-      "href": "/docs/building-blocks/components/text-editor",
+      "href": "/docs/components/text-editor",
       "description": [
         {
           "kind": "text",
@@ -1550,7 +1550,7 @@
     },
     {
       "title": "Disabled states",
-      "href": "/docs/building-blocks/patterns/disabled-states",
+      "href": "/docs/patterns/disabled-states",
       "description": [
         {
           "kind": "text",
@@ -1591,8 +1591,8 @@
   "review": {
     "reviewer": "Codex editorial review C · LQ-916",
     "reviewedAt": "2026-12-16T04:39:45.176Z",
-    "evidence": "4bb03a09dbe86a85d3ff811fe168300b34fca62618eee0feb7dcd5e8d766f00b",
-    "content": "791c8e38c830fc31740791ced5ea74b39c0e1263506b688a7be552dfc96f609f",
-    "figures": "30e52b26c0736304c9427c8bd8afed49886ca2f3ac2fb0b870f4c6fd4a9485f4"
+    "evidence": "b5d7b6d68c16f9df0401fefb15f7186834dfb78a0a0bc9df89fa70fe0317e9fe",
+    "content": "c714e22099cf0fb29ed753e62b5ff868021a18483af225f39787d4add71c8a3d",
+    "figures": "7ecda404b087665e6ab74a9b4bd9eff43f292745d2d623689afef8496b4ce3f6"
   }
 }

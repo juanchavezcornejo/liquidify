@@ -653,7 +653,7 @@
     },
     {
       "title": "Forms",
-      "href": "/docs/building-blocks/patterns/forms",
+      "href": "/docs/patterns/forms",
       "description": [
         {
           "kind": "text",
@@ -691,8 +691,8 @@
   "review": {
     "reviewer": "Codex editorial review C · LQ-916",
     "reviewedAt": "2026-12-16T04:39:43.682Z",
-    "evidence": "fbe178d63f275bd86147ea4d857ca3194ef21f9da1d5d82a57ba582d60ed533f",
-    "content": "c0899d75aa7d52ce6bf0e9a778b3bfee14098d5c9d51a4ca02f0c1e1ec68572d",
-    "figures": "a39b3a2f02f3e0bdd2bd2f9c8ab088a6930c20d965f6731e85465572d25d78d3"
+    "evidence": "687e6afd74d5d26e03ccb0622a895cc13b3f66f5308e3fad3116f6c235767e41",
+    "content": "af538463e7ea4fadae51b993e8ced5737e882782c80c7d0191a8f15b0f43d424",
+    "figures": "deccac8b5c709dc6f5bda75d4d2a4a9e77f0c68bf6624ecf4dbafcae7e8e7d88"
   }
 }

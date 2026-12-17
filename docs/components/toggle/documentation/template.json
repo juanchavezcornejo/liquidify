@@ -637,7 +637,7 @@
   "related": [
     {
       "title": "Button",
-      "href": "/docs/building-blocks/components/button",
+      "href": "/docs/components/button",
       "description": [
         {
           "kind": "text",
@@ -647,7 +647,7 @@
     },
     {
       "title": "Picker",
-      "href": "/docs/building-blocks/components/picker",
+      "href": "/docs/components/picker",
       "description": [
         {
           "kind": "text",
@@ -657,7 +657,7 @@
     },
     {
       "title": "Form",
-      "href": "/docs/building-blocks/components/form",
+      "href": "/docs/components/form",
       "description": [
         {
           "kind": "text",
@@ -667,7 +667,7 @@
     },
     {
       "title": "Disabled states",
-      "href": "/docs/building-blocks/patterns/disabled-states",
+      "href": "/docs/patterns/disabled-states",
       "description": [
         {
           "kind": "text",
@@ -705,8 +705,8 @@
   "review": {
     "reviewer": "Codex editorial review C · LQ-916",
     "reviewedAt": "2026-12-16T04:39:45.601Z",
-    "evidence": "cbd256042e41fd66ff6df507a021238c9817f4eccee5a49bdb05bfc7f7bbe2f9",
-    "content": "5fd5b8992353869e2a369524dd9ff54190295ac2f9c3ff71ee82e7b2eb2065bd",
-    "figures": "ce6bccc2a32d95132beae190de78744304fc19ed5eabf899097ea28cb0580eb0"
+    "evidence": "3852565653b251b455f408bbc81f700b5f0971a595dbb6d3277478e2f6f0f565",
+    "content": "61657afc7b90d5c74693e20c9d6e8963aa5e6e0536ddddf4ac2a9820b91b7c05",
+    "figures": "6b8d48111230fb9f3ff034e677aca04bdac46afca3fad67c8995aaa1db4c3e99"
   }
 }

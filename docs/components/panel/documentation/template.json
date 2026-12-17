@@ -508,7 +508,7 @@
   "related": [
     {
       "title": "GroupBox",
-      "href": "/docs/building-blocks/components/group-box",
+      "href": "/docs/components/group-box",
       "description": [
         {
           "kind": "text",
@@ -518,7 +518,7 @@
     },
     {
       "title": "Heading",
-      "href": "/docs/building-blocks/components/heading",
+      "href": "/docs/components/heading",
       "description": [
         {
           "kind": "text",
@@ -565,8 +565,8 @@
   "review": {
     "reviewer": "Codex editorial review B · LQ-916",
     "reviewedAt": "2026-12-16T04:39:41.593Z",
-    "evidence": "8f57d2745ebb185380b4f0ecbf24faeb994ec339c0b04c2ae8f65695c5f3bd26",
-    "content": "723aea42d643638068fedde2ecf53f11b1149f7b234f37e0386e640801da3811",
-    "figures": "fbd181986eb123e8b33d98893da83bd278af95fe5c03ea11dbad521f6bd42973"
+    "evidence": "2c288d252df220d9bc6036a5ff0257f530103b10f0b759ae5c7bf75358bb2f23",
+    "content": "23f55c5c4dbd21fc28f2a0099169468de94cd88ac2ccbfc3bc2b218cdc614e73",
+    "figures": "300808bc4a6d270c69193ad8e23ddd6be07174eda7ccf7f88fca9eb4e48bd5cd"
   }
 }

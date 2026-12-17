@@ -551,7 +551,7 @@
   "related": [
     {
       "title": "Alert",
-      "href": "/docs/building-blocks/components/alert",
+      "href": "/docs/components/alert",
       "description": [
         {
           "kind": "text",
@@ -580,8 +580,8 @@
   "review": {
     "reviewer": "Codex editorial review A · LQ-916",
     "reviewedAt": "2026-12-16T04:39:30.338Z",
-    "evidence": "1506730c7568550d70694aa7c936f2eebc8a8e524264164283d40a448357d708",
-    "content": "11610d52e0a91132dece34eb085afd903fbf4e63fcb2d4cd370ebcac2146df81",
-    "figures": "3d71e9036a367caf16101a1b673687710de14a517ab9a730a531e4a0150a24e5"
+    "evidence": "8d27cc386bccd4ad6abe7bbb73d1ca7670dd137caf7190c0e08c189c0146f147",
+    "content": "c5fbc17e8cc743645bbddb7fcad35e2ede5d57f64f06651f66e24d652a953490",
+    "figures": "62c5929f39e4e7efc2d0cc31ad8813ba856bd171b535c5f6c9c3582b2c40702d"
   }
 }

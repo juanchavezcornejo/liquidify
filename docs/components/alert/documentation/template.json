@@ -496,7 +496,7 @@
   "related": [
     {
       "title": "ActionSheet",
-      "href": "/docs/building-blocks/components/action-sheet",
+      "href": "/docs/components/action-sheet",
       "description": [
         {
           "kind": "text",
@@ -506,7 +506,7 @@
     },
     {
       "title": "Dialog",
-      "href": "/docs/building-blocks/components/dialog",
+      "href": "/docs/components/dialog",
       "description": [
         {
           "kind": "text",
@@ -536,8 +536,8 @@
   "review": {
     "reviewer": "Codex editorial review A · LQ-916",
     "reviewedAt": "2026-12-16T04:39:29.702Z",
-    "evidence": "08c951f06665fa3aeea3fced8c020b7b21e51fe5e18fcab343490f908ef580a2",
-    "content": "7184cdcff8d4f0bd4210d3337d9690568942c6e107ff04e314c881ca3c9f6dd4",
-    "figures": "a43169b60bc78fd67e3dba940183bb7f3d0b8538c7cff523e2e817fc23a09eaf"
+    "evidence": "5ed469f691989fef8b2c74ce0b0199f89f900794bfdd4afb36bbc896c3e04977",
+    "content": "5a6cb2d0e26341ce2f4142778f137ce4c62a54205bf8045c0dc53005bcae4815",
+    "figures": "5704d1f58bb8cabbde5c2997fc28f7e334e0cb1806a42820eb990332e3c8ccd8"
   }
 }

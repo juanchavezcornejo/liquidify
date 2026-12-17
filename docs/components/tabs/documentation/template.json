@@ -763,7 +763,7 @@
   "related": [
     {
       "title": "SegmentedControl",
-      "href": "/docs/building-blocks/components/segmented-control",
+      "href": "/docs/components/segmented-control",
       "description": [
         {
           "kind": "text",
@@ -773,7 +773,7 @@
     },
     {
       "title": "Sidebar",
-      "href": "/docs/building-blocks/components/sidebar",
+      "href": "/docs/components/sidebar",
       "description": [
         {
           "kind": "text",
@@ -811,8 +811,8 @@
   "review": {
     "reviewer": "Codex editorial review C · LQ-916",
     "reviewedAt": "2026-12-16T04:39:44.485Z",
-    "evidence": "130b9aaa11664c48f44956eb9eacf9616cf529a7bc3e2a8ee11230c4aa2f8c0c",
-    "content": "7c38b3350bfd14fc5fda2120bb454b49be541f71a55ed5d0ebb87d52c1eb3b54",
-    "figures": "1f91c75db57a64ae376ee31407bf81f8a96154d8debb4f87fe9bbf975b632fcd"
+    "evidence": "0e2e801e44bb666cc54925b7424a31496db0cba12b55101c6688f8be087573e4",
+    "content": "be28a4a0005ea73c34110d8e4af2ae544b567837ef1e0b88d67227717e0549a3",
+    "figures": "818730c1e20ed72e51444345d64ac185b6e8e64fd2a562cadf341ef75461a36a"
   }
 }

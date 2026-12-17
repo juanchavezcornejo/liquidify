@@ -613,7 +613,7 @@
   "related": [
     {
       "title": "Using icons",
-      "href": "/docs/building-blocks/foundations/icons",
+      "href": "/docs/styling-and-theming/icons",
       "description": [
         {
           "kind": "text",
@@ -623,7 +623,7 @@
     },
     {
       "title": "Button",
-      "href": "/docs/building-blocks/components/button",
+      "href": "/docs/components/button",
       "description": [
         {
           "kind": "text",
@@ -671,8 +671,8 @@
   "review": {
     "reviewer": "Codex editorial review B · LQ-916",
     "reviewedAt": "2026-12-16T04:39:39.139Z",
-    "evidence": "d4c246a913fd47e724d1fe25873465b69f10149a5c6454cc175a868ad0a7632b",
-    "content": "ab105f3c718ea4254ef06b8fad7757abe55ec26f9b6edc3dcd66063f012b0b25",
-    "figures": "561120f0777b999cb7bf47b0c687384fbe91a348c284f09946a12e3a1d899756"
+    "evidence": "14f52a170dc6b05c83772af5098aca717ce0f51b39ca689e36905b07653d909c",
+    "content": "c5ae61c3d4e8d641b9eb6e9ceee2665574a7e4d4a172510c63faed184c36ae9c",
+    "figures": "2c95e4d2486950b50f81a16a64455cabad1a095d59eeec4f200135061ed656c9"
   }
 }

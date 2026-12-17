@@ -659,7 +659,7 @@
   "related": [
     {
       "title": "NavigationSplitView",
-      "href": "/docs/building-blocks/components/navigation-split-view",
+      "href": "/docs/components/navigation-split-view",
       "description": [
         {
           "kind": "text",
@@ -669,7 +669,7 @@
     },
     {
       "title": "Button",
-      "href": "/docs/building-blocks/components/button",
+      "href": "/docs/components/button",
       "description": [
         {
           "kind": "text",
@@ -709,8 +709,8 @@
   "review": {
     "reviewer": "Codex editorial review B · LQ-916",
     "reviewedAt": "2026-12-16T04:39:41.135Z",
-    "evidence": "40241f33777602e1462e67aac11ade26c0e16c444713cffdb39ba8d94e9e52d2",
-    "content": "1ab017a5f7378394871c57b08e9b7368ca7c0645f6061d849bbe9634f7f9c2f7",
-    "figures": "4db30bae7f3a7243096b8b0bc31743176e00faba2a5b3d09f6ade8a0ea4a0698"
+    "evidence": "7b7eec04564919fade7e8b13af59cbc04cb9e87cb6e044057166969cb69b4d10",
+    "content": "8d51c582bb6ad320058fefe9b6d681ba42d30833d469d85872eabd3a7d8140ad",
+    "figures": "77a4e214f069af8637b5ec374e9c69260ebcdb76ccff13233a4ad66d6d056223"
   }
 }

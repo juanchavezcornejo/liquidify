@@ -522,7 +522,7 @@
   "related": [
     {
       "title": "Picker",
-      "href": "/docs/building-blocks/components/picker",
+      "href": "/docs/components/picker",
       "description": [
         {
           "kind": "text",
@@ -532,7 +532,7 @@
     },
     {
       "title": "Filtering",
-      "href": "/docs/building-blocks/patterns/filtering",
+      "href": "/docs/patterns/filtering",
       "description": [
         {
           "kind": "text",
@@ -542,7 +542,7 @@
     },
     {
       "title": "Button",
-      "href": "/docs/building-blocks/components/button",
+      "href": "/docs/components/button",
       "description": [
         {
           "kind": "text",
@@ -582,8 +582,8 @@
   "review": {
     "reviewer": "Codex editorial review C · LQ-916",
     "reviewedAt": "2026-12-16T04:39:42.821Z",
-    "evidence": "074e7ecdf67159429ed6b38984417234273e72220bef9417028c2b46fc879592",
-    "content": "bd935a269067ca3218e1bbd4783ba80dc35b833215a14e00b9c6e64ad77a70c3",
-    "figures": "cff3fb2d577dede732eb764f0db4262ebc3513b3047f39ec024aad3523ea44da"
+    "evidence": "186cb23482c53a09b2e5e184b5b292f5f6daa8ac1cbf5ec61e6b4f1860d3dd58",
+    "content": "c10627fd29499acd9a1cce8cddcd2499ee924ae1b5590f5a8e7a2411cc707ea6",
+    "figures": "e730cc8d338ddcc0c0660f93beca7ef61326ef9708f266a60ab7a567aab2f8d5"
   }
 }

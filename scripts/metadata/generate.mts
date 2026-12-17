@@ -433,6 +433,10 @@ async function buildComponents(
   const reactPackage = packages.find((item) => item.name === "@liquidify/react")
   if (reactPackage === undefined) throw new Error("@liquidify/react was not found in the package catalog")
   const { checker, program } = createReactProgram()
+  const hasTemplate = (slug: string) => reactPackage.exports.some(entry =>
+    entry.subpath === `./documentation/${slug}.json` &&
+    entry.runtimePath === `./dist/documentation/templates/${slug}.json`,
+  )
   const components: CatalogComponent[] = []
 
   for (const entry of reactPackage.exports.filter((item) => item.kind === "component")) {
@@ -503,7 +507,7 @@ async function buildComponents(
         source: repositoryPath(specPath),
       })
     }
-    if (documentation === undefined) {
+    if (documentation === undefined && !hasTemplate(slug)) {
       diagnostics.push({
         severity: "warning",
         code: "missing-documentation-page",
@@ -587,20 +591,15 @@ async function buildComponents(
     }
   }
 
-  return components.map(component => {
+  const catalog = await Promise.all(components.map(async component => {
     const shared = components.flatMap(parent => parent.linkedComponents ?? []).find(member => member.canonicalSlug === component.slug)
-    if (!shared) return component
-    const template = reactPackage.exports.some(entry =>
-      entry.subpath === `./documentation/${component.slug}.json` &&
-      entry.runtimePath === `./dist/documentation/templates/${component.slug}.json`,
-    )
-    return {
-      ...component,
-      sourcePath: shared.sourcePath,
-      specPath: shared.specPath,
-      documentationUrl: template ? `/docs/building-blocks/components/${component.slug}` : `/components/${component.slug}`,
-    }
-  }).sort((left, right) => compareText(left.slug, right.slug))
+    const entry = shared ? { ...component, sourcePath: shared.sourcePath, specPath: shared.specPath } : component
+    if (!hasTemplate(component.slug)) return entry
+    const page = JSON.parse(await readUtf8(resolve(liquidifyRoot, "docs/components", component.slug, "documentation/template.json")))
+    const documentationStatus: DocumentationStatus = page.status === "ready" ? "stable" : "draft"
+    return { ...entry, documentationStatus, documentationUrl: `/docs/components/${component.slug}` }
+  }))
+  return catalog.sort((left, right) => compareText(left.slug, right.slug))
 }
 
 async function filesUnder(directory: string): Promise<string[]> {
@@ -628,7 +627,7 @@ async function main() {
       summary: "Combines glass surfaces and coordinates transitions between their stable identities.",
       importPath: family.importPath, sourcePath: family.sourcePath!, documentationUrl: family.documentationUrl,
       retiredNames: family.retiredNames, retiredSlugs: family.retiredSlugs,
-      documentationStatus: "draft", storyIds: [], additionalExports: [], anatomy: [],
+      documentationStatus: "stable", storyIds: [], additionalExports: [], anatomy: [],
       props: propsForSymbol(checker, symbol, repositoryPath, apiTypeEvidence[family.slug] = {}),
       linkedComponents: linkedComponentsFor(checker, symbol, family).map(({specPath, ...member}) => member),
       swiftUIMap: [{swiftUI: "GlassEffectContainer", react: "GlassEffectContainer", relationship: "direct", notes: "React owns live DOM surfaces; item IDs coordinate appearance and disappearance."}],

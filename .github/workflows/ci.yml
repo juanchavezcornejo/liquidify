@@ -98,7 +98,8 @@ jobs:
             else
               pnpm exec turbo run build --filter=@liquidify/mcp...
             fi
-            paths+=(packages/@liquidify/*/dist)
+            # The read-only metadata check verifies the compiled examples against their receipts.
+            paths+=(packages/@liquidify/*/dist .cache/documentation-templates)
           else
             pnpm --filter @liquidify/tokens build
           fi

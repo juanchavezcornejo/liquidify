@@ -564,7 +564,7 @@
   "related": [
     {
       "title": "Typography",
-      "href": "/docs/building-blocks/foundations/typography",
+      "href": "/docs/styling-and-theming/typography",
       "description": [
         {
           "kind": "text",
@@ -603,8 +603,8 @@
   "review": {
     "reviewer": "Codex editorial review B · LQ-916",
     "reviewedAt": "2026-12-16T04:39:37.883Z",
-    "evidence": "1bee6ffee0111051b19845ab21944b96fab71b14c616378db5686061e82dc877",
-    "content": "240455ad19de9cd88e2d4e4bf6a764fc5328489638a98b57d25282c1a07bc2f9",
-    "figures": "b09e78dc2df8bf34bc23e8511ac478fb1276021357a5075198b3a5b93bd215ee"
+    "evidence": "474ba9cf5f0f942ad8a43a0736944d6165c58ce501770a8c61e3f909d647cca3",
+    "content": "00d304adcdc5596a1665b5f62dc5e6562f983cabc5062c129a8cea750581ecb9",
+    "figures": "f9d24ba9b791b6c49fc705bb22c8e48f0adbe164eec13a932dee71fe1f690886"
   }
 }

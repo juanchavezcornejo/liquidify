@@ -464,7 +464,7 @@
   "related": [
     {
       "title": "Code",
-      "href": "/docs/building-blocks/components/code",
+      "href": "/docs/components/code",
       "description": [
         {
           "kind": "text",
@@ -493,8 +493,8 @@
   "review": {
     "reviewer": "Codex editorial review A · LQ-916",
     "reviewedAt": "2026-12-16T04:39:31.593Z",
-    "evidence": "a516efcb1af56d751f62826eacc1bca3b1eeed93b61431302ae52b4f84a6a2e3",
-    "content": "5d0f73b680fc9371f59117b098fc0152280afb6c97c0bb0aa1ec3252b3ee57cb",
-    "figures": "c96edae8ea0a87921eec6671ea4e0c0bff3d9021e0282baef693e90ed758948c"
+    "evidence": "b7b84cb21abcaed45187fe72bb40b9f3a59e4ffd2a1f5b530afb114acbf2f2b1",
+    "content": "970741b03de7bf0e4a1345aec79950df5e17bbcb24bd95ef535d88e1dac6f86e",
+    "figures": "d3c13ea721cb971d4756c812536d9cb6b3a6306ef824aed79ccaef5d6b4e344f"
   }
 }

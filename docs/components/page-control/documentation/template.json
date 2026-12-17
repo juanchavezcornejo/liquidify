@@ -592,7 +592,7 @@
   "related": [
     {
       "title": "List",
-      "href": "/docs/building-blocks/components/list",
+      "href": "/docs/components/list",
       "description": [
         {
           "kind": "text",
@@ -602,7 +602,7 @@
     },
     {
       "title": "NavigationStack",
-      "href": "/docs/building-blocks/components/navigation-stack",
+      "href": "/docs/components/navigation-stack",
       "description": [
         {
           "kind": "text",
@@ -641,8 +641,8 @@
   "review": {
     "reviewer": "Codex editorial review B · LQ-916",
     "reviewedAt": "2026-12-16T04:39:41.372Z",
-    "evidence": "bcf0365e48d086517d5ea769159f1e8666cc3094cdb51e3896a50f2cd7cb3ecf",
-    "content": "63047960b93cce50914af803d873621789b1dfd4fb1dcbbd5d74606da88146d5",
-    "figures": "eee8498d862282e8e8dc44b318c4921ba69a91f599b028d741e7513cadca10fc"
+    "evidence": "683112843b79a3f347874a3b95d7eaf2423301d047674cc17464c9f14b23169f",
+    "content": "156898a9a1d5f2f5f4fd49fc0bd625264f128e82ce09b3df20d8c981a72d0aaf",
+    "figures": "46e51117e7389a3476712ad8ad9c306794de8c549789cd1ac111eec86504ae4c"
   }
 }

@@ -51,7 +51,7 @@ export async function inspectComponent(
   } catch (e) {
     if (e.code !== "ENOENT") throw e
   }
-  const siteSource = `content/docs/building-blocks/components/${component.slug}.mdx`
+  const siteSource = `content/docs/components/${component.slug}.mdx`
   try {
     const text = await readFile(resolve(site, siteSource), "utf8")
     if (!text.includes("Documentation in preparation.") && !text.includes("<TranslationPending"))
@@ -78,7 +78,7 @@ export async function inspectComponent(
     properties: component.props.map((p) => p.name),
     template: page ? `docs/components/${component.slug}/documentation/template.json` : null,
     preview: registration.includes(component.slug)
-      ? `/en/docs/building-blocks/components/${component.slug}`
+      ? `/docs/components/${component.slug}`
       : `/en/design-preview/component-template/${component.slug}`,
   }
 }

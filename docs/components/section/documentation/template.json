@@ -640,7 +640,7 @@
   "related": [
     {
       "title": "Form",
-      "href": "/docs/building-blocks/components/form#api-form-section",
+      "href": "/docs/components/form#api-form-section",
       "description": [
         {
           "kind": "text",
@@ -650,7 +650,7 @@
     },
     {
       "title": "GroupBox",
-      "href": "/docs/building-blocks/components/group-box",
+      "href": "/docs/components/group-box",
       "description": [
         {
           "kind": "text",
@@ -660,7 +660,7 @@
     },
     {
       "title": "DisclosureGroup",
-      "href": "/docs/building-blocks/components/disclosure-group",
+      "href": "/docs/components/disclosure-group",
       "description": [
         {
           "kind": "text",
@@ -715,8 +715,8 @@
   "review": {
     "reviewer": "Codex editorial review C · LQ-916",
     "reviewedAt": "2026-12-16T04:39:42.598Z",
-    "evidence": "56bfcc20b1f5209d2509f590aa46dc8f86942e422344fee9e01f69332c11dacb",
-    "content": "96864c1eeb5213e6b7f9c226da4c6f1857a59b7306a6e28086edd48aca3ecf3e",
-    "figures": "9ce859240adf2280fc468b102430d6208d0918423480a867ddd42cae8c048f18"
+    "evidence": "5ff74ac50d0eb253f2a74ad7a0e3bbb508492975629575f0d473bdd966c27f7a",
+    "content": "289a3e8727bca19e1b550fda7c6dc485cd9dc08cd9b21ee61d91d1748e8afd92",
+    "figures": "9bf141077a51aede17d8dacbccd8dea5720450c86009354a7085c99deabbd5d7"
   }
 }

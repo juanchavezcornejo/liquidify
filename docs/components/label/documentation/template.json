@@ -591,7 +591,7 @@
   "related": [
     {
       "title": "Icon",
-      "href": "/docs/building-blocks/components/icon",
+      "href": "/docs/components/icon",
       "description": [
         {
           "kind": "text",
@@ -601,7 +601,7 @@
     },
     {
       "title": "Button",
-      "href": "/docs/building-blocks/components/button",
+      "href": "/docs/components/button",
       "description": [
         {
           "kind": "text",
@@ -611,7 +611,7 @@
     },
     {
       "title": "Form",
-      "href": "/docs/building-blocks/components/form",
+      "href": "/docs/components/form",
       "description": [
         {
           "kind": "text",
@@ -650,8 +650,8 @@
   "review": {
     "reviewer": "Codex editorial review B · LQ-916",
     "reviewedAt": "2026-12-16T04:39:39.454Z",
-    "evidence": "0f71eadcd20776c0bc2c3e2d1c4622fea7a77fc8ca6daf45082cdcbc1f203c57",
-    "content": "821b8ebb57956a6369709440acf810e6700915e3b9d2798c752c3238fb35f334",
-    "figures": "7cb2a02256720856ff15395006d8bfe50c00060cd967b656c298c7af2b91ab61"
+    "evidence": "f879e23e0a73620e72fc013c23a2f91c367f4d5d6fa5b7f036665c0815006c37",
+    "content": "42e051219521f382cc2bcbc54477e879759ef7a3feb2134a201f61b24a7f0ba0",
+    "figures": "2faf01cc26b4ab69a709d407714f4e0ab1606ae8a20ba3b0f8be48ec04d87375"
   }
 }

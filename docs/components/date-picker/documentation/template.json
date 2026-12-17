@@ -694,7 +694,7 @@
     },
     {
       "title": "Form",
-      "href": "/docs/building-blocks/components/form",
+      "href": "/docs/components/form",
       "description": [
         {
           "kind": "text",
@@ -715,8 +715,8 @@
   "review": {
     "reviewer": "Codex editorial review A · LQ-916",
     "reviewedAt": "2026-12-16T04:39:33.699Z",
-    "evidence": "b56e44ffb5927d509d81c5c009be274685c15d4e77a7ec0168d8de20962851d6",
-    "content": "21e750c3593dbd6230f20ef105a0afbae3e0f69447f4789abbe6400defb0b010",
-    "figures": "b98249d07c2e631ebeb58e30fcc8f344acfcc7aee8a53058ce09fdf3c7b787ee"
+    "evidence": "bcf941b568070d325d764dc1b238024e3877dee9c059d1b7a0689561acde666e",
+    "content": "36dcd7ad169e3feddd4748c7ec4ce5b89b69c1835c4254858ab45f6dba7c3781",
+    "figures": "0e568b2f077bf22f8f6bee49f4496d9383edb9e6e8e98a3c5188003507fa5c34"
   }
 }

@@ -348,8 +348,7 @@ export async function checkDocumentationExports({ packageRoot, sourceRoot, slugs
         )
           throw new Error("Index and bundle disagree")
         const canonical = index.components.find((r) => r.slug === slug)
-        if (canonical.canonical !== `/docs/building-blocks/components/${slug}`)
-          throw new Error("Canonical URL mismatch")
+        if (canonical.canonical !== `/docs/components/${slug}`) throw new Error("Canonical URL mismatch")
         if (canonical.format === format) {
           if (
             canonical.path !== `./${isTemplate ? "templates/" : ""}${slug}.json` ||

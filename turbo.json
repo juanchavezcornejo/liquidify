@@ -18,6 +18,10 @@
         "build/**"
       ]
     },
+    "@liquidify/react#build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", "$TURBO_ROOT$/.cache/documentation-templates/**"]
+    },
     "dev": {
       "cache": false,
       "persistent": true

@@ -512,7 +512,7 @@
   "related": [
     {
       "title": "AppBar",
-      "href": "/docs/building-blocks/components/app-bar",
+      "href": "/docs/components/app-bar",
       "description": [
         {
           "kind": "text",
@@ -522,7 +522,7 @@
     },
     {
       "title": "AdaptiveLayoutProvider",
-      "href": "/docs/building-blocks/components/adaptive-layout-provider",
+      "href": "/docs/components/adaptive-layout-provider",
       "description": [
         {
           "kind": "text",
@@ -551,8 +551,8 @@
   "review": {
     "reviewer": "Codex editorial review A · LQ-916",
     "reviewedAt": "2026-12-16T04:39:30.610Z",
-    "evidence": "60945d76a78a60b5dfeb8d0464dbb290e3f297bcd4c3cc50717b745bda2f045b",
-    "content": "5e33b00f1c50a4188f6b2dd58df2f76bebb9967d0b884df73a8315df6affe4a9",
-    "figures": "811ff60a54262262e762f609e29cdcc94184226cdb71c9ef6e7d7d93e8678d3b"
+    "evidence": "f5514c72a3bfed744877f4281e9eaf782d9d62aa409ae145b0cafcce38723c90",
+    "content": "a746b8107958ee8938352cf22d95c117d920809e9015359fbba804fb9cb5d998",
+    "figures": "5880d949d14afa38ead4a61b0e681555dfa1bd7abdfd8ace566de37078c70e7f"
   }
 }

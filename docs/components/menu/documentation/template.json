@@ -701,7 +701,7 @@
   "related": [
     {
       "title": "Dialog",
-      "href": "/docs/building-blocks/components/dialog",
+      "href": "/docs/components/dialog",
       "description": [
         {
           "kind": "text",
@@ -711,7 +711,7 @@
     },
     {
       "title": "Picker",
-      "href": "/docs/building-blocks/components/picker",
+      "href": "/docs/components/picker",
       "description": [
         {
           "kind": "text",
@@ -721,7 +721,7 @@
     },
     {
       "title": "ContextMenu",
-      "href": "/docs/building-blocks/components/context-menu",
+      "href": "/docs/components/context-menu",
       "description": [
         {
           "kind": "text",
@@ -772,8 +772,8 @@
   "review": {
     "reviewer": "Codex editorial review B · LQ-916",
     "reviewedAt": "2026-12-16T04:39:40.567Z",
-    "evidence": "c7942d53a3440655b40f23fe0e4725bc7ea72ea34149ca3ea640c7307c62ff03",
-    "content": "e1977f00fdbceeccef48e971c90048dac4c8cbd3d6956792a25a244a1ad6460d",
-    "figures": "dd48f1a3ec5665ac00067ca7ed741f0256c7caf11764c5b4da0cd22df75f3ed0"
+    "evidence": "57c4a5b4c5bc4051d3cdb111822a94106f6230bae90c487a6052848893bf450b",
+    "content": "3de306519af67d867482c2382cf49127df2fea959aa4827531970f018b5fcb8d",
+    "figures": "a0e470be992d80177b54be6abfdfe326d0d13239eb6a6b20a3c4e238e3feb0b7"
   }
 }

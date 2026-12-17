@@ -502,7 +502,7 @@
   "related": [
     {
       "title": "Button",
-      "href": "/docs/building-blocks/components/button",
+      "href": "/docs/components/button",
       "description": [
         {
           "kind": "text",
@@ -541,8 +541,8 @@
   "review": {
     "reviewer": "Codex editorial review A · LQ-916",
     "reviewedAt": "2026-12-16T04:39:32.405Z",
-    "evidence": "018808181fe9ad13cafe7975da5821c1ee954fed95a0e7e8d6ba4cdb07b9d39c",
-    "content": "b619f4ef74766254ac412b74efc391c77ded902d435570de22ded7a5654ad316",
-    "figures": "1167019c0cd412325b383493aad370f4a4ffe607d977003146504950bb789511"
+    "evidence": "976e3d00ac42f82725addffa04f8163257f09700a002549f2531a0070620f485",
+    "content": "ee22a1ed5e788a4716aee12915d34ea29e2d7e8757c70e453faee47b9407c09c",
+    "figures": "9a680e750ba7af4de18c7a4c96d912060c1c2ef485047b74dab9b09f447b8e60"
   }
 }

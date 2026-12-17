@@ -619,7 +619,7 @@
   "related": [
     {
       "title": "Dialog",
-      "href": "/docs/building-blocks/components/dialog",
+      "href": "/docs/components/dialog",
       "description": [
         {
           "kind": "text",
@@ -649,8 +649,8 @@
   "review": {
     "reviewer": "Codex editorial review A · LQ-916",
     "reviewedAt": "2026-12-16T04:39:29.193Z",
-    "evidence": "d8cfeb948617c58b90d36224e9aaeb94d9eda31b7d360eb16ec0c5cf03af9c0b",
-    "content": "1332fcd47a8462eb6aa64aaf2e2ea62052d8fe1e676824ca2c1ee989063f79fd",
-    "figures": "0b85cbc0ab8e82142c5c03cd3ffba6ad081447329e0ac4989a13da597c8ab8da"
+    "evidence": "8fa4e2228cc6400d4d92fba1b6e7689d6aee6676f6205408aa370d477c07c407",
+    "content": "30a0387033502fa85fae19ee326320b8e6343a6fdd1ab53a07361ef59cc99cf4",
+    "figures": "2c7b41102082fb0cecd16618f02cd6c5c1e0c0099ebabed1b31d4b551ebdd4d9"
   }
 }

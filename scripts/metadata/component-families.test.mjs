@@ -64,3 +64,17 @@ test("motion facade contracts retain the implementation's documented defaults", 
         `${contract.usageName ?? contract.name}.${name}`,
       )
 })
+
+test("shipped guides use current canonical paths and reviewed documentation status", async () => {
+  const index = JSON.parse(await readFile("packages/@liquidify/react/dist/documentation/index.json", "utf8"))
+  for (const component of metadata.react.components) {
+    const guide = index.components.find((item) => item.slug === component.slug)
+    assert.equal(guide.canonical, `/docs/components/${component.slug}`)
+    assert.equal(component.documentationUrl, guide.canonical)
+    assert.equal(component.documentationStatus, guide.status === "ready" ? "stable" : "draft")
+  }
+  assert.equal(
+    metadata.motion.components.find((item) => item.slug === "glass-effect-container").documentationUrl,
+    "/docs/developing-and-support/motion#api-glass-effect-container",
+  )
+})

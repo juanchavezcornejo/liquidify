@@ -983,7 +983,7 @@
   "related": [
     {
       "title": "Lists",
-      "href": "/docs/building-blocks/components/list",
+      "href": "/docs/components/list",
       "description": [
         {
           "kind": "text",
@@ -993,7 +993,7 @@
     },
     {
       "title": "Text",
-      "href": "/docs/building-blocks/components/text",
+      "href": "/docs/components/text",
       "description": [
         {
           "kind": "text",
@@ -1035,8 +1035,8 @@
   "review": {
     "reviewer": "Codex editorial review C · LQ-916",
     "reviewedAt": "2026-12-16T04:39:44.158Z",
-    "evidence": "0125ea7afc778678ddeeeca3c6ec36b75002b62b98eeb0d1287cf8e01d53a974",
-    "content": "410ccee53734f57dfa7b1f83460a4f9ac4148722b0458410e95ff5025a02c1a6",
-    "figures": "a78247be0bfb20685c3657ae5fbd66f0dd3af89d98221e3db681ddbfa8bd8abc"
+    "evidence": "97171a7d6041ef13100f4f98f79b9b722468f1d8765b246372cf28e117d08aa5",
+    "content": "2eb930e3c8129c457722425103039ae5959b20d2497881ff47d14fde8dcf41ed",
+    "figures": "b34a476e2be8ea6bba4d4d15768751d5b6a1a9a9a0d3b03a545a781bf8521413"
   }
 }

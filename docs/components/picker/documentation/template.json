@@ -766,7 +766,7 @@
   "related": [
     {
       "title": "DatePicker",
-      "href": "/docs/building-blocks/components/date-picker",
+      "href": "/docs/components/date-picker",
       "description": [
         {
           "kind": "text",
@@ -776,7 +776,7 @@
     },
     {
       "title": "LabeledContent",
-      "href": "/docs/building-blocks/components/labeled-content",
+      "href": "/docs/components/labeled-content",
       "description": [
         {
           "kind": "text",
@@ -836,8 +836,8 @@
   "review": {
     "reviewer": "Codex editorial review B · LQ-916",
     "reviewedAt": "2026-12-16T04:39:41.853Z",
-    "evidence": "376a285497bec8ba72ae33eb2beb59ded2faba964b0d9147ad3dfe181ad4f476",
-    "content": "7ef661bcd6527e2c2498bf2b487b1dc5f048452109d0da7128921b853e00880c",
-    "figures": "c285f47deaac4cb1c0ad9dda201d3a93b05fbf2ed94f3efc3fd42e4849e947ce"
+    "evidence": "8f72810d4833a6ec1688c5a1f116b6ee5542a6b02d4914e41a2f1fa01175346d",
+    "content": "1502a2550cda80614b8e0056c4769c3825ca8483cb85336aae7356d1f1df023b",
+    "figures": "c0dddb08d5b06a47c4e9a5bc9a0e56541e177261d8d7d92cf07a2a7ebeb4ae81"
   }
 }

@@ -28,21 +28,16 @@ const react = (slug, name, members, documentationUrl = `/components/${slug}`) =>
   })),
 })
 export const componentFamilies = [
-  react(
-    "sidebar",
-    "Sidebar",
-    [["Header"], ["Footer"], ["Section"], ["Group"], ["Item"]],
-    "/docs/building-blocks/components/sidebar",
-  ),
+  react("sidebar", "Sidebar", [["Header"], ["Footer"], ["Section"], ["Group"], ["Item"]], "/docs/components/sidebar"),
   react(
     "form",
     "Form",
     [["Header"], ["Body"], ["Footer"], ["Section", "form", "shared", "section"]],
-    "/docs/building-blocks/components/form",
+    "/docs/components/form",
   ),
-  react("list", "List", [["Section"], ["Item"]], "/docs/building-blocks/components/list"),
-  react("tabs", "Tabs", [["Item"]], "/docs/building-blocks/components/tabs"),
-  react("segmented-control", "SegmentedControl", [["Item"]], "/docs/building-blocks/components/segmented-control"),
+  react("list", "List", [["Section"], ["Item"]], "/docs/components/list"),
+  react("tabs", "Tabs", [["Item"]], "/docs/components/tabs"),
+  react("segmented-control", "SegmentedControl", [["Item"]], "/docs/components/segmented-control"),
   react(
     "app-bar",
     "AppBar",
@@ -50,14 +45,14 @@ export const componentFamilies = [
       ["MinimizableRegion", "minimizable-bar-region"],
       ["ExpandableRegion", "expandable-bar-region"],
     ],
-    "/docs/building-blocks/components/app-bar",
+    "/docs/components/app-bar",
   ),
   {
     packageName: "@liquidify/motion",
     slug: "glass-effect-container",
     name: "GlassEffectContainer",
     importPath: "@liquidify/motion/react",
-    documentationUrl: "/docs/getting-started/developing/packages/motion#api-glass-effect-container",
+    documentationUrl: "/docs/developing-and-support/motion#api-glass-effect-container",
     retiredNames: ["GlassMorphGroup", "GlassMorphGroupProps"],
     retiredSlugs: ["glass-morph-group"],
     sourcePath: "packages/@liquidify/motion/src/GlassEffectContainer.tsx",

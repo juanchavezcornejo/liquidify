@@ -531,7 +531,7 @@
   "related": [
     {
       "title": "Button",
-      "href": "/docs/building-blocks/components/button",
+      "href": "/docs/components/button",
       "description": [
         {
           "kind": "text",
@@ -541,7 +541,7 @@
     },
     {
       "title": "TextField",
-      "href": "/docs/building-blocks/components/text-field",
+      "href": "/docs/components/text-field",
       "description": [
         {
           "kind": "text",
@@ -551,7 +551,7 @@
     },
     {
       "title": "Popover",
-      "href": "/docs/building-blocks/components/popover",
+      "href": "/docs/components/popover",
       "description": [
         {
           "kind": "text",
@@ -590,8 +590,8 @@
   "review": {
     "reviewer": "Codex editorial review C · LQ-916",
     "reviewedAt": "2026-12-16T04:39:45.864Z",
-    "evidence": "adec82b1582a99156d969897950661106079f20203b1fa7a44e4537b3e3b4255",
-    "content": "3a58a8784f525743f6688fe4e07c1899dc568c8ff7ec34cd385424c06fe0c0df",
-    "figures": "3e8d21164ad405ca3c227fed4003a3440c31b8d96c5dc829dbbc425fb5c9058d"
+    "evidence": "80c034854c2bfee235a669c5e7cb2cf73b8fbc6ad7cdf41926b8cc7f81b16fd5",
+    "content": "98b63a97cba845e5014cb793eadd6424c848c7d12dcacd3803b94887d2ee8ba8",
+    "figures": "a7cce7871d8cd93acac0f8391bc77538930cf430bb9ac446b1dadd57617164a1"
   }
 }

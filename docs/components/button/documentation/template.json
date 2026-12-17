@@ -41,7 +41,7 @@
             },
             {
               "kind": "link",
-              "href": "/docs/building-blocks/components/link",
+              "href": "/docs/components/link",
               "content": [
                 {
                   "kind": "text",
@@ -71,7 +71,7 @@
             },
             {
               "kind": "link",
-              "href": "/docs/building-blocks/components/toggle",
+              "href": "/docs/components/toggle",
               "content": [
                 {
                   "kind": "text",
@@ -876,7 +876,7 @@
                 },
                 {
                   "kind": "link",
-                  "href": "/docs/building-blocks/components/control-group",
+                  "href": "/docs/components/control-group",
                   "content": [
                     {
                       "kind": "text",
@@ -1117,7 +1117,7 @@
             },
             {
               "kind": "link",
-              "href": "/docs/building-blocks/foundations/color",
+              "href": "/docs/styling-and-theming/design-tokens",
               "content": [
                 {
                   "kind": "text",
@@ -1513,7 +1513,7 @@
   "related": [
     {
       "title": "Dialogs",
-      "href": "/docs/building-blocks/patterns/dialogs",
+      "href": "/docs/patterns/dialogs",
       "description": [
         {
           "kind": "text",
@@ -1523,7 +1523,7 @@
     },
     {
       "title": "Disabled states",
-      "href": "/docs/building-blocks/patterns/disabled-states",
+      "href": "/docs/patterns/disabled-states",
       "description": [
         {
           "kind": "text",
@@ -1533,7 +1533,7 @@
     },
     {
       "title": "Color",
-      "href": "/docs/building-blocks/foundations/color",
+      "href": "/docs/styling-and-theming/design-tokens",
       "description": [
         {
           "kind": "text",
@@ -1574,8 +1574,8 @@
   "review": {
     "reviewer": "Codex editorial review A · LQ-916",
     "reviewedAt": "2026-12-16T04:39:31.042Z",
-    "evidence": "36a1defcd01c83fd1758ca15251480507d15ae63b15da994299e9755f928a166",
-    "content": "640a27e8ef509230ab0dc7daecaa96be6bc6657567249e406a0c6dcccad67d89",
-    "figures": "b6d0d067772d457eca2b37c576ce464ce3a93256d54a57c8c2fb7d38f3d19f83"
+    "evidence": "d4f87e9c5bfe40202c2c78a35b7738c710764bc03294872812604d943491b7fc",
+    "content": "ff0d7364b1953134c4a1c128548115fedb945044497e8da8060696eb4f9d60e1",
+    "figures": "677311d144e0555dda5078e3508b3c1a1cc13668f80ce3ee44c571211f42d023"
   }
 }

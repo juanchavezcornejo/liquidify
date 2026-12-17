@@ -457,7 +457,7 @@
   "related": [
     {
       "title": "LabeledContent",
-      "href": "/docs/building-blocks/components/labeled-content",
+      "href": "/docs/components/labeled-content",
       "description": [
         {
           "kind": "text",
@@ -467,7 +467,7 @@
     },
     {
       "title": "Heading",
-      "href": "/docs/building-blocks/components/heading",
+      "href": "/docs/components/heading",
       "description": [
         {
           "kind": "text",
@@ -477,7 +477,7 @@
     },
     {
       "title": "Form",
-      "href": "/docs/building-blocks/components/form",
+      "href": "/docs/components/form",
       "description": [
         {
           "kind": "text",
@@ -518,8 +518,8 @@
   "review": {
     "reviewer": "Codex editorial review B · LQ-916",
     "reviewedAt": "2026-12-16T04:39:38.659Z",
-    "evidence": "906106e9005af311e9f65811d5f36144f7d4c9803c1df7aeecdc6add0660adc0",
-    "content": "e8ba16a6c947659995d3c04d7df2563ae0ef6965a087b02c3b303067c98106e2",
-    "figures": "86aacf25e7586c9dddbad76c52b10b539c924d4fe433ec51ad799a0a01d78892"
+    "evidence": "3d0cc45b7462c039b1e2410abd8180121691b2dd5b5505791f8ea64c2625d1cb",
+    "content": "d18abcd60f7154819cb8f505765971c1f1ab887d3169b42881f7f9d4419a1445",
+    "figures": "d5e59c7075f86f9ddc20dff8f41f9d84709726700af4ed8a79efa475238bd1a4"
   }
 }

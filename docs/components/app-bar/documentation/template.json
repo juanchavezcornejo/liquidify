@@ -988,7 +988,7 @@
   "related": [
     {
       "title": "NavigationSplitView",
-      "href": "/docs/building-blocks/components/navigation-split-view",
+      "href": "/docs/components/navigation-split-view",
       "description": [
         {
           "kind": "text",
@@ -998,7 +998,7 @@
     },
     {
       "title": "Button",
-      "href": "/docs/building-blocks/components/button",
+      "href": "/docs/components/button",
       "description": [
         {
           "kind": "text",
@@ -1026,7 +1026,7 @@
     },
     {
       "title": "BarLayout",
-      "href": "/docs/building-blocks/components/bar-layout",
+      "href": "/docs/components/bar-layout",
       "description": [
         {
           "kind": "text",
@@ -1230,8 +1230,8 @@
   "review": {
     "reviewer": "Codex editorial review A · LQ-916",
     "reviewedAt": "2026-12-16T04:39:30.022Z",
-    "evidence": "ba8a07a7e22803e69e828fd11508465598a92949a7da04a24d733c01787bb129",
-    "content": "ca62aca1705407ea7c61f0d627ed836fb0f28a00f1e0c0b4d66bed34a2f35d9b",
-    "figures": "084098c563eb7e3eff654ac532409e6f5aec07da86cd1b6df1531e507de10cf4"
+    "evidence": "0c1ad48ba0a472f1571d4dd41b0e37f487f006a6547794a02123d140dcbbb57b",
+    "content": "192f0f6a8de6c4689387ebba32f51590c3bd98fdfa20c9ab97ea7a00af5d3b82",
+    "figures": "039b385c0e75d2262b6786fe797d03f392b3978748d764bd4790840a5bca1e6e"
   }
 }
