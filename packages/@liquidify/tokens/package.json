@@ -16,7 +16,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "description": "Design tokens for @liquidify/react \u2014 Style Dictionary single source of truth, rem-primary unit policy (ADR-0003)",
+  "description": "Liquidify design tokens for consistent spacing, typography, and corner radii across CSS and Tailwind CSS.",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

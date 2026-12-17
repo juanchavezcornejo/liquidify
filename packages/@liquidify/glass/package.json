@@ -16,7 +16,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "description": "CSS/SVG Liquid Glass engine for @liquidify/react \u2014 SVG refraction, backdrop blur, gradient specular; no capture, no GPU pass (ADR-0011)",
+  "description": "Liquid Glass effects for React surfaces, with CSS backdrop blur and SVG refraction for clear, regular, and frosted finishes.",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
