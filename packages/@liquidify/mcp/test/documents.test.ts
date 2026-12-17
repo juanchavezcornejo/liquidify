@@ -81,15 +81,28 @@ it("rejects duplicate guidance identifiers and incomplete source sections", asyn
 it("returns the public indexes and the matching site's canonical component guides", () => {
   expect(docs.get("/docs/components/all-components", "en")?.content).toContain("[Button](/docs/components/button)")
   expect(docs.get("/docs/styling-and-theming/iconography", "ja")?.content.split("\n").length).toBeGreaterThan(200)
-  expect(queryCatalog(catalog, "get_component", { slug: "button" }, docs).data).toMatchObject({
-    documentationUrl: "/docs/components/button",
-    documentationStatus: "available",
-  })
-  expect(queryCatalog(catalog, "get_component", { slug: "button" }).data).toMatchObject({
+  for (const adapter of [undefined, docs]) {
+    expect(queryCatalog(catalog, "get_component", { slug: "button" }, adapter).data).toMatchObject({
+      documentationUrl: "/docs/components/button",
+      documentationStatus: "stable",
+    })
+    expect(queryCatalog(catalog, "list_components", { query: "GlassEffectContainer" }, adapter).data).toMatchObject({
+      items: [{ docsUrl: "https://liquidify.dev/docs/developing-and-support/motion#api-glass-effect-container" }],
+    })
+  }
+})
+
+it("distinguishes a missing guide in earlier metadata from an available site guide", () => {
+  const earlier = structuredClone(catalog)
+  const button = earlier.flatMap((item) => item.components).find((component) => component.slug === "button")!
+  delete button.documentationUrl
+  button.documentationStatus = "missing"
+  expect(queryCatalog(earlier, "get_component", { slug: "button" }).data).toMatchObject({
     documentationStatus: "missing",
   })
-  expect(queryCatalog(catalog, "list_components", { query: "GlassEffectContainer" }, docs).data).toMatchObject({
-    items: [{ docsUrl: "https://liquidify.dev/docs/developing-and-support/motion#api-glass-effect-container" }],
+  expect(queryCatalog(earlier, "get_component", { slug: "button" }, docs).data).toMatchObject({
+    documentationUrl: "/docs/components/button",
+    documentationStatus: "available",
   })
 })
 
