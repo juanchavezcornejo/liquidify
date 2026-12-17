@@ -1,5 +1,14 @@
 {
   "name": "@liquidify/react",
+  "homepage": "https://liquidify.dev/docs/developing-and-support/react",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/juanchavezcornejo/liquidify.git",
+    "directory": "packages/@liquidify/react"
+  },
+  "bugs": {
+    "url": "https://github.com/juanchavezcornejo/liquidify/issues"
+  },
   "version": "0.0.0",
   "private": false,
   "type": "module",

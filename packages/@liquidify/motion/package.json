@@ -1,5 +1,14 @@
 {
   "name": "@liquidify/motion",
+  "homepage": "https://liquidify.dev/docs/developing-and-support/motion",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/juanchavezcornejo/liquidify.git",
+    "directory": "packages/@liquidify/motion"
+  },
+  "bugs": {
+    "url": "https://github.com/juanchavezcornejo/liquidify/issues"
+  },
   "version": "0.0.0",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
