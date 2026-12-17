@@ -1,0 +1,55 @@
+.editor {
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  height: 400px;
+  border-radius: 24px;
+  overflow: hidden;
+}
+.landscape {
+  position: absolute;
+  inset: 0;
+}
+.controls {
+  position: relative;
+  width: 324px;
+  margin-right: 48px;
+}
+.controls-body {
+  display: grid;
+  gap: 12px;
+  padding: 6px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.tools {
+  display: flex;
+  gap: 12px;
+  position: absolute;
+  left: 36px;
+  bottom: 32px;
+}
+
+@media (max-width: 540px) {
+  .editor {
+    height: 490px;
+    align-items: flex-end;
+    justify-content: center;
+    background: #191747;
+  }
+  .landscape {
+    width: 960px;
+    inset: -66px auto auto -128px;
+    mask-image: linear-gradient(black 68%, transparent);
+  }
+  .controls {
+    margin: 0 0 30px;
+  }
+  .tools {
+    display: none;
+  }
+}
