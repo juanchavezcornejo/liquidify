@@ -163,6 +163,20 @@ async function fixture(run) {
     await rm(dir, { recursive: true, force: true })
   }
 }
+test("a clean build compiles missing examples while checks still reject missing or altered evidence", async () =>
+  fixture(async (local) => {
+    const cache = resolve(local.root, ".cache/documentation-templates/button")
+    await rm(cache, { recursive: true })
+    await assert.rejects(() => resolveTemplate(local, component), /docs:examples/)
+    const options = { buildMissingExamples: true }
+    const { bundle } = await resolveTemplate(local, component, original, options)
+    assert.deepEqual(bundle.diagnostics, [])
+    await writeFile(resolve(cache, "basic/app.js"), "changed")
+    await assert.rejects(
+      () => resolveTemplate(local, component, original, options),
+      /compiled asset fingerprint mismatch/,
+    )
+  }))
 test("invalid enum values and invalid input branches fail actual example compilation", async () =>
   fixture(async (local, dir) => {
     await writeFile(

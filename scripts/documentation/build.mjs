@@ -337,7 +337,9 @@ export async function buildComponentDocumentation(root, payload, checking = fals
     const target = manifest.exports[`./documentation/${component.slug}.json`]
     if (target === `./dist/documentation/templates/${component.slug}.json`) {
       const { resolveTemplate, templateContext } = await import("./template/build.mjs")
-      const { bundle } = await resolveTemplate(await templateContext(root, payload), component)
+      const { bundle } = await resolveTemplate(await templateContext(root, payload), component, undefined, {
+        buildMissingExamples: !checking,
+      })
       records.push({
         slug: bundle.slug,
         title: bundle.contract.name,

@@ -77,6 +77,7 @@ export async function compileTemplateExamples(ctx, component, page) {
     await rm(out, { recursive: true, force: true })
     await mkdir(out, { recursive: true })
     const result = await build({
+      absWorkingDir: root,
       stdin: {
         contents: `import React from 'react';import {createRoot} from 'react-dom/client';import App from ${JSON.stringify(resolve(dir, example.source))};import '@liquidify/react/styles.css';createRoot(document.getElementById('root')).render(<App/>);`,
         resolveDir: reactRoot,

@@ -166,7 +166,7 @@ export async function prepareTemplate(ctx, component, page) {
     research,
   }
 }
-export async function resolveTemplate(ctx, component, page) {
+export async function resolveTemplate(ctx, component, page, { buildMissingExamples = false } = {}) {
   const prepared = await prepareTemplate(ctx, component, page)
   const { root, payload, validate } = ctx
   const { dir, examples, evidence, structure, importCode, facts, selectedTokens, resources, tokenDiagnostics } =
@@ -186,6 +186,16 @@ export async function resolveTemplate(ctx, component, page) {
     }
     outputs.set(resolve(templateOutput(root), page.slug, path), bytes)
     return url
+  }
+  // Clean checkouts have no example cache. Only builds may populate it.
+  // Existing receipts must still pass the source, evidence and file checks below.
+  if (
+    buildMissingExamples &&
+    page.examples.length &&
+    !(await exists(resolve(root, ".cache/documentation-templates", page.slug)))
+  ) {
+    const { compileTemplateExamples } = await import("./examples.mjs")
+    await compileTemplateExamples(ctx, component, page)
   }
   for (const example of page.examples) {
     const cache = resolve(root, ".cache/documentation-templates", page.slug, example.id)
