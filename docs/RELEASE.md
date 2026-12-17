@@ -1,94 +1,91 @@
 # Release runbook
 
-Manual `pnpm publish` per package. No changesets, no semantic-release. The cost is occasional version drift; the win is fewer moving parts on a solo lib.
+Release the five public packages together. The monorepo, playground and website stay private on npm. Prepare locally, verify the candidate on GitHub, then publish and deploy under separate authorization. The [CI workflow](../.github/workflows/ci.yml) runs checks only.
 
-## Versioning
+| Publish order | Package | What to verify |
+| --- | --- | --- |
+| 1 | [Tokens](../packages/@liquidify/tokens/CHANGELOG.md) | CSS variables, JSON and Tailwind preset |
+| 2 | [Motion](../packages/@liquidify/motion/CHANGELOG.md) | Spring functions, optional React entry and morph stylesheet |
+| 3 | [Glass](../packages/@liquidify/glass/CHANGELOG.md) | Exact Tokens and Motion versions |
+| 4 | [React](../packages/@liquidify/react/CHANGELOG.md) | Exact Glass, Motion and Tokens versions, React 19 peers and styles |
+| 5 | [MCP](../packages/@liquidify/mcp/CHANGELOG.md) | Executable, builder skill, documentation and fingerprints of all four runtime packages |
 
-- Each `@liquidify/*` package owns its `version` field independently.
-- Semver: bump `patch` for bugfixes, `minor` for additive API, `major` for breaking changes.
-- Tags follow the pattern `<pkg>@<version>` (e.g. `react@0.1.0`). A separate root tag `v<version>` triggers the docs deploy workflow.
+## A. Prepare locally
 
-## Publishable packages
+Use clean release checkouts of `liquidify` and `liquidify-page` side by side. Use Node.js 22 and pnpm 9.15.9. Record the tool versions, starting commits and lockfile hashes. Never run a registry write during preparation. Even [staging a new name on npm](https://docs.npmjs.com/staged-publishing/) creates a public package.
 
-| Package             | `private` | Publish target |
-| ------------------- | --------- | -------------- |
-| `@liquidify/react`  | `false` (explicit) | npm public |
-| `@liquidify/glass`  | unset → publishable | npm public — `react` depends on it (`workspace:*`) |
-| `@liquidify/tokens` | unset → publishable | npm public — `react` depends on it (`workspace:*`) |
-| `@liquidify/motion` | unset → publishable | npm public — `glass` depends on it (`workspace:*`) |
+### Version and build
 
-All four are publishable today: `react` carries an explicit `private: false`, the
-other three carry no `private` field at all (npm publishes them by default). The
-`publishable_artifact` gate (LQ-70B · B4) enforces the publish shape on every one
-of them. Because `react` → `glass` → `motion` and `react` → `tokens` are
-`workspace:*` links, the whole chain must publish together — `pnpm publish`/`pnpm
-pack` rewrites each `workspace:*` to the concrete published version, so a consumer
-`npm i @liquidify/react` resolves the rest from the public registry.
+1. Review [pending Changesets](../.changeset/README.md). The highest tier determines one version for all five library manifests. Use patch for fixes, minor for additions and major for incompatible changes, including before 1.0.
+2. Run `node .github/ci/prepare-version.mjs` in each checkout. Review the preview. Run `node .github/ci/prepare-version.mjs --apply` once to update manifests and consume the notes. The private website version is independent. Update all five changelogs and draft the GitHub release notes.
+3. In the library, run `pnpm install --frozen-lockfile` and `pnpm build`. Review any invalidated [template evidence](component-documentation/templates.md) and regenerate affected outputs from source. Run `pnpm docs:release --all` and `pnpm docs:check:exports --all --require-ready`.
+4. In the website, run `pnpm sync:vendor`, refresh the local file dependencies, then run `pnpm sync` and `pnpm sync:social`. Review any lockfile changes and verify a frozen install. Follow [AI integration acceptance](AI-INTEGRATION.md) to export the website documentation into the library, rebuild MCP, refresh the site's MCP copy and check it with `pnpm check:mcp-docs`.
+5. Commit the reviewed library candidate locally, rebuild it from the locked sources and resync the website against that commit. Check the playground receipt and confirm that the exported MCP documentation still matches. Run `pnpm typecheck`, `pnpm test`, `pnpm run check --stage pre-push --strict`, `pnpm check:ai` and `pnpm check:ai:audit` in the library. Review both repositories' [dependency audits](../MAINTENANCE.md#triage).
 
-`apps/docs` and `apps/playground` are never published.
+### Freeze the archives
 
-## Pre-flight checklist
-
-Run from a clean working tree on `main`:
+From the clean library candidate, use a fresh evidence directory outside both repositories. Stop on any failure. Preserve the directory and both final commit IDs with the release record.
 
 ```sh
-git switch main && git pull --ff-only
-pnpm install --frozen-lockfile
-pnpm run check --stage pre-push --strict
-pnpm -w turbo run build
+set -eu
+evidence=$(mktemp -d)
+website=$(cd ../liquidify-page && pwd)
+printf 'Evidence directory: %s\n' "$evidence"
+unset LQ_CI_PACKS
+node scripts/ci/pack-validate.mjs "$evidence/packs"
+export LQ_CI_PACKS="$evidence/packs"
+(cd "$evidence" && shasum -a 256 packs/*.tgz > SHA256SUMS && shasum -a 256 -c SHA256SUMS)
 ```
 
-All four must succeed before bumping versions.
+Inspect the archive file lists, manifests, exports, type declarations, client directives, styles, READMEs, licenses and notices. Exclude private files. Confirm that pnpm resolved every internal `workspace:*` dependency to the release version. Compare the packaged builds with the website's vendored files and repeat the build in a clean checkout to check reproducibility.
 
-## Release steps
+### Verify the website and consumers
 
-1. **Bump version** in the target package's `package.json`. One package per release.
-2. **Update CHANGELOG.md** in the package directory (create if missing). Group by Added / Changed / Fixed / Removed. Reference `LQ-NNN` for traceability.
-3. **Commit** with `chore(<pkg>): release <version> · LQ-NNN`.
-4. **Tag**: `git tag <pkg>@<version>`. Push commit and tag: `git push --follow-tags`.
-5. **Publish**: `pnpm --filter @liquidify/<pkg> publish --access public --no-git-checks`.
-   - `--no-git-checks` because the tag already lives in git; pnpm's check is redundant after step 4.
-6. **Verify on npm**: `npm view @liquidify/<pkg> version` should match. Install in a scratch project: `npm i @liquidify/<pkg>@<version>`.
-7. **Docs deploy** triggers on the root `v<version>` tag if you also push one; otherwise run `Deploy docs + playground` workflow manually.
+In the website, run `pnpm check`, `pnpm check:docs-research`, `pnpm check:social` and `pnpm build`. Follow its `RELEASE-DOCUMENTATION.md`. Run `pnpm snapshot:release 0.1.0 --dry-run` before creating the append-only snapshot with `pnpm snapshot:release 0.1.0`. Review the manifest, translated articles, examples and assets together. Commit locally, rebuild and test the latest and numbered URLs in English, Spanish, French, Portuguese, Simplified Chinese and Japanese.
 
-## Codemods (LQ-516)
-
-Every breaking change ships a codemod so consumers migrate mechanically (the
-trust half of semver `major`). Codemods are pure `(src) => src` transforms in
-`scripts/codemods/codemods.mjs`, applied per file by the runner:
+Return to the library in the same shell. The 0.1.0 starter and AI validators expect this exact archive layout. Install the Playwright browsers and make npm, pnpm, Yarn and Bun available first.
 
 ```sh
-pnpm codemod <name> src/**/*.tsx          # dry run — lists files that would change
-pnpm codemod <name> --write src/**/*.tsx  # apply in place
+node scripts/ci/pack-validate.mjs
+node scripts/ci/packed-starters.mjs "$evidence" "$evidence/starters"
+pnpm check:ai:packed
+pnpm check:ai:release --preflight "$evidence" "$website"
 ```
 
-Add one per breaking change (registry entry + a `node --test` case in
-`scripts/codemods/codemods.test.mjs`), and reference it in the package
-CHANGELOG. Shipped: `glassroot-to-material` (`GlassRoot`→`Material`,
-`material="interactive"`→`"frosted"`).
+Check Vite and Next.js production builds, SSR, hydration, keyboard interaction, reduced motion and browser fallbacks. Record real device and assistive technology results separately from emulation. Complete the [20 Codex scenarios](AI-INTEGRATION.md) and run the final evidence validator against both clean commits. Preflight only verifies inputs. A changed commit, archive or documentation revision requires fresh matching evidence.
 
-## Distribution readiness (LQ-516)
+## B. Verify the release commits
 
-This milestone runs once the 7XX component catalog reaches breadth. Status of
-the §20 exit criteria:
+After authorization to push, dispatch [full CI](../.github/ci/README.md) for both exact commits and record run IDs, checks and the preview deployment. Investigate skipped, canceled or failed checks. Confirm production deployment stays on hold until launch.
 
-- **Per-component bundle budgets** — gated by `bundle_budget` (LQ-527). ✅
-- **Exports map · `sideEffects` · types** — gated by `package_export_map` (LQ-520). ✅
-- **Token contract · `<Theme>` · Tailwind preset** — shipped (LQ-526/533). ✅
-- **Codemods + semver policy** — harness + runbook above. ✅
-- **Real publish build** (tsup → dist, preserve `"use client"`, ship `.d.ts`) —
-  wired. Every package's `build` runs `tsup` and (for react/glass) the
-  `scripts/postbuild/add-use-client.mjs` directive-preserver; `exports` point at
-  `./dist/*` and a `prepack: pnpm run build` hook (LQ-70B · B4) rebuilds before
-  `pnpm pack`/`publish`, validated by `scripts/ci/pack-validate.mjs`. ✅
-- **`npm publish` + live docs-site deploy** — release actions (see steps above),
-  performed when the catalog is ready, not before. ⏳ release action.
+Verify the npm registry, signed-in maintainer, two-factor authentication, permission to create packages in `@liquidify`, and write access for each existing name. Record current versions and tags. Stop on ambiguous access or an existing target version.
 
-## Rollback
+For [provenance](https://docs.npmjs.com/generating-provenance-statements/), build and test the release archives on a supported hosted runner from the public library repository. Match their hashes against the approved local set. Investigate any difference and repeat affected checks before approving a new set. Never upload local builds and attest that CI built them.
 
-If a published version is broken: `npm deprecate @liquidify/<pkg>@<version> "<reason>"`. Never `npm unpublish` past the 72h window — it breaks consumers. Cut a new patch version with the fix.
+- Prefer [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) with a reviewed, protected GitHub Actions workflow. Match repository, workflow filename and environment exactly. Grant the release job `id-token: write` and explicitly enable the intended publishing action. Check npm's current CLI and Node requirements and the first-use deadline.
+- For a new package without trusted publisher settings, confirm the first-publish method and scope permissions with the maintainer. If needed, use a [temporary granular credential](https://docs.npmjs.com/using-private-packages-in-a-ci-cd-workflow/) limited to the required scope and protected release job. Revoke it after bootstrap and configure trusted publishing. Keep credentials out of logs and artifacts.
 
-## Notes
+## C. Publish and verify
 
-- `pnpm publish` reads `publishConfig.access` if set; otherwise pass `--access public` explicitly for scoped packages.
-- The `prepack` hook in each package (`prepack: pnpm run build`) builds before `pnpm pack` **and** `pnpm publish` — do not bypass with `--ignore-scripts`. (npm runs `prepack` ahead of both pack and publish, so it is broader than the older `prepublishOnly`.)
+Only the release maintainer may authorize publication. Use [npm publish](https://docs.npmjs.com/cli/v11/commands/npm-publish/) on **one verified tarball at a time**, in the order above. Pass the archive path, public access and the intended tag. For the first stable release use `latest`. Require provenance in the hosted job. Publishing a workspace directory would rebuild the package and invalidate the checksums.
+
+Before each upload, verify `SHA256SUMS` and run `npm publish "$archive" --dry-run --access public --tag latest` with the selected absolute archive path. After each upload, save the response and compare the registry integrity with the digest of that exact file.
+
+```sh
+printf 'sha512-%s\n' "$(openssl dgst -sha512 -binary "$archive" | openssl base64 -A)"
+npm view "$package@$version" version dist.integrity dist.attestations --json
+npm dist-tag ls "$package"
+```
+
+Verify public access, provenance, package pages and clean installs from npm. Exercise the README examples and MCP connection again. Tag the library commit with the package tags (for example, `react@0.1.0`) and `v0.1.0`. Publish the reviewed GitHub release notes. Promote the matching website deployment separately and verify localized navigation, documentation, examples, donations, glass settings, indexing and MCP endpoints.
+
+**If publication stops halfway**, preserve successful receipts. Resume only missing packages after confirming all existing hashes and version relationships. For a broken release, follow [recovery and hotfix procedures](../MAINTENANCE.md#recover-a-package). Never reuse a published version or move a tag to an unusable predecessor. Preserve released snapshots.
+
+## Codemods
+
+Ship a tested migration for every breaking change. Register it in [codemods.mjs](../scripts/codemods/codemods.mjs), add a test in [codemods.test.mjs](../scripts/codemods/codemods.test.mjs) and link the migration from the package changelog. Preview changes before writing.
+
+```sh
+pnpm codemod glassroot-to-material src/App.tsx
+pnpm codemod glassroot-to-material --write src/App.tsx
+```

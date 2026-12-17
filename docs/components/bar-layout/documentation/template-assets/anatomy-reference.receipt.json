@@ -1,8 +1,8 @@
 {
   "format": "liquidify-template-figure",
   "schemaVersion": 1,
-  "package": "0.0.0",
-  "evidence": "eb3fbb4c3fcd377bba453769e3407ad5a75ca802dd9a5e3f698e4b66ba2bcd42",
+  "package": "0.1.0",
+  "evidence": "60945d76a78a60b5dfeb8d0464dbb290e3f297bcd4c3cc50717b745bda2f045b",
   "source": "d96c8a9a4cd0305c35202e7c67b24d6eaa100eb6564054a9231cdc93fadf099b",
   "browser": "liquidify-docs-image",
   "assets": {
