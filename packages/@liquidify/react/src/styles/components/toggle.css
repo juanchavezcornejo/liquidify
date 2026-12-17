@@ -124,18 +124,26 @@
   transition: background-color var(--lq-duration-standard) var(--lq-easing-standard);
 }
 
-/* Keep switch edges and the resting thumb distinguishable on their surfaces. */
-.lq-toggle:not([data-variant]) {
-  box-shadow:
-    inset 0 0 0 var(--lq-space-2)
-    light-dark(var(--lq-color-system-gray-1-ic-light), var(--lq-color-system-gray-1-ic-dark)),
-    var(--lq-glass-elevation, 0 0 transparent);
+/* Keep the glass edges at normal contrast and reserve the outer ring for focus. */
+.lq-toggle:not([data-variant])[data-glass-contrast="on"] {
+  --lq-toggle-edge: var(--lq-space-2) solid
+    light-dark(var(--lq-color-system-gray-1-ic-light), var(--lq-color-system-gray-1-ic-dark));
+  --lq-toggle-thumb-edge: var(--lq-space-2) solid var(--lq-color-system-gray-2-ic-dark);
+}
+@media (prefers-contrast: more) {
+  .lq-toggle:not([data-variant]) {
+    --lq-toggle-edge: var(--lq-space-2) solid
+      light-dark(var(--lq-color-system-gray-1-ic-light), var(--lq-color-system-gray-1-ic-dark));
+    --lq-toggle-thumb-edge: var(--lq-space-2) solid var(--lq-color-system-gray-2-ic-dark);
+  }
+}
+.lq-toggle:not([data-variant]):not(:focus-visible) {
+  outline: var(--lq-toggle-edge, none);
+  outline-offset: calc(-1 * var(--lq-space-2));
 }
 .lq-toggle:not([data-variant]) .lq-toggle-coat {
-  box-shadow:
-    inset 0 0 0 var(--lq-space-2) var(--lq-color-system-gray-2-ic-dark),
-    var(--lq-shadow-glass-edge),
-    var(--lq-shadow-interactive-idle);
+  outline: var(--lq-toggle-thumb-edge, none);
+  outline-offset: calc(-1 * var(--lq-space-2));
 }
 
 /* Track wrapper for Toggle's indicator — display: contents makes the span
