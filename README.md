@@ -11,7 +11,8 @@
 <p align="center">
   <a href="https://liquidify.dev/docs/quickstart/about-liquidify"><strong>Get started</strong></a> ·
   <a href="https://liquidify.dev/docs/components/all-components">Components</a> ·
-  <a href="https://liquidify.dev/playground/index.html">Storybook</a>
+  <a href="https://liquidify.dev/playground/index.html">Storybook</a> ·
+  <a href="#donations">Donate</a>
 </p>
 
 <p align="center">
@@ -136,8 +137,31 @@ To recreate the [photo editor](docs/readme/editor.jsx) and [package previews](do
 
 - [Get help or report a bug](https://liquidify.dev/docs/developing-and-support/support). Include a small reproduction and the affected package and browser versions.
 - [Review component migrations](scripts/metadata/guidance/component-families.md) when updating existing code.
-- [Contribute a fix](CONTRIBUTING.md) or [sponsor development](https://github.com/sponsors/juanchavezcornejo).
+- [Contribute a fix](CONTRIBUTING.md).
 - [Report a security issue privately](SECURITY.md).
+
+## Donations
+
+I’m Juan Chavez Cornejo, the creator and maintainer of Liquidify. Your support gives me time to test components across browsers, fix bugs and write examples you can use in your own apps.
+
+You can [make a one-time donation](https://github.com/sponsors/juanchavezcornejo?frequency=one-time) or [sponsor Liquidify monthly](https://github.com/sponsors/juanchavezcornejo?frequency=recurring) through GitHub Sponsors.
+
+<details>
+<summary>Donate with BTC, ETH, USDT or USDC</summary>
+
+**Bitcoin Mainnet** · BTC
+
+```text
+15xvi8Rm2TZaxeTS4xfnakdejrmtuRykUq
+```
+
+**Ethereum Mainnet** · ETH, USDT (ERC-20) and USDC (ERC-20)
+
+```text
+0xcf6c16dac2d0e709828a7796e448088fd27f5ec7
+```
+
+</details>
 
 ## License
 
