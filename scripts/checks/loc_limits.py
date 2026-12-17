@@ -5,7 +5,8 @@ Per-file-type non-blank line ceilings. Comments count, blank lines do not.
 Ceilings (file_type → glob → max non-blank lines):
     subagent  .claude/agents/*.md, .opencode/agents/*.md   60
     command   .claude/commands/*.md, .opencode/commands/*.md  30
-    readme    packages/*/README.md                          25
+    package   packages/@liquidify/<name>/README.md         150
+    readme    other package READMEs                         25
     claudemd  CLAUDE.md (repo root only)                    80
     adr       docs/adr/*.md                                 200
 """
@@ -27,6 +28,14 @@ CEILINGS: list[tuple[str, tuple[str, ...], int]] = [
 
 def classify(path: Path) -> tuple[str, int] | None:
     """Return (file_type, ceiling) if path matches any rule, else None."""
+    # npm renders each package root README as its installation and usage guide.
+    # fnmatch("*") also spans directories, so match this depth explicitly.
+    if (
+        len(path.parts) == 4
+        and path.parts[:2] == ("packages", "@liquidify")
+        and path.name == "README.md"
+    ):
+        return ("package readme", 150)
     posix = path.as_posix()
     for file_type, globs, ceiling in CEILINGS:
         if any(fnmatch(posix, g) for g in globs):

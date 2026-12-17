@@ -10,10 +10,7 @@
  */
 
 // Mirror of conventional_commit.py ALLOWED_TYPES.
-const ALLOWED_TYPES = [
-  "feat", "fix", "refactor", "perf", "docs", "test",
-  "build", "ci", "chore", "style", "revert",
-]
+const ALLOWED_TYPES = ["feat", "fix", "refactor", "perf", "docs", "test", "build", "ci", "chore", "style", "revert"]
 
 // Mirror of conventional_commit.py NEEDS_LQ + LQ_SUFFIX_RE: feat/fix/refactor
 // must carry a ` · LQ-NNN` backlink (plain ≥3-digit ticket, or a 2-digit +
@@ -25,6 +22,12 @@ export default {
   plugins: [
     {
       rules: {
+        "summary-max-length": ({ header }, _, limit) => {
+          const description = header.slice(header.indexOf(": ") + 2)
+          const summary = description.replace(LQ_SUFFIX, "")
+          if (!summary.trim()) return [false, "commit summary is empty"]
+          return [Array.from(summary).length <= limit, `summary must be at most ${limit} characters`]
+        },
         "lq-backlink": ({ type, header }) => {
           if (type && NEEDS_LQ.has(type) && !LQ_SUFFIX.test(header)) {
             return [
@@ -43,7 +46,8 @@ export default {
     "type-enum": [2, "always", ALLOWED_TYPES],
     "scope-case": [2, "always", "kebab-case"],
     "subject-empty": [2, "never"],
-    "header-max-length": [2, "always", 72],
+    "header-max-length": [2, "always", 100],
+    "summary-max-length": [2, "always", 72],
     "lq-backlink": [2, "always"],
   },
 }

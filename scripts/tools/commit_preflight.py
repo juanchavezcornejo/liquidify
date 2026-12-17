@@ -30,7 +30,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 from scripts.checks.conventional_commit import (  # noqa: E402
     ALLOWED_TYPES,
     LQ_SUFFIX_RE,
-    MAX_SUBJECT_LENGTH,
+    length_errors,
     NEEDS_LQ,
     SCOPE_CHARS_RE,
     SUBJECT_RE,
@@ -57,10 +57,6 @@ def _staged_has_test_file() -> bool:
 
 def _check_conventional(subject: str) -> list[str]:
     errors: list[str] = []
-    if len(subject) > MAX_SUBJECT_LENGTH:
-        errors.append(
-            f"subject is {len(subject)} chars, max {MAX_SUBJECT_LENGTH}"
-        )
     match = SUBJECT_RE.match(subject)
     if not match:
         errors.append(
@@ -68,6 +64,7 @@ def _check_conventional(subject: str) -> list[str]:
             + ", ".join(sorted(ALLOWED_TYPES))
         )
         return errors  # nothing more to validate on an unparseable subject
+    errors.extend(length_errors(match))
     scope = match.group("scope")
     if scope and not SCOPE_CHARS_RE.match(scope):
         errors.append(f"scope '{scope}' must be kebab-case [a-z0-9-]")

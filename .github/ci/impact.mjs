@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process"
-import { readFileSync, appendFileSync, writeFileSync } from "node:fs"
+import { appendFileSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { pathToFileURL } from "node:url"
 
@@ -23,8 +23,7 @@ export function manifests() {
 
 // Accept the canonical Changesets format. Ambiguous YAML never reduces coverage.
 export function intent(notes, packages) {
-  if (!notes.length)
-    throw Error("Add a new .changeset/<slug>.md with a release tier or an empty header and a reason.")
+  if (!notes.length) throw Error("Add a new .changeset/<slug>.md with a release tier or an empty header and a reason.")
   const affected = new Set()
   let rank = 0
   for (const source of notes) {
@@ -48,8 +47,7 @@ export function intent(notes, packages) {
 }
 export function bump(version, tier) {
   const index = 3 - levels.indexOf(tier)
-  if (index > 2 || !/^\d+\.\d+\.\d+$/.test(version))
-    throw Error("Expected a stable version and release intent.")
+  if (index > 2 || !/^\d+\.\d+\.\d+$/.test(version)) throw Error("Expected a stable version and release intent.")
   return version
     .split(".")
     .map((n, i) => (i < index ? n : i === index ? Number(n) + 1 : 0))
@@ -68,11 +66,7 @@ function classify(base, head, files) {
     const pending = git("ls-tree", "-r", "-z", "--name-only", base, ".changeset")
       .split("\0")
       .filter((p) => note.test(p))
-    if (
-      added.length ||
-      !pending.length ||
-      pending.some((p) => !changed.includes(p) || git("ls-tree", head, p))
-    )
+    if (added.length || !pending.length || pending.some((p) => !changed.includes(p) || git("ls-tree", head, p)))
       throw Error("Add a fresh Changeset instead of editing an existing one.")
     const { tier } = intent(
       pending.map((p) => read(base, p)),
@@ -95,14 +89,23 @@ function classify(base, head, files) {
   for (const p of files) {
     const name = p.match(/^packages\/(@liquidify\/[^/]+)\/(?:src\/|package\.json$)/)?.[1]
     if (name && !affected.has(name)) throw Error("Declare each changed public package in a Changeset.")
-    if (
-      packages["@liquidify/page"] &&
-      tier === "none" &&
-      /^(app|components|lib)\/.*\.(tsx?|jsx?|css)$/.test(p)
-    )
+    if (packages["@liquidify/page"] && tier === "none" && /^(app|components|lib)\/.*\.(tsx?|jsx?|css)$/.test(p))
       throw Error("Declare @liquidify/page for application changes.")
   }
   return { tier, release: false }
+}
+
+// Compute once in the full-history checkout so all three gates see the same
+// commits. Manual release runs have no push "before" SHA.
+export function validationBase(event, env) {
+  if (event.pull_request) return git("merge-base", event.pull_request.base.sha, "HEAD").trim()
+  if (env.GITHUB_EVENT_NAME === "workflow_dispatch") {
+    const upstream = "refs/remotes/origin/" + event.repository.default_branch
+    const base = git("merge-base", upstream, "HEAD").trim()
+    if (base !== env.GITHUB_SHA) return base
+  }
+  if (event.before && !/^0+$/.test(event.before)) return event.before
+  return git("rev-parse", "HEAD~1").trim()
 }
 
 export function plan(event, env) {
@@ -160,7 +163,9 @@ export function plan(event, env) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const env = process.env
-  const { files, reason, warning, ...outputs } = plan(JSON.parse(readFileSync(env.GITHUB_EVENT_PATH)), env)
+  const event = JSON.parse(readFileSync(env.GITHUB_EVENT_PATH))
+  const { files, reason, warning, ...outputs } = plan(event, env)
+  outputs.base = validationBase(event, env)
   const build_id = [env.GITHUB_SHA, env.GITHUB_RUN_ID, env.GITHUB_RUN_ATTEMPT].join("-")
   const path = join(env.RUNNER_TEMP, "impact-files.json")
   writeFileSync(path, JSON.stringify(files))

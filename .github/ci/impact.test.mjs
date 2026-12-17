@@ -1,23 +1,18 @@
-import test from "node:test"
 import assert from "node:assert/strict"
-import { mkdtempSync, rmSync, writeFileSync, mkdirSync, readFileSync } from "node:fs"
+import { execFileSync } from "node:child_process"
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { execFileSync } from "node:child_process"
+import test from "node:test"
 import { fileURLToPath } from "node:url"
-import { plan, git, intent, bump } from "./impact.mjs"
+import { bump, git, intent, plan, validationBase } from "./impact.mjs"
+
 const notes = (tier) => '---\n"@liquidify/page": ' + tier + "\n---\nUpdate behavior"
 test("release intent", () => {
   const packages = { "@liquidify/page": "package.json" }
   assert.equal(intent(["---\n---\nEditorial only"], packages).tier, "none")
   assert.equal(intent(["patch", "major", "minor"].map(notes), packages).tier, "major")
-  for (const invalid of [
-    [],
-    ["---\n---"],
-    [notes("release")],
-    [notes("minor").replace("page", "unknown")],
-    ["broken"],
-  ])
+  for (const invalid of [[], ["---\n---"], [notes("release")], [notes("minor").replace("page", "unknown")], ["broken"]])
     assert.throws(() => intent(invalid, packages))
   assert.equal(bump("0.2.4", "major"), "1.0.0")
   assert.equal(bump("0.2.4", "patch"), "0.2.5")
@@ -74,6 +69,16 @@ for (const site of [true, false])
         assert.equal(plan(pr(event.pull_request.head.sha, true), env).draft, true)
       }
       const before = git("rev-parse", "HEAD").trim()
+      // A manual run on a multi-commit branch must catch earlier changes too.
+      const dispatch = { repository: { default_branch: "main" } }
+      const manual = { GITHUB_EVENT_NAME: "workflow_dispatch", GITHUB_SHA: before }
+      git("update-ref", "refs/remotes/origin/main", base)
+      assert.notEqual(git("rev-parse", "HEAD~1").trim(), base)
+      assert.equal(validationBase(dispatch, manual), base)
+      assert.equal(validationBase(pr(before), {}), base)
+      assert.equal(validationBase({ before: missing }, { GITHUB_EVENT_NAME: "push" }), missing)
+      git("update-ref", "refs/remotes/origin/main", before)
+      assert.equal(validationBase(dispatch, manual), git("rev-parse", "HEAD~1").trim())
       const push = (head) => plan({ before: base }, { ...env, GITHUB_EVENT_NAME: "push", GITHUB_SHA: head })
       const merge = (tree) =>
         git(

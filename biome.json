@@ -8,6 +8,9 @@
   "files": {
     "includes": [
       "**/package.json",
+      "biome.json",
+      "commitlint.config.mjs",
+      ".github/ci/impact*.mjs",
       "packages/@liquidify/react/turbo.json",
       "packages/*/*/src/**",
       "packages/@liquidify/mcp/test/**",
@@ -95,7 +98,8 @@
         "apps/playground/catalog/**",
         "apps/*/.vitepress/**",
         "apps/*/src/stories/**",
-        "**/*.stories.tsx"
+        "**/*.stories.tsx",
+        "commitlint.config.mjs"
       ],
       "linter": {
         "rules": {

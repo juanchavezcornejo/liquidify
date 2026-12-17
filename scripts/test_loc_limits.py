@@ -24,6 +24,12 @@ class TestClassify:
     def test_readme(self) -> None:
         assert classify(Path("packages/react/README.md")) == ("readme", 25)
 
+    def test_nested_readme_keeps_short_limit(self) -> None:
+        assert classify(Path("packages/@liquidify/tokens/src/raw/README.md")) == ("readme", 25)
+
+    def test_other_scope_keeps_short_limit(self) -> None:
+        assert classify(Path("packages/@other/lib/README.md")) == ("readme", 25)
+
     def test_claude_md_root(self) -> None:
         assert classify(Path("CLAUDE.md")) == ("claudemd", 80)
 
@@ -50,6 +56,18 @@ class TestCountNonBlank:
 
 
 class TestRun:
+    @pytest.mark.parametrize("package", ["tokens", "motion", "glass", "react", "mcp"])
+    def test_package_readme_budget(self, package, tmp_path, monkeypatch):
+        readme = Path("packages/@liquidify") / package / "README.md"
+        monkeypatch.chdir(Path(__file__).resolve().parents[1])
+        assert readme.is_file() and _run([readme]).passed
+        monkeypatch.chdir(tmp_path)
+        readme.parent.mkdir(parents=True)
+        readme.write_text("line\n\n" * 150)
+        assert _run([readme]).passed
+        readme.write_text("line\n" * 151)
+        assert not _run([readme]).passed
+
     def test_under_ceiling_passes(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.chdir(tmp_path)
         agents = tmp_path / ".claude" / "agents"

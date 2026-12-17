@@ -41,6 +41,7 @@ jobs:
     outputs:
       jobs: ${{ steps.library.outputs.jobs }}
       tier: ${{ steps.impact.outputs.tier }}
+      base: ${{ steps.impact.outputs.base }}
       docs_only: ${{ steps.library.outputs.docs_only }}
       all_packages: ${{ steps.library.outputs.all_packages }}
     steps:
@@ -141,20 +142,10 @@ jobs:
       # changeset: reset the index to the base commit, keep the working tree,
       # then stage everything. The checkers now see exactly the PR's changes —
       # the same view a developer's pre-commit hook gets.
-      - name: stage PR delta against base
+      - name: stage changes against the validation base
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          BEFORE_SHA: ${{ github.event.before }}
-          EVENT: ${{ github.event_name }}
+          BASE: ${{ needs.plan.outputs.base }}
         run: |
-          if [ "$EVENT" = "pull_request" ]; then
-            BASE=$(git merge-base "$BASE_SHA" HEAD)
-          else
-            BASE="$BEFORE_SHA"
-          fi
-          case "$BASE" in
-            ""|0000000000000000000000000000000000000000) BASE=$(git rev-parse HEAD~1) ;;
-          esac
           echo "Base for staged delta: $BASE"
           git reset -q --mixed "$BASE"
           git add -A
@@ -183,18 +174,8 @@ jobs:
           FULL: ${{ needs.plan.outputs.all_packages }}
           TIER: ${{ needs.plan.outputs.tier }}
           PACK: ${{ fromJSON(needs.plan.outputs.jobs).publishable-artifact }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          BEFORE_SHA: ${{ github.event.before }}
-          EVENT: ${{ github.event_name }}
+          BASE: ${{ needs.plan.outputs.base }}
         run: |
-          if [ "$EVENT" = "pull_request" ]; then
-            BASE=$(git merge-base "$BASE_SHA" HEAD)
-          else
-            BASE="$BEFORE_SHA"
-          fi
-          case "$BASE" in
-            ""|0000000000000000000000000000000000000000) BASE=$(git rev-parse HEAD~1) ;;
-          esac
           git diff --name-only -z --no-renames "$BASE"..HEAD > "$RUNNER_TEMP/delta"
           mapfile -d '' -t CHANGED < "$RUNNER_TEMP/delta"
           export LQ_CI_PACKAGES=all
@@ -230,6 +211,7 @@ jobs:
   # Validate each commit subject in the change range against the conventional
   # commit rule (feat/fix/refactor require a · LQ-NNN backlink).
   commit-lint:
+    needs: plan
     name: commit message lint
     runs-on: ubuntu-latest
     steps:
@@ -242,18 +224,8 @@ jobs:
       - run: pip install -r scripts/requirements.txt
       - name: validate commit subjects in range
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          BEFORE_SHA: ${{ github.event.before }}
-          EVENT: ${{ github.event_name }}
+          BASE: ${{ needs.plan.outputs.base }}
         run: |
-          if [ "$EVENT" = "pull_request" ]; then
-            BASE=$(git merge-base "$BASE_SHA" HEAD)
-          else
-            BASE="$BEFORE_SHA"
-          fi
-          case "$BASE" in
-            ""|0000000000000000000000000000000000000000) BASE=$(git rev-parse HEAD~1) ;;
-          esac
           # commit-msg checkers read .git/COMMIT_EDITMSG (not --paths), so stage
           # each commit's message there before invoking the gate.
           # --no-merges: on a pull_request the checked-out HEAD is GitHub's

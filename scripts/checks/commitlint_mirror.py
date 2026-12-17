@@ -20,6 +20,7 @@ from pathlib import Path
 from scripts.checks._base import Checker
 from scripts.checks.conventional_commit import (
     ALLOWED_TYPES,
+    MAX_HEADER_LENGTH,
     MAX_SUBJECT_LENGTH,
     NEEDS_LQ,
 )
@@ -51,12 +52,13 @@ class CommitlintMirror(Checker):
                 f"allowed-type set: commitlint {sorted(cfg_types)} != "
                 f"conventional_commit {sorted(ALLOWED_TYPES)}"))
 
-        m = re.search(r'"header-max-length":\s*\[\s*\d+\s*,\s*"always"\s*,\s*(\d+)\s*\]', text)
-        cfg_max = int(m.group(1)) if m else None
-        if cfg_max != MAX_SUBJECT_LENGTH:
-            reports.append(self._drift(
-                f"subject-length ceiling: commitlint {cfg_max} != "
-                f"conventional_commit {MAX_SUBJECT_LENGTH}"))
+        for field, limit in (("header", MAX_HEADER_LENGTH), ("summary", MAX_SUBJECT_LENGTH)):
+            pattern = rf'"{field}-max-length":\s*\[\s*2\s*,\s*"always"\s*,\s*(\d+)\s*\]'
+            m = re.search(pattern, text)
+            cfg_max = int(m.group(1)) if m else None
+            if cfg_max != limit:
+                reports.append(self._drift(
+                    f"{field}-length ceiling: commitlint {cfg_max} != conventional_commit {limit}"))
 
         m = re.search(r"const NEEDS_LQ = new Set\(\[(.*?)\]\)", text, re.DOTALL)
         cfg_needs = _quoted(m.group(1)) if m else set()
@@ -73,5 +75,5 @@ class CommitlintMirror(Checker):
             message=f"{CONFIG} is out of sync with conventional_commit.py — {detail}",
             file=Path(CONFIG),
             fix="Update commitlint.config.mjs to mirror scripts/checks/conventional_commit.py "
-                "(ALLOWED_TYPES, MAX_SUBJECT_LENGTH, NEEDS_LQ)",
+                "(ALLOWED_TYPES, MAX_SUBJECT_LENGTH, MAX_HEADER_LENGTH, NEEDS_LQ)",
         )

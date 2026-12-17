@@ -24,11 +24,28 @@ SUBJECT_RE = re.compile(
 # LQ ref is a plain ticket number (\d{3,}, e.g. LQ-401) or a triage-bucket id —
 # two digits plus an uppercase letter (\d{2}[A-Z], e.g. LQ-70A). A bare two-digit
 # number (LQ-12) stays invalid. Mirrors scripts/checks/branch_name.py.
-LQ_SUFFIX_RE = re.compile(r".*\s·\sLQ-(?:\d{3,}|\d{2}[A-Z])$")
+LQ_SUFFIX_RE = re.compile(r"(?P<summary>.*) · LQ-(?:\d{3,}|\d{2}[A-Z])$")
 
 MAX_SUBJECT_LENGTH = 72
+MAX_HEADER_LENGTH = 100
 
 SCOPE_CHARS_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+
+
+def length_errors(match: re.Match[str]) -> list[str]:
+    """Budget the human summary separately from the type, scope and ticket."""
+    header = match.group(0)
+    description = match.group("description")
+    suffix = LQ_SUFFIX_RE.fullmatch(description)
+    summary = suffix.group("summary") if suffix else description
+    errors = []
+    if not summary.strip():
+        errors.append("Commit summary is empty")
+    if len(summary) > MAX_SUBJECT_LENGTH:
+        errors.append(f"summary is {len(summary)} chars, max {MAX_SUBJECT_LENGTH}")
+    if len(header) > MAX_HEADER_LENGTH:
+        errors.append(f"header is {len(header)} chars, max {MAX_HEADER_LENGTH}")
+    return errors
 
 
 class ConventionalCommit(Checker):
@@ -57,14 +74,6 @@ class ConventionalCommit(Checker):
 
         subject = message.split("\n")[0]
 
-        if len(subject) > MAX_SUBJECT_LENGTH:
-            reports.append(Report(
-                checker=self.name,
-                message=f"Subject line exceeds {MAX_SUBJECT_LENGTH} characters "
-                f"(got {len(subject)}): {subject}",
-                severity="error",
-            ))
-
         match = SUBJECT_RE.match(subject)
         if not match:
             reports.append(Report(
@@ -76,6 +85,9 @@ class ConventionalCommit(Checker):
                 severity="error",
             ))
             return reports
+
+        for error in length_errors(match):
+            reports.append(Report(checker=self.name, message=error, severity="error"))
 
         commit_type = match.group("type")
         scope = match.group("scope")

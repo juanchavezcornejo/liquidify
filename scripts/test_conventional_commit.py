@@ -1,8 +1,11 @@
 """Unit tests for scripts/checks/conventional_commit.py."""
 from pathlib import Path
 
+import pytest
+
 from scripts.checks.conventional_commit import (
     ALLOWED_TYPES,
+    MAX_HEADER_LENGTH,
     MAX_SUBJECT_LENGTH,
     NEEDS_LQ,
     LQ_SUFFIX_RE,
@@ -10,6 +13,7 @@ from scripts.checks.conventional_commit import (
     SUBJECT_RE,
     ConventionalCommit,
 )
+from scripts.tools.commit_preflight import preflight
 
 
 def _run_checker(message, tmp_path):
@@ -33,6 +37,7 @@ class TestConstants:
 
     def test_max_subject_length_is_72(self):
         assert MAX_SUBJECT_LENGTH == 72
+        assert MAX_HEADER_LENGTH == 100
 
 
 class TestLQSuffixRegex:
@@ -177,10 +182,7 @@ class TestValidMessages:
 
     def test_subject_exactly_72_chars(self, monkeypatch, tmp_path):
         lq = " · LQ-100"
-        available = MAX_SUBJECT_LENGTH - len("feat: ") - len(lq)
-        desc = "x" * available
-        subject = f"feat: {desc}{lq}"
-        assert len(subject) == MAX_SUBJECT_LENGTH
+        subject = f"feat: {'x' * MAX_SUBJECT_LENGTH}{lq}"
         _run_checker(subject, tmp_path)
         monkeypatch.chdir(tmp_path)
         reports = ConventionalCommit().run([])
@@ -239,10 +241,7 @@ class TestInvalidMessages:
 
     def test_subject_too_long(self, monkeypatch, tmp_path):
         lq = " · LQ-100"
-        available = MAX_SUBJECT_LENGTH - len("feat: ") - len(lq)
-        desc = "x" * (available + 1)
-        subject = f"feat: {desc}{lq}"
-        assert len(subject) > MAX_SUBJECT_LENGTH
+        subject = f"feat: {'x' * (MAX_SUBJECT_LENGTH + 1)}{lq}"
         _run_checker(subject, tmp_path)
         monkeypatch.chdir(tmp_path)
         reports = ConventionalCommit().run([])
@@ -282,3 +281,20 @@ class TestDiscovery:
 
     def test_checker_has_correct_stage(self):
         assert ConventionalCommit.stage == "commit-msg"
+
+
+@pytest.mark.parametrize(("header", "valid"), [
+    ("fix: publish current guide paths and retain example evidence for verification · LQ-919", True),
+    ("docs: " + "a" * 73, False),
+    ("fix(ui)!: " + "a" * 72 + " · LQ-70B", True),
+    ("fix: " + "a" * 73 + " · LQ-919", False),
+    ("docs: " + "a" * 72 + " · LQ-12", False),
+    ("fix:  · LQ-919", False),
+    ("docs(scope): " + "a" * 72 + " · LQ-123456789", True),
+    ("docs(scope): " + "a" * 72 + " · LQ-1234567890", False),
+])
+def test_preflight_and_hook_agree_on_summary_and_header(header, valid, monkeypatch, tmp_path):
+    _run_checker(header, tmp_path)
+    monkeypatch.chdir(tmp_path)
+    assert preflight(header)[0] is valid
+    assert (not ConventionalCommit().run([])) is valid

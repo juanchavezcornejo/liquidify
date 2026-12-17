@@ -5,6 +5,7 @@ from pathlib import Path
 from scripts.checks.commitlint_mirror import CONFIG, CommitlintMirror
 from scripts.checks.conventional_commit import (
     ALLOWED_TYPES,
+    MAX_HEADER_LENGTH,
     MAX_SUBJECT_LENGTH,
     NEEDS_LQ,
 )
@@ -12,7 +13,7 @@ from scripts.checks.conventional_commit import (
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
-def _write_config(tmp_path, *, types=None, max_len=None, needs=None):
+def _write_config(tmp_path, *, types=None, max_len=None, header_len=MAX_HEADER_LENGTH, needs=None):
     types = list(types if types is not None else sorted(ALLOWED_TYPES))
     max_len = MAX_SUBJECT_LENGTH if max_len is None else max_len
     needs = list(needs if needs is not None else sorted(NEEDS_LQ))
@@ -24,7 +25,8 @@ def _write_config(tmp_path, *, types=None, max_len=None, needs=None):
         "export default {\n"
         '  rules: {\n'
         f'    "type-enum": [2, "always", ALLOWED_TYPES],\n'
-        f'    "header-max-length": [2, "always", {max_len}],\n'
+        f'    "header-max-length": [2, "always", {header_len}],\n'
+        f'    "summary-max-length": [2, "always", {max_len}],\n'
         "  },\n"
         "}\n"
     )
@@ -49,7 +51,14 @@ class TestRun:
         monkeypatch.chdir(tmp_path)
         reports = CommitlintMirror().run([])
         assert len(reports) == 1
-        assert "subject-length ceiling" in reports[0].message
+        assert "summary-length ceiling" in reports[0].message
+
+    def test_header_length_drift_flagged(self, monkeypatch, tmp_path):
+        _write_config(tmp_path, header_len=120)
+        monkeypatch.chdir(tmp_path)
+        reports = CommitlintMirror().run([])
+        assert len(reports) == 1
+        assert "header-length ceiling" in reports[0].message
 
     def test_needs_lq_drift_flagged(self, monkeypatch, tmp_path):
         _write_config(tmp_path, needs=["feat", "fix"])  # dropped refactor
