@@ -294,7 +294,7 @@
   ],
   "scripts": {
     "build": "node ../../../scripts/build-ui-package.mjs && tsc -p tsconfig.build.json && node ../../../scripts/postbuild/rewrite-dts-extensions.mjs && tsx ../../../scripts/metadata/generate.mts react",
-    "prepack": "pnpm run build",
+    "prepack": "node ../../../scripts/check-package-description.mjs && pnpm run build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test -c ../../../playwright.config.ts",

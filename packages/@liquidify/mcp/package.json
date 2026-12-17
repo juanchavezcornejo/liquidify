@@ -42,7 +42,7 @@
   "sideEffects": false,
   "scripts": {
     "build": "tsup && tsc -p tsconfig.build.json && node scripts/bundle.mjs",
-    "prepack": "pnpm run build",
+    "prepack": "node ../../../scripts/check-package-description.mjs && pnpm run build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },

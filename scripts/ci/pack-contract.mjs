@@ -1,7 +1,10 @@
 import { globSync, readFileSync, statSync } from "node:fs"
 import { isAbsolute, relative, resolve } from "node:path"
 
+import { validatePackageDescription } from "../check-package-description.mjs"
+
 export function validatePackedTargets(root, manifest) {
+  validatePackageDescription(manifest)
   const targets = []
   const collect = (value) => {
     if (typeof value === "string") targets.push(value)
