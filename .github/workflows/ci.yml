@@ -341,7 +341,32 @@ jobs:
       - run: test -d "${LQ_CI_PACKS:?missing CI packs}"
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:figure:packed && pnpm test:sidebar:packed
-      - run: node packages/@liquidify/mcp/scripts/packed-acceptance.mjs
+      - name: Install package managers for MCP smoke tests
+        run: |
+          npm install --prefix "$RUNNER_TEMP/mcp-managers" --no-audit --no-fund yarn@1.22.22 bun@1.4.5
+          echo "$RUNNER_TEMP/mcp-managers/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Install and verify all four packed consumers on Node 22
+        env:
+          LIQUIDIFY_ACCEPTANCE_DIR: ${{ runner.temp }}/mcp-consumers
+        run: node packages/@liquidify/mcp/scripts/packed-acceptance.mjs
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Verify the same installed MCP consumers on Node 24
+        run: |
+          for manager in npm pnpm yarn bun; do
+            echo "Checking $manager"
+            (cd "$RUNNER_TEMP/mcp-consumers/$manager" && node verify.mjs)
+          done
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - name: Verify the same installed MCP consumers on Node 26
+        run: |
+          for manager in npm pnpm yarn bun; do
+            echo "Checking $manager"
+            (cd "$RUNNER_TEMP/mcp-consumers/$manager" && node verify.mjs)
+          done
 
   theme:
     needs: [plan, build]

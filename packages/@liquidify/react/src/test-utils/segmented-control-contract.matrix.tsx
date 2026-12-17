@@ -102,6 +102,36 @@ export const describeSegmentedControlContract = (
         vi.unstubAllGlobals()
       }
     })
+    it("keeps the original pointer in control and requests a rejected drag target only once", () => {
+      const onChange = vi.fn()
+      render(control({ items, value: "a", onChange }))
+      const group = screen.getByRole("radiogroup")
+      const send = (
+        kind: "pointerDown" | "pointerMove" | "pointerUp" | "pointerCancel",
+        id: number,
+        x: number,
+        button = 0,
+      ) => {
+        const event = createEvent[kind](group)
+        Object.defineProperties(event, { pointerId: { value: id }, clientX: { value: x }, button: { value: button } })
+        fireEvent(group, event)
+      }
+      send("pointerDown", 1, 250, 2)
+      send("pointerDown", 2, 50)
+      send("pointerDown", 3, 250)
+      send("pointerMove", 3, 250)
+      send("pointerUp", 3, 250)
+      send("pointerCancel", 3, 250)
+      expect(onChange).not.toHaveBeenCalled()
+      send("pointerMove", 2, 150)
+      expect(onChange).not.toHaveBeenCalled()
+      send("pointerMove", 2, 350)
+      expect(onChange).toHaveBeenCalledExactlyOnceWith("c")
+      send("pointerMove", 2, 250)
+      send("pointerUp", 2, 250)
+      expect(onChange).toHaveBeenCalledTimes(1)
+      expect(screen.getByRole("radio", { name: "Alpha" })).toBeChecked()
+    })
     it.each(["pointerCancel", "lostPointerCapture"] as const)(
       "releases capture on %s and rejects its trailing native click",
       (kind) => {

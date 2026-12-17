@@ -1453,3 +1453,23 @@ it("suppresses the trailing pointer click without suppressing an AT click", () =
   fireEvent.click(second, { detail: 0 })
   expect(onChange).toHaveBeenCalledWith(1)
 })
+
+it("marks only the edges with more pages beyond the visible window", () => {
+  const pages = (value: number) => (
+    <PageControl aria-label="Chapters" count={100} value={value} getPageLabel={(index) => String(index + 1)} />
+  )
+  const { rerender } = render(pages(0))
+  const edges = () => screen.getAllByRole("tab").map((tab) => tab.getAttribute("data-edge"))
+  const first = edges()
+  expect(first.at(-1)).toBe("end")
+  expect(first.slice(0, -1).every((edge) => edge === null)).toBe(true)
+  rerender(pages(50))
+  const middle = edges()
+  expect(middle[0]).toBe("start")
+  expect(middle.at(-1)).toBe("end")
+  expect(middle.slice(1, -1).every((edge) => edge === null)).toBe(true)
+  rerender(pages(99))
+  const last = edges()
+  expect(last[0]).toBe("start")
+  expect(last.slice(1).every((edge) => edge === null)).toBe(true)
+})

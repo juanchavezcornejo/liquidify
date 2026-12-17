@@ -11,8 +11,8 @@ export function BarSearchField(props: Extract<ComponentProps<typeof TextField>, 
       clearable
       clearLabel="Clear search"
       placeholder="Search collection"
-      {...props}
       aria-label="Search collection"
+      {...props}
     />
   )
 }

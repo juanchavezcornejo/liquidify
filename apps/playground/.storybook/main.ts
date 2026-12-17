@@ -9,12 +9,7 @@ const SCREENSHOTS_DIR = resolve(import.meta.dirname, "../../../__screenshots__")
 const config: StorybookConfig = {
   framework: "@storybook/react-vite",
   stories: ["../src/**/*.stories.@(ts|tsx)", "../../../packages/@liquidify/*/src/**/*.stories.@(ts|tsx)"],
-  // Serve apps/playground/public/ at the site root so the photo Lab background
-  // can reference the real backdrop at `/background.jpg`. A static raster is
-  // byte-identical across hosts (screenshot-deterministic) and the no_raster
-  // hook only scopes packages/*/src, so a JPEG under the playground public dir
-  // is exempt (supersedes the LQ-424 self-imposed "no raster" lab convention).
-  // Serve apps/playground/public/ at the site root (the photo Lab background).
+  // Serve the mountain backdrop from the playground public directory.
   // Also serve the repo-root `__screenshots__/` real iOS captures at `/screenshots/`
   // so the Fidelity Board can pin them beside the live engine (LQ-514). They stay
   // gitignored at the repo root — no 15M copy into the app — so they never exist

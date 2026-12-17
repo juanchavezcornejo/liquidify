@@ -85,7 +85,11 @@ test.describe("LabeledContent reflow", { tag: "@browser-matrix" }, () => {
             expect(server.label.width).toBeGreaterThan(30)
             if (width === 320) expect(server.value.y).toBeGreaterThanOrEqual(server.label.bottom)
             const version = required(geometry.rows[0])
-            expect(Math.abs(version.label.y - version.value.y)).toBeLessThan(2)
+            if (width === 320 && textSize === 200) {
+              expect(version.value.y).toBeGreaterThanOrEqual(version.label.bottom)
+            } else {
+              expect(Math.abs(version.label.y - version.value.y)).toBeLessThan(2)
+            }
             expect(version.label.x).toBeLessThan(version.value.x)
             const rtl = required(geometry.rows.find((row) => row.label.text === "الإصدار"))
             expect(rtl.label.x).toBeGreaterThan(rtl.value.x)

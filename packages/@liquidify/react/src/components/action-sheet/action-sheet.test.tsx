@@ -800,7 +800,13 @@ describe("ActionSheet — controlled / dismissal", () => {
         defaultOpen
       />,
     )
-    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Take Photo" }))
+    const first = screen.getByRole("menuitem", { name: "Take Photo" })
+    expect(first).toHaveFocus()
+    expect(first.closest(".lq-action-sheet")).toHaveAttribute("data-placement", "bottom")
+    expect(first).not.toHaveAttribute("aria-disabled")
+    expect(first).not.toHaveAttribute("data-disabled")
+    expect(fireEvent.keyDown(first, { key: "x" })).toBe(true)
+    expect(first).toHaveFocus()
   })
 
   it("rolls focus with ArrowDown / ArrowUp (clamped at the ends)", () => {
@@ -818,9 +824,9 @@ describe("ActionSheet — controlled / dismissal", () => {
     )
     const first = screen.getByRole("menuitem", { name: "Take Photo" })
     const second = screen.getByRole("menuitem", { name: "Choose from Library" })
-    fireEvent.keyDown(first, { key: "ArrowDown" })
+    expect(fireEvent.keyDown(first, { key: "ArrowDown" })).toBe(false)
     expect(document.activeElement).toBe(second)
-    fireEvent.keyDown(second, { key: "ArrowUp" })
+    expect(fireEvent.keyDown(second, { key: "ArrowUp" })).toBe(false)
     expect(document.activeElement).toBe(first)
     // ArrowUp at the top stays put (no wrap).
     fireEvent.keyDown(first, { key: "ArrowUp" })
@@ -842,9 +848,9 @@ describe("ActionSheet — controlled / dismissal", () => {
     )
     const first = screen.getByRole("menuitem", { name: "Take Photo" })
     const last = screen.getByRole("menuitem", { name: "Delete" })
-    fireEvent.keyDown(first, { key: "End" })
+    expect(fireEvent.keyDown(first, { key: "End" })).toBe(false)
     expect(document.activeElement).toBe(last)
-    fireEvent.keyDown(last, { key: "Home" })
+    expect(fireEvent.keyDown(last, { key: "Home" })).toBe(false)
     expect(document.activeElement).toBe(first)
   })
 

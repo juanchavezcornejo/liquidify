@@ -141,6 +141,7 @@ export function ReadingLibrary({
       sidebarToggleLabels={{ show: "Show sidebar", hide: "Hide sidebar" }}
       compactNavigation={{ label: "Navigation", expandLabel: "Expand navigation" }}
       appName="Library"
+      sidebarProps={{ "aria-label": "App sidebar" }}
       sidebarTitle={sidebarTitle}
       separation={separation}
       gap={gap}
@@ -149,6 +150,7 @@ export function ReadingLibrary({
         bottomBar ??
         (bothBars
           ? {
+              props: { "aria-label": "Bottom bar" },
               start: (
                 <nav aria-label="Library destinations">
                   <AppBar.MinimizableRegion
@@ -266,6 +268,7 @@ export function ReadingLibrary({
         </Sidebar>
       }
       topBar={{
+        props: { "aria-label": "Top bar" },
         start: selected ? undefined : null,
         center:
           searchOpen && !selected ? (

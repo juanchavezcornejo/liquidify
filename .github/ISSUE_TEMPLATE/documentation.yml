@@ -1,6 +1,9 @@
 name: Documentation or website issue
 description: Report a broken link, incorrect guidance, a failing example or a website improvement.
 body:
+  - type: markdown
+    attributes:
+      value: "For suspected vulnerabilities, [contact the maintainer privately](mailto:juanchavezcornejodev@gmail.com). Keep sensitive details out of this form."
   - type: input
     id: page
     attributes:

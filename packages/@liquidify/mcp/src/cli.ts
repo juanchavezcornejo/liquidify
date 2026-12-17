@@ -1,5 +1,7 @@
 #!/usr/bin/env node
+import { readFile } from "node:fs/promises"
 import { serveStdio } from "@modelcontextprotocol/server/stdio"
+import { createDocumentation } from "./catalog.js"
 import { loadCatalog } from "./load.js"
 import { createLiquidifyMcpServer } from "./server.js"
 
@@ -7,7 +9,7 @@ const args = process.argv.slice(2)
 try {
   if (args.length === 1 && args[0] === "--help")
     process.stdout.write(
-      "liquidify-mcp --project <directory> | --bundled\nRead-only Liquidify MCP server. No network or project writes.\n",
+      "liquidify-mcp --project <directory> | --bundled\nProject mode reads installed Liquidify packages, including partial installs. Bundled mode explores an offline snapshot. No network or project writes.\n",
     )
   else {
     const options =
@@ -18,7 +20,9 @@ try {
           : null
     if (!options) throw new Error("Usage: liquidify-mcp --project <directory> | --bundled")
     const catalog = await loadCatalog(options)
-    serveStdio(() => createLiquidifyMcpServer(catalog))
+    const snapshot = JSON.parse(await readFile(new URL("../dist/documentation.json", import.meta.url), "utf8"))
+    const documentation = createDocumentation(catalog, snapshot)
+    serveStdio(() => createLiquidifyMcpServer(catalog, documentation))
   }
 } catch (error) {
   process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`)

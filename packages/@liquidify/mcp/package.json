@@ -23,6 +23,7 @@
     "liquidify-mcp": "./dist/cli.js"
   },
   "exports": {
+    "./documentation.json": "./dist/documentation.json",
     "./catalog": {
       "types": "./dist/catalog.d.ts",
       "import": "./dist/catalog.js"

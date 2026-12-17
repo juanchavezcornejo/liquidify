@@ -341,7 +341,10 @@ test("desktop sidebar stays open on scroll and collapses only manually @browser-
   expect(stack?.width).toBe(toggleSize.width)
   expect(stack?.height).toBe(toggleSize.height)
   await expect(page.getByRole("contentinfo", { name: "Bottom bar" })).not.toBeVisible()
-  await expect(page.locator(".lq-adaptive-toolbar")).toHaveCSS("transition-property", "left, transform, opacity")
+  await expect(page.locator(".lq-adaptive-toolbar")).toHaveCSS(
+    "transition-property",
+    "inset-inline-start, transform, opacity",
+  )
   await expect(page.locator(".lq-adaptive-toolbar")).toHaveCSS("transition-duration", "0.25s, 0.25s, 0.25s")
   await expect.poll(() => page.locator(".lq-adaptive-toolbar").evaluate((node) => node.getAnimations().length)).toBe(0)
   await expect(page.locator(".lq-adaptive-navigation-stack .lq-glass-morph-material")).toHaveCount(0)

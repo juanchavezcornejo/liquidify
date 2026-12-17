@@ -36,6 +36,14 @@ describe("clampFinite", () => {
 })
 
 describe("finiteRangeFraction", () => {
+  it("returns zero for a collapsed range even when the value exceeds the bound", () => {
+    expect(finiteRangeFraction(4, 3, 3)).toBe(0)
+  })
+
+  it("caps an out-of-range value before division by a tiny span can overflow", () => {
+    expect(finiteRangeFraction(1, 0, Number.MIN_VALUE)).toBe(1)
+  })
+
   it.each([
     [0, -Number.MAX_VALUE, Number.MAX_VALUE, 0.5],
     [-Number.MAX_VALUE / 2, -Number.MAX_VALUE, Number.MAX_VALUE, 0.25],

@@ -4,7 +4,17 @@ import {
   McpServer,
   originValidationResponse,
 } from "@modelcontextprotocol/server"
-import { type Catalog, queryCatalog, resultSchemas, type ToolName, toolSchemas, validateCatalog } from "./catalog.js"
+import { version } from "../package.json"
+import {
+  type Catalog,
+  createDocumentation,
+  type Documentation,
+  queryCatalog,
+  resultSchemas,
+  type ToolName,
+  toolSchemas,
+  validateCatalog,
+} from "./catalog.js"
 
 export { loadCatalog } from "./load.js"
 
@@ -14,13 +24,15 @@ const descriptions: Record<ToolName, string> = {
   get_package: "Read package exports, version, and a page of public symbols.",
   get_example: "Retrieve one complete, type-checked example by its identifier.",
   get_tokens: "Find exported design token values by name.",
-  search_docs: "Search packaged Liquidify guidance; retrieve full text with get_doc.",
-  get_doc: "Retrieve one packaged guidance document by identifier.",
+  search_docs: "Search localized guides and sections by keyword or path. Pass the same locale to get_doc.",
+  get_doc: "Retrieve a guide section by exact search result ID. Check locale and fallback.",
 }
-export function createLiquidifyMcpServer(input: Catalog) {
-  const catalog = validateCatalog(input)
+export function createLiquidifyMcpServer(input: Catalog, documentation: Documentation = createDocumentation(input)) {
+  return createServer(validateCatalog(input), documentation)
+}
+function createServer(catalog: Catalog, documentation: Documentation) {
   const server = new McpServer(
-    { name: "liquidify", version: "0.0.0" },
+    { name: "liquidify", version },
     {
       instructions:
         "Read-only Liquidify contracts. Discover first, then fetch precise contracts. Check provenance against installed versions. Specification evidence is intent, not runtime proof.",
@@ -37,7 +49,7 @@ export function createLiquidifyMcpServer(input: Catalog) {
       },
       async (args: unknown) => {
         try {
-          const structuredContent = queryCatalog(catalog, name, args)
+          const structuredContent = queryCatalog(catalog, name, args, documentation)
           return { structuredContent, content: [{ type: "text" as const, text: JSON.stringify(structuredContent) }] }
         } catch (error) {
           return {
@@ -65,6 +77,19 @@ export function createLiquidifyMcpServer(input: Catalog) {
               name: m.package.name,
               version: m.package.version,
               fingerprint: m.fingerprint,
+              capabilities: {
+                components: m.components.length,
+                tokens: m.tokens != null,
+                examples: m.examples.length,
+                documents: m.guidance.length,
+              },
+              guidance: {
+                status: documentation.status,
+                revision: documentation.revision,
+                total: documentation.total,
+                discover: "search_docs",
+                locales: ["en", "es", "fr", "pt", "zh", "ja"],
+              },
               examples: m.examples.map((e) => e.id),
               documents: m.guidance.map((d) => ({ id: d.id, title: d.title })),
             })),
@@ -77,14 +102,41 @@ export function createLiquidifyMcpServer(input: Catalog) {
 }
 export function createLiquidifyHttpHandler(
   catalog: Catalog,
-  options: { allowedHostnames: string[]; allowedOriginHostnames: string[] },
+  options: {
+    allowedHostnames: string[]
+    allowedOriginHostnames: string[]
+    documentation?: Documentation
+    requestsPerMinute?: number
+  },
 ) {
-  const handler = createMcpHandler(() => createLiquidifyMcpServer(catalog), {
+  const checked = validateCatalog(catalog)
+  const documentation = options.documentation ?? createDocumentation(checked)
+  const handler = createMcpHandler(() => createServer(checked, documentation), {
     legacy: "stateless",
     maxRequestBodySize: 65536,
   })
-  return (request: Request) =>
-    hostHeaderValidationResponse(request, options.allowedHostnames) ??
-    originValidationResponse(request, options.allowedOriginHostnames) ??
-    handler.fetch(request)
+  const limit = options.requestsPerMinute
+  if (limit !== undefined && (!Number.isSafeInteger(limit) || limit < 1)) throw new Error("Invalid MCP request limit")
+  // A per-handler ceiling protects each instance without trusting forwarded client headers.
+  let resetAt = 0
+  let used = 0
+  return (request: Request) => {
+    const rejected =
+      hostHeaderValidationResponse(request, options.allowedHostnames) ??
+      originValidationResponse(request, options.allowedOriginHostnames)
+    if (rejected) return rejected
+    if (limit !== undefined) {
+      const now = Date.now()
+      if (now >= resetAt) {
+        resetAt = now + 60000
+        used = 0
+      }
+      if (++used > limit)
+        return new Response("MCP request limit reached. Retry after the indicated delay.", {
+          status: 429,
+          headers: { "Retry-After": String(Math.ceil((resetAt - now) / 1000)), "Cache-Control": "no-store" },
+        })
+    }
+    return handler.fetch(request)
+  }
 }
